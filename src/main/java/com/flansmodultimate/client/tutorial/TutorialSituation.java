@@ -1,17 +1,24 @@
 package com.flansmodultimate.client.tutorial;
 
+import com.flansmodultimate.FlansModBlocks;
+import com.flansmodultimate.FlansModItems;
 import com.flansmodultimate.client.input.GunInputState;
+import com.flansmodultimate.client.particle.LockOnMarkers;
+import com.flansmodultimate.client.teams.TeamsClientState;
 import com.flansmodultimate.common.driveables.DriveableInput;
 import com.flansmodultimate.common.entity.AAGun;
 import com.flansmodultimate.common.entity.DeployedGun;
 import com.flansmodultimate.common.entity.Driveable;
+import com.flansmodultimate.common.entity.HomingMissiles;
 import com.flansmodultimate.common.entity.Mecha;
 import com.flansmodultimate.common.entity.Plane;
 import com.flansmodultimate.common.entity.Seat;
 import com.flansmodultimate.common.guns.reload.GunReloader;
 import com.flansmodultimate.common.item.AAGunItem;
+import com.flansmodultimate.common.item.AttachmentItem;
 import com.flansmodultimate.common.item.DriveableItem;
 import com.flansmodultimate.common.item.GunItem;
+import com.flansmodultimate.common.teams.ObjectiveSnapshot;
 import com.flansmodultimate.common.types.DriveableType;
 import com.flansmodultimate.common.types.InfoType;
 import com.flansmodultimate.common.types.PlaneType;
@@ -20,12 +27,17 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 
 import java.util.EnumSet;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
 
@@ -45,6 +57,12 @@ final class TutorialSituation
     private static final double PLACED_SEARCH_RANGE = 16D;
     private static final double PLACED_FORGET_RANGE = 24D;
     private static final int SLOW_CHECK_INTERVAL = 10;
+    /** A missile or a lock is over too soon to read about, so the card outlasts it. */
+    private static final int BRIEF_TICKS = 160;
+    private static final Map<String, TutorialHint> GAME_TYPES = Map.of("dm", TutorialHint.ROUND_DEATHMATCH, "tdm", TutorialHint.ROUND_TEAM_DEATHMATCH, "ctf", TutorialHint.ROUND_FLAG, "dom",
+        TutorialHint.ROUND_DOMINATION, "con", TutorialHint.ROUND_CONQUEST, "aslt", TutorialHint.ROUND_ASSAULT, "zom", TutorialHint.ROUND_ZOMBIES);
+    /** Stands for no situation in particular: what a card says for it holds in all of them. */
+    static final TutorialSituation GENERAL = new TutorialSituation();
 
     @Getter(AccessLevel.NONE)
     private int ticks;
@@ -75,15 +93,30 @@ final class TutorialSituation
     private int drivenId = -1;
     @Getter(AccessLevel.NONE)
     private boolean outOfAmmo;
+    @Getter(AccessLevel.NONE)
+    private int missileTicks;
+    @Getter(AccessLevel.NONE)
+    private int lockTicks;
 
     void update(LocalPlayer player, Predicate<TutorialHint> unseen)
     {
         ticks++;
         relevant.clear();
         done.clear();
+        updateRound(player);
+        // Those who wait for their team watch the round until then and handle nothing.
+        if (player.isSpectator())
+            return;
         updateHeldItem(player, unseen);
+        updateWorkshop(player);
         updatePlaced(player, unseen);
         updateDriven(player);
+        updateMissiles(unseen);
+    }
+
+    boolean isGeneral()
+    {
+        return this == GENERAL;
     }
 
     void clear()
@@ -100,6 +133,57 @@ final class TutorialSituation
         drivenTicks = 0;
         drivenId = -1;
         outOfAmmo = false;
+        missileTicks = 0;
+        lockTicks = 0;
+    }
+
+    private void updateRound(LocalPlayer player)
+    {
+        if (TeamsClientState.isTeamChoicePending())
+            relevant.add(TutorialHint.TEAMS_JOIN);
+        if (!TeamsClientState.isLocalPlayerPlaying())
+            return;
+        done.add(TutorialHint.TEAMS_JOIN);
+        TeamsClientState.gameTypeId().map(GAME_TYPES::get).ifPresent(relevant::add);
+        if (TeamsClientState.usesDeployment())
+            relevant.add(TutorialHint.ROUND_RESPAWN);
+        if (TeamsClientState.objectives().stream().anyMatch(point -> isWithin(point, player)))
+            relevant.add(TutorialHint.CAPTURE_POINT);
+    }
+
+    private static boolean isWithin(ObjectiveSnapshot point, LocalPlayer player)
+    {
+        return player.distanceToSqr(point.x(), point.y(), point.z()) <= (double) point.radius() * point.radius();
+    }
+
+    /** What the player holds or looks at that belongs to putting guns and ammunition together. */
+    private void updateWorkshop(LocalPlayer player)
+    {
+        if (player.isHolding(stack -> stack.getItem() instanceof AttachmentItem))
+            relevant.add(TutorialHint.ATTACHMENT_HELD);
+        Block target = Minecraft.getInstance().hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK ? player.level().getBlockState(hit.getBlockPos()).getBlock() : null;
+        if (target == FlansModBlocks.gunWorkbench.get() || player.isHolding(FlansModItems.gunWorkbenchItem.get()))
+            relevant.add(TutorialHint.GUN_MODIFICATION);
+        if (target == FlansModBlocks.ammoBench.get() || player.isHolding(FlansModItems.ammoBenchItem.get()))
+            relevant.add(TutorialHint.AMMO_BENCH);
+    }
+
+    private void updateMissiles(Predicate<TutorialHint> unseen)
+    {
+        lockTicks = LockOnMarkers.isLocking() ? BRIEF_TICKS : Math.max(0, lockTicks - 1);
+        if (lockTicks > 0)
+            relevant.add(TutorialHint.LOCK_ON);
+
+        missileTicks = Math.max(0, missileTicks - 1);
+        if (driven == null)
+            missileTicks = 0;
+        else if (ticks % SLOW_CHECK_INTERVAL == 0 && unseen.test(TutorialHint.INCOMING_MISSILE) && HomingMissiles.isAnyAfter(driven))
+            missileTicks = BRIEF_TICKS;
+        if (missileTicks <= 0)
+            return;
+        relevant.add(TutorialHint.INCOMING_MISSILE);
+        if (driven.isVarFlare())
+            done.add(TutorialHint.INCOMING_MISSILE);
     }
 
     private void updateHeldItem(LocalPlayer player, Predicate<TutorialHint> unseen)

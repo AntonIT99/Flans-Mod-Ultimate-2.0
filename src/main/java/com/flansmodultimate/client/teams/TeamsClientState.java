@@ -1,6 +1,7 @@
 package com.flansmodultimate.client.teams;
 
 import com.flansmodultimate.client.gui.*;
+import com.flansmodultimate.common.teams.GameType;
 import com.flansmodultimate.common.teams.ObjectiveSnapshot;
 import com.flansmodultimate.network.client.teams.PacketTeamsState;
 import lombok.AccessLevel;
@@ -117,6 +118,18 @@ public final class TeamsClientState
     {
         Player viewer = Minecraft.getInstance().player;
         return hasActiveRound() && viewer != null && !isTeamsSpectator(viewer) && findTeam(viewer).isPresent();
+    }
+
+    /** Whether a round is being played that the local player has not chosen a team for yet. */
+    public static boolean isTeamChoicePending()
+    {
+        return hasActiveRound() && snapshot.getSelectedTeam().isBlank() && !isLocalPlayerPlaying();
+    }
+
+    /** The game type of the round being played, by its ID. */
+    public static Optional<String> gameTypeId()
+    {
+        return hasActiveRound() ? GameType.values().stream().filter(type -> type.getName().equals(snapshot.getGameType())).map(GameType::getId).findFirst() : Optional.empty();
     }
 
     /** Whether the running round hides the name tags of bots and other mobs from the local player, who watches it or plays on no team. */

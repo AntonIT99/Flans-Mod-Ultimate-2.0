@@ -58,13 +58,16 @@ public final class TutorialClient
     private static TutorialCard card;
     private static int cardTicks;
 
+    /** On how many of the first cards the handbook is mentioned. */
+    private static final int HANDBOOK_CARDS = 3;
+
     public static final HudOverlayPlatform.HudLayer LAYER = TutorialClient::render;
 
     public static void tick(LocalPlayer player)
     {
         ArenaGuide.Guide guide = ArenaGuideState.get(player);
         boolean settingUp = guide != null && guide.step() != null;
-        if (!isEnabled() || SEQUENCE.isComplete() && !settingUp || player.isSpectator() || !player.isAlive())
+        if (!isEnabled() || SEQUENCE.isComplete() && !settingUp || player.isSpectator() && !isRoundRunning() || !player.isAlive())
         {
             stop();
             return;
@@ -93,6 +96,8 @@ public final class TutorialClient
         {
             cardHint = hint;
             card = hint == null ? null : TutorialCard.create(hint, SITUATION, player);
+            if (card != null && SEQUENCE.getSeen().size() < HANDBOOK_CARDS)
+                card = card.withHandbook();
             cardTicks = 0;
         }
     }

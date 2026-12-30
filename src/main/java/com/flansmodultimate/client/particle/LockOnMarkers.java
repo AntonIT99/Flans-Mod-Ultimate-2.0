@@ -33,6 +33,12 @@ public final class LockOnMarkers
             LOCKS.put(hand, new Lock(target, level.getGameTime() + 6));
     }
 
+    /** Whether the local player's weapon has locked on to anything. */
+    public static boolean isLocking()
+    {
+        return !LOCKS.isEmpty();
+    }
+
     static void tick()
     {
         ClientLevel level = Minecraft.getInstance().level;

@@ -2,6 +2,7 @@ package com.flansmodultimate.client.gui.options;
 
 import com.flansmodultimate.client.CommonConfigMirror;
 import com.flansmodultimate.client.distant.DistantHorizonsClient;
+import com.flansmodultimate.client.tutorial.HandbookScreen;
 import com.flansmodultimate.client.tutorial.TutorialClient;
 import com.flansmodultimate.config.ModClientConfig;
 import com.flansmodultimate.config.ModCommonConfig;
@@ -208,7 +209,14 @@ public class FlansOptionsScreen extends Screen
         else
             addOptions(options);
         if (section.name().equals("hud"))
+        {
+            list.addWidgetRow(Button.builder(Component.translatable("gui.flansmodultimate.options.handbook"), button ->
+            {
+                if (minecraft != null)
+                    minecraft.setScreen(new HandbookScreen(this));
+            }).width(BUTTON_WIDTH * 2 + BUTTON_GAP).build(), null);
             list.addWidgetRow(resetTutorialButton(), null);
+        }
     }
 
     /** Lets the tutorial hints the player has already seen appear once more. */

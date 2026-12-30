@@ -1,5 +1,6 @@
 package com.flansmodultimate.client.tutorial;
 
+import com.flansmodultimate.common.teams.centre.ArenaGuide;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import org.junit.jupiter.api.Test;
@@ -9,8 +10,10 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -41,11 +44,26 @@ class TutorialProgressTest
     }
 
     @Test
+    void handbookHasEveryHintOnce()
+    {
+        List<TutorialHint> hints = Stream.of(HandbookTopic.values()).flatMap(topic -> topic.getHints().stream()).toList();
+        assertEquals(Set.of(TutorialHint.values()), Set.copyOf(hints));
+        assertEquals(TutorialHint.values().length, hints.size());
+    }
+
+    @Test
     void everyHintAndEveryTextOfACardIsInTheLanguageFile() throws IOException
     {
         JsonObject texts = JsonParser.parseString(Files.readString(Path.of("src/main/resources/assets/flansmodultimate/lang/en_us.json"))).getAsJsonObject();
         for (TutorialHint hint : TutorialHint.values())
+        {
             assertTrue(texts.has("gui.flansmodultimate.tutorial." + hint.id() + ".title"), hint.id());
+            assertTrue(!hint.id().startsWith("round_") || hint == TutorialHint.ROUND_RESPAWN || texts.has("gui.flansmodultimate.tutorial." + hint.id() + ".goal"), hint.id());
+        }
+        for (HandbookTopic topic : HandbookTopic.values())
+            assertTrue(texts.has("gui.flansmodultimate.handbook.topic." + topic.name().toLowerCase(Locale.ROOT)), topic.name());
+        for (ArenaGuide.Step step : ArenaGuide.Step.values())
+            assertTrue(texts.has("gui.flansmodultimate.tutorial.arena." + step.id()), step.id());
 
         String card = Files.readString(Path.of("src/main/java/com/flansmodultimate/client/tutorial/TutorialCard.java"));
         List<String> keys = Pattern.compile("\\b(?:text|vehicleText)\\(\"([a-z_.]+[a-z])\"").matcher(card).results().map(match -> match.group(1)).toList();

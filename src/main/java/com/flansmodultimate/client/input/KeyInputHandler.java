@@ -7,6 +7,7 @@ import com.flansmodultimate.client.gui.GunAmmoSelectScreen;
 import com.flansmodultimate.client.gui.TeamsMenuScreen;
 import com.flansmodultimate.client.model.ModelCache;
 import com.flansmodultimate.client.render.hud.VehicleOpticsHud;
+import com.flansmodultimate.client.tutorial.HandbookScreen;
 import com.flansmodultimate.common.PlayerData;
 import com.flansmodultimate.common.driveables.CentralGunControl;
 import com.flansmodultimate.common.driveables.DriveableInput;
@@ -81,6 +82,7 @@ public final class KeyInputHandler
     private static final KeyMapping teamsClassKey = key("teams_class", InputConstants.UNKNOWN.getValue(), KeyContexts.IN_GAME, CATEGORY_GENERAL);
     private static final KeyMapping teamsEditorKey = key("teams_editor", InputConstants.UNKNOWN.getValue(), KeyContexts.IN_GAME, CATEGORY_GENERAL);
     private static final KeyMapping commandCentreKey = key("command_centre", GLFW.GLFW_KEY_F7, KeyContexts.IN_GAME, CATEGORY_GENERAL);
+    private static final KeyMapping handbookKey = key("handbook", InputConstants.KEY_H, KeyContexts.IN_GAME, CATEGORY_GENERAL);
     private static final KeyMapping toggleAimPoseKey = key("toggle_aim_pose", InputConstants.KEY_N, KeyContexts.IN_GAME, CATEGORY_GENERAL);
     private static final KeyMapping proneKey = key("prone", InputConstants.KEY_Z, KeyContexts.IN_GAME, CATEGORY_GENERAL);
 
@@ -266,6 +268,12 @@ public final class KeyInputHandler
         return speciesKey.matches(keyCode, scanCode);
     }
 
+    /** Whether a key pressed in a screen is the one that opens the handbook, which closes it again. */
+    public static boolean isHandbookKey(int keyCode, int scanCode)
+    {
+        return handbookKey.matches(keyCode, scanCode);
+    }
+
     /** The key bound to the Teams command centre, as the controls screen names it. */
     public static Component commandCentreKeyName()
     {
@@ -296,6 +304,7 @@ public final class KeyInputHandler
         register.accept(teamsClassKey);
         register.accept(teamsEditorKey);
         register.accept(commandCentreKey);
+        register.accept(handbookKey);
         register.accept(toggleAimPoseKey);
         register.accept(proneKey);
         AbilityKeys.register(register);
@@ -676,6 +685,8 @@ public final class KeyInputHandler
             PacketHandler.sendToServer(com.flansmodultimate.network.server.teams.PacketEditorAction.open());
         if (noScreen && commandCentreKey.consumeClick())
             PacketHandler.sendToServer(com.flansmodultimate.network.server.teams.PacketCommandCentreAction.open());
+        if (noScreen && handbookKey.consumeClick())
+            mc.setScreen(new HandbookScreen(null));
         if (noScreen && toggleAimPoseKey.consumeClick() && !autopilotClaimsAimPoseKey(player))
             AimPoseClient.toggle();
     }

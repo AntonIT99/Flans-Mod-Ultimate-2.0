@@ -14,6 +14,7 @@ import com.flansmodultimate.common.types.VehicleType;
 import com.flansmodultimate.config.ModClientConfig;
 import com.flansmodultimate.util.ModUtils;
 import com.mojang.blaze3d.platform.InputConstants;
+import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.player.LocalPlayer;
@@ -32,7 +33,7 @@ record TutorialCard(Component title, List<Component> lines)
     private static final String ARENA_PREFIX = "arena.";
     private static final int MAX_AMMO_NAMES = 3;
 
-    static TutorialCard create(TutorialHint hint, TutorialSituation situation, LocalPlayer player)
+    static TutorialCard create(TutorialHint hint, TutorialSituation situation, @Nullable LocalPlayer player)
     {
         List<Component> lines = new ArrayList<>();
         switch (hint)
@@ -42,7 +43,7 @@ record TutorialCard(Component title, List<Component> lines)
                 lines.add(text("vehicle_placed.enter", useKey()));
                 lines.add(text("vehicle_placed.load", inventoryKey()));
             }
-            case GROUND_VEHICLE_ENTERED, SHIP_ENTERED, PLANE_ENTERED, HELICOPTER_ENTERED, MECHA_ENTERED -> addDriving(lines, hint, situation.getDriven());
+            case GROUND_VEHICLE_ENTERED, SHIP_ENTERED, PLANE_ENTERED, HELICOPTER_ENTERED, MECHA_ENTERED -> addDriving(lines, hint, situation);
             case GUN_HELD -> {
                 lines.add(text("gun_held.use", mouse(ModClientConfig.get().shootButton), mouse(ModClientConfig.get().aimButton), modKey("reload")));
                 addAmmo(lines, situation.getHeldStack());
@@ -57,13 +58,32 @@ record TutorialCard(Component title, List<Component> lines)
             }
             case NO_AMMO -> {
                 addAmmo(lines, situation.getHeldStack());
-                if (player.getAbilities().instabuild)
+                if (player != null && player.getAbilities().instabuild && !situation.isGeneral())
                     lines.add(text("no_ammo.creative"));
                 else
-                    lines.add(text("no_ammo.survival", Component.translatable("block.flansmod.ammobench").withStyle(ChatFormatting.WHITE)));
+                    lines.add(text("no_ammo.survival", block("ammobench")));
             }
-            case VEHICLE_STUCK -> lines.add(situation.isTankEmpty(player) ? text("vehicle_stuck.fuel", inventoryKey()) : text("vehicle_stuck.engine", modKey("driveable.engine")));
-            case VEHICLE_DAMAGED -> addRepair(lines, situation.getDriven());
+            case VEHICLE_STUCK -> addStuck(lines, situation, player);
+            case VEHICLE_DAMAGED -> addRepair(lines, situation);
+            case INCOMING_MISSILE -> addMissile(lines, situation);
+            case LOCK_ON -> lines.add(text("lock_on.fire"));
+            case ATTACHMENT_HELD -> lines.add(text("attachment_held.table", block("gunworkbench")));
+            case GUN_MODIFICATION -> lines.add(text("gun_modification.slots"));
+            case AMMO_BENCH -> {
+                lines.add(text("ammo_bench.cartridges"));
+                lines.add(text("ammo_bench.slot"));
+            }
+            case TEAMS_JOIN -> lines.add(text("teams_join.menu", modKey("teams_menu")));
+            case CAPTURE_POINT -> lines.add(text("capture_point.stay"));
+            case ROUND_RESPAWN -> {
+                lines.add(text("round_respawn.map"));
+                lines.add(text("round_respawn.class", modKey("teams_menu")));
+            }
+            case ROUND_DEATHMATCH, ROUND_TEAM_DEATHMATCH, ROUND_FLAG, ROUND_DOMINATION, ROUND_CONQUEST, ROUND_ASSAULT, ROUND_ZOMBIES -> {
+                lines.add(text(hint.id() + ".goal", useKey()));
+                if (!situation.isGeneral())
+                    lines.add(text("round_menu", modKey("teams_menu")));
+            }
         }
         addCommands(lines, hint, situation, player);
         return new TutorialCard(Component.translatable(KEY_PREFIX + hint.id() + ".title"), List.copyOf(lines));
@@ -72,16 +92,35 @@ record TutorialCard(Component title, List<Component> lines)
     /** What to do next to set up an arena. */
     static TutorialCard create(ArenaGuide.Guide guide, LocalPlayer player)
     {
-        ArenaGuide.Step step = Objects.requireNonNull(guide.step());
-        List<Component> lines = new ArrayList<>();
-        ItemOpStick.Mode mode = step.stickMode();
-        Component modeName = mode == null ? Component.empty() : mode.getDisplayName().copy().withStyle(ChatFormatting.WHITE);
-        lines.add(text(ARENA_PREFIX + step.id(), modKey("command_centre"), useKey(), modeName));
+        TutorialCard general = create(Objects.requireNonNull(guide.step()));
+        List<Component> lines = new ArrayList<>(general.lines());
+        ItemOpStick.Mode mode = guide.step().stickMode();
         if (guide.open() > 0)
             lines.add(text(ARENA_PREFIX + "open", guide.open()));
         if (mode != null && isInOtherMode(player, mode))
-            lines.add(text(ARENA_PREFIX + "change_mode", sneakKey(), useKey(), modeName).withStyle(ChatFormatting.GRAY));
-        return new TutorialCard(text(ARENA_PREFIX + "title", step.ordinal() + 1, ArenaGuide.Step.values().length), List.copyOf(lines));
+            lines.add(text(ARENA_PREFIX + "change_mode", sneakKey(), useKey(), modeName(mode)).withStyle(ChatFormatting.GRAY));
+        return new TutorialCard(general.title(), List.copyOf(lines));
+    }
+
+    /** A step of setting up an arena, whatever has been done of it already. */
+    static TutorialCard create(ArenaGuide.Step step)
+    {
+        ItemOpStick.Mode mode = step.stickMode();
+        Component line = text(ARENA_PREFIX + step.id(), modKey("command_centre"), useKey(), mode == null ? Component.empty() : modeName(mode));
+        return new TutorialCard(text(ARENA_PREFIX + "title", step.ordinal() + 1, ArenaGuide.Step.values().length), List.of(line));
+    }
+
+    private static Component modeName(ItemOpStick.Mode mode)
+    {
+        return mode.getDisplayName().copy().withStyle(ChatFormatting.WHITE);
+    }
+
+    /** The same card with a line on where to read it again. */
+    TutorialCard withHandbook()
+    {
+        List<Component> extended = new ArrayList<>(lines);
+        extended.add(text("handbook", modKey("handbook")).withStyle(ChatFormatting.GRAY));
+        return new TutorialCard(title, List.copyOf(extended));
     }
 
     private static boolean isInOtherMode(LocalPlayer player, ItemOpStick.Mode mode)
@@ -93,7 +132,7 @@ record TutorialCard(Component title, List<Component> lines)
     private static void addHeldVehicle(List<Component> lines, TutorialSituation situation)
     {
         boolean land = true;
-        boolean water = false;
+        boolean water = situation.isGeneral();
         if (situation.getHeldType() instanceof DriveableType type)
         {
             land = type.isPlaceableOnLand();
@@ -104,8 +143,9 @@ record TutorialCard(Component title, List<Component> lines)
         lines.add(text("vehicle_held.room"));
     }
 
-    private static void addDriving(List<Component> lines, TutorialHint hint, Driveable driveable)
+    private static void addDriving(List<Component> lines, TutorialHint hint, TutorialSituation situation)
     {
+        Driveable driveable = situation.getDriven();
         boolean aircraft = driveable instanceof Plane;
         switch (hint)
         {
@@ -113,7 +153,7 @@ record TutorialCard(Component title, List<Component> lines)
                 lines.add(aircraft
                     ? text("ship_entered.drive", modKey("plane.throttle_up"), modKey("plane.throttle_down"), modKey("plane.yaw_left"), modKey("plane.yaw_right"))
                     : vehicleText("ship_entered.drive"));
-                if (driveable != null && driveable.getConfigType() instanceof VehicleType type && type.isCanDive())
+                if (situation.isGeneral() || driveable != null && driveable.getConfigType() instanceof VehicleType type && type.isCanDive())
                     lines.add(text("ship_entered.dive", modKey("vehicle.dive"), modKey("vehicle.surface")));
             }
             case PLANE_ENTERED, HELICOPTER_ENTERED -> {
@@ -123,16 +163,34 @@ record TutorialCard(Component title, List<Component> lines)
             case MECHA_ENTERED -> lines.add(vehicleText("mecha_entered.walk"));
             default -> lines.add(vehicleText("ground_vehicle_entered.drive"));
         }
-        if (driveable != null && driveable.getConfigType() != null && !(driveable.getConfigType().shootPoints(false).isEmpty() && driveable.getConfigType().shootPoints(true).isEmpty()))
+        if (situation.isGeneral() || driveable != null && driveable.getConfigType() != null && !(driveable.getConfigType().shootPoints(false).isEmpty() && driveable.getConfigType().shootPoints(true).isEmpty()))
             lines.add(text("driving.fire", modKey("driveable.primary"), modKey("driveable.secondary")));
         lines.add(text("driving.inventory", inventoryKey(), sneakKey()));
     }
 
-    private static void addRepair(List<Component> lines, Driveable driveable)
+    private static void addRepair(List<Component> lines, TutorialSituation situation)
     {
-        if ((driveable instanceof Vehicle || driveable instanceof Plane) && driveable.getConfigType() != null && driveable.getConfigType().isCanRepair())
+        Driveable driveable = situation.getDriven();
+        if (situation.isGeneral() || (driveable instanceof Vehicle || driveable instanceof Plane) && driveable.getConfigType() != null && driveable.getConfigType().isCanRepair())
             lines.add(text("vehicle_damaged.key", modKey("driveable.repair")));
         lines.add(text("vehicle_damaged.inventory", inventoryKey()));
+    }
+
+    private static void addStuck(List<Component> lines, TutorialSituation situation, @Nullable LocalPlayer player)
+    {
+        boolean empty = player != null && situation.isTankEmpty(player);
+        if (!empty)
+            lines.add(text("vehicle_stuck.engine", modKey("driveable.engine")));
+        if (empty || situation.isGeneral())
+            lines.add(text("vehicle_stuck.fuel", inventoryKey()));
+    }
+
+    private static void addMissile(List<Component> lines, TutorialSituation situation)
+    {
+        Driveable driveable = situation.getDriven();
+        if (situation.isGeneral() || driveable != null && driveable.getConfigType() != null && driveable.getConfigType().isHasFlare())
+            lines.add(text("incoming_missile.flares", modKey("driveable.flare")));
+        lines.add(text("incoming_missile.evade"));
     }
 
     private static void addAmmo(List<Component> lines, ItemStack stack)
@@ -158,15 +216,17 @@ record TutorialCard(Component title, List<Component> lines)
     }
 
     /** Names the commands that help here, if the player may use them. */
-    private static void addCommands(List<Component> lines, TutorialHint hint, TutorialSituation situation, LocalPlayer player)
+    private static void addCommands(List<Component> lines, TutorialHint hint, TutorialSituation situation, @Nullable LocalPlayer player)
     {
+        if (player == null)
+            return;
         List<String> commands = switch (hint)
         {
             case VEHICLE_HELD -> List.of("rearm", "craftingparts");
             case GUN_HELD, DEPLOYABLE_GUN_HELD -> List.of("defaultammo", "craftingparts");
             case NO_AMMO -> List.of("defaultammo");
             case GROUND_VEHICLE_ENTERED, SHIP_ENTERED, PLANE_ENTERED, HELICOPTER_ENTERED, MECHA_ENTERED, DEPLOYED_GUN -> List.of("rearm");
-            case VEHICLE_STUCK -> situation.isTankEmpty(player) ? List.of("refuel") : List.of();
+            case VEHICLE_STUCK -> situation.isGeneral() || situation.isTankEmpty(player) ? List.of("refuel") : List.of();
             case VEHICLE_DAMAGED -> List.of("repair");
             default -> List.of();
         };
@@ -184,6 +244,11 @@ record TutorialCard(Component title, List<Component> lines)
     private static MutableComponent vehicleText(String key)
     {
         return text(key, modKey("vehicle.forward"), modKey("vehicle.backward"), modKey("vehicle.left"), modKey("vehicle.right"), modKey("vehicle.brake"));
+    }
+
+    private static Component block(String name)
+    {
+        return Component.translatable("block.flansmod." + name).withStyle(ChatFormatting.WHITE);
     }
 
     private static Component useKey()
