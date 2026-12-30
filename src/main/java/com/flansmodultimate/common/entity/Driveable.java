@@ -1938,12 +1938,17 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             setPos(getX() + blend.x(), getY() + blend.y(), getZ() + blend.z());
             setOrientation(getYaw() + blend.yaw(), getPitch() + blend.pitch(), getRoll() + blend.roll());
         }
-        // The one rising control that moves the driveable at once on the server.
-        if (DriveableInput.isDown(active.risingInputs(), DriveableInput.TRIM))
-            setOrientation(getYaw(), 0F, 0F);
+        predictRisingInputs(active.risingInputs());
         tickDriveable();
         active.record(frame.sequence(), predictionState());
         return true;
+    }
+
+    /** Does on the driver's own screen what the server does at once with the controls that move the driveable. */
+    protected void predictRisingInputs(int rising)
+    {
+        if (DriveableInput.isDown(rising, DriveableInput.TRIM))
+            setOrientation(getYaw(), 0F, 0F);
     }
 
     private DriveablePrediction.State predictionState()

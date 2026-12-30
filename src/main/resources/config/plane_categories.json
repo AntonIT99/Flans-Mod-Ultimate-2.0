@@ -17335,6 +17335,7 @@
 
     "T-65 X-wing Red Five (Fictional)": {
         "properties": {
+            "HasHover": "true",
             "IssueDate": "Future",
             "RealTurnRateDegPerSec": 28.22,
             "RealMassKg": 12460,
@@ -17371,6 +17372,7 @@
 
     "TIE Fighter (Fictional)": {
         "properties": {
+            "HasHover": "true",
             "IssueDate": "Future",
             "RealTurnRateDegPerSec": 0,
             "RealMassKg": 8000,
@@ -17390,6 +17392,7 @@
 
     "TIE Interceptor (Fictional)": {
         "properties": {
+            "HasHover": "true",
             "IssueDate": "Future",
             "RealTurnRateDegPerSec": 0,
             "RealMassKg": 7500,

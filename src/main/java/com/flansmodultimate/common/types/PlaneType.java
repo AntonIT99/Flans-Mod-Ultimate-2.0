@@ -6,6 +6,7 @@ import com.flansmodultimate.common.driveables.*;
 import com.flansmodultimate.common.driveables.damage.DriveableExplosion;
 import com.flansmodultimate.common.driveables.physics.*;
 import com.flansmodultimate.common.recipe.RecipeIngredient;
+import com.flansmodultimate.util.FlansLog;
 import com.flansmodultimate.util.ModUtils;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -234,6 +235,8 @@ public class PlaneType extends DriveableType
     /** Legacy cruise speed as a share of top speed; zero when not authored */
     protected float afterburnCruiseRatio;
     protected float airBrakeStrengthMultiplier = 1F;
+    /** Whether the aircraft stops in the air and hovers there on its pilot's key. */
+    protected boolean hasHover;
     protected boolean hasWing;
     protected boolean foldWingForLand;
     protected boolean flyWithOpenDoor;
@@ -453,6 +456,12 @@ public class PlaneType extends DriveableType
         restingPitch = readValue("RestingPitch", restingPitch, file);
         spinWithoutTail = readValue("SpinWithoutTail", spinWithoutTail, file);
         valkyrie = readValue("Valkyrie", valkyrie, file);
+        hasHover = readValue("HasHover", hasHover, file);
+        if (hasHover && mode == EnumPlaneMode.HELI && !hasWing && !valkyrie)
+        {
+            FlansLog.log.warn("Ignoring HasHover of {}: helicopters hold their height on the mode key", getOriginalShortName());
+            hasHover = false;
+        }
         invInflight = readValue("InflightInventory", invInflight, file);
         invInflight = readValue("InvInflight", invInflight, file);
 
