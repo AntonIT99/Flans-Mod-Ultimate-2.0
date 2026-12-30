@@ -23,6 +23,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -170,14 +171,18 @@ class StarWarsLightsaberRecipesTest
     void crystalBlocksGiveBackWhatTheyAreMadeOf() throws IOException
     {
         List<List<String>> blocks = definitions("blocks", "Drops saberCrystal");
-        assertEquals(8, blocks.size());
+        Set<String> crystals = new HashSet<>();
+        for (List<String> crystal : definitions("attachments", "PartSlot crystal"))
+            crystals.add(value(crystal, "ShortName"));
+        assertEquals(crystals, blocks.stream().map(block -> value(block, "Drops").split(" ")[0]).collect(Collectors.toSet()));
+        assertEquals(2 * crystals.size(), blocks.size(), "each colour has grown crystals and a full block");
         for (List<String> block : blocks)
         {
             String[] drops = value(block, "Drops").split(" ");
             String name = "flansmod:" + value(block, "ShortName");
             JsonObject recipe = modern.values().stream().filter(other -> result(other).equals(name)).findFirst().orElseThrow();
-            long crystals = ingredients(recipe).stream().filter(Set.of("flansmod:" + drops[0])::equals).count();
-            assertEquals(drops.length > 1 ? Integer.parseInt(drops[1]) : 1, crystals, name);
+            long taken = ingredients(recipe).stream().filter(Set.of("flansmod:" + drops[0])::equals).count();
+            assertEquals(drops.length > 1 ? Integer.parseInt(drops[1]) : 1, taken, name);
         }
     }
 
