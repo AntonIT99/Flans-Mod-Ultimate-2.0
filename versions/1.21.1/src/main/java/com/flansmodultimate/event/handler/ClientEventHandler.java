@@ -29,6 +29,7 @@ import com.flansmodultimate.client.render.effects.*;
 import com.flansmodultimate.client.render.entity.DriveableImpostorCache;
 import com.flansmodultimate.client.render.gpu.GpuModelCache;
 import com.flansmodultimate.client.render.hud.*;
+import com.flansmodultimate.client.render.layer.ArmorLayers;
 import com.flansmodultimate.client.render.layer.LateArmorGlow;
 import com.flansmodultimate.client.render.layer.PlayerSkinOverrides;
 import com.flansmodultimate.client.render.thermal.ThermalHotParticles;
@@ -86,7 +87,9 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
@@ -717,6 +720,7 @@ public final class ClientEventHandler
         }
 
         Player player = event.getEntity();
+        ArmorLayers.ensureOn(event.getRenderer(), ((AbstractClientPlayer) player).getSkin().model() == PlayerSkin.Model.SLIM);
         if (!(player.getVehicle() instanceof Seat seat) || seat.getDriveable() == null)
             return;
 
@@ -742,8 +746,18 @@ public final class ClientEventHandler
     @SubscribeEvent
     public static void onRenderScopedHand(RenderHandEvent event)
     {
-        if (VehicleOpticsClient.activeSeat() != null
-            || AbilityPoses.renderFirstPerson(event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(), event.getPartialTick(), event.getHand()))
+        if (VehicleOpticsClient.activeSeat() != null)
+            event.setCanceled(true);
+    }
+
+    /**
+     * Last of all, because this may cancel the main hand alone. BlockFront saves the pose at the main hand and restores it at the
+     * other one, so it has to see both or none.
+     */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onRenderAbilityHand(RenderHandEvent event)
+    {
+        if (AbilityPoses.renderFirstPerson(event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(), event.getPartialTick(), event.getHand()))
             event.setCanceled(true);
     }
 }

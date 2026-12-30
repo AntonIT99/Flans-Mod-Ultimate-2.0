@@ -1,5 +1,6 @@
 package com.flansmodultimate.common;
 
+import com.flansmodultimate.common.blockfront.BlockFrontVehicles;
 import com.flansmodultimate.common.driveables.armor.*;
 import com.flansmodultimate.common.entity.Bullet;
 import com.flansmodultimate.common.entity.Driveable;
@@ -118,7 +119,8 @@ public final class ForeignTargets
             if (share >= 0F)
                 return new Delivery(shot.getDamageSource(level, bullet, FlanDamageSources.SHOOTABLE_RESOLVED), share * maxHealth);
         }
-        return new Delivery(damageSource(level, target, shot, bullet, hit), damage);
+        // The health of these vehicles is on a scale of its own, so a round that cannot be resolved must not count at face value.
+        return new Delivery(damageSource(level, target, shot, bullet, hit), BlockFrontVehicles.isVehicle(target) ? 0F : damage);
     }
 
     /** @return the share of the mapped vehicle's health the round takes, or a negative value when it cannot be resolved */
@@ -160,6 +162,8 @@ public final class ForeignTargets
 
     private static float maxHealth(Entity entity)
     {
+        if (BlockFrontVehicles.isVehicle(entity))
+            return BlockFrontVehicles.maxHealth(entity);
         Method getter = MAX_HEALTH_GETTERS.get(entity.getClass());
         if (getter == NO_GETTER)
             return 0F;

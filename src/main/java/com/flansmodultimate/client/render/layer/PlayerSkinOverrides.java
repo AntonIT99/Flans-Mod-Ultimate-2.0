@@ -3,6 +3,7 @@ package com.flansmodultimate.client.render.layer;
 import com.flansmodultimate.FlansMod;
 import com.flansmodultimate.api.teams.SkinOverrideVariant;
 import com.flansmodultimate.client.model.SpeciesSkins;
+import com.flansmodultimate.common.blockfront.BlockFrontRelease;
 import com.flansmodultimate.common.species.BodyState;
 import com.flansmodultimate.common.species.Species;
 import com.flansmodultimate.common.teams.PlayerClassSkin;
@@ -117,10 +118,14 @@ public final class PlayerSkinOverrides
     /**
      * Another mod may render players with its own renderer or model. Overriding the texture of
      * a model we do not know the layout of would produce garbage, so leave those players alone.
+     * BlockFront's player model has the standard layout.
      */
     public static boolean usesStandardPlayerModel(@Nullable EntityRenderer<?> renderer)
     {
-        return renderer != null && renderer.getClass() == PlayerRenderer.class && ((PlayerRenderer) renderer).getModel().getClass() == PlayerModel.class;
+        if (!(renderer instanceof PlayerRenderer playerRenderer))
+            return false;
+        Class<?> model = playerRenderer.getModel().getClass();
+        return renderer.getClass() == PlayerRenderer.class && model == PlayerModel.class || BlockFrontRelease.owns(renderer.getClass()) && BlockFrontRelease.owns(model);
     }
 
     private static Optional<ResourceLocation> validate(PlayerClassSkin assignment)

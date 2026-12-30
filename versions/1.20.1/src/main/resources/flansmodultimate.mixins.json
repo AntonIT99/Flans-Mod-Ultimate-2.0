@@ -2,9 +2,12 @@
   "required": true,
   "minVersion": "0.8",
   "package": "com.flansmodultimate.mixin",
+  "plugin": "com.flansmodultimate.platform.OptionalModMixinPlugin",
   "refmap": "flansmodultimate.refmap.json",
   "compatibilityLevel": "JAVA_17",
   "mixins": [
+      "BlockFrontBulletHitsMixin",
+      "BlockFrontBulletTraceMixin",
       "ChunkMapEntityTrackingMixin",
       "ConnectionMixin",
       "CraftingMenuMixin",

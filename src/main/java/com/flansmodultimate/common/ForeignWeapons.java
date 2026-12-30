@@ -18,6 +18,7 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -39,7 +40,8 @@ import java.util.Optional;
  * Three things mark a foreign shot: a damage type in {@link #BULLETS}, which other mods' bullet damage types are
  * listed in as optional entries; a vanilla {@link Projectile} that struck directly; and an ordinary attack by
  * someone holding a weapon named in the {@code foreignHitscanWeapons} config, for mods whose hitscan shots carry
- * no damage type of their own.
+ * no damage type of their own. BlockFront's guns, whose shots arrive as generic damage by the shooter in some
+ * releases, need no config entry.
  * </p>
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -52,6 +54,8 @@ public final class ForeignWeapons
     /** Entities of other mods that lock-on weapons treat as aircraft. */
     public static final TagKey<EntityType<?>> LOCK_ON_PLANES = TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(FlansMod.MOD_ID, "lock_on_planes"));
 
+    /** Guns that deal generic damage in their holder's name, which a blow with the same weapon does not. */
+    private static final List<String> GENERIC_DAMAGE_GUNS = List.of("bf:gun_*");
     /** Item data key under which TACZ names the gun its single gun item stands for. */
     private static final String GUN_ID_TAG = "GunId";
     /** Joins a projectile id and the id of the vehicle its shooter rides into one mapping key. */
@@ -121,18 +125,23 @@ public final class ForeignWeapons
         return shooter != null && isRanged(source) && Driveable.isRiderHiddenByDriveable(shooter);
     }
 
-    /** @return whether the damage is an ordinary attack by someone holding a configured hitscan weapon */
+    /** @return whether the damage is an ordinary attack by someone holding a configured hitscan weapon, or generic damage by someone holding a gun known to deal it */
     public static boolean isHitscan(DamageSource source)
     {
         Entity attacker = source.getEntity();
         if (!(attacker instanceof LivingEntity living) || source.getDirectEntity() != attacker || source.is(DamageTypeTags.IS_EXPLOSION))
             return false;
-        return isHitscanWeapon(living.getMainHandItem()) || isHitscanWeapon(living.getOffhandItem());
+        return isHitscanWeapon(living.getMainHandItem()) || isHitscanWeapon(living.getOffhandItem()) || source.is(DamageTypes.GENERIC) && dealsGenericDamage(living.getMainHandItem());
     }
 
     public static boolean isHitscanWeapon(ItemStack stack)
     {
         return !stack.isEmpty() && matches(ModCommonConfig.foreignHitscanWeapons(), BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
+    }
+
+    private static boolean dealsGenericDamage(ItemStack stack)
+    {
+        return !stack.isEmpty() && matches(GENERIC_DAMAGE_GUNS, BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
     }
 
     /** Matches an id against patterns that are whole ids or, ending in {@code *}, prefixes. */

@@ -3,7 +3,9 @@ package com.flansmodultimate.common.explosions;
 import com.flansmodultimate.FlansMod;
 import com.flansmodultimate.api.parts.IFlanPartTarget;
 import com.flansmodultimate.common.FlanDamageSources;
+import com.flansmodultimate.common.ForeignBlast;
 import com.flansmodultimate.common.abilities.AbilityBarrier;
+import com.flansmodultimate.common.blockfront.BlockFrontVehicles;
 import com.flansmodultimate.common.distant.DistantSync;
 import com.flansmodultimate.common.driveables.EnumDriveablePart;
 import com.flansmodultimate.common.driveables.armor.*;
@@ -430,7 +432,10 @@ public class FlanExplosion extends Explosion
             // final damage
             float explosionDamage = (float) (blastDamage + fragDamage);
 
-            applyDamage(e, explosionDamage);
+            if (BlockFrontVehicles.isVehicle(e))
+                applyBlockFrontDamage(e, seen);
+            else
+                applyDamage(e, explosionDamage);
             applyKnockback(e, seen, blastFalloff);
         }
         hurtCarriedEntities();
@@ -769,6 +774,19 @@ public class FlanExplosion extends Explosion
             : FlanDamageSources.createDamageSource(level, explosive, causingEntity, FlanDamageSources.EXPLOSION);
         boolean hurt = e.hurt(src, damage);
         if (hurt && causingEntity instanceof ServerPlayer sp)
+            PacketHandler.sendTo(new PacketHitMarker(false, 1.0F, true), sp);
+    }
+
+    /** The vehicles of BlockFront ignore ordinary damage. Their hulls are long, so the distance is taken to the side facing the blast. */
+    private void applyBlockFrontDamage(Entity vehicle, double seen)
+    {
+        double distance = ForeignBlast.distance(vehicle, center);
+        float charge = chargeKg();
+        double blast = distance <= stats.blastRadius()
+            ? getBlastDamage(vehicle, seen, getBlastFalloff(distance, stats.blastRadius())) * ExplosionVehicleDamageResolver.structuralBlastMultiplier(charge, distance, stats.blastRadius())
+            : 0D;
+        double fragmentation = distance <= stats.fragRadius() ? getFragDamage(vehicle, seen, distance) : 0D;
+        if (ForeignBlast.hurt(vehicle, causingEntity, center, charge, (float) blast, (float) fragmentation) && causingEntity instanceof ServerPlayer sp)
             PacketHandler.sendTo(new PacketHitMarker(false, 1.0F, true), sp);
     }
 

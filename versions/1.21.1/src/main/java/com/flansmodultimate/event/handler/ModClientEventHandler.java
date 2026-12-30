@@ -155,10 +155,7 @@ public final class ModClientEventHandler
         {
             var renderer = event.getSkin(skin);
             if (renderer instanceof PlayerRenderer playerRenderer)
-            {
-                playerRenderer.addLayer(new CustomArmorLayer<>(playerRenderer, skin == PlayerSkin.Model.SLIM));
-                playerRenderer.addLayer(new ArmorCapeLayer<>(playerRenderer));
-            }
+                ArmorLayers.ensureOn(playerRenderer, skin == PlayerSkin.Model.SLIM);
         }
 
         for (EntityType<?> entityType : event.getEntityTypes())

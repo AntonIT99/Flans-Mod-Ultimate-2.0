@@ -7,6 +7,7 @@ import com.flansmodultimate.common.FlanParticles;
 import com.flansmodultimate.common.ForeignTargets;
 import com.flansmodultimate.common.abilities.AbilityBarrier;
 import com.flansmodultimate.common.abilities.BarrierShells;
+import com.flansmodultimate.common.blockfront.BlockFrontVehicles;
 import com.flansmodultimate.common.driveables.DriveablePart;
 import com.flansmodultimate.common.driveables.EnumDriveablePart;
 import com.flansmodultimate.common.driveables.EnumWeaponType;
@@ -581,6 +582,8 @@ public final class ShootingHelper
         if (partHit != null)
             return hurt(entity, partHit, shot.getDamageSource(level, bullet), damage);
         ForeignTargets.Delivery delivery = ForeignTargets.deliver(level, entity, shot, bullet, hit, shootingMotion, damage);
+        if (BlockFrontVehicles.isVehicle(entity))
+            return BlockFrontVehicles.hurt(entity, delivery.source().getEntity(), delivery.damage());
         return delivery.damage() > 0F && hurt(entity, null, delivery.source(), delivery.damage());
     }
 

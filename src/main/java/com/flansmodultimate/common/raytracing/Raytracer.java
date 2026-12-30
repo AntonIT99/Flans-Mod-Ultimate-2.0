@@ -4,6 +4,7 @@ import com.flansmodultimate.FlansMod;
 import com.flansmodultimate.api.entity.HumanoidBody;
 import com.flansmodultimate.api.entity.IFlanHumanoidBody;
 import com.flansmodultimate.common.PlayerData;
+import com.flansmodultimate.common.blockfront.BlockFrontVehicles;
 import com.flansmodultimate.common.driveables.parts.PartBodies;
 import com.flansmodultimate.common.driveables.parts.PartBody;
 import com.flansmodultimate.common.entity.*;
@@ -122,6 +123,8 @@ public class Raytracer
                 checkPlayerHit(player, origin, motion, gameTime, rewindTicks, bulletHitBoxSize, hits);
             else if (TankHits.isTank(entity))
                 checkTankHit(entity, origin, motion, owner, hits);
+            else if (BlockFrontVehicles.isVehicle(entity))
+                checkBlockFrontHit(entity, origin, motion, owner, hits);
             else
                 checkEntityHit(entity, origin, motion, gameTime, rewindTicks, bulletHitBoxSize, hits);
         }
@@ -183,6 +186,13 @@ public class Raytracer
     {
         if (owner == null || owner.getVehicle() != tank)
             TankHits.trace(tank, origin, origin.add(motion)).ifPresent(share -> hits.add(new EntityHit(tank, (float) share, origin.add(motion.scale(share)))));
+    }
+
+    /** A vehicle of BlockFront is met at its precise shape where it has one. Its own crew fires out of it. */
+    private static void checkBlockFrontHit(Entity vehicle, Vec3 origin, Vec3 motion, @Nullable LivingEntity owner, List<BulletHit> hits)
+    {
+        if (owner == null || owner.getVehicle() != vehicle)
+            BlockFrontVehicles.trace(vehicle, origin, origin.add(motion)).ifPresent(at -> hits.add(new EntityHit(vehicle, (float) (at.distanceTo(origin) / motion.length()), at)));
     }
 
     /** Entities hit by the part are found by their part boxes, wherever their own box is. */
