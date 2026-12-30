@@ -85,7 +85,7 @@ class AAGunRepairTest
             RepairToolFeedback.PartHealth health = RepairToolFeedback.parts(gun).get(0);
             assertEquals(1000F, health.health());
             assertEquals(1000F, health.maximum());
-            assertEquals("Test AA gun", health.displayName());
+            assertEquals("Test AA gun", health.displayName().getString());
 
             gun.setHealth(500);
             when(player.getEyePosition()).thenReturn(new Vec3(0D, 1D, 20D));

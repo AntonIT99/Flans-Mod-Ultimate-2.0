@@ -2,6 +2,7 @@ package com.flansmodultimate.common.driveables;
 
 import com.flansmodultimate.api.parts.FlansRepairs;
 import com.flansmodultimate.api.parts.IFlanRepairTarget;
+import com.flansmodultimate.api.parts.PartState;
 import com.flansmodultimate.common.entity.AAGun;
 import com.flansmodultimate.common.entity.Driveable;
 import lombok.AccessLevel;
@@ -35,7 +36,7 @@ public final class RepairToolFeedback
     private static final int BAR_SEGMENTS = 20;
 
     /** One part's hit points as the server holds them. */
-    public record PartHealth(String name, String displayName, float health, float maximum)
+    public record PartHealth(String name, Component displayName, float health, float maximum)
     {}
 
     /** Hit points of a driveable, AA gun or part-body wearer; read before a repair to find the part it raised. */
@@ -47,19 +48,25 @@ public final class RepairToolFeedback
             for (DriveablePart part : driveable.getDriveableData().getParts().values())
             {
                 if (part.getMaxHealth() > 0F)
-                    parts.add(new PartHealth(part.getType().getShortName(), part.getType().getName(), Math.max(0F, part.getHealth()), part.getMaxHealth()));
+                    parts.add(new PartHealth(part.getType().getShortName(), part.getType().getDisplayName(), Math.max(0F, part.getHealth()), part.getMaxHealth()));
             }
         }
         else if (target instanceof AAGun aaGun && aaGun.getConfigType() != null)
         {
-            parts.add(new PartHealth("core", aaGun.getConfigType().getName(), Math.max(0, aaGun.getHealth()), aaGun.getConfigType().getHealth()));
+            parts.add(new PartHealth("core", Component.literal(aaGun.getConfigType().getName()), Math.max(0, aaGun.getHealth()), aaGun.getConfigType().getHealth()));
         }
         else if (target instanceof IFlanRepairTarget repairable)
         {
             repairable.flansmodultimatePartBody().ifPresent(body -> body.getParts().stream().filter(part -> part.enabled() && part.box().health() > 0F)
-                .forEach(part -> parts.add(new PartHealth(part.name(), part.displayName(), part.health(), part.box().health()))));
+                .forEach(part -> parts.add(new PartHealth(part.name(), displayName(part), part.health(), part.box().health()))));
         }
         return parts;
+    }
+
+    private static Component displayName(PartState part)
+    {
+        EnumDriveablePart type = EnumDriveablePart.getPart(part.name());
+        return type == null ? Component.literal(part.displayName()) : type.getDisplayName();
     }
 
     /**
@@ -115,7 +122,7 @@ public final class RepairToolFeedback
             health += each.health();
             maximum += each.maximum();
         }
-        Component name = Component.literal(part.displayName()).withStyle(ChatFormatting.YELLOW);
+        Component name = part.displayName().copy().withStyle(ChatFormatting.YELLOW);
         Component overall = percent(maximum <= 0F ? 1F : health / maximum);
         if (complete)
             return Component.translatable("gui.flansmodultimate.driveable.tool_repaired", name, overall).withStyle(ChatFormatting.GRAY);
