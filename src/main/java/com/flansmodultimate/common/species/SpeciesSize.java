@@ -33,6 +33,13 @@ public final class SpeciesSize
         entity.refreshDimensions();
     }
 
+    /** Gives a figure that only a screen shows the size of its species. No world ticks it, and where it stands in one means nothing. */
+    public static void fitFigure(LivingEntity figure)
+    {
+        figure.noPhysics = true;
+        tick(figure);
+    }
+
     /** The size the entity has with the body it has taken on. */
     public static EntityDimensions scale(LivingEntity entity, EntityDimensions dimensions)
     {

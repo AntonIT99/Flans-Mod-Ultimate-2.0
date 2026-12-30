@@ -411,10 +411,10 @@ public class PlayerClass extends InfoType implements IPlayerClass
         return ArmourVariants.withSpecies(uniform, getSpecies().choose(ArmourVariants.speciesOf(wish), allowed, random).orElse(null));
     }
 
-    /** The uniform as a preview shows it: with the species it names, else with the first one of the class. */
+    /** The uniform as a preview shows it: with the species it names, else with the first one the class draws. */
     public String showSpecies(String uniform)
     {
-        SpeciesChoice shown = getSpecies().choose(ArmourVariants.speciesOf(uniform), type -> true, null).or(() -> getSpecies().getChoices().stream().findFirst()).orElse(null);
+        SpeciesChoice shown = getSpecies().choose(ArmourVariants.speciesOf(uniform), type -> true, null).or(getSpecies()::getExample).orElse(null);
         return ArmourVariants.withSpecies(uniform, shown);
     }
 

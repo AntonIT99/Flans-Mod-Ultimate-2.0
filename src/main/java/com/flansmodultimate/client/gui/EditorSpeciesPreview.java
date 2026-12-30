@@ -3,6 +3,7 @@ package com.flansmodultimate.client.gui;
 import com.flansmodultimate.common.species.ClassSpecies;
 import com.flansmodultimate.common.species.SpeciesChoice;
 import com.flansmodultimate.common.species.SpeciesChoices;
+import com.flansmodultimate.common.species.SpeciesSize;
 import com.flansmodultimate.common.teams.editor.SpeciesFields;
 import com.flansmodultimate.common.types.ArmorType;
 import com.flansmodultimate.util.ModUtils;
@@ -48,6 +49,7 @@ final class EditorSpeciesPreview
         ArmorType body = choice.findArmor();
         if (body != null)
             ModUtils.getItemStack(body).ifPresent(piece -> figure.setItemSlot(body.getArmorItemType().getSlot(), piece));
+        SpeciesSize.fitFigure(figure);
         return choice;
     }
 

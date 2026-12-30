@@ -8,6 +8,7 @@ import com.flansmodultimate.common.entity.bot.BotProfile;
 import com.flansmodultimate.common.entity.bot.BotSkill;
 import com.flansmodultimate.common.entity.bot.FlanBot;
 import com.flansmodultimate.common.species.SpeciesChoice;
+import com.flansmodultimate.common.species.SpeciesSize;
 import com.flansmodultimate.common.types.ArmourVariants;
 import com.flansmodultimate.common.types.PlayerClass;
 import com.flansmodultimate.common.types.Team;
@@ -46,6 +47,10 @@ public final class RecruitmentScreen extends Screen
     private static final int OPTIONS = 5;
     /** Soldiers of a squad shown in the preview. */
     private static final int SHOWN = 3;
+    /** A smaller species is not drawn any larger than next to a human. */
+    private static final double HUMAN_HEIGHT = 1.8D;
+    /** Room above the tallest soldier for what it wears on its head, in blocks. */
+    private static final double HEADGEAR = 0.5D;
 
     private final InteractionHand hand;
     private final List<Team> teams;
@@ -292,6 +297,7 @@ public final class RecruitmentScreen extends Screen
             String worn = type.showSpecies(type.chooseUniform(order.uniform(), dressed == null ? StringUtils.EMPTY : dressed.getUniform(), null));
             int skin = type.getSkinOverrideVariants().isEmpty() ? BotProfile.NO_SKIN : 0;
             soldier.setAppearance(new BotProfile.OfClass(type, dressed, worn, skill, skin, independent));
+            SpeciesSize.fitFigure(soldier);
             preview.add(soldier);
         }
     }
@@ -307,8 +313,8 @@ public final class RecruitmentScreen extends Screen
         CentreStyle.drawPanel(graphics, font, right, TOP - 2, column, panelBottom - TOP + 2, null);
         super.render(graphics, mouseX, mouseY, partialTick);
         int feet = panelBottom - 8;
-        // The entity is a little under two blocks tall, its headgear reaching above that.
-        int scale = Math.max(8, Math.min((feet - TOP) * 10 / 23, column / (preview.size() + 1)));
+        double tallest = preview.stream().mapToDouble(FlanBot::getBbHeight).reduce(HUMAN_HEIGHT, Math::max);
+        int scale = Math.max(8, Math.min((int) ((feet - TOP) / (tallest + HEADGEAR)), column / (preview.size() + 1)));
         for (int i = 0; i < preview.size(); i++)
         {
             int x = right + column * (i + 1) / (preview.size() + 1);

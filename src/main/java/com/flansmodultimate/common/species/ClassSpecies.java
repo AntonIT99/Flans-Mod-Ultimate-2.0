@@ -110,6 +110,12 @@ public final class ClassSpecies
         return options().stream().flatMap(option -> option.choices().stream()).distinct().toList();
     }
 
+    /** The first of the choices that comes by chance, for showing a wearer whose species is left open. */
+    public Optional<SpeciesChoice> getExample()
+    {
+        return options().stream().filter(option -> option.entry().weight() > 0).flatMap(option -> option.choices().stream()).findFirst();
+    }
+
     /** Everything a wearer can be as far as it is allowed. */
     public List<SpeciesChoice> getChoices(Predicate<InfoType> allowed)
     {

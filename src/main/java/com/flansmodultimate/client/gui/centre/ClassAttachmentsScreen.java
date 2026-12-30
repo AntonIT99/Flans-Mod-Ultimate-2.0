@@ -9,6 +9,7 @@ import com.flansmodultimate.common.entity.bot.FlanBot;
 import com.flansmodultimate.common.item.ArmorAttachments;
 import com.flansmodultimate.common.item.CustomArmorItem;
 import com.flansmodultimate.common.paintjob.Paintjob;
+import com.flansmodultimate.common.species.SpeciesSize;
 import com.flansmodultimate.common.types.ArmorAttachmentType;
 import com.flansmodultimate.common.types.ArmorType;
 import com.flansmodultimate.common.types.ArmourOption;
@@ -53,6 +54,7 @@ public final class ClassAttachmentsScreen extends Screen
     /** The height in blocks a close-up of a piece looks at. */
     private static final Map<EquipmentSlot, Float> FOCUS = Map.of(EquipmentSlot.HEAD, 1.7F, EquipmentSlot.CHEST, 1.15F, EquipmentSlot.LEGS, 0.6F, EquipmentSlot.FEET, 0.15F);
     private static final float BODY_CENTRE = 1F;
+    private static final float HUMAN_HEIGHT = 1.8F;
     private static final int MAX_ZOOM = 4;
     private static final int MARGIN = 8;
     private static final int TOP = 24;
@@ -345,6 +347,7 @@ public final class ClassAttachmentsScreen extends Screen
         if (soldier == null)
             return;
         soldier.setAppearance(wearer(playerClass, team, uniform));
+        SpeciesSize.fitFigure(soldier);
         // A weapon would hide what is worn on the chest.
         soldier.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
         soldier.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
@@ -369,7 +372,7 @@ public final class ClassAttachmentsScreen extends Screen
         int left = previewLeft() + 1;
         int right = previewLeft() + column() - 1;
         int bottom = listBottom() - 1;
-        // The soldier is a little under two blocks tall, the headgear reaching above that.
+        // A human is a little under two blocks tall, the headgear reaching above that. A taller species is drawn as tall as a human.
         int scale = Math.max(8, Math.min((bottom - TOP) * 10 / 23, (right - left) * 10 / 12)) * zoom;
         Point point = point();
         float centre = zoom == 1 || point == null ? BODY_CENTRE : FOCUS.getOrDefault(point.slot(), BODY_CENTRE);
@@ -380,7 +383,7 @@ public final class ClassAttachmentsScreen extends Screen
         soldier.setYRot(soldier.yBodyRot);
         soldier.setXRot(0F);
         graphics.enableScissor(left, TOP + 1, right, bottom);
-        ClientPlatform.renderStandingEntity(graphics, (left + right) / 2, (TOP + bottom) / 2 + Math.round(centre * scale), scale, soldier);
+        ClientPlatform.renderStandingEntity(graphics, (left + right) / 2, (TOP + bottom) / 2 + Math.round(centre * scale), Math.round(scale / Math.max(1F, soldier.getBbHeight() / HUMAN_HEIGHT)), soldier);
         graphics.disableScissor();
     }
 

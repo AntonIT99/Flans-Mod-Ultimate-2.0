@@ -209,6 +209,8 @@ class ClassSpeciesTest
         assertEquals("Grey", scout.chooseUniform(";species=classtestwookiee", "", ALL, null));
         assertEquals(SpeciesChoice.HUMAN, scout.getSpecies("Grey"));
         assertEquals("Grey;species=classtesttwilek/blue", scout.showSpecies("Grey"));
+        assertEquals("Grey;species=human", scout.showSpecies("Grey;species=human"));
+        assertEquals(";species=classtesttwilek/green", playerClass("classTestRarelyHuman", "Species human 0", "Species classtesttwilek 1 green").showSpecies(""));
         Set<String> drawn = new HashSet<>();
         RandomSource random = RandomSource.create(4L);
         for (int i = 0; i < 60; i++)
