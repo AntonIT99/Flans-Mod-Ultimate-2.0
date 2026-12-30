@@ -17,7 +17,7 @@ public record WorkbenchRecipe(ItemStack output, List<ItemStack> materials, List<
         int count = Math.max(0, type.numEngines());
         List<ItemStack> engines = count == 0
             ? List.of()
-            : parts.stream().filter(part -> part.getCategory() == PartType.Category.ENGINE && part.worksWith(type.getType())).sorted(Comparator.comparing(PartType::getShortName))
+            : parts.stream().filter(type::acceptsEngine).sorted(Comparator.comparing(PartType::getShortName))
                 .map(part -> ModUtils.getItemStack(part, count).orElse(ItemStack.EMPTY)).filter(stack -> !stack.isEmpty()).toList();
         return new WorkbenchRecipe(ModUtils.getItemStack(type).orElse(ItemStack.EMPTY), combineMaterials(type.getDriveableRecipe()), engines, count, station);
     }

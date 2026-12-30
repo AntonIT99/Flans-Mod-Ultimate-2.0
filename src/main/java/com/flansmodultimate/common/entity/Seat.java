@@ -805,7 +805,7 @@ public class Seat extends FlanEntity implements IControllable, ISeat, SeatVisual
     {
         if (driveable instanceof Plane plane && plane.isRemoteDrone() && RemoteDroneLink.isController(player.getItemInHand(hand)))
             return plane.interactWithController(player, player.getItemInHand(hand));
-        if (driveable == null || !driveable.canPlayerAccess(player) || ToolItem.isHoldingRepairTool(player))
+        if (driveable == null || !driveable.canPlayerUse(player, getUse()) || ToolItem.isHoldingRepairTool(player))
             return InteractionResult.PASS;
         // An aircraft set down on a deck spot is parked there instead of being placed on the ground.
         if (isAircraftSpot() && player.getItemInHand(hand).getItem() instanceof PlaneItem planeItem)
@@ -833,6 +833,12 @@ public class Seat extends FlanEntity implements IControllable, ISeat, SeatVisual
         return tryEnter(player) ? InteractionResult.CONSUME : InteractionResult.PASS;
     }
 
+    /** What sitting here is to those who say who may use the driveable. */
+    public DriveableUse getUse()
+    {
+        return isDriverSeat() ? DriveableUse.DRIVE : DriveableUse.RIDE;
+    }
+
     /**
      * Seats {@code player} here unless a {@link PlayerEnterSeatEvent} listener cancels
      * it, as the 1.7.10 seat did. Server side.
@@ -845,7 +851,7 @@ public class Seat extends FlanEntity implements IControllable, ISeat, SeatVisual
     /** Enters after optional cooperative NPC handoff; deployment has its own occupant policy. Server thread. */
     public boolean tryEnter(@NotNull Player player, boolean deployment)
     {
-        if (level().isClientSide || player.isSpectator() || driveable == null || !driveable.canPlayerAccess(player) || !FlanEntityPermissions.allows(player, FlanEntityPermissions.DRIVEABLE_ENTER)
+        if (level().isClientSide || player.isSpectator() || driveable == null || !driveable.canPlayerUse(player, getUse()) || !FlanEntityPermissions.allows(player, FlanEntityPermissions.DRIVEABLE_ENTER)
             || !SeatOccupants.canEnter(this, player, deployment))
             return false;
         if (PlatformEvents.postCancellable(new PlayerEnterSeatEvent(this, player)))

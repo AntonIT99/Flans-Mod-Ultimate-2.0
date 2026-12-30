@@ -1,5 +1,6 @@
 package com.flansmodultimate.common.teams;
 
+import com.flansmodultimate.api.driveables.DriveableUse;
 import com.flansmodultimate.common.FlanEntityPermissions;
 import com.flansmodultimate.common.block.entity.TeamSpawnerBlockEntity;
 import com.flansmodultimate.common.entity.AAGun;
@@ -161,7 +162,7 @@ public final class TeamsVehicleDeployment
         }))
             return false;
         if (vehicle instanceof Driveable driveable)
-            return driveable.canPlayerAccessWithoutBinding(player) && FlanEntityPermissions.allows(player, FlanEntityPermissions.DRIVEABLE_ENTER);
+            return driveable.canPlayerUseWithoutBinding(player, DriveableUse.RIDE) && FlanEntityPermissions.allows(player, FlanEntityPermissions.DRIVEABLE_ENTER);
         return FlanEntityPermissions.allows(player, FlanEntityPermissions.AA_GUN_ENTER);
     }
 

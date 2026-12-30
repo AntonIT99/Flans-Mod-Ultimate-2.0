@@ -112,6 +112,8 @@ public final class DriveableCraftingMenu extends AbstractContainerMenu
 
         DriveableData data = new DriveableData(type, player.level().registryAccess());
         data.setEngineShortName(engine == null ? "" : engine.getShortName());
+        if (!creative)
+            data.setMaterialsPaid(completeRecipe);
         data.copyToStack(output);
 
         if (!player.getInventory().add(output))
@@ -152,7 +154,7 @@ public final class DriveableCraftingMenu extends AbstractContainerMenu
             if (!(stack.getItem() instanceof PartItem partItem))
                 continue;
             PartType part = partItem.getConfigType();
-            if (part.getCategory() == PartType.Category.ENGINE && part.worksWith(type.getType()))
+            if (type.acceptsEngine(part))
                 counts.merge(part, stack.getCount(), Integer::sum);
         }
 
@@ -162,7 +164,7 @@ public final class DriveableCraftingMenu extends AbstractContainerMenu
         if (best != null)
             return best;
 
-        PartType fallback = PartType.getDefaultEngine(type.getType(), type.getContentPack(), type.getEngine());
+        PartType fallback = type.findDefaultEngine();
         return creative && fallback != null && fallback.worksWith(type.getType()) ? fallback : null;
     }
 
