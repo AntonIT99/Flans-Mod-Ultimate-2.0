@@ -217,13 +217,13 @@ public final class ClientHudOverlays
         g.drawString(mc.font, label, sw / 2 + 96, sh - 37, empty || crushing ? 0xFF5555 : share < 25 ? 0xFFAA00 : 0xFFFFFF);
     };
 
-    /** Whether the driver's radar is emitting, green while active and red while passive, with the key that switches it. */
+    /** Whether the driver's radar is emitting, green while active and red while passive, with the key that switches it. The radar screen says so itself. */
     public static final HudOverlayPlatform.HudLayer RADAR = (g, partialTick, sw, sh) ->
     {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         Seat seat = pilotSeat(player);
-        if (player == null || mc.options.hideGui || seat == null || !seat.isDriverSeat() || seat.getDriveable() == null || !seat.getDriveable().hasRadar())
+        if (player == null || mc.options.hideGui || seat == null || !seat.isDriverSeat() || seat.getDriveable() == null || !seat.getDriveable().hasRadar() || RadarHud.isShown(seat.getDriveable()))
             return;
         boolean emitting = seat.getDriveable().isRadarEmitting();
         Component label = Component.translatable(emitting ? "gui.flansmodultimate.radar.active" : "gui.flansmodultimate.radar.passive", KeyInputHandler.getRadarKeyName());
@@ -1434,6 +1434,17 @@ public final class ClientHudOverlays
         return y + LEGACY_HUD_LINE_HEIGHT;
     }
 
+    /** @return where the next line goes */
+    private static int drawStatusLines(GuiGraphics g, Font font, List<VehicleStatusLines.Line> lines, int x, int y)
+    {
+        for (VehicleStatusLines.Line line : lines)
+        {
+            g.drawString(font, line.text(), x, y, line.colour(), false);
+            y += LEGACY_HUD_LINE_HEIGHT;
+        }
+        return y;
+    }
+
     public static void renderVehicleDebug(GuiGraphics g, int sw, int sh)
     {
         Minecraft mc = Minecraft.getInstance();
@@ -1479,6 +1490,7 @@ public final class ClientHudOverlays
                 y += LEGACY_HUD_LINE_HEIGHT;
             }
             y = drawCrew(g, font, driveable, leftX, y);
+            y = drawStatusLines(g, font, VehicleStatusLines.hull(driveable), leftX, y);
         }
 
         if (driveable.getConfigType().getOverheatLimit() > 0)
@@ -1491,14 +1503,14 @@ public final class ClientHudOverlays
             y += LEGACY_HUD_LINE_HEIGHT;
         }
         int throttlePercent = DriveableControlPhysics.throttlePercent(driveable.getThrottle());
-        double speed = ModClientConfig.get().driveableSpeedUnit.convert(driveable.getDisplayedVelocity().length() * 20D);
+        double blocksPerTick = driveable.getDisplayedVelocity().length();
+        double speed = ModClientConfig.get().driveableSpeedUnit.convert(blocksPerTick * 20D);
         Component throttleText = driveable.isEngineActive()
             ? Component.translatable("hud.flansmodultimate.driveable.throttle", throttlePercent)
             : Component.translatable("hud.flansmodultimate.driveable.engine_off");
         g.drawString(font, throttleText, leftX, y, HUD_WHITE, false);
         y += LEGACY_HUD_LINE_HEIGHT;
-        g.drawString(font, Component.translatable("hud.flansmodultimate.driveable.speed", String.format(Locale.ROOT, "%.1f", speed), ModClientConfig.get().driveableSpeedUnit.getSymbol()), leftX, y,
-            HUD_WHITE, false);
+        g.drawString(font, VehicleStatusLines.speed(blocksPerTick, speed, ModClientConfig.get().driveableSpeedUnit.getSymbol()), leftX, y, HUD_WHITE, false);
         y += LEGACY_HUD_LINE_HEIGHT;
         if (driveable instanceof Plane)
         {
@@ -1529,7 +1541,13 @@ public final class ClientHudOverlays
             g.drawString(font, Component.translatable(armed ? "hud.flansmodultimate.driveable.afterburner.on" : "hud.flansmodultimate.driveable.afterburner.off", plane.getPlaneType().getAfterBurnName()),
                 leftX, y, plane.isAfterburnerBurning() ? HUD_GOLD : HUD_WHITE, false);
         }
-        AircraftCockpit.renderWarnings(driveable, g, font, leftX, y + LEGACY_HUD_LINE_HEIGHT, LEGACY_HUD_LINE_HEIGHT);
+        // The driver works the vehicle's weapon banks. A passenger works only the
+        // gun on their own seat, so the driver's banks are none of their business.
+        // Anyone else resolving to the driveable (a remote pilot) is the driver.
+        Seat ridden = player.getVehicle() instanceof Seat seat ? seat : null;
+        boolean atDriverControls = ridden == null || ridden.isDriverSeat();
+        y = drawStatusLines(g, font, VehicleStatusLines.controls(driveable, atDriverControls), leftX, y + LEGACY_HUD_LINE_HEIGHT);
+        AircraftCockpit.renderWarnings(driveable, g, font, leftX, y, LEGACY_HUD_LINE_HEIGHT);
         g.pose().popPose();
 
         boolean isVehicle = driveable instanceof Vehicle;
@@ -1545,11 +1563,6 @@ public final class ClientHudOverlays
         Component yawText = Component.translatable("hud.flansmodultimate.driveable.yaw", Math.round(yaw));
         Component pitchText = Component.translatable("hud.flansmodultimate.driveable.pitch", Math.round(pitch));
         VehicleType vehicleType = isVehicle ? ((Vehicle) driveable).getVehicleType() : null;
-        // The driver works the vehicle's weapon banks. A passenger works only the
-        // gun on their own seat, so the driver's banks are none of their business.
-        // Anyone else resolving to the driveable (a remote pilot) is the driver.
-        Seat ridden = player.getVehicle() instanceof Seat seat ? seat : null;
-        boolean atDriverControls = ridden == null || ridden.isDriverSeat();
         List<OrdnanceLine> ordnanceLines = new ArrayList<>();
         List<Component> ammoNames = new ArrayList<>();
         if (atDriverControls)
@@ -1566,16 +1579,12 @@ public final class ClientHudOverlays
         if (ridden != null && addSeatGunLine(ordnanceLines, driveable, ridden))
             addAmmoName(ammoNames, ridden.getGunAmmoName());
         Component ammoHeading = Component.translatable("hud.flansmodultimate.aa_gun.current_ammo");
-        boolean hasSmoke = atDriverControls && vehicleType != null && vehicleType.isHasFlare() && !vehicleType.getSmokers().isEmpty();
+        VehicleStatusLines.Line countermeasures = atDriverControls ? VehicleStatusLines.countermeasures(driveable) : null;
         boolean canSwitchAmmo = atDriverControls
             && (EnumWeaponType.TAB_DRIVEABLES_TYPES.contains(driveable.getConfigType().weaponType(false)) || EnumWeaponType.TAB_DRIVEABLES_TYPES.contains(driveable.getConfigType().weaponType(true)));
         Component switchAmmoText = Component.translatable("hud.flansmodultimate.driveable.switch_ammo", KeyInputHandler.getPreferredAmmoKeyName());
         Component nextAmmoName = canSwitchAmmo ? driveable.getNextAmmoName() : Component.empty();
         Component nextAmmoText = nextAmmoName.getString().isEmpty() ? null : Component.translatable("hud.flansmodultimate.driveable.next_ammo", nextAmmoName);
-        String idleSmokeKey = driveable.isCountermeasureReloading() ? "hud.flansmodultimate.driveable.smoke.reloading" : "hud.flansmodultimate.driveable.smoke.ready";
-        Component smokeText = Component.translatable(driveable.isVarFlare() ? "hud.flansmodultimate.driveable.smoke.deploying" : idleSmokeKey);
-        int idleSmokeColor = driveable.isCountermeasureReloading() ? HUD_GOLD : HUD_GREEN;
-        int smokeColor = driveable.isVarFlare() ? HUD_RED : idleSmokeColor;
         Component rollText = Component.translatable("hud.flansmodultimate.driveable.roll", Math.round(driveable.getRoll()));
         long altitude = Math.round(driveable.getAltitude());
         float ceiling = driveable instanceof Plane plane && plane.getPlaneType() != null ? plane.getPlaneType().getFlightCeiling() : 0F;
@@ -1585,7 +1594,9 @@ public final class ClientHudOverlays
         // Vehicles marked ShootWithOpenDoor arm their weapons with the door key, which the HUD reminds of
         String weaponArmingKey = driveable.isDoorOpen() ? "hud.flansmodultimate.driveable.weapon.ready" : "hud.flansmodultimate.driveable.weapon.disabled";
         Component weaponArmingText = atDriverControls && vehicleType != null && vehicleType.isShootWithOpenDoor() ? Component.translatable(weaponArmingKey, KeyInputHandler.getDoorKeyName()) : null;
-        int rightWidth = maxWidth(font, yawText, pitchText, smokeText, ammoHeading, rollText, altitudeText, compassText);
+        int rightWidth = maxWidth(font, yawText, pitchText, ammoHeading, rollText, altitudeText, compassText);
+        if (countermeasures != null)
+            rightWidth = Math.max(rightWidth, font.width(countermeasures.text()));
         if (canSwitchAmmo)
             rightWidth = Math.max(rightWidth, font.width(switchAmmoText));
         if (nextAmmoText != null)
@@ -1596,7 +1607,8 @@ public final class ClientHudOverlays
             rightWidth = Math.max(rightWidth, font.width(line.text()));
         for (Component ammoName : ammoNames)
             rightWidth = Math.max(rightWidth, font.width(ammoName));
-        beginVehicleHudBlock(g, vehicleHudRightX(sw, stableRightBlockWidth(ridden != null ? ridden.getId() : driveable.getId(), rightWidth), scale), vehicleHudRightY(), scale);
+        int rightBlockX = vehicleHudRightX(sw, stableRightBlockWidth(ridden != null ? ridden.getId() : driveable.getId(), rightWidth), scale);
+        beginVehicleHudBlock(g, rightBlockX, vehicleHudRightY(), scale);
         int hudRightX = 0;
         int rightY = 0;
         int rightLine = 0;
@@ -1610,8 +1622,8 @@ public final class ClientHudOverlays
         }
         for (OrdnanceLine line : ordnanceLines)
             g.drawString(font, line.text(), hudRightX, rightY + LEGACY_HUD_LINE_HEIGHT * rightLine++, line.color(), false);
-        if (hasSmoke)
-            g.drawString(font, smokeText, hudRightX, rightY + LEGACY_HUD_LINE_HEIGHT * rightLine++, smokeColor, false);
+        if (countermeasures != null)
+            g.drawString(font, countermeasures.text(), hudRightX, rightY + LEGACY_HUD_LINE_HEIGHT * rightLine++, countermeasures.colour(), false);
         if (weaponArmingText != null)
             g.drawString(font, weaponArmingText, hudRightX, rightY + LEGACY_HUD_LINE_HEIGHT * rightLine++, driveable.isDoorOpen() ? HUD_GREEN : HUD_RED, false);
         if (!ammoNames.isEmpty())
@@ -1625,11 +1637,16 @@ public final class ClientHudOverlays
         if (nextAmmoText != null)
             g.drawString(font, nextAmmoText, hudRightX, rightY + LEGACY_HUD_LINE_HEIGHT * rightLine++, HUD_GOLD, false);
         if (canSwitchAmmo)
-            g.drawString(font, switchAmmoText, hudRightX, rightY + LEGACY_HUD_LINE_HEIGHT * rightLine, HUD_WHITE, false);
+            g.drawString(font, switchAmmoText, hudRightX, rightY + LEGACY_HUD_LINE_HEIGHT * rightLine++, HUD_WHITE, false);
         g.pose().popPose();
 
+        RadarHud.render(g, driveable, rightBlockX, vehicleHudRightY() + LEGACY_HUD_LINE_HEIGHT * rightLine * scale, sw - (float) ModClientConfig.vehicleHudOffset(ModClientConfig.VEHICLE_HUD_RIGHT_X),
+            sh - KILL_MESSAGE_BOTTOM - KILL_MESSAGE_LINE_HEIGHT * ModClientConfig.killFeedLines() * ModClientConfig.killFeedScale(), atDriverControls);
         if (!ModClient.isDebug())
+        {
+            VehicleAttitudeHud.render(g, driveable, sw, sh);
             return;
+        }
 
         Component id = Component.literal("Driveable #" + driveable.getId() + " / " + driveable.getShortName());
         Component position = Component.literal(String.format(Locale.ROOT, "XYZ %.2f / %.2f / %.2f", driveable.getX(), driveable.getY(), driveable.getZ()));

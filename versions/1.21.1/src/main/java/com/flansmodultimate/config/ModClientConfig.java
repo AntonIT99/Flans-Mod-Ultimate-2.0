@@ -232,6 +232,9 @@ public final class ModClientConfig
     public static final IntValue VEHICLE_HUD_RIGHT_X;
     public static final IntValue VEHICLE_HUD_RIGHT_Y;
     public static final DoubleValue VEHICLE_HUD_SCALE;
+    public static final BooleanValue SHOW_RADAR_SCREEN;
+    public static final DoubleValue RADAR_SCREEN_SCALE;
+    public static final BooleanValue SHOW_VEHICLE_ATTITUDE;
     private static final int DEFAULT_VEHICLE_HUD_LEFT_X = 2;
     private static final int DEFAULT_VEHICLE_HUD_RIGHT_X = 12;
     private static final int DEFAULT_VEHICLE_HUD_TOP = 2;
@@ -525,6 +528,10 @@ public final class ModClientConfig
         VEHICLE_HUD_RIGHT_Y = builder.comment("Distance in GUI pixels from the top screen edge to the vehicle HUD's right block.").defineInRange("vehicleHudRightY", DEFAULT_VEHICLE_HUD_TOP, 0,
             MAX_VEHICLE_HUD_OFFSET);
         VEHICLE_HUD_SCALE = builder.comment("Scale of the vehicle, AA gun and deployed gun HUD text and its line spacing. 1.0 is full size.").defineInRange("vehicleHudScale", 0.75D, 0.25D, 2D);
+        SHOW_RADAR_SCREEN = builder.comment("Show the radar screen in vehicles, ships and aircraft that have a radar.").define("showRadarScreen", true);
+        RADAR_SCREEN_SCALE = builder.comment("Size of the radar screen. 1.0 is a fifth of the screen height.").defineInRange("radarScreenScale", 1D, 0.5D, 2D);
+        SHOW_VEHICLE_ATTITUDE = builder.comment("Show a small model of the vehicle in the lower right corner: which way its turret points, or how far an aircraft is pitched and banked.",
+            "It is left out where the window is too narrow for it.").define("showVehicleAttitude", true);
         builder.pop();
 
         builder.push("Entity Rendering Settings");
@@ -1003,6 +1010,21 @@ public final class ModClientConfig
     public static float vehicleHudScale()
     {
         return (configSpec.isLoaded() ? VEHICLE_HUD_SCALE.get() : VEHICLE_HUD_SCALE.getDefault()).floatValue();
+    }
+
+    public static boolean showRadarScreen()
+    {
+        return configSpec.isLoaded() ? SHOW_RADAR_SCREEN.get() : SHOW_RADAR_SCREEN.getDefault();
+    }
+
+    public static float radarScreenScale()
+    {
+        return (configSpec.isLoaded() ? RADAR_SCREEN_SCALE.get() : RADAR_SCREEN_SCALE.getDefault()).floatValue();
+    }
+
+    public static boolean showVehicleAttitude()
+    {
+        return configSpec.isLoaded() ? SHOW_VEHICLE_ATTITUDE.get() : SHOW_VEHICLE_ATTITUDE.getDefault();
     }
 
     public static float killFeedScale()

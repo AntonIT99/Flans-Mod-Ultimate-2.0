@@ -1,5 +1,6 @@
 package com.flansmodultimate.common.guns;
 
+import com.flansmodultimate.common.driveables.radar.RadarRules;
 import com.flansmodultimate.common.types.BulletType;
 import com.flansmodultimate.common.types.EnumType;
 import com.flansmodultimate.common.types.PlaneType;
@@ -70,6 +71,25 @@ class PassiveSeekersTest
         PlaneType plane = new PlaneType();
         plane.load(new TypeFile("planeRadar", EnumType.PLANE, PACK, List.of("ShortName planeRadar", "hasPlaneRadar true")));
         assertTrue(plane.isRadar());
+    }
+
+    @Test
+    void radarKeysAreReadAndADriveableIsVisibleUnlessItSaysOtherwise()
+    {
+        VehicleType plain = vehicle("ShortName plainRadar", "hasRadar true");
+        assertFalse(plain.isPlaneRadar());
+        assertTrue(plain.isRadarVisible());
+        assertEquals(RadarRules.DEFAULT_RANGE, plain.getRadarRange());
+        assertEquals(RadarRules.DEFAULT_REFRESH_DELAY, plain.getRadarRefreshDelay());
+
+        VehicleType tuned = vehicle("ShortName tunedRadar", "hasPlaneRadar true", "radarRange 500", "radarRefreshDelay 40", "radarVisible false");
+        assertTrue(tuned.isPlaneRadar());
+        assertFalse(tuned.isRadarVisible());
+        assertEquals(500F, tuned.getRadarRange());
+        assertEquals(40, tuned.getRadarRefreshDelay());
+
+        assertFalse(bullet("ShortName hiddenMissile").isMissileRadarVisible());
+        assertTrue(bullet("missileRadarVisible true").isMissileRadarVisible());
     }
 
     private static BulletType bullet(String... lines)

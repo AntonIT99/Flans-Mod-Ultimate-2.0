@@ -123,6 +123,9 @@ public abstract class ShootableType extends InfoType
     /** Controls if it lights up the area around it */
     @Getter
     protected boolean hasDynamicLight;
+    /** Labjac {@code missileRadarVisible}: whether the radar of a driveable shows this round in flight as a missile. */
+    @Getter
+    protected boolean missileRadarVisible;
 
     // Item Stuff
     /** The maximum number of grenades that can be stacked together */
@@ -399,6 +402,7 @@ public abstract class ShootableType extends InfoType
         bounciness = readValue("Bounciness", bounciness, file);
         hasLight = readValue("HasLight", hasLight, file);
         hasDynamicLight = readValue("HasDynamicLight", hasDynamicLight, file);
+        missileRadarVisible = readValue("missileRadarVisible", missileRadarVisible, file);
 
         // Detonation conditions etc
         fuse = readValue("Fuse", fuse, file);

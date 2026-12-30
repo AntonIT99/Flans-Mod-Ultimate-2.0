@@ -506,7 +506,7 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
     }
 
     /** @return whether the one who fired this round rides the given driveable, which a torpedo must not hunt */
-    boolean isLaunchersMount(Driveable driveable)
+    public boolean isLaunchersMount(Driveable driveable)
     {
         LivingEntity attacker = firedShot.getAttacker().orElse(null);
         return attacker != null && (attacker.getRootVehicle() == driveable || remoteLauncher(attacker) == driveable);

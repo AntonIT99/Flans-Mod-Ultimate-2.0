@@ -36,7 +36,7 @@ public final class TutorialClient
     /** Size in a round and in a vehicle, where the readouts leave less room. */
     private static final float COMPACT_SCALE = 0.75F;
     /** Lines of the vehicle readout at the top left that the card stays below, those of a plane with everything. */
-    private static final int VEHICLE_HUD_LINES = 10;
+    private static final int VEHICLE_HUD_LINES = 12;
     /** Pixels between the chat and the lower edge of the screen. */
     private static final int CHAT_BOTTOM = 40;
     private static final int BACKGROUND_COLOUR = 0xB0101010;

@@ -14,6 +14,7 @@ import com.flansmodultimate.common.driveables.damage.PartDamageKind;
 import com.flansmodultimate.common.driveables.optics.VehicleOptics;
 import com.flansmodultimate.common.driveables.optics.VehicleOpticsReader;
 import com.flansmodultimate.common.driveables.physics.*;
+import com.flansmodultimate.common.driveables.radar.RadarRules;
 import com.flansmodultimate.common.driveables.weapons.PilotGun;
 import com.flansmodultimate.common.driveables.weapons.ShootPoint;
 import com.flansmodultimate.common.guns.*;
@@ -406,6 +407,14 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
      * passive. While active it emits, and anti-radiation rounds can home on it.
      */
     protected boolean radar;
+    /** The radar is an aircraft's ({@code hasPlaneRadar}), which works from a greater height up than a ground set. */
+    protected boolean planeRadar;
+    /** Labjac {@code radarRange}: how far the radar sees, in blocks. */
+    protected float radarRange = RadarRules.DEFAULT_RANGE;
+    /** Labjac {@code radarRefreshDelay}: ticks between two sweeps of the radar. */
+    protected int radarRefreshDelay = RadarRules.DEFAULT_REFRESH_DELAY;
+    /** Labjac {@code radarVisible}: whether radars see this driveable; false for a stealth design. */
+    protected boolean radarVisible = true;
     /** Labjac {@code hasMagicArtilleryMode}: the crew can switch to a camera that follows the shells, missiles and bombs they fire. */
     protected boolean magicArtilleryMode;
     /** Labjac {@code primaryRecoilStrength}: degrees the hull rocks back when the main gun fires; 0 for none. */
@@ -1055,7 +1064,11 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
             explosionResistance = 1F;
         }
         radar = readValue("hasRadar", radar, file);
-        radar = readValue("hasPlaneRadar", radar, file);
+        planeRadar = readValue("hasPlaneRadar", planeRadar, file);
+        radar |= planeRadar;
+        radarRange = RadarRules.range(readValue("radarRange", radarRange, file));
+        radarRefreshDelay = RadarRules.refreshDelay(readValue("radarRefreshDelay", radarRefreshDelay, file));
+        radarVisible = readValue("radarVisible", radarVisible, file);
         centralControl = readValue("centralControl", centralControl, file);
         canStab = readValue("canStab", canStab, file);
         needsThrottle = readValue("needsThrottle", needsThrottle, file);

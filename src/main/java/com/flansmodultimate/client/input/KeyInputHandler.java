@@ -227,6 +227,12 @@ public final class KeyInputHandler
         return radarKey.getTranslatedKeyMessage();
     }
 
+    /** The key currently bound to start a repair, as shown on the HUD. */
+    public static Component getRepairKeyName()
+    {
+        return repairKey.getTranslatedKeyMessage();
+    }
+
     public static Component getModeKeyName()
     {
         return modeKey.getTranslatedKeyMessage();

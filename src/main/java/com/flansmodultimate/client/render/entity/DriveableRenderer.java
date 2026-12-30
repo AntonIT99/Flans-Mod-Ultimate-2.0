@@ -58,6 +58,8 @@ public class DriveableRenderer<T extends Driveable> extends FlanEntityRenderer<T
     private static final float[] OVERRIDDEN_MARKER = {1F, 1F, 0F};
     /** A muzzle measured off the model rather than read from the type file. */
     private static final float[] MEASURED_MARKER = {1F, 1F, 1F};
+    /** Parts of a miniature smaller than this many pixels are left out. */
+    private static final float MINIATURE_PART_PIXELS = 1.5F;
 
     /** Weak keys avoid retaining entities after a world unload. Render-thread only. */
     private final Map<Driveable, DriveableAnimationHistory> animationStates = new WeakHashMap<>();
@@ -66,6 +68,8 @@ public class DriveableRenderer<T extends Driveable> extends FlanEntityRenderer<T
 
     /** Nesting depth of {@link #renderPreview(Runnable)}. Render thread only. */
     private static int previewDepth;
+    /** Pixels per unit of the pose while {@link #renderMiniature} draws, else 0. Render thread only. */
+    private static float miniaturePixels;
     /**
      * The camera projection's scale in the last ordinary world pass. A shader pack's shadow pass
      * replaces the projection with the shadow map's, which says nothing about on-screen size.
@@ -104,6 +108,26 @@ public class DriveableRenderer<T extends Driveable> extends FlanEntityRenderer<T
         finally
         {
             --previewDepth;
+        }
+    }
+
+    /**
+     * Like {@link #renderPreview(Runnable)}, for a model of a few dozen pixels that is drawn every frame: parts too small to
+     * be seen at that size are left out, and tracks are drawn without the details of their links.
+     *
+     * @param pixelsPerUnit
+     *            screen pixels one unit of the pose outside the model takes, which in a GUI is the GUI scale
+     */
+    public static void renderMiniature(float pixelsPerUnit, Runnable render)
+    {
+        miniaturePixels = pixelsPerUnit;
+        try
+        {
+            renderPreview(render);
+        }
+        finally
+        {
+            miniaturePixels = 0F;
         }
     }
 
@@ -266,7 +290,10 @@ public class DriveableRenderer<T extends Driveable> extends FlanEntityRenderer<T
             else
                 trackLinkGroup = history.trackLinkGroup;
         }
-        if (!shadowPass)
+        else if (miniaturePixels > 0F && model instanceof ModelVehicle vehicleModel && vehicleModel.hasTrackLinkEnvelopes(type))
+            trackLinkGroup = 1;
+        // A preview must not disturb the hysteresis of the world view.
+        if (!shadowPass && !preview)
             history.trackLinkGroup = trackLinkGroup;
         int previousTrackGroup = TrackLinkLod.activeGroup();
         TrackLinkLod.setGroup(trackLinkGroup);
@@ -281,6 +308,8 @@ public class DriveableRenderer<T extends Driveable> extends FlanEntityRenderer<T
         }
         else if (useScreenSpaceCulling)
             ModelRendererTurbo.beginScreenSpaceCulling(minimumPartPixels, projectionPixels);
+        else if (miniaturePixels > 0F)
+            ModelRendererTurbo.beginFixedScaleCulling(MINIATURE_PART_PIXELS, miniaturePixels);
         try
         {
             var renderPasses = ModelCache.getRenderPasses(model);
@@ -304,7 +333,7 @@ public class DriveableRenderer<T extends Driveable> extends FlanEntityRenderer<T
         finally
         {
             TrackLinkLod.setGroup(previousTrackGroup);
-            if (useScreenSpaceCulling)
+            if (useScreenSpaceCulling || miniaturePixels > 0F)
                 ModelRendererTurbo.endScreenSpaceCulling();
         }
         poseStack.popPose();

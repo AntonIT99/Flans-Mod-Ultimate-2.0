@@ -15,6 +15,7 @@ import com.flansmodultimate.common.driveables.collision.*;
 import com.flansmodultimate.common.driveables.damage.*;
 import com.flansmodultimate.common.driveables.optics.FireControlSolution;
 import com.flansmodultimate.common.driveables.physics.*;
+import com.flansmodultimate.common.driveables.radar.RadarSweep;
 import com.flansmodultimate.common.entity.geometry.EmplacementFrame;
 import com.flansmodultimate.common.entity.geometry.DeckTieDown;
 import com.flansmodultimate.common.driveables.visual.DriveableVisual;
@@ -139,6 +140,8 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     public static final String NBT_SOURCE_STACK = "source_stack";
     public static final String NBT_KEY_ID = "key";
 
+    /** Throttle up to which the crew can start a repair. */
+    private static final float MAX_REPAIR_THROTTLE = 0.05F;
     protected static final int FLAG_GEAR = 1;
     protected static final int FLAG_DOOR = 1 << 1;
     protected static final int FLAG_WING = 1 << 2;
@@ -1246,6 +1249,24 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         return false;
     }
 
+    /** @return whether the crew is repairing it at the moment, or a ship's damage control is at work */
+    public boolean isRepairing()
+    {
+        return getFlag(FLAG_REPAIR);
+    }
+
+    /** @return whether it is slow enough for its crew to start a repair */
+    public boolean isStoppedForRepair()
+    {
+        return Math.abs(getThrottle()) <= MAX_REPAIR_THROTTLE;
+    }
+
+    /** @return whether its crew can get at the damage, which on an aircraft takes ground close below */
+    public boolean isGroundedForRepair()
+    {
+        return !(this instanceof Plane) || onGround() || !level().isEmptyBlock(blockPosition().below(5));
+    }
+
     public boolean isLandingFlapsDeployed()
     {
         return getFlag(FLAG_LANDING_FLAPS);
@@ -1786,6 +1807,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         updateRiderVisibility();
         updateEngineState();
         updateLockOnTargeting();
+        RadarSweep.tick(this);
         absorbExternalImpulses();
         if (isHeld())
             setDeltaMovement(Vec3.ZERO);
@@ -6170,9 +6192,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     private void startRepair()
     {
         if (level().isClientSide || destroyed || configType == null || !configType.isCanRepair() || !(this instanceof Vehicle || this instanceof Plane) || ticksRepairing > 0
-            || Math.abs(getThrottle()) > 0.05F)
-            return;
-        if (this instanceof Plane && !onGround() && level().isEmptyBlock(blockPosition().below(5)))
+            || !isStoppedForRepair() || !isGroundedForRepair())
             return;
         ticksRepairing = configType.isEpicShip() ? configType.getShipRepairTime() : configType.getRepairTime();
         setFlag(FLAG_REPAIR, true);
