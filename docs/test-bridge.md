@@ -86,6 +86,7 @@ none, send the same calls to `http://127.0.0.1:<port>/mcp`, with the header `MCP
   Its buttons are widgets, but it draws its tabs and text fields itself: click them by the position they have
   in a `ui_capture`, times `gui_width` and divided by the width of the picture. Empty a field with `press_key` `end`, then
   `backspace` with `times`, before `ui_type`. A click elsewhere in the editor takes the text over.
+  A window the screen opens inside itself, such as the one that names a clone tab, is not listed by `ui_state`: click it by position too.
 
 ## Endpoints for scripts
 

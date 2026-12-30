@@ -124,6 +124,15 @@ powershell -NoProfile -File scripts/run-on.ps1 auto :forge-1.20.1:runClientOnlyW
 - Use the normal client when the test involves another pack, the NPC module (`wolffsmodnpcs`) with its soldiers and
   editor. Servers and GameTests always load every pack.
 
+### Testing beside another mod
+
+To reproduce a conflict with a mod the project does not know, put its JAR as `libs/<name>-<version>.jar` into a temporary
+`git worktree` of `HEAD`, add `modRuntimeOnly("libs:<name>:<version>")` to that version's `build.gradle` there, and start
+the client with that worktree's `scripts/run-on.ps1`. Downloading the JAR needs the user's permission.
+
+Players name items by their icon: the tools of Custom NPCs look like vanilla ones, such as the Mob Cloner like an iron axe and the
+NPC Wand like an iron hoe.
+
 ## Headless server scenarios
 
 Inspect the `gameTestServer` run and source-set wiring in `gradle/version-module.gradle` before use.
