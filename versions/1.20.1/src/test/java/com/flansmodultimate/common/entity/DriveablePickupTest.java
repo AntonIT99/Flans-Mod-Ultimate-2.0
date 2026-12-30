@@ -1,5 +1,6 @@
 package com.flansmodultimate.common.entity;
 
+import com.flansmodultimate.api.driveables.DriveableUse;
 import com.flansmodultimate.common.FlanEntityPermissions;
 import com.flansmodultimate.platform.entity.EntityTestBootstrap;
 import net.minecraftforge.server.permission.PermissionAPI;
@@ -43,6 +44,7 @@ class DriveablePickupTest
         when(player.getAbilities()).thenReturn(abilities);
         when(source.getEntity()).thenReturn(player);
         when(driveable.canPlayerAccess(player)).thenReturn(true);
+        doCallRealMethod().when(driveable).canPlayerUse(any(), eq(DriveableUse.PICK_UP));
         ServerLevel level = mock(ServerLevel.class);
         when(driveable.level()).thenReturn(level);
         doCallRealMethod().when(driveable).tryPickupOnAttack(source);

@@ -1,5 +1,6 @@
 package com.flansmodultimate.common.teams;
 
+import com.flansmodultimate.api.driveables.DriveableUse;
 import com.flansmodultimate.api.driveables.IFlanSeatOccupant;
 import com.flansmodultimate.common.FlanEntityPermissions;
 import com.flansmodultimate.common.block.entity.TeamSpawnerBlockEntity;
@@ -70,6 +71,8 @@ class VehicleDeploymentTest
         when(vehicle.getSeats()).thenReturn(new Seat[]{driver, passenger});
         when(vehicle.isUsableSeat(any())).thenReturn(true);
         when(vehicle.canPlayerAccessWithoutBinding(any())).thenReturn(true);
+        doCallRealMethod().when(vehicle).canPlayerUseWithoutBinding(any(), eq(DriveableUse.RIDE));
+        when(vehicle.level()).thenReturn(level);
         CompoundTag tag = new CompoundTag();
         tag.putUUID(SpawnerVehicles.SPAWNER, spawner);
         when(vehicle.getPersistentData()).thenReturn(tag);
