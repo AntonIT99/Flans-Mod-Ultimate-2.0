@@ -1,5 +1,6 @@
 package com.flansmodultimate.common.teams.editor;
 
+import com.flansmodultimate.common.species.ClassSpecies;
 import com.flansmodultimate.common.teams.TeamFlagUrl;
 import com.flansmodultimate.common.types.HorseDefinition;
 import com.google.gson.*;
@@ -15,9 +16,12 @@ public final class EditorSchema
 {
     private static final Set<String> COMMON = Set.of("name", "disabled", "armour", EditorStacks.UNIFORMS);
     private static final Set<String> TEAM = Set.of("colour", "textColour", "classes", "roundsGenerator", "victorySoundEnabled", "victorySound", "defeatSound", "victoryFlag");
-    private static final Set<String> CLASS = Set.of("items", "skins", "unlockLevel", "requiredPrestigeLevel", "classLimit", "classLimitPercent", HorseFields.HORSE, HorseFields.COLOUR, HorseFields.MARKINGS, HorseFields.ARMOUR,
+    private static final Set<String> CLASS = Set.of("items", "skins", SpeciesFields.SPECIES, "unlockLevel", "requiredPrestigeLevel", "classLimit", "classLimitPercent", HorseFields.HORSE, HorseFields.COLOUR, HorseFields.MARKINGS, HorseFields.ARMOUR,
         HorseFields.HEALTH, HorseFields.SPEED, HorseFields.JUMP);
     private static final Set<String> ARMOUR = Set.of("head", "chest", "legs", "feet");
+
+    private static final int MAX_SPECIES = 64;
+    private static final int MAX_LOOKS = 512;
 
     private EditorSchema()
     {}
@@ -85,6 +89,8 @@ public final class EditorSchema
                     require("classLimitPercent".equals(field) || value == Math.rint(value), field + " must be a whole number");
                 }
                 horse(json);
+                if (json.has(SpeciesFields.SPECIES))
+                    species(json.getAsJsonArray(SpeciesFields.SPECIES));
                 if (json.has("armour"))
                 {
                     armour(json.getAsJsonObject("armour"));
@@ -120,6 +126,34 @@ public final class EditorSchema
                 throw new IllegalArgumentException((team ? "teams.json: " : "classes.json: ") + entry.getKey() + ": " + exception.getMessage(), exception);
             }
         });
+    }
+
+    private static void species(JsonArray list)
+    {
+        require(list.size() <= MAX_SPECIES, "At most " + MAX_SPECIES + " species per class");
+        list.forEach(element ->
+        {
+            JsonObject json = element.getAsJsonObject();
+            require(Set.of(SpeciesFields.NAME, SpeciesFields.WEIGHT, SpeciesFields.LOOKS).containsAll(json.keySet()), "Unknown species field");
+            require(json.has(SpeciesFields.NAME), "Species without a name");
+            speciesName(json.get(SpeciesFields.NAME));
+            if (json.has(SpeciesFields.WEIGHT))
+            {
+                double weight = json.get(SpeciesFields.WEIGHT).getAsDouble();
+                require(weight >= 0 && weight <= ClassSpecies.MAX_WEIGHT && weight == Math.rint(weight), "Species weight must be a whole number from 0 to " + ClassSpecies.MAX_WEIGHT);
+            }
+            if (json.has(SpeciesFields.LOOKS))
+            {
+                JsonArray looks = json.getAsJsonArray(SpeciesFields.LOOKS);
+                require(looks.size() <= MAX_LOOKS, "At most " + MAX_LOOKS + " skins or armors per species");
+                looks.forEach(EditorSchema::speciesName);
+            }
+        });
+    }
+
+    private static void speciesName(JsonElement name)
+    {
+        require(string(name, 128).matches("[^\\s#;,=]+"), "Invalid species, skin or armor name");
     }
 
     private static void horse(JsonObject json)

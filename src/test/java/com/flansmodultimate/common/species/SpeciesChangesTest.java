@@ -1,10 +1,12 @@
 package com.flansmodultimate.common.species;
 
+import com.flansmodultimate.common.PlayerData;
 import com.flansmodultimate.common.abilities.AbilityRounds;
 import com.flansmodultimate.config.EnumFreeSpeciesArmor;
 import com.flansmodultimate.config.EnumSpeciesChanges;
 import com.flansmodultimate.config.ModCommonConfig;
 import com.flansmodultimate.network.PacketHandler;
+import com.flansmodultimate.network.client.PacketSpeciesChoices;
 import com.flansmodultimate.network.client.PacketSpeciesSelection;
 import com.flansmodultimate.network.server.PacketSpeciesRequest;
 import com.flansmodultimate.platform.entity.EntityTestBootstrap;
@@ -85,6 +87,17 @@ class SpeciesChangesTest
         assertEquals(EnumChangeVerdict.IN_ROUND, SpeciesChanges.verdict(player, false));
         assertTrue(SpeciesChanges.choose(player, null, "", true).isPresent());
         assertEquals(LIZARD, data.get(id));
+    }
+
+    @Test
+    void anOwnChoiceEndsTheSpeciesOfAClassThatWasTriedOut()
+    {
+        PlayerData playerData = PlayerData.getInstance(id);
+        playerData.setClassSpecies(LIZARD);
+        SpeciesChoices.tick(player);
+        assertTrue(SpeciesChanges.choose(player, null, "", false).isEmpty());
+        assertNull(playerData.getClassSpecies());
+        packets.verify(() -> PacketHandler.sendToAll(any(PacketSpeciesChoices.class)), times(2));
     }
 
     @Test

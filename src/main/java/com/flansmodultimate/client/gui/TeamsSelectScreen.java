@@ -3,9 +3,11 @@ package com.flansmodultimate.client.gui;
 import com.flansmodultimate.FlansModTextures;
 import com.flansmodultimate.api.teams.ArmourVariant;
 import com.flansmodultimate.client.gui.centre.ClassAttachmentsScreen;
+import com.flansmodultimate.client.model.SpeciesModels;
 import com.flansmodultimate.client.teams.TeamFlagTextures;
 import com.flansmodultimate.client.teams.TeamsClientState;
 import com.flansmodultimate.common.item.IPaintableItem;
+import com.flansmodultimate.common.species.SpeciesChoice;
 import com.flansmodultimate.common.types.ArmourOption;
 import com.flansmodultimate.common.types.ArmourVariants;
 import com.flansmodultimate.common.types.PlayerClass;
@@ -15,6 +17,7 @@ import com.flansmodultimate.network.PacketHandler;
 import com.flansmodultimate.network.client.teams.PacketTeamsState;
 import com.flansmodultimate.network.server.teams.PacketTeamsAction;
 import com.flansmodultimate.platform.client.ClientPlatform;
+import com.flansmodultimate.util.ModUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -22,19 +25,23 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.PlayerFaceRenderer;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Supplier;
 
@@ -44,6 +51,8 @@ public final class TeamsSelectScreen extends Screen
     /** Box of the team flag drawn inside a team button. */
     private static final int TEAM_FLAG_WIDTH = 24;
     private static final int TEAM_FLAG_HEIGHT = 16;
+    /** How many species of a class its tooltip lists. */
+    private static final int SPECIES_LINES = 12;
     private static final int CLASS_WIDTH = 73;
     private static final int UNIFORM_WIDTH = 20;
     /** Left border of the panel, which stays outside the part repeated to widen it. */
@@ -67,7 +76,7 @@ public final class TeamsSelectScreen extends Screen
      */
     private final List<PacketTeamsState.TeamChoice> teamChoices;
     private final List<PacketTeamsState.ClassChoice> classChoices;
-    /** The uniform picked for a class in this screen with the pieces chosen for it, by class id. */
+    /** The uniform picked for a class in this screen with the pieces and species chosen for it, by class id. */
     private final Map<String, String> uniforms = new HashMap<>();
     /** Classes whose changed uniform the server does not know yet. */
     private final Set<String> unsentUniforms = new LinkedHashSet<>();
@@ -200,6 +209,11 @@ public final class TeamsSelectScreen extends Screen
             addUniformButton(x, y, active && !options(choice, slot).isEmpty(), () -> nextPiece(choice, slot, hasShiftDown() ? -1 : 1), choice);
             x += uniformWidth + 1;
         }
+        if (hasSpeciesChoice(choice))
+        {
+            addUniformButton(x, y, active, () -> nextSpecies(choice, hasShiftDown() ? -1 : 1), choice);
+            x += uniformWidth + 1;
+        }
         if (attachmentIcons.containsKey(choice.id()))
         {
             Button button = Button.builder(Component.empty(), ignored -> chooseAttachments(choice)).bounds(x, y, uniformWidth, 20).build();
@@ -248,6 +262,11 @@ public final class TeamsSelectScreen extends Screen
         return choice.uniforms().names().size() > 1;
     }
 
+    private static boolean hasSpeciesChoice(PacketTeamsState.ClassChoice choice)
+    {
+        return choice.uniforms().species().size() > 1;
+    }
+
     private int classWidth(PacketTeamsState.ClassChoice choice)
     {
         return CLASS_WIDTH + extraWidth - uniformButtons(choice) * (uniformWidth + 1);
@@ -255,7 +274,7 @@ public final class TeamsSelectScreen extends Screen
 
     private int uniformButtons(PacketTeamsState.ClassChoice choice)
     {
-        return choiceSlots(choice).size() + (hasUniformChoice(choice) ? 1 : 0) + (attachmentIcons.containsKey(choice.id()) ? 1 : 0);
+        return choiceSlots(choice).size() + (hasUniformChoice(choice) ? 1 : 0) + (hasSpeciesChoice(choice) ? 1 : 0) + (attachmentIcons.containsKey(choice.id()) ? 1 : 0);
     }
 
     /** The slots that have a choice in at least one uniform, so that the buttons stay in place when the uniform changes. */
@@ -322,7 +341,7 @@ public final class TeamsSelectScreen extends Screen
         String next = names.get(Math.floorMod(names.indexOf(ArmourVariant.nameOf(worn)) + step, names.size()));
         // Pieces that go with the next uniform too stay on, and attachments wait for a piece they fit.
         PlayerClass playerClass = PlayerClass.getPlayerClass(choice.id());
-        return playerClass == null ? next : playerClass.chooseUniform(ArmourVariants.uniform(next, ArmourVariants.piecesOf(worn), ArmourVariants.attachmentsOf(worn)), "", null);
+        return playerClass == null ? next : playerClass.chooseUniform(ArmourVariants.withSpecies(ArmourVariants.uniform(next, ArmourVariants.piecesOf(worn), ArmourVariants.attachmentsOf(worn)), ArmourVariants.speciesOf(worn)), "", null);
     }
 
     /** Steps from the uniform's own piece through the other ones. */
@@ -336,7 +355,22 @@ public final class TeamsSelectScreen extends Screen
             pieces.remove(slot);
         else
             pieces.put(slot, options.get(next - 1));
-        return ArmourVariants.uniform(ArmourVariant.nameOf(worn), pieces, ArmourVariants.attachmentsOf(worn));
+        return ArmourVariants.withSpecies(ArmourVariants.uniform(ArmourVariant.nameOf(worn), pieces, ArmourVariants.attachmentsOf(worn)), ArmourVariants.speciesOf(worn));
+    }
+
+    /** Steps from a species drawn for every spawn through those of the class. */
+    private String nextSpecies(PacketTeamsState.ClassChoice choice, int step)
+    {
+        List<String> species = choice.uniforms().species();
+        int next = Math.floorMod(species.indexOf(species(choice)) + 1 + step, species.size() + 1);
+        return ArmourVariants.withSpecies(uniform(choice), next == 0 ? null : SpeciesChoice.parse(species.get(next - 1)));
+    }
+
+    /** The species chosen for a class, or an empty string when it is drawn. */
+    private String species(PacketTeamsState.ClassChoice choice)
+    {
+        SpeciesChoice chosen = ArmourVariants.speciesOf(uniform(choice));
+        return chosen == null ? "" : chosen.text();
     }
 
     private void changeUniform(PacketTeamsState.ClassChoice choice, String uniform)
@@ -353,7 +387,7 @@ public final class TeamsSelectScreen extends Screen
         // The issued uniform is not named, so that it follows the team when that is issued another one.
         boolean issued = choice.uniforms().names().isEmpty() || choice.uniforms().names().get(0).equals(name);
         String wish = ArmourVariants.uniform(issued ? "" : name, ArmourVariants.piecesOf(uniform), ArmourVariants.attachmentsOf(uniform));
-        return ArmourVariants.reference(choice.id(), wish);
+        return ArmourVariants.reference(choice.id(), ArmourVariants.withSpecies(wish, ArmourVariants.speciesOf(uniform)));
     }
 
     /** Has the server remember what was changed, also for classes the player does not choose now. */
@@ -464,12 +498,57 @@ public final class TeamsSelectScreen extends Screen
                 graphics.renderComponentTooltip(font, pieceTooltip(choice, slot), mouseX, mouseY);
             x += uniformWidth + 1;
         }
+        if (hasSpeciesChoice(choice))
+        {
+            renderSpecies(graphics, SpeciesChoice.parse(species(choice)), x, y);
+            if (mouseY >= 0 && mouseX >= x && mouseX < x + uniformWidth)
+                graphics.renderComponentTooltip(font, speciesTooltip(choice), mouseX, mouseY);
+            x += uniformWidth + 1;
+        }
         ItemStack attachment = attachmentIcons.get(choice.id());
         if (attachment == null)
             return;
         renderPiece(graphics, attachment, x, y);
         if (mouseY >= 0 && mouseX >= x && mouseX < x + uniformWidth)
             graphics.renderComponentTooltip(font, attachmentTooltip(choice), mouseX, mouseY);
+    }
+
+    /** Draws the armor or the face of a species on its button, else the first letter of its name. */
+    private void renderSpecies(GuiGraphics graphics, SpeciesChoice species, int x, int y)
+    {
+        boolean drawn = species.species().isEmpty();
+        ItemStack icon = ItemStack.EMPTY;
+        if (!drawn)
+            icon = species.isHuman() ? new ItemStack(Items.PLAYER_HEAD) : Optional.ofNullable(species.findArmor()).flatMap(ModUtils::getItemStack).orElse(ItemStack.EMPTY);
+        ResourceLocation face = drawn ? null : SpeciesModels.getFace(species);
+        if (!icon.isEmpty())
+            renderPiece(graphics, icon, x, y);
+        else if (face != null)
+        {
+            int size = Math.min(12, uniformWidth - 4);
+            PlayerFaceRenderer.draw(graphics, face, x + (uniformWidth - size) / 2, y + 10 - size / 2, size);
+        }
+        else
+            graphics.drawCenteredString(font, drawn ? "?" : species.displayName().getString(1), x + uniformWidth / 2, y + 6, 0xFFFFFF);
+    }
+
+    /** The species of a class with the chosen one marked; of many only those around it. */
+    private List<Component> speciesTooltip(PacketTeamsState.ClassChoice choice)
+    {
+        List<Component> lines = new ArrayList<>();
+        lines.add(Component.translatable("gui.flansmod.teams.species"));
+        List<String> species = choice.uniforms().species();
+        int chosen = species.indexOf(species(choice));
+        lines.add(Component.translatable("gui.flansmod.teams.species.random").withStyle(chosen < 0 ? ChatFormatting.YELLOW : ChatFormatting.GRAY));
+        int first = Math.max(0, Math.min(chosen - SPECIES_LINES / 2, species.size() - SPECIES_LINES));
+        int last = Math.min(species.size(), first + SPECIES_LINES);
+        if (first > 0)
+            lines.add(Component.literal("...").withStyle(ChatFormatting.GRAY));
+        for (int i = first; i < last; i++)
+            lines.add(Component.empty().append(SpeciesChoice.parse(species.get(i)).displayName()).withStyle(i == chosen ? ChatFormatting.YELLOW : ChatFormatting.GRAY));
+        if (last < species.size())
+            lines.add(Component.literal("...").withStyle(ChatFormatting.GRAY));
+        return lines;
     }
 
     /** What the player changed on the pieces of the chosen uniform. */

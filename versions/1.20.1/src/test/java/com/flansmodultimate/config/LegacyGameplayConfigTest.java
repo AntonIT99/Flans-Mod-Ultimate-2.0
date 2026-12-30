@@ -132,6 +132,8 @@ class LegacyGameplayConfigTest
             return List.of("line" + index);
         if (type == AbilityConfigSnapshot.class)
             return new AbilityConfigSnapshot(3, 1.25D, 2.25D, 3.25D, true, false, 4.25D);
+        if (type == SpeciesConfigSnapshot.class)
+            return new SpeciesConfigSnapshot(EnumSpeciesChanges.AFTER_DEATH, EnumFreeSpeciesArmor.EVERYONE, false);
         if (type.isEnum())
             return type.getEnumConstants()[index % type.getEnumConstants().length];
         throw new IllegalArgumentException("No sample for " + type);

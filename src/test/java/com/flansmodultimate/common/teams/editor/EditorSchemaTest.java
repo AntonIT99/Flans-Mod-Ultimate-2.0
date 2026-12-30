@@ -36,6 +36,20 @@ class EditorSchemaTest
         }
     }
 
+    @Test
+    void checksTheSpeciesOfAClass()
+    {
+        assertDoesNotThrow(() -> EditorSchema.validate(document("""
+            {"custom:scout":{"species":[{"name":"human","weight":80},{"name":"twilek","weight":0,"looks":["blue","green"]},{"name":"droid"}]}}
+            """)));
+        for (String species : new String[]{"{}", "[{}]", "[\"human\"]", "[{\"name\":\"two words\"}]", "[{\"name\":\"a;hat=b\"}]", "[{\"name\":\"human\",\"weight\":-1}]", "[{\"name\":\"human\",\"weight\":1.5}]",
+            "[{\"name\":\"human\",\"weight\":2000000}]", "[{\"name\":\"human\",\"look\":[]}]", "[{\"name\":\"human\",\"looks\":[\"\"]}]"})
+        {
+            TeamEditorStore.Document invalid = document("{\"custom:scout\":{\"species\":" + species + "}}");
+            assertThrows(IllegalArgumentException.class, () -> EditorSchema.validate(invalid), species);
+        }
+    }
+
     private static TeamEditorStore.Document teamDocument(String flag)
     {
         JsonObject team = new JsonObject();

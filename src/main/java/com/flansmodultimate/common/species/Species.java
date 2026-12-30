@@ -16,7 +16,7 @@ import net.minecraft.world.item.ItemStack;
 import java.util.function.Predicate;
 
 /**
- * Decides which species counts for a living entity: that of a worn armor, else the one the player has chosen, else human.
+ * Decides which species counts for a living entity: that of a worn armor, else the one of the player or soldier, else human.
  * Works on both sides.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -30,7 +30,9 @@ public final class Species
         BodyState worn = ofArmor(entity);
         if (worn != null)
             return worn;
-        return entity instanceof Player player ? SpeciesChoices.get(player) : BodyState.HUMAN;
+        if (entity instanceof Player player)
+            return SpeciesChoices.get(player);
+        return entity instanceof ISpeciesSource source ? source.flansmodultimateOwnSpecies() : BodyState.HUMAN;
     }
 
     /** What worn armor makes of the entity, or null when none of it brings a species. Broken armor and armor that is switched off do not count. */

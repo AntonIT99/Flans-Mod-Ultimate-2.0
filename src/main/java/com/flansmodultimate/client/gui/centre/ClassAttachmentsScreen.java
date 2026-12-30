@@ -120,7 +120,7 @@ public final class ClassAttachmentsScreen extends Screen
 
     private static BotProfile.OfClass wearer(PlayerClass playerClass, @Nullable Team team, String uniform)
     {
-        return new BotProfile.OfClass(playerClass, team, uniform, BotSkill.REGULAR, playerClass.getSkinOverrideVariants().isEmpty() ? BotProfile.NO_SKIN : 0, false);
+        return new BotProfile.OfClass(playerClass, team, playerClass.showSpecies(uniform), BotSkill.REGULAR, playerClass.getSkinOverrideVariants().isEmpty() ? BotProfile.NO_SKIN : 0, false);
     }
 
     private static List<Point> findPoints(PlayerClass playerClass, @Nullable Team team, String uniform)

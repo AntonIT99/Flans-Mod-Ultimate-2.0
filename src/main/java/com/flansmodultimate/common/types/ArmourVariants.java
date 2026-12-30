@@ -1,6 +1,7 @@
 package com.flansmodultimate.common.types;
 
 import com.flansmodultimate.api.teams.ArmourVariant;
+import com.flansmodultimate.common.species.SpeciesChoice;
 import com.flansmodultimate.util.FlansLog;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -32,6 +33,10 @@ import static com.flansmodultimate.util.TypeReaderUtils.readValuesInLines;
  * {@code heer_rifleman#forest;chest.collar=signals;chest.breast=ribbon,badge}. Points it does not name keep what the class
  * wears there.
  * </p>
+ *
+ * <p>
+ * Its last entry can be the species its wearer is, as far as the class has it: {@code clone_trooper#phase2;species=twilek/blue}.
+ * </p>
  */
 @NoArgsConstructor(access = AccessLevel.PACKAGE)
 public final class ArmourVariants
@@ -42,6 +47,7 @@ public final class ArmourVariants
     private static final char ATTACHMENT_SEPARATOR = ',';
     static final String NONE = "none";
     private static final String KEY_SET = "Set";
+    private static final String KEY_SPECIES = "species";
     private static final Map<EquipmentSlot, String> SLOT_NAMES = new LinkedHashMap<>();
     private static final Map<String, EquipmentSlot> SLOTS = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
 
@@ -174,13 +180,33 @@ public final class ArmourVariants
             points.remove(point);
         else
             points.put(point, names);
-        return uniform(ArmourVariant.nameOf(uniform), piecesOf(uniform), attachments);
+        return withSpecies(uniform(ArmourVariant.nameOf(uniform), piecesOf(uniform), attachments), speciesOf(uniform));
     }
 
     /** The uniform with the attachments its class wears by default. */
     public static String withoutAttachments(String uniform)
     {
-        return uniform(ArmourVariant.nameOf(uniform), piecesOf(uniform));
+        return withSpecies(uniform(ArmourVariant.nameOf(uniform), piecesOf(uniform)), speciesOf(uniform));
+    }
+
+    /** The species a uniform names, or null when it leaves that open. */
+    @Nullable
+    public static SpeciesChoice speciesOf(String uniform)
+    {
+        for (String entry : StringUtils.split(StringUtils.substringAfter(uniform, PIECE_SEPARATOR), PIECE_SEPARATOR))
+        {
+            String species = StringUtils.substringAfter(entry, "=");
+            if (KEY_SPECIES.equalsIgnoreCase(StringUtils.substringBefore(entry, "=")) && !species.isBlank())
+                return SpeciesChoice.parse(species);
+        }
+        return null;
+    }
+
+    /** The uniform with another species, or with none named. */
+    public static String withSpecies(String uniform, @Nullable SpeciesChoice species)
+    {
+        String clothes = uniform(ArmourVariant.nameOf(uniform), piecesOf(uniform), attachmentsOf(uniform));
+        return species == null ? clothes : clothes + PIECE_SEPARATOR + KEY_SPECIES + '=' + species.text();
     }
 
     List<ArmourVariant> list()

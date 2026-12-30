@@ -7,6 +7,7 @@ import com.flansmodultimate.common.types.ArmourVariants;
 import com.flansmodultimate.common.types.EnumType;
 import com.flansmodultimate.common.types.InfoType;
 import com.flansmodultimate.common.types.PlayerClass;
+import com.flansmodultimate.common.types.SpeciesType;
 import com.flansmodultimate.common.types.TypeFile;
 import com.flansmodultimate.content.ContentManager;
 import com.flansmodultimate.content.ContentPack;
@@ -197,11 +198,24 @@ class AttachmentChoiceTest
     void theServerCanSwitchTheChoiceOff()
     {
         String wish = ";chest.collar=choicesignals";
-        assertEquals(new UniformChoices(List.of(), List.of(), true, wish), UniformChoices.of(open, "", wish, true, type -> true));
-        assertEquals(UniformChoices.NONE, UniformChoices.of(open, "", wish, false, type -> true));
+        assertEquals(new UniformChoices(List.of(), List.of(), true, List.of(), wish), UniformChoices.of(open, "", wish, true, true, type -> true));
+        assertEquals(UniformChoices.NONE, UniformChoices.of(open, "", wish, false, true, type -> true));
 
         PlayerClass variants = playerClass("choiceVariants", "ArmourVariant Feldgrau", "ArmourVariant Forest");
-        assertEquals("Forest", UniformChoices.of(variants, "", "Forest" + wish, false, type -> true).selected());
-        assertEquals("Forest;chest.collar=choicesignals", UniformChoices.of(variants, "", "Forest" + wish, true, type -> true).selected());
+        assertEquals("Forest", UniformChoices.of(variants, "", "Forest" + wish, false, true, type -> true).selected());
+        assertEquals("Forest;chest.collar=choicesignals", UniformChoices.of(variants, "", "Forest" + wish, true, true, type -> true).selected());
+    }
+
+    @Test
+    void theMenuOffersTheSpeciesOfAClass()
+    {
+        SpeciesType twilek = new SpeciesType();
+        twilek.load(new TypeFile("choiceTwilek", EnumType.SPECIES, PACK, List.of("ShortName choiceTwilek", "Name Twi'lek", "Skin blue twilek_blue", "Skin green twilek_green")));
+        PlayerClass scout = playerClass("choiceScout", "Species human 3", "Species choiceTwilek 1 blue green");
+        String wish = ";species=choicetwilek/green";
+        UniformChoices offered = UniformChoices.of(scout, "", wish, false, true, type -> true);
+        assertEquals(List.of("human", "choicetwilek/blue", "choicetwilek/green"), offered.species());
+        assertEquals(wish, offered.selected());
+        assertEquals(List.of(), UniformChoices.of(scout, "", "", false, false, type -> true).species(), "the server can switch the choice off");
     }
 }

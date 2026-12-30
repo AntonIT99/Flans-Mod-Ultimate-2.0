@@ -7,6 +7,7 @@ import com.flansmodultimate.common.item.CustomArmorItem;
 import com.flansmodultimate.common.paintjob.Paintjob;
 import com.flansmodultimate.common.species.BodyState;
 import com.flansmodultimate.common.species.Species;
+import com.flansmodultimate.common.species.SpeciesChoice;
 import com.flansmodultimate.common.types.ArmorType;
 import com.flansmodultimate.common.types.InfoType;
 import com.flansmodultimate.common.types.SpeciesType;
@@ -62,6 +63,16 @@ public final class SpeciesModels
         if (species == null || !species.isHumanoidBody())
             return null;
         ResourceLocation texture = species.getSkinTexture(state.skin());
+        return texture == null ? null : PlayerSkinOverrides.entityTexture(texture, "species " + species.getShortName());
+    }
+
+    /** The skin whose face stands for a species, or null when it has none of a player's layout. */
+    @Nullable
+    public static ResourceLocation getFace(SpeciesChoice choice)
+    {
+        BodyState state = choice.resolve();
+        SpeciesType species = state.species();
+        ResourceLocation texture = species == null || !species.isHumanoidBody() ? null : species.getSkinTexture(state.skin());
         return texture == null ? null : PlayerSkinOverrides.entityTexture(texture, "species " + species.getShortName());
     }
 

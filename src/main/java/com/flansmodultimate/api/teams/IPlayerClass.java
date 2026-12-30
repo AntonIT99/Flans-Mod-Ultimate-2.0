@@ -97,7 +97,8 @@ public interface IPlayerClass extends IContentType
      *
      * <p>
      * A class can offer other pieces for a slot of a uniform. Those a wish names are kept if they fit. A wish without any,
-     * together with a {@code random}, draws them, within what the definition lets soldiers combine.
+     * together with a {@code random}, draws them, within what the definition lets soldiers combine. The species of the class work
+     * the same way: one a wish names is kept, else a {@code random} draws one.
      * </p>
      *
      * @param wish
@@ -106,8 +107,9 @@ public interface IPlayerClass extends IContentType
      *            the {@link ITeam#getUniform()} of the team, or an empty string
      * @param random
      *            picks among the variants that are equally right, and pieces; null for the first variant with its own pieces
-     * @return the {@link ArmourVariant#name()} of a variant, followed by the pieces that replace its own; hand it on whole and use
-     *         {@link ArmourVariant#nameOf} for the name. Empty for a class with a single uniform in its own pieces
+     * @return the {@link ArmourVariant#name()} of a variant, followed by the pieces that replace its own and the species; hand it on
+     *         whole and use {@link ArmourVariant#nameOf} for the name. Empty for a class with a single uniform in its own pieces and no
+     *         species
      */
     default String chooseUniform(String wish, String issued, @Nullable RandomSource random)
     {

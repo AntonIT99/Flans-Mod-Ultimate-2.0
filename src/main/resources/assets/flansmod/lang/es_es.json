@@ -105,6 +105,8 @@
   "gui.flansmod.teams.spawner_no_bases": "No hay bases cargadas coincidentes en esta dimensión",
   "gui.flansmod.teams.spawner_search": "Buscar bases, mapas o coordenadas",
   "gui.flansmod.teams.spawner_settings": "Ajustes del generador",
+  "gui.flansmod.teams.species": "Especie (clic para cambiar)",
+  "gui.flansmod.teams.species.random": "Al azar en cada aparición",
   "gui.flansmod.teams.team_wins": "%s gana",
   "gui.flansmod.teams.time_left": "Tiempo restante: %s:%s",
   "gui.flansmod.teams.uniform": "Uniforme (clic para cambiar)",

@@ -1,8 +1,11 @@
 package com.flansmodultimate.common.command;
 
 import com.flansmodultimate.common.PlayerData;
+import com.flansmodultimate.common.species.SpeciesArmors;
+import com.flansmodultimate.common.species.SpeciesChoice;
 import com.flansmodultimate.common.teams.ClassHorses;
 import com.flansmodultimate.common.teams.TeamsManager;
+import com.flansmodultimate.common.types.ArmorType;
 import com.flansmodultimate.common.types.PlayerClass;
 import com.flansmodultimate.common.types.Team;
 import com.mojang.brigadier.CommandDispatcher;
@@ -90,7 +93,11 @@ public final class TryClassCommand
         // A slot the class leaves undefined keeps what is worn, exactly as a real spawn lets team
         // armour fill the gaps the class does not cover.
         int worn = 0;
-        String uniform = playerClass.chooseUniform(PlayerClass.uniformOf(id), "", type -> true, null);
+        String uniform = playerClass.drawSpecies(playerClass.chooseUniform(PlayerClass.uniformOf(id), "", type -> true, null), PlayerClass.uniformOf(id), type -> true, player.getRandom());
+        SpeciesChoice species = playerClass.getSpecies(uniform);
+        boolean hasSpecies = !playerClass.getSpecies().getChoices().isEmpty();
+        if (hasSpecies)
+            takeOffBody(player);
         for (EquipmentSlot slot : ARMOUR_SLOTS)
         {
             ItemStack armour = playerClass.getArmour(slot, uniform);
@@ -117,6 +124,7 @@ public final class TryClassCommand
         player.containerMenu.broadcastChanges();
 
         applyClass(player, playerClass);
+        PlayerData.getInstance(player).setClassSpecies(species);
         ClassHorses.remove(player);
         if (!player.isPassenger())
             playerClass.getHorse().ifPresent(horse -> ClassHorses.give(player, horse));
@@ -125,9 +133,19 @@ public final class TryClassCommand
         int pieces = worn;
         context.getSource().sendSuccess(() -> Component.literal("Equipped class ").append(playerClass.getNameComponent())
             .append(" (" + items + (items == 1 ? " item" : " items") + ", " + pieces + (pieces == 1 ? " armour piece" : " armour pieces") + ")").withStyle(ChatFormatting.GREEN), true);
+        if (hasSpecies)
+            context.getSource().sendSuccess(() -> Component.literal("Species: ").append(species.displayName()).withStyle(ChatFormatting.GRAY), false);
         if (playerClass.getSkinOverride().isBlank())
             send(context, ChatFormatting.DARK_GRAY, "This class defines no SkinOverride");
         return 1;
+    }
+
+    /** Takes off an armor that is a body, which would count more than the species of a class. */
+    private static void takeOffBody(ServerPlayer player)
+    {
+        ArmorType body = SpeciesArmors.worn(player);
+        if (body != null)
+            player.setItemSlot(body.getArmorItemType().getSlot(), ItemStack.EMPTY);
     }
 
     private static int clearClass(CommandContext<CommandSourceStack> context) throws CommandSyntaxException

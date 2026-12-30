@@ -1,6 +1,8 @@
 package com.flansmodultimate.common.entity.bot;
 
 import com.flansmodultimate.apocalyse.common.util.ApocalypseGunHelper;
+import com.flansmodultimate.common.species.SpeciesChoice;
+import com.flansmodultimate.common.types.ArmourVariants;
 import com.flansmodultimate.common.types.BotType;
 import com.flansmodultimate.common.types.PlayerClass;
 import com.flansmodultimate.common.types.Team;
@@ -44,6 +46,9 @@ public sealed interface BotProfile
     ResourceLocation skin();
 
     ItemStack armour(EquipmentSlot slot);
+
+    /** What it is: a species with a skin, or one that is a worn armor, which {@link #armour} puts on. */
+    SpeciesChoice species();
 
     /** Hands the soldier its weapons and ammunition. */
     void equip(BotWeapons weapons, RandomSource random);
@@ -133,6 +138,12 @@ public sealed interface BotProfile
         }
 
         @Override
+        public SpeciesChoice species()
+        {
+            return type.getSpecies();
+        }
+
+        @Override
         public void equip(BotWeapons weapons, RandomSource random)
         {
             type.rollWeapon(random).flatMap(weapon -> ApocalypseGunHelper.loadGun(weapon, random, true)).ifPresent(stack -> weapons.equipRolled(stack, random));
@@ -158,7 +169,7 @@ public sealed interface BotProfile
      * @param team
      *            the team it belongs to, in the uniform set it is issued, or null for none
      * @param uniform
-     *            the uniform of the class it wears, blank for the class's only one
+     *            the uniform of the class it wears, with its species; blank for the class's only one
      * @param skin
      *            the index of its skin among those of the class, or {@link #NO_SKIN}
      * @param independent
@@ -175,10 +186,10 @@ public sealed interface BotProfile
         private static final double HEALTH = 20D;
         private static final double SPEED = 0.3D;
 
-        /** What a client draws: the class and its skin. */
-        public static OfClass appearance(PlayerClass playerClass, int skinIndex)
+        /** What a client draws: the class with its skin, and the species. */
+        public static OfClass appearance(PlayerClass playerClass, int skinIndex, SpeciesChoice species)
         {
-            return new OfClass(playerClass, null, "", BotSkill.REGULAR, skinIndex, false);
+            return new OfClass(playerClass, null, ArmourVariants.withSpecies("", species), BotSkill.REGULAR, skinIndex, false);
         }
 
         /** @return the index of a random skin of the class, or {@link #NO_SKIN} */
@@ -252,6 +263,12 @@ public sealed interface BotProfile
             if (stack.isEmpty() && team != null && playerClass.usesTeamArmour(slot, uniform))
                 stack = playerClass.wearAttachments(team.getArmour(slot).copy(), uniform);
             return stack.copy();
+        }
+
+        @Override
+        public SpeciesChoice species()
+        {
+            return playerClass.getSpecies(uniform);
         }
 
         @Override

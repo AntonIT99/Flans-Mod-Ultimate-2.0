@@ -1,5 +1,6 @@
 package com.flansmodultimate.common.species;
 
+import com.flansmodultimate.common.PlayerData;
 import com.flansmodultimate.common.abilities.AbilityRounds;
 import com.flansmodultimate.network.PacketHandler;
 import com.flansmodultimate.network.client.PacketSpeciesChoices;
@@ -15,7 +16,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * The species players have without counting their armor. In a round their own choice is set aside. The server and the
+ * The species players have without counting their armor. In a round their class decides and their own choice is set aside. The server and the
  * client each keep a table of their own, because both run in one process in single player.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -41,7 +42,9 @@ public final class SpeciesChoices
     /** Lets the player's choice count or not, whichever fits the moment, and tells the clients when that changed. */
     public static void tick(ServerPlayer player)
     {
-        SpeciesChoice wanted = AbilityRounds.isPlaying(player) ? SpeciesChoice.HUMAN : SpeciesSavedData.get(player.server).get(player.getUUID());
+        SpeciesChoice wanted = PlayerData.getInstance(player.getUUID()).getClassSpecies();
+        if (wanted == null)
+            wanted = AbilityRounds.isPlaying(player) ? SpeciesChoice.HUMAN : SpeciesSavedData.get(player.server).get(player.getUUID());
         if (put(SERVER, player.getUUID(), wanted))
             PacketHandler.sendToAll(new PacketSpeciesChoices(Map.of(player.getUUID(), wanted), false));
     }

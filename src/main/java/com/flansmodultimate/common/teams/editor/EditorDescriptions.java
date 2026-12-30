@@ -75,6 +75,7 @@ public final class EditorDescriptions
                 skins.add(InfoType.loadSkinTexture(skin.name(), type).toString());
         });
         json.add("skins", skins);
+        json.add(SpeciesFields.SPECIES, SpeciesFields.write(type.getSpecies()));
         JsonObject armour = new JsonObject();
         ARMOUR.forEach(slot -> armour.add(slot.getName(), piece(type.getArmour(slot), type.usesTeamArmour(slot) ? "inherit" : "empty")));
         json.add(FIELD_ARMOUR, armour);

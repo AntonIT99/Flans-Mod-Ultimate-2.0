@@ -1,5 +1,6 @@
 package com.flansmodultimate.common.species;
 
+import com.flansmodultimate.common.PlayerData;
 import com.flansmodultimate.common.abilities.AbilityRounds;
 import com.flansmodultimate.common.teams.TeamsManager;
 import com.flansmodultimate.common.types.ArmorType;
@@ -50,12 +51,15 @@ public final class SpeciesChanges
         SpeciesSavedData data = SpeciesSavedData.get(player.server);
         SpeciesChoice choice = species == null ? SpeciesChoice.HUMAN : new SpeciesChoice(species.getShortName(), skin);
         Optional<Component> refusal = refusal(player, unlimited);
-        if (refusal.isPresent() || choice.equals(data.get(player.getUUID())))
+        PlayerData playerData = PlayerData.getInstance(player.getUUID());
+        if (refusal.isPresent() || playerData.getClassSpecies() == null && choice.equals(data.get(player.getUUID())))
             return refusal;
         SpeciesBody body = species == null ? SpeciesBody.STANDARD : species.getBody();
         if (Species.ofArmor(player) == null && !SpeciesSize.fits(player, body))
             return Optional.of(SpeciesArmors.NO_ROOM);
         data.set(player.getUUID(), choice);
+        // Whoever tries out a class outside a round is what they pick from now on.
+        playerData.setClassSpecies(null);
         SpeciesChoices.tick(player);
         count(player, unlimited);
         return Optional.empty();

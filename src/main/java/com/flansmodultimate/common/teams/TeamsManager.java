@@ -12,6 +12,7 @@ import com.flansmodultimate.common.eras.EraRestrictions;
 import com.flansmodultimate.common.item.GunItem;
 import com.flansmodultimate.common.item.IFlanItem;
 import com.flansmodultimate.common.medicine.Bleeding;
+import com.flansmodultimate.common.species.SpeciesChoice;
 import com.flansmodultimate.common.types.*;
 import com.flansmodultimate.config.ModCommonConfig;
 import com.flansmodultimate.network.PacketHandler;
@@ -2342,8 +2343,8 @@ public final class TeamsManager
         AbilityRounds.grant(player, playerClass);
         data.setReloadedAfterRespawn(false);
         player.getInventory().clearContent();
-        String wish = ModCommonConfig.classAttachmentChoice() ? data.getUniform() : ArmourVariants.withoutAttachments(data.getUniform());
-        String uniform = playerClass == null ? "" : playerClass.chooseUniform(wish, team.getUniform(), type -> EraRestrictions.isAllowed(player, type), null);
+        String uniform = playerClass == null ? "" : chooseUniform(player, playerClass, team, data.getUniform());
+        data.setClassSpecies(playerClass == null ? SpeciesChoice.HUMAN : playerClass.getSpecies(uniform));
         for (EquipmentSlot slot : List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET))
         {
             ItemStack stack = playerClass == null ? ItemStack.EMPTY : playerClass.getArmour(slot, uniform);
@@ -2388,6 +2389,14 @@ public final class TeamsManager
         if (pool != null || playerClass == null || playerClass.createStartingInventory().isEmpty())
             equipMeleeOnlyLoadout(player);
         player.getInventory().setChanged();
+    }
+
+    /** What a player wears for a life: what they asked for as far as the server lets them, and a species of the class. */
+    private static String chooseUniform(ServerPlayer player, PlayerClass playerClass, Team team, String wish)
+    {
+        Predicate<InfoType> allowed = type -> EraRestrictions.isAllowed(player, type);
+        String permitted = UniformChoices.permitted(wish);
+        return playerClass.drawSpecies(playerClass.chooseUniform(permitted, team.getUniform(), allowed, null), permitted, allowed, player.getRandom());
     }
 
     /** Places a melee gun in the main slot when the kit has no non-melee gun. */

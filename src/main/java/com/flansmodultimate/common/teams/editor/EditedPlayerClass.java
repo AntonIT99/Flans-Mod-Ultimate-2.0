@@ -5,6 +5,7 @@ import com.flansmodultimate.api.teams.ClassAbility;
 import com.flansmodultimate.api.teams.ClassHorse;
 import com.flansmodultimate.api.teams.SkinOverrideVariant;
 import com.flansmodultimate.common.item.IFlanItem;
+import com.flansmodultimate.common.species.ClassSpecies;
 import com.flansmodultimate.common.types.ArmorAttachmentType;
 import com.flansmodultimate.common.types.ArmourOption;
 import com.flansmodultimate.common.types.ClassAttachment;
@@ -30,11 +31,14 @@ public final class EditedPlayerClass extends PlayerClass
     @Nullable
     private final PlayerClass original;
     private final JsonObject patch;
+    @Nullable
+    private final ClassSpecies editedSpecies;
 
     public EditedPlayerClass(String id, @Nullable PlayerClass original, JsonObject patch)
     {
         this.original = original;
         this.patch = patch.deepCopy();
+        editedSpecies = patch.has(SpeciesFields.SPECIES) ? SpeciesFields.read(patch.getAsJsonArray(SpeciesFields.SPECIES), id) : null;
         uniqueShortName = id;
         originalShortName = original == null ? id : original.getOriginalShortName();
         contentPack = original == null ? EditorCatalog.CUSTOM_PACK : original.getContentPack();
@@ -95,6 +99,14 @@ public final class EditedPlayerClass extends PlayerClass
         return original == null ? List.of() : original.getAbilities();
     }
 
+    @Override
+    public ClassSpecies getSpecies()
+    {
+        if (editedSpecies != null)
+            return editedSpecies;
+        return original == null ? ClassSpecies.NONE : original.getSpecies();
+    }
+
     private Number number(String field, Number fallback)
     {
         return patch.has(field) ? patch.get(field).getAsNumber() : fallback;
@@ -121,6 +133,9 @@ public final class EditedPlayerClass extends PlayerClass
     @Override
     public ItemStack getArmour(EquipmentSlot slot, String variant)
     {
+        ItemStack body = getSpeciesArmour(slot, variant);
+        if (!body.isEmpty())
+            return body;
         ArmourOption chosen = getChosenOption(slot, variant);
         if (chosen != null)
             return wearAttachments(chosen.createStack(), variant);

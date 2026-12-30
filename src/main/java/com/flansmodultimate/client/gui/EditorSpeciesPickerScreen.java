@@ -1,0 +1,188 @@
+package com.flansmodultimate.client.gui;
+
+import com.flansmodultimate.common.species.SpeciesArmors;
+import com.flansmodultimate.common.species.SpeciesChoice;
+import com.flansmodultimate.common.types.ArmorType;
+import com.flansmodultimate.common.types.SpeciesType;
+import com.flansmodultimate.platform.client.ClientPlatform;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonPrimitive;
+import org.jetbrains.annotations.NotNull;
+
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
+
+/** Picks a species for a class in the Teams editor, or the skins or armors one is drawn with. */
+@SuppressWarnings("DataFlowIssue") // Screen initializes minecraft before init, callbacks and rendering.
+public final class EditorSpeciesPickerScreen extends Screen
+{
+    private static final int TOP = 65;
+    private static final int ROW_HEIGHT = 22;
+
+    private record Row(String id, String name)
+    {}
+
+    private final Screen parent;
+    private final List<Row> choices;
+    private final Predicate<String> chosen;
+    private final Consumer<String> onPick;
+    private final boolean closes;
+    private String query = "";
+    private int page;
+    private int rows;
+    private int left;
+    private int panelWidth;
+
+    private EditorSpeciesPickerScreen(Screen parent, Component title, List<Row> choices, Predicate<String> chosen, Consumer<String> onPick, boolean closes)
+    {
+        super(title);
+        this.parent = parent;
+        this.choices = choices;
+        this.chosen = chosen;
+        this.onPick = onPick;
+        this.closes = closes;
+    }
+
+    /** Lets the player pick one species, human included. */
+    public static EditorSpeciesPickerScreen forSpecies(Screen parent, Consumer<String> onPick)
+    {
+        List<Row> species = new ArrayList<>();
+        species.add(new Row(SpeciesType.HUMAN, name(SpeciesType.HUMAN)));
+        SpeciesType.values().stream().map(type -> new Row(type.getShortName(), type.getNameComponent().getString())).sorted(Comparator.comparing(Row::name, String.CASE_INSENSITIVE_ORDER)).forEach(species::add);
+        return new EditorSpeciesPickerScreen(parent, TeamsEditorScreen.tr("add_species"), species, id -> false, onPick, true);
+    }
+
+    /** Lets the player mark which skins or armors a species is drawn with. */
+    public static EditorSpeciesPickerScreen forLooks(Screen parent, String species, JsonArray looks)
+    {
+        SpeciesType type = SpeciesType.find(species);
+        List<Row> choices = new ArrayList<>();
+        if (type != null && type.isArmorBody())
+            SpeciesArmors.of(type).forEach(armor -> choices.add(new Row(armor.getShortName(), armor.getNameComponent().getString())));
+        else if (type != null)
+            type.getSkinNames().forEach(skin -> choices.add(new Row(skin, SpeciesChoice.skinName(skin).getString())));
+        return new EditorSpeciesPickerScreen(parent, TeamsEditorScreen.tr("species_looks", name(species)), choices, id -> looks.contains(new JsonPrimitive(id)), id ->
+        {
+            if (!looks.remove(new JsonPrimitive(id)))
+                looks.add(id);
+        }, false);
+    }
+
+    /** Whether there is more than one skin or armor to choose from. */
+    static boolean hasLooks(String species)
+    {
+        SpeciesType type = SpeciesType.find(species);
+        return type != null && (type.isArmorBody() ? SpeciesArmors.of(type) : type.getSkinNames()).size() > 1;
+    }
+
+    /** The name of a species as players read it. */
+    static String name(String species)
+    {
+        return new SpeciesChoice(species, "").displayName().getString();
+    }
+
+    /** What a species is drawn with, in words. */
+    static String describe(JsonArray looks, String species)
+    {
+        if (looks.isEmpty())
+            return name(species);
+        List<String> names = new ArrayList<>();
+        looks.forEach(look ->
+        {
+            ArmorType armor = new SpeciesChoice(species, look.getAsString()).findArmor();
+            names.add(armor == null ? SpeciesChoice.skinName(look.getAsString()).getString() : armor.getNameComponent().getString());
+        });
+        return name(species) + ": " + String.join(", ", names);
+    }
+
+    @Override
+    protected void init()
+    {
+        panelWidth = Math.min(420, width - 24);
+        left = (width - panelWidth) / 2;
+        rows = Math.max(1, (height - TOP - 50) / ROW_HEIGHT);
+        EditBox search = new EditBox(font, left, 35, panelWidth, 20, TeamsEditorScreen.tr("search"));
+        search.setMaxLength(256);
+        search.setHint(TeamsEditorScreen.tr("search"));
+        search.setValue(query);
+        search.setResponder(text ->
+        {
+            query = text;
+            page = 0;
+        });
+        addRenderableWidget(search);
+        addRenderableWidget(Button.builder(Component.literal("<"), button -> page = Math.max(0, page - 1)).bounds(left, height - 42, 25, 20).build());
+        addRenderableWidget(Button.builder(Component.literal(">"), button ->
+        {
+            if ((page + 1) * rows < filtered().size())
+                page++;
+        }).bounds(left + 30, height - 42, 25, 20).build());
+        addRenderableWidget(Button.builder(TeamsEditorScreen.tr("back"), button -> onClose()).bounds(left + panelWidth - 85, height - 42, 85, 20).build());
+    }
+
+    private List<Row> filtered()
+    {
+        String wanted = query.toLowerCase(Locale.ROOT).trim();
+        return choices.stream().filter(row -> (row.name() + ' ' + row.id()).toLowerCase(Locale.ROOT).contains(wanted)).toList();
+    }
+
+    @Override
+    public boolean mouseClicked(double x, double y, int button)
+    {
+        if (x >= left && x < left + panelWidth && y >= TOP && y < TOP + rows * ROW_HEIGHT)
+        {
+            int index = page * rows + ((int) y - TOP) / ROW_HEIGHT;
+            List<Row> shown = filtered();
+            if (index < shown.size())
+            {
+                onPick.accept(shown.get(index).id());
+                if (closes)
+                    onClose();
+            }
+            return true;
+        }
+        return super.mouseClicked(x, y, button);
+    }
+
+    @Override
+    public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick)
+    {
+        ClientPlatform.renderBackground(this, graphics, mouseX, mouseY, partialTick);
+        graphics.drawCenteredString(font, title, width / 2, 9, 0xFFFFFF);
+        if (!closes)
+            graphics.drawCenteredString(font, TeamsEditorScreen.tr("species_looks_hint"), width / 2, 21, 0xAABBDD);
+        super.render(graphics, mouseX, mouseY, partialTick);
+        List<Row> shown = filtered();
+        for (int index = page * rows; index < Math.min(shown.size(), (page + 1) * rows); index++)
+        {
+            Row row = shown.get(index);
+            int y = TOP + index % rows * ROW_HEIGHT;
+            boolean hovered = mouseX >= left && mouseX < left + panelWidth && mouseY >= y && mouseY < y + ROW_HEIGHT - 2;
+            graphics.fill(left, y, left + panelWidth, y + ROW_HEIGHT - 2, hovered ? 0xFF42516A : 0xFF2D394C);
+            boolean marked = chosen.test(row.id());
+            graphics.drawString(font, font.plainSubstrByWidth((marked ? "✔ " : "") + row.name(), panelWidth - 16), left + 8, y + 6, marked ? 0xFFDD77 : 0xFFFFFF);
+        }
+    }
+
+    @Override
+    public void onClose()
+    {
+        minecraft.setScreen(parent);
+    }
+
+    @Override
+    public boolean isPauseScreen()
+    {
+        return false;
+    }
+}

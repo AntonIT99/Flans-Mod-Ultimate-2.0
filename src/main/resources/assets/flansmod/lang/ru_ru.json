@@ -105,6 +105,8 @@
   "gui.flansmod.teams.spawner_no_bases": "В этом измерении нет подходящих загруженных баз",
   "gui.flansmod.teams.spawner_search": "Поиск баз, карт или координат",
   "gui.flansmod.teams.spawner_settings": "Настройки генератора",
+  "gui.flansmod.teams.species": "Раса (нажмите, чтобы сменить)",
+  "gui.flansmod.teams.species.random": "Случайно при каждом появлении",
   "gui.flansmod.teams.team_wins": "Победа: %s",
   "gui.flansmod.teams.time_left": "Осталось времени: %s:%s",
   "gui.flansmod.teams.uniform": "Форма (нажмите, чтобы сменить)",

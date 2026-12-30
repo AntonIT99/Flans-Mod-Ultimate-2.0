@@ -105,6 +105,8 @@
   "gui.flansmod.teams.spawner_no_bases": "Brak pasujących wczytanych baz w tym wymiarze",
   "gui.flansmod.teams.spawner_search": "Szukaj baz, map lub współrzędnych",
   "gui.flansmod.teams.spawner_settings": "Ustawienia generatora",
+  "gui.flansmod.teams.species": "Gatunek (kliknij, aby zmienić)",
+  "gui.flansmod.teams.species.random": "Losowy przy każdym odrodzeniu",
   "gui.flansmod.teams.team_wins": "%s wygrywa",
   "gui.flansmod.teams.time_left": "Pozostały czas: %s:%s",
   "gui.flansmod.teams.uniform": "Mundur (kliknij, aby zmienić)",

@@ -16,6 +16,7 @@ import com.flansmodultimate.common.guns.reload.PendingReload;
 import com.flansmodultimate.common.item.GunItem;
 import com.flansmodultimate.common.raytracing.PlayerSnapshot;
 import com.flansmodultimate.common.raytracing.RotatedAxes;
+import com.flansmodultimate.common.species.SpeciesChoice;
 import com.flansmodultimate.common.types.*;
 import com.flansmodultimate.config.ModCommonConfig;
 import com.flansmodultimate.network.PacketHandler;
@@ -204,6 +205,9 @@ public class PlayerData
      */
     @Getter @Setter
     private boolean classSkinWanted = true;
+    /** The species the class made of the player for this life, or null while no class decides over it. */
+    @Getter @Setter @Nullable
+    private SpeciesChoice classSpecies;
     /** The class the player will switch to upon respawning */
     @Getter
     private PlayerClass newPlayerClass;
@@ -575,6 +579,7 @@ public class PlayerData
         team = newTeam = null;
         playerClass = newPlayerClass = null;
         playerClassSkin = -1;
+        classSpecies = null;
         uniform = newUniform = "";
     }
 
@@ -602,6 +607,7 @@ public class PlayerData
     public void setPlayerClass(PlayerClass selectedClass)
     {
         playerClass = selectedClass;
+        classSpecies = null;
         uniform = "";
         int count = selectedClass == null ? 0 : selectedClass.getSkinOverrideVariants().size();
         playerClassSkin = count == 0 ? -1 : ThreadLocalRandom.current().nextInt(count);

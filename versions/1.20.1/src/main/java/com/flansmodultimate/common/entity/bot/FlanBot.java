@@ -6,6 +6,9 @@ import com.flansmodultimate.api.entity.IFlanHumanoidBody;
 import com.flansmodultimate.apocalyse.common.util.ApocalypseGunCombat;
 import com.flansmodultimate.common.entity.Seat;
 import com.flansmodultimate.common.item.CustomArmorItem;
+import com.flansmodultimate.common.species.BodyState;
+import com.flansmodultimate.common.species.ISpeciesSource;
+import com.flansmodultimate.common.species.SpeciesChoice;
 import com.flansmodultimate.common.teams.TeamsCombatants;
 import com.flansmodultimate.common.teams.TeamsManager;
 import com.flansmodultimate.common.types.BotType;
@@ -61,13 +64,15 @@ import java.util.UUID;
 // The depth comes from the Minecraft entity hierarchy.
 @SuppressWarnings("java:S110")
 @EqualsAndHashCode(callSuper = true, onlyExplicitlyIncluded = true)
-public class FlanBot extends FlanMonster implements IFlanHumanoidBody
+public class FlanBot extends FlanMonster implements IFlanHumanoidBody, ISpeciesSource
 {
     private static final EntityDataAccessor<String> DATA_TYPE = SynchedEntityData.defineId(FlanBot.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<String> DATA_OWNER_NAME = SynchedEntityData.defineId(FlanBot.class, EntityDataSerializers.STRING);
     /** The class of a soldier that has no bot type, and its skin among those of the class. */
     private static final EntityDataAccessor<String> DATA_CLASS = SynchedEntityData.defineId(FlanBot.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Integer> DATA_SKIN = SynchedEntityData.defineId(FlanBot.class, EntityDataSerializers.INT);
+    /** The species drawn for a soldier of a class. */
+    private static final EntityDataAccessor<String> DATA_SPECIES = SynchedEntityData.defineId(FlanBot.class, EntityDataSerializers.STRING);
     /** The Labjac Edition's own key for the placer's name. */
     private static final String NBT_OWNER_NAME = "Placer";
     private static final String NBT_OWNER = "Owner";
@@ -103,6 +108,9 @@ public class FlanBot extends FlanMonster implements IFlanHumanoidBody
     private final ApocalypseGunCombat gun = weapons.getGun();
     @Nullable
     private BotProfile profile;
+    /** What the profile makes of the soldier, or null for a human. */
+    @Nullable
+    private BodyState species;
     @Nullable
     @Getter
     private UUID ownerId;
@@ -196,14 +204,15 @@ public class FlanBot extends FlanMonster implements IFlanHumanoidBody
         entityData.define(DATA_OWNER_NAME, StringUtils.EMPTY);
         entityData.define(DATA_CLASS, StringUtils.EMPTY);
         entityData.define(DATA_SKIN, BotProfile.NO_SKIN);
+        entityData.define(DATA_SPECIES, SpeciesChoice.HUMAN.text());
     }
 
     @Override
     public void onSyncedDataUpdated(@NotNull EntityDataAccessor<?> accessor)
     {
         super.onSyncedDataUpdated(accessor);
-        if (level().isClientSide && (DATA_TYPE.equals(accessor) || DATA_CLASS.equals(accessor) || DATA_SKIN.equals(accessor)))
-            profile = readAppearance();
+        if (level().isClientSide && (DATA_TYPE.equals(accessor) || DATA_CLASS.equals(accessor) || DATA_SKIN.equals(accessor) || DATA_SPECIES.equals(accessor)))
+            become(readAppearance());
     }
 
     @Nullable
@@ -211,7 +220,7 @@ public class FlanBot extends FlanMonster implements IFlanHumanoidBody
     {
         PlayerClass playerClass = PlayerClass.getPlayerClass(entityData.get(DATA_CLASS));
         if (playerClass != null)
-            return BotProfile.OfClass.appearance(playerClass, entityData.get(DATA_SKIN));
+            return BotProfile.OfClass.appearance(playerClass, entityData.get(DATA_SKIN), SpeciesChoice.parse(entityData.get(DATA_SPECIES)));
         BotType type = BotType.getBotType(entityData.get(DATA_TYPE));
         return type == null ? null : new BotProfile.OfType(type);
     }
@@ -246,7 +255,7 @@ public class FlanBot extends FlanMonster implements IFlanHumanoidBody
     /** Shows a soldier that is in no world, as a screen does. Client only. */
     public void setAppearance(BotProfile appearance)
     {
-        profile = appearance;
+        become(appearance);
         for (EquipmentSlot slot : EquipmentSlot.values())
             setItemSlot(slot, ItemStack.EMPTY);
         arm();
@@ -264,13 +273,26 @@ public class FlanBot extends FlanMonster implements IFlanHumanoidBody
         return ownerId != null && !followingOwner;
     }
 
+    private void become(@Nullable BotProfile soldier)
+    {
+        profile = soldier;
+        species = soldier == null ? null : soldier.species().resolve();
+    }
+
+    @Override
+    public BodyState flansmodultimateOwnSpecies()
+    {
+        return species == null ? BodyState.HUMAN : species;
+    }
+
     private void setProfile(BotProfile botProfile)
     {
-        profile = botProfile;
+        become(botProfile);
         if (botProfile instanceof BotProfile.OfClass soldier)
         {
             entityData.set(DATA_CLASS, soldier.playerClass().getShortName());
             entityData.set(DATA_SKIN, soldier.skinIndex());
+            entityData.set(DATA_SPECIES, soldier.species().text());
         }
         else if (botProfile instanceof BotProfile.OfType soldier)
             entityData.set(DATA_TYPE, soldier.type().getShortName());

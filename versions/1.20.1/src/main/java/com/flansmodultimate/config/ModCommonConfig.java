@@ -303,6 +303,7 @@ public final class ModCommonConfig
     private static final Supplier<Boolean> MOD_COMPATIBILITY_MAPPINGS;
     private static final Supplier<Boolean> MIRROR_TEAMS_TO_SCOREBOARD;
     private static final Supplier<Boolean> CLASS_ATTACHMENT_CHOICE;
+    private static final Supplier<Boolean> CLASS_SPECIES_CHOICE;
     private static final Supplier<Integer> ABILITY_SLOTS;
     private static final Supplier<Double> ABILITY_ENERGY_COST_MULTIPLIER;
     private static final Supplier<Double> ABILITY_ENERGY_REFILL_MULTIPLIER;
@@ -934,6 +935,8 @@ public final class ModCommonConfig
             "Allied teams share one scoreboard team named flans_<team>. Players return to the scoreboard team they were in when the round ends.").define("mirrorTeamsToScoreboard", true);
         CLASS_ATTACHMENT_CHOICE = builder.comment("Whether players may change the attachments of their armour in the class menu, such as badges and decals.",
             "When disabled, everyone wears the attachments of their class. Choices made before are kept and count again once this is enabled.").define("classAttachmentChoice", true);
+        CLASS_SPECIES_CHOICE = builder.comment("Whether players may pick one of the species of their class in the class menu.",
+            "When disabled, the species is drawn at random for every spawn. Choices made before are kept and count again once this is enabled.").define("classSpeciesChoice", true);
         builder.pop();
         builder.push("Ability Settings");
         ABILITY_SLOTS = builder.comment("How many abilities a player can have ready at once, each with a key of its own.",
@@ -977,7 +980,7 @@ public final class ModCommonConfig
             BREAKABLE_ARMOR.get(), DEFAULT_ARMOR_DURABILITY.get(), DEFAULT_ARMOR_ENCHANTABILITY.get(), FORCE_DEFENSE_AS_MODERN_ARMOR.get(), AMBIENT_MOB_ARMOR_SPAWN_RATE.get(),
             AMBIENT_MOB_ARMOR_DROP_RATE.get(), AMBIENT_MOB_ARMOR_DROP_DURABILITY_MIN.get(), AMBIENT_MOB_ARMOR_DROP_DURABILITY_MAX.get(), ADD_CHEST_LOOT.get(),
 
-            SPECIES_CHANGES.get(), FREE_SPECIES_ARMOR.get(),
+            new SpeciesConfigSnapshot(SPECIES_CHANGES.get(), FREE_SPECIES_ARMOR.get(), CLASS_SPECIES_CHOICE.get()),
 
             GUNS_ALWAYS_USABLE_BY_PLAYERS_IN_CREATIVE_MODE.get(), FORCE_ALLOW_ALL_ATTACHMENTS.get(), DISABLE_DUAL_WIELDING.get(), RELOAD_ON_EMPTY_FIRE.get(), GUN_DEV_MODE.get(),
             GUN_DAMAGE_MODIFIER.get().floatValue(), GUN_RECOIL_MODIFIER.get().floatValue(), GUN_HIT_KNOCKBACK_MODIFIER.get().floatValue(),
@@ -1186,6 +1189,18 @@ public final class ModCommonConfig
     {
         CommonConfigSnapshot config = get();
         return config == null || config.classAttachmentChoice();
+    }
+
+    /** Whether players may pick one of the species of their class in the class menu. */
+    public static boolean classSpeciesChoice()
+    {
+        return species().classChoice();
+    }
+
+    private static SpeciesConfigSnapshot species()
+    {
+        CommonConfigSnapshot config = get();
+        return config == null || config.species() == null ? SpeciesConfigSnapshot.DEFAULT : config.species();
     }
 
     /** The settings for abilities, or their defaults before the configuration is loaded. */
@@ -1486,15 +1501,13 @@ public final class ModCommonConfig
     /** @return when players may change their species themselves */
     public static EnumSpeciesChanges speciesChanges()
     {
-        CommonConfigSnapshot config = get();
-        return config == null ? EnumSpeciesChanges.ANYTIME : config.speciesChanges();
+        return species().changes();
     }
 
     /** @return who gets the armor that is the body of a species without carrying it */
     public static EnumFreeSpeciesArmor freeSpeciesArmor()
     {
-        CommonConfigSnapshot config = get();
-        return config == null ? EnumFreeSpeciesArmor.CREATIVE_AND_OPERATORS : config.freeSpeciesArmor();
+        return species().freeArmor();
     }
 
     public static boolean autoRefillVehicleAmmo()

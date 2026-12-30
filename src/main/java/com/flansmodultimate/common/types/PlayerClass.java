@@ -12,6 +12,8 @@ import com.flansmodultimate.common.item.GunItem;
 import com.flansmodultimate.common.item.IPaintableItem;
 import com.flansmodultimate.common.item.JetpackAttachment;
 import com.flansmodultimate.common.paintjob.Paintjob;
+import com.flansmodultimate.common.species.ClassSpecies;
+import com.flansmodultimate.common.species.SpeciesChoice;
 import com.flansmodultimate.common.teams.ClassLimits;
 import com.flansmodultimate.common.teams.editor.EditorCatalog;
 import com.flansmodultimate.content.IContentProvider;
@@ -29,6 +31,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.*;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
@@ -78,6 +81,7 @@ public class PlayerClass extends InfoType implements IPlayerClass
     private HorseDefinition horse;
     /** What {@code AddAbility} lines grant, by the names they use */
     private List<ClassAbility> grantedAbilities = List.of();
+    private ClassSpecies species = ClassSpecies.NONE;
 
     @Override
     public void load(TypeFile file)
@@ -128,6 +132,7 @@ public class PlayerClass extends InfoType implements IPlayerClass
         startingItems = List.copyOf(parsed);
         previewItems = null;
         horse = HorseDefinition.read(file, originalShortName);
+        species = ClassSpecies.read(file, contentPack);
         grantedAbilities = readValuesInLines("AddAbility", file, 1).orElse(List.of()).stream().map(values -> new ClassAbility(values[0], Math.max(1, parsePositive(values, 1, 1)))).toList();
     }
 
@@ -262,7 +267,7 @@ public class PlayerClass extends InfoType implements IPlayerClass
 
     /**
      * What keeps someone from using the class: the items it grants that are not allowed and, when none of its uniforms
-     * is allowed either, the pieces of the first one that are not.
+     * is allowed either, the pieces of the first one that are not. The same goes for species that are a worn armor.
      */
     public List<InfoType> getBlockedTypes(Predicate<InfoType> allowed)
     {
@@ -270,6 +275,7 @@ public class PlayerClass extends InfoType implements IPlayerClass
         List<ArmourVariant> variants = getArmourVariants();
         if (variants.isEmpty() || variants.stream().noneMatch(variant -> isUniformAllowed(variant.name(), allowed)))
             blocked.addAll(getArmourTypes(getDefaultUniform()));
+        blocked.addAll(getSpecies().getBlockedTypes(allowed));
         blocked.removeIf(allowed);
         return List.copyOf(blocked);
     }
@@ -368,8 +374,51 @@ public class PlayerClass extends InfoType implements IPlayerClass
     @Override
     public ItemStack getArmour(EquipmentSlot slot, String variant)
     {
+        ItemStack body = getSpeciesArmour(slot, variant);
+        if (!body.isEmpty())
+            return body;
         ArmourOption chosen = getChosenOption(slot, variant);
         return wearAttachments(chosen == null ? JetpackAttachment.createLoadoutArmor(getOwnPiece(slot, variant), contentPack) : chosen.createStack(), variant);
+    }
+
+    /** The species the class can make of its wearer. */
+    public ClassSpecies getSpecies()
+    {
+        return species;
+    }
+
+    /** What a wearer of a uniform is: the species the uniform names, if the class has it, else human. */
+    public SpeciesChoice getSpecies(String uniform)
+    {
+        SpeciesChoice named = ArmourVariants.speciesOf(uniform);
+        return named == null ? SpeciesChoice.HUMAN : getSpecies().choose(named, type -> true, null).orElse(SpeciesChoice.HUMAN);
+    }
+
+    /**
+     * The uniform with a species drawn for its wearer.
+     *
+     * @param wish
+     *            what the wearer chose; a species it names is kept if the class allows them that one
+     */
+    public String drawSpecies(String uniform, String wish, Predicate<InfoType> allowed, RandomSource random)
+    {
+        return ArmourVariants.withSpecies(uniform, getSpecies().choose(ArmourVariants.speciesOf(wish), allowed, random).orElse(null));
+    }
+
+    /** The uniform as a preview shows it: with the species it names, else with the first one of the class. */
+    public String showSpecies(String uniform)
+    {
+        SpeciesChoice shown = getSpecies().choose(ArmourVariants.speciesOf(uniform), type -> true, null).or(() -> getSpecies().getChoices().stream().findFirst()).orElse(null);
+        return ArmourVariants.withSpecies(uniform, shown);
+    }
+
+    /** The armor that is the body of the species a uniform names, if it is worn in the slot. It takes the place of the class's own piece. */
+    protected ItemStack getSpeciesArmour(EquipmentSlot slot, String uniform)
+    {
+        ArmorType body = getSpecies(uniform).findArmor();
+        if (body == null || body.getArmorItemType().getSlot() != slot)
+            return ItemStack.EMPTY;
+        return ModUtils.getItemStack(body).map(piece -> wearAttachments(piece, uniform)).orElse(ItemStack.EMPTY);
     }
 
     /**
@@ -511,7 +560,8 @@ public class PlayerClass extends InfoType implements IPlayerClass
      * The variant someone puts on: the one they wish for, else one of the set their team is issued, else any. Of each,
      * those that are allowed come first, so an era window can narrow the choice without closing the class. Pieces the
      * wish names are kept as far as they fit; a random choice without any draws them as {@link ArmourOption#bots} allows.
-     * Attachments the wish names are kept as far as the class offers them, and never drawn.
+     * Attachments the wish names are kept as far as the class offers them, and never drawn. A species is kept if the class has it, or
+     * drawn with a random choice.
      *
      * @param wish
      *            a variant or set the wearer chose, with or without pieces, or an empty string
@@ -519,13 +569,14 @@ public class PlayerClass extends InfoType implements IPlayerClass
      *            the uniform set of the team, or an empty string
      * @param random
      *            picks among the variants that are equally right, and pieces; null for the first variant as it is
-     * @return the name of a variant, empty for a class without variants, with the pieces worn instead of its own and the
-     *         attachments chosen for them
+     * @return the name of a variant, empty for a class without variants, with the pieces worn instead of its own, the
+     *         attachments chosen for them and the species of the wearer
      */
     public String chooseUniform(String wish, String issued, Predicate<InfoType> allowed, @Nullable RandomSource random)
     {
         String variant = chooseVariant(ArmourVariant.nameOf(wish), issued, allowed, random);
-        return ArmourVariants.uniform(variant, choosePieces(variant, ArmourVariants.piecesOf(wish), allowed, random), chooseAttachments(wish, allowed));
+        String clothes = ArmourVariants.uniform(variant, choosePieces(variant, ArmourVariants.piecesOf(wish), allowed, random), chooseAttachments(wish, allowed));
+        return ArmourVariants.withSpecies(clothes, getSpecies().choose(ArmourVariants.speciesOf(wish), allowed, random).orElse(null));
     }
 
     private Map<EquipmentSlot, String> choosePieces(String variant, Map<EquipmentSlot, String> wish, Predicate<InfoType> allowed, @Nullable RandomSource random)
@@ -678,11 +729,12 @@ public class PlayerClass extends InfoType implements IPlayerClass
         return replacement == null ? uniform : replacement.uniform();
     }
 
-    /** Every class by its short name, each followed by its references in the uniforms it has a choice of, for command suggestions. */
+    /** Every class by its short name, each followed by its references in the uniforms and as the species it has a choice of, for command suggestions. */
     public static Stream<String> references()
     {
-        return values().stream().flatMap(playerClass -> Stream.concat(Stream.of(playerClass.getShortName()),
-            playerClass.getArmourVariants().stream().map(variant -> playerClass.getReference(variant.name()))));
+        return values().stream().flatMap(playerClass -> Stream.of(Stream.of(playerClass.getShortName()),
+            playerClass.getArmourVariants().stream().map(variant -> playerClass.getReference(variant.name())),
+            playerClass.getSpecies().getChoices().stream().map(choice -> playerClass.getReference(ArmourVariants.withSpecies(StringUtils.EMPTY, choice)))).flatMap(Function.identity()));
     }
 
     /** Resolves a class named inside {@code provider}, such as the {@code AddClass} line of a team. */

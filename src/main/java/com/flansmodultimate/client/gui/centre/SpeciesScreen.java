@@ -269,7 +269,7 @@ public final class SpeciesScreen extends Screen
         else if (type != null)
         {
             for (String skin : type.getSkinNames())
-                rows.add(row(skin, Component.literal(StringUtils.capitalize(skin.replace('_', ' '))), Component.empty(), true, skin.equals(detail), type == now.species() && skin.equals(now.skin())));
+                rows.add(row(skin, SpeciesChoice.skinName(skin), Component.empty(), true, skin.equals(detail), type == now.species() && skin.equals(now.skin())));
         }
         return rows;
     }

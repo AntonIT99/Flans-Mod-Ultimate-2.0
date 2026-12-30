@@ -105,6 +105,8 @@
   "gui.flansmod.teams.spawner_no_bases": "此维度中没有匹配的已加载基地",
   "gui.flansmod.teams.spawner_search": "搜索基地、地图或坐标",
   "gui.flansmod.teams.spawner_settings": "生成器设置",
+  "gui.flansmod.teams.species": "种族（点击更换）",
+  "gui.flansmod.teams.species.random": "每次出生随机",
   "gui.flansmod.teams.team_wins": "%s 获胜",
   "gui.flansmod.teams.time_left": "剩余时间：%s:%s",
   "gui.flansmod.teams.uniform": "制服（点击更换）",

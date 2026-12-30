@@ -3,6 +3,8 @@ package com.flansmodultimate.client.gui;
 import com.flansmodultimate.api.teams.ArmourVariant;
 import com.flansmodultimate.client.teams.EditorClientState;
 import com.flansmodultimate.client.teams.TeamFlagTextures;
+import com.flansmodultimate.common.species.ClassSpecies;
+import com.flansmodultimate.common.species.SpeciesChoice;
 import com.flansmodultimate.common.teams.TeamFlagUrl;
 import com.flansmodultimate.common.teams.editor.*;
 import com.flansmodultimate.common.types.*;
@@ -25,6 +27,7 @@ import net.minecraft.client.player.RemotePlayer;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.animal.horse.Markings;
 import net.minecraft.world.entity.animal.horse.Variant;
@@ -42,6 +45,7 @@ public final class TeamsEditorScreen extends Screen
     private static final String VICTORY_FLAG = "victoryFlag";
     /** Only classes have this tab. */
     private static final int HORSE_TAB = 4;
+    private static final int SPECIES_TAB = 5;
     private static final int FLAG_PREVIEW_WIDTH = 72;
     private static final int FLAG_PREVIEW_HEIGHT = 48;
 
@@ -77,6 +81,7 @@ public final class TeamsEditorScreen extends Screen
     private EditBox flagField;
     private RemotePlayer preview;
     private ResourceLocation previewSkin;
+    private final EditorSpeciesPreview speciesPreview = new EditorSpeciesPreview();
 
     public TeamsEditorScreen(String open, String key, String message)
     {
@@ -246,7 +251,7 @@ public final class TeamsEditorScreen extends Screen
 
     private void details()
     {
-        String[] tabs = team ? new String[]{"basics", "equipment", "classes", "advanced"} : new String[]{"basics", "equipment", "skins", "advanced", HorseFields.HORSE};
+        String[] tabs = team ? new String[]{"basics", "equipment", "classes", "advanced"} : new String[]{"basics", "equipment", "skins", "advanced", HorseFields.HORSE, SpeciesFields.SPECIES};
         int tabWidth = Math.max(60, (panelWidth - 16) / tabs.length);
         for (int i = 0; i < tabs.length; i++)
         {
@@ -273,6 +278,8 @@ public final class TeamsEditorScreen extends Screen
         }
         else if (tab == HORSE_TAB)
             horse();
+        else if (tab == SPECIES_TAB)
+            species();
         else
             advanced();
         int y = top + panelHeight - 29;
@@ -631,6 +638,58 @@ public final class TeamsEditorScreen extends Screen
                 page++;
             rebuild();
         });
+    }
+
+    /** One line per species: what it is drawn with, its weight, and a button that takes it out. */
+    private void species()
+    {
+        JsonArray list = draft.getAsJsonArray(SpeciesFields.SPECIES);
+        button(tr("add_species"), left + 8, top + 55, panelWidth - 16, () -> minecraft.setScreen(EditorSpeciesPickerScreen.forSpecies(this,
+            name -> list.add(SpeciesFields.write(new ClassSpecies.Entry(name, ClassSpecies.DEFAULT_WEIGHT, List.of()))))));
+        int count = Math.max(1, (panelHeight - 160) / 24);
+        page = Math.min(page, Math.max(0, list.size() - 1) / count);
+        for (int index = page * count; index < Math.min(list.size(), (page + 1) * count); index++)
+            speciesRow(list, index, top + 80 + index % count * 24);
+        button(Component.literal("<"), left + 8, top + panelHeight - 70, 25, () ->
+        {
+            page = Math.max(0, page - 1);
+            rebuild();
+        });
+        button(Component.literal(">"), left + 38, top + panelHeight - 70, 25, () ->
+        {
+            if ((page + 1) * count < list.size())
+                page++;
+            rebuild();
+        });
+    }
+
+    private void speciesRow(JsonArray list, int index, int y)
+    {
+        JsonObject entry = list.get(index).getAsJsonObject();
+        String name = entry.get(SpeciesFields.NAME).getAsString();
+        JsonArray looks = entry.getAsJsonArray(SpeciesFields.LOOKS);
+        int weight = entry.get(SpeciesFields.WEIGHT).getAsInt();
+        long total = 0L;
+        for (JsonElement other : list)
+            total += other.getAsJsonObject().get(SpeciesFields.WEIGHT).getAsInt();
+        int right = left + panelWidth - 8;
+        int labelWidth = right - 156 - left - 8;
+        button(Component.literal(font.plainSubstrByWidth(EditorSpeciesPickerScreen.describe(looks, name), labelWidth - 8)), left + 8, y, labelWidth,
+            () -> minecraft.setScreen(EditorSpeciesPickerScreen.forLooks(this, name, looks))).active = EditorSpeciesPickerScreen.hasLooks(name);
+        button(Component.literal("-"), right - 152, y, 20, () -> weigh(entry, weight - (hasShiftDown() ? 10 : 1)));
+        button(Component.literal(weight + " (" + (total == 0L ? 0L : Math.round(100D * weight / total)) + "%)"), right - 130, y, 80, () -> weigh(entry, weight)).active = false;
+        button(Component.literal("+"), right - 48, y, 20, () -> weigh(entry, weight + (hasShiftDown() ? 10 : 1)));
+        button(Component.literal("×"), right - 20, y, 20, () ->
+        {
+            list.remove(index);
+            rebuild();
+        });
+    }
+
+    private void weigh(JsonObject entry, int weight)
+    {
+        entry.addProperty(SpeciesFields.WEIGHT, Mth.clamp(weight, 0, ClassSpecies.MAX_WEIGHT));
+        rebuild();
     }
 
     private boolean validate()
@@ -1001,6 +1060,13 @@ public final class TeamsEditorScreen extends Screen
         }
     }
 
+    @Override
+    public void removed()
+    {
+        super.removed();
+        speciesPreview.hide();
+    }
+
     private void renderList(GuiGraphics graphics, int mouseX, int mouseY)
     {
         List<Row> rows = filteredRows();
@@ -1110,10 +1176,12 @@ public final class TeamsEditorScreen extends Screen
                     stack = owningTeam.getArmour(slot, set);
                 preview.setItemSlot(slot, stack);
             }
+            ClassSpecies species = team ? ClassSpecies.NONE : speciesPreview.draft(draft.getAsJsonArray(SpeciesFields.SPECIES), key);
+            SpeciesChoice shown = speciesPreview.show(preview, chosen == null ? species : chosen.getSpecies());
             JsonArray skins = draft.getAsJsonArray("skins");
             if (team)
                 skins = chosen == null ? new JsonArray() : EditorDescriptions.playerClass(chosen).getAsJsonArray("skins");
-            previewSkin = skins.isEmpty() ? null : com.flansmodultimate.client.render.layer.PlayerSkinOverrides.previewTexture(ResourceLocation.tryParse(skins.get(0).getAsString()));
+            previewSkin = skins.isEmpty() || !shown.isHuman() ? null : com.flansmodultimate.client.render.layer.PlayerSkinOverrides.previewTexture(ResourceLocation.tryParse(skins.get(0).getAsString()));
             int previewY = panelWidth >= 470 ? top + 190 : top + panelHeight - 55;
             int scale = panelWidth >= 470 ? 40 : 28;
             ClientPlatform.renderEntityInInventory(graphics, left + panelWidth - 45, previewY, scale, (float) left + panelWidth - 45 - mouseX, (float) previewY - 40 - mouseY, preview);

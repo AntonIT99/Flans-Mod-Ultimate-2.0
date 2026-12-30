@@ -7,6 +7,8 @@ import com.flansmodultimate.common.entity.bot.BotOrder;
 import com.flansmodultimate.common.entity.bot.BotProfile;
 import com.flansmodultimate.common.entity.bot.BotSkill;
 import com.flansmodultimate.common.entity.bot.FlanBot;
+import com.flansmodultimate.common.species.SpeciesChoice;
+import com.flansmodultimate.common.types.ArmourVariants;
 import com.flansmodultimate.common.types.PlayerClass;
 import com.flansmodultimate.common.types.Team;
 import com.flansmodultimate.network.PacketHandler;
@@ -41,7 +43,7 @@ public final class RecruitmentScreen extends Screen
     private static final int MARGIN = 10;
     private static final int TOP = 26;
     private static final int OPTION_HEIGHT = 20;
-    private static final int OPTIONS = 4;
+    private static final int OPTIONS = 5;
     /** Soldiers of a squad shown in the preview. */
     private static final int SHOWN = 3;
 
@@ -53,6 +55,8 @@ public final class RecruitmentScreen extends Screen
     private String team;
     private String playerClass;
     private String uniform;
+    /** The species of a single soldier as {@link SpeciesChoice#text} writes it, or an empty string for any. */
+    private String species;
     private BotSkill skill;
     private boolean squad;
     private int squadSize;
@@ -72,7 +76,9 @@ public final class RecruitmentScreen extends Screen
         boolean known = order.isValid();
         team = known ? order.team() : teams.stream().findFirst().map(Team::getShortName).orElse(NO_TEAM);
         playerClass = known ? order.playerClass() : StringUtils.EMPTY;
-        uniform = known ? order.uniform() : StringUtils.EMPTY;
+        uniform = known ? ArmourVariant.nameOf(order.uniform()) : StringUtils.EMPTY;
+        SpeciesChoice ordered = known ? ArmourVariants.speciesOf(order.uniform()) : null;
+        species = ordered == null ? StringUtils.EMPTY : ordered.text();
         skill = order.skill();
         squad = order.isSquad();
         squadSize = squad ? order.squadSize() : DEFAULT_SQUAD_SIZE;
@@ -112,7 +118,7 @@ public final class RecruitmentScreen extends Screen
 
     private BotOrder order()
     {
-        return new BotOrder(team, squad ? StringUtils.EMPTY : playerClass, uniform, skill, squad ? squadSize : 0, independent);
+        return new BotOrder(team, squad ? StringUtils.EMPTY : playerClass, ArmourVariants.withSpecies(uniform, species.isEmpty() ? null : SpeciesChoice.parse(species)), skill, squad ? squadSize : 0, independent);
     }
 
     /** The uniforms that can be asked for: those of the class, else the sets of the team; the first entry stands for any. */
@@ -129,6 +135,16 @@ public final class RecruitmentScreen extends Screen
         return uniforms;
     }
 
+    /** The species the class can be; the first entry stands for any. */
+    private List<String> species()
+    {
+        List<String> choices = new ArrayList<>(List.of(StringUtils.EMPTY));
+        PlayerClass chosenClass = squad ? null : PlayerClass.getPlayerClass(playerClass);
+        if (chosenClass != null)
+            chosenClass.getSpecies().getChoices().forEach(choice -> choices.add(choice.text()));
+        return choices;
+    }
+
     /** Brings the choices back in line after one of them changed what the others can be. */
     private void repair()
     {
@@ -142,6 +158,8 @@ public final class RecruitmentScreen extends Screen
             playerClass = classes.isEmpty() ? StringUtils.EMPTY : classes.get(0).getShortName();
         if (uniforms().stream().noneMatch(uniform::equalsIgnoreCase))
             uniform = StringUtils.EMPTY;
+        if (!species().contains(species))
+            species = StringUtils.EMPTY;
     }
 
     @Override
@@ -188,9 +206,12 @@ public final class RecruitmentScreen extends Screen
         int y = optionsTop();
         List<String> uniforms = uniforms();
         option(right, y, column, tr("uniform", uniform.isEmpty() ? tr("uniform.any") : ArmourVariant.displayName(uniform)), uniforms.size() > 1, step -> uniform = next(uniforms, uniform, step));
-        option(right, y + OPTION_HEIGHT + 2, column, tr("skill", skill.getDisplayName()), true, step -> skill = next(List.of(BotSkill.values()), skill, step));
-        option(right, y + 2 * (OPTION_HEIGHT + 2), column, tr("size", squad ? squadSize : 1), squad, step -> squadSize = next(Arrays.stream(SQUAD_SIZES).boxed().toList(), squadSize, step));
-        option(right, y + 3 * (OPTION_HEIGHT + 2), column, tr(independent ? "independent" : "yours"), true, step -> independent = !independent);
+        List<String> choices = species();
+        option(right, y + OPTION_HEIGHT + 2, column, tr("species", species.isEmpty() ? tr("species.any") : SpeciesChoice.parse(species).displayName()), choices.size() > 2,
+            step -> species = next(choices, species, step));
+        option(right, y + 2 * (OPTION_HEIGHT + 2), column, tr("skill", skill.getDisplayName()), true, step -> skill = next(List.of(BotSkill.values()), skill, step));
+        option(right, y + 3 * (OPTION_HEIGHT + 2), column, tr("size", squad ? squadSize : 1), squad, step -> squadSize = next(Arrays.stream(SQUAD_SIZES).boxed().toList(), squadSize, step));
+        option(right, y + 4 * (OPTION_HEIGHT + 2), column, tr(independent ? "independent" : "yours"), true, step -> independent = !independent);
 
         int half = Math.min(120, (width - 3 * MARGIN) / 2);
         Button done = addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, ignored -> finish()).bounds(width / 2 - half - 2, height - 26, half, OPTION_HEIGHT).build());
@@ -268,7 +289,7 @@ public final class RecruitmentScreen extends Screen
             FlanBot soldier = FlansModEntities.botEntity.get().create(game.level);
             if (soldier == null)
                 continue;
-            String worn = type.chooseUniform(uniform, dressed == null ? StringUtils.EMPTY : dressed.getUniform(), null);
+            String worn = type.showSpecies(type.chooseUniform(order.uniform(), dressed == null ? StringUtils.EMPTY : dressed.getUniform(), null));
             int skin = type.getSkinOverrideVariants().isEmpty() ? BotProfile.NO_SKIN : 0;
             soldier.setAppearance(new BotProfile.OfClass(type, dressed, worn, skill, skin, independent));
             preview.add(soldier);

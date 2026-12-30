@@ -6,6 +6,8 @@ import com.flansmodultimate.api.teams.SkinOverrideVariant;
 import com.flansmodultimate.common.item.BotItem;
 import com.flansmodultimate.common.item.GunItem;
 import com.flansmodultimate.common.item.JetpackAttachment;
+import com.flansmodultimate.common.species.ClassSpecies;
+import com.flansmodultimate.common.species.SpeciesChoice;
 import com.flansmodultimate.platform.item.ItemStackData;
 import com.flansmodultimate.util.ModUtils;
 import lombok.Getter;
@@ -72,6 +74,7 @@ public class BotType extends InfoType implements IBotType
     @Nullable
     private String superRareWeapon;
     private List<SkinOverrideVariant> skinVariants = List.of();
+    private ClassSpecies species = ClassSpecies.NONE;
 
     @Override
     protected void read(TypeFile file)
@@ -92,6 +95,7 @@ public class BotType extends InfoType implements IBotType
         commonWeapon = weaponName(readValue("CommonGun", readValue("AddGun", null, file), file));
         rareWeapon = weaponName(readValue("RareGun", null, file));
         superRareWeapon = weaponName(readValue("SuperRareGun", null, file));
+        species = ClassSpecies.read(file, contentPack);
     }
 
     @Override
@@ -129,7 +133,16 @@ public class BotType extends InfoType implements IBotType
     @Override
     public ItemStack getArmour(EquipmentSlot slot)
     {
+        ArmorType body = getSpecies().findArmor();
+        if (body != null && body.getArmorItemType().getSlot() == slot)
+            return ModUtils.getItemStack(body).orElse(ItemStack.EMPTY);
         return JetpackAttachment.createLoadoutArmor(armour.get(slot), contentPack);
+    }
+
+    /** The species its {@code Species} line names, in the first of the skins or armors named with it, or human. */
+    public SpeciesChoice getSpecies()
+    {
+        return species.getChoices().stream().findFirst().orElse(SpeciesChoice.HUMAN);
     }
 
     @Override

@@ -1,5 +1,6 @@
 package com.flansmodultimate.common.entity.bot;
 
+import com.flansmodultimate.api.teams.ArmourVariant;
 import com.flansmodultimate.common.types.PlayerClass;
 import com.flansmodultimate.common.types.Team;
 import com.flansmodultimate.platform.item.ItemStackData;
@@ -22,7 +23,7 @@ import java.util.Optional;
  * @param playerClass
  *            the short name of the class of a single soldier, blank for a squad
  * @param uniform
- *            the uniform or uniform set worn, blank for any
+ *            the uniform or uniform set worn, blank for any, and the species when one is chosen
  * @param squadSize
  *            how many soldiers a squad has, 0 for a single soldier
  * @param independent
@@ -61,7 +62,7 @@ public record BotOrder(String team, String playerClass, String uniform, BotSkill
         Team base = Team.getTeam(team);
         if (base == null || base == Team.SPECTATORS)
             return null;
-        Team dressed = base.inUniform(uniform);
+        Team dressed = base.inUniform(ArmourVariant.nameOf(uniform));
         return dressed == null ? base : dressed;
     }
 

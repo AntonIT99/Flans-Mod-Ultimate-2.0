@@ -105,6 +105,8 @@
   "gui.flansmod.teams.spawner_no_bases": "このディメンションに一致する読み込み済みの基地はありません",
   "gui.flansmod.teams.spawner_search": "基地・マップ・座標を検索",
   "gui.flansmod.teams.spawner_settings": "スポナー設定",
+  "gui.flansmod.teams.species": "種族（クリックで変更）",
+  "gui.flansmod.teams.species.random": "出撃ごとにランダム",
   "gui.flansmod.teams.team_wins": "%s の勝利",
   "gui.flansmod.teams.time_left": "残り時間: %s:%s",
   "gui.flansmod.teams.uniform": "制服（クリックで変更）",
