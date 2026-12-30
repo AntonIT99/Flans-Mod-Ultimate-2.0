@@ -39,7 +39,7 @@ RollLeftSpeed 4
 RollRightSpeed 4
 RestingPitch 5.0
 RealMassKg 22000
-RealEngineThrustKn 130
+RealEngineThrustKn 248
 RealMaxSpeedKmh 650
 RealTurnRateDegPerSec 21.22
 RealWingSpanM 15
