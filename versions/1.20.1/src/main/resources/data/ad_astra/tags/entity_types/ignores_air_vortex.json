@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "flansmodultimate:plane",
+    "flansmodultimate:vehicle",
+    "flansmodultimate:mecha",
+    "flansmodultimate:driveable_seat",
+    "flansmodultimate:driveable_wheel"
+  ]
+}

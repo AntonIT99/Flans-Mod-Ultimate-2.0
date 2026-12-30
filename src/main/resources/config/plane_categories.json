@@ -355,7 +355,8 @@
             "RealClimbRateMs": 10.47,
             "RealRotorDiameterM": 8.35,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "ClosedCrew": "false"
         },
         "items": [
             "mh6a"
@@ -1470,7 +1471,8 @@
             "RealWingSpanM": 4,
             "RealWingAreaM2": 10,
             "RealClimbRateMs": 20,
-            "UseRealisticVehicleHealth": "true"
+            "UseRealisticVehicleHealth": "true",
+            "ClosedCrew": "false"
         },
         "items": [
             "basiliskwardroid"
@@ -3776,7 +3778,8 @@
             "RealWingAreaM2": 22.4,
             "RealClimbRateMs": 9,
             "ReadWeaponsFromGunTypes": "true",
-            "UseRealisticVehicleHealth": "true"
+            "UseRealisticVehicleHealth": "true",
+            "ClosedCrew": "false"
         },
         "items": [
             "icr42"
@@ -4127,7 +4130,8 @@
             "RealWingAreaM2": 31.77,
             "RealClimbRateMs": 4.6,
             "ReadWeaponsFromGunTypes": "true",
-            "UseRealisticVehicleHealth": "true"
+            "UseRealisticVehicleHealth": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "redemption_soc3seagull",
@@ -5279,7 +5283,8 @@
             "RealTurnRateDegPerSec": 20.4,
             "ShootDelaySecondarySeconds": 0.15,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "ClosedCrew": "false"
         },
         "items": [
             "equalistbiplane",
@@ -5613,7 +5618,8 @@
             "RealWingAreaM2": 56.39,
             "RealClimbRateMs": 4.4,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "ClosedCrew": "false"
         },
         "items": [
             "swordfish"
@@ -5652,7 +5658,8 @@
             "RealWingAreaM2": 22.1,
             "RealClimbRateMs": 5.1,
             "ReadWeaponsFromGunTypes": "true",
-            "UseRealisticVehicleHealth": "true"
+            "UseRealisticVehicleHealth": "true",
+            "ClosedCrew": "false"
         },
         "items": [
             "cr32"
@@ -7441,7 +7448,8 @@
             "RealWingAreaM2": 27.2,
             "RealClimbRateMs": 11.7,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "ClosedCrew": "false"
         },
         "items": [
             "he51"
@@ -8137,7 +8145,8 @@
             "RealWingAreaM2": 110.5,
             "RealClimbRateMs": 3.9,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "ju52",
@@ -8664,7 +8673,8 @@
             "RealWingAreaM2": 23,
             "RealClimbRateMs": 16.67,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "ClosedCrew": "false"
         },
         "items": [
             "ki10"
@@ -9896,7 +9906,8 @@
             "RealWingAreaM2": 62.99,
             "RealClimbRateMs": 6.2,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "b10"
@@ -10747,7 +10758,8 @@
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true",
             "ShootDelaySecondarySeconds": 0.25,
-            "ShootDelaySecondary": 0
+            "ShootDelaySecondary": 0,
+            "ClosedCrew": "false"
         },
         "items": [
             "ah6j",
@@ -11092,7 +11104,8 @@
             "RealClimbRateMs": 8.4,
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true",
-            "IssueDate": "~1981"
+            "IssueDate": "~1981",
+            "ClosedCrew": "false"
         },
         "items": [
             "littlebird",
@@ -12203,7 +12216,8 @@
             "RealWingAreaM2": 17.8,
             "RealClimbRateMs": 10,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "ClosedCrew": "false"
         },
         "items": [
             "a5m4"
@@ -12335,7 +12349,8 @@
             "RealWingAreaM2": 29.5,
             "RealClimbRateMs": 11,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "ClosedCrew": "false"
         },
         "items": [
             "f1m"
@@ -14221,7 +14236,8 @@
             "RealWingAreaM2": 14.5,
             "RealClimbRateMs": 14.7,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "ClosedCrew": "false"
         },
         "items": [
             "ishachok"
@@ -14240,7 +14256,8 @@
             "RealWingAreaM2": 22.14,
             "RealClimbRateMs": 15,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "ClosedCrew": "false"
         },
         "items": [
             "chaika",
@@ -16312,7 +16329,8 @@
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true",
             "ShootDelaySecondarySeconds": 0.2,
-            "ShootDelaySecondary": 0
+            "ShootDelaySecondary": 0,
+            "ClosedCrew": "false"
         },
         "items": [
             "biplane",
@@ -17455,7 +17473,8 @@
             "RealClimbRateMs": 15,
             "RealTurnRateDegPerSec": 0,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "ClosedCrew": "false"
         },
         "items": [
             "tronboard",
@@ -17683,7 +17702,8 @@
             "RealWingAreaM2": 30.66,
             "RealClimbRateMs": 3.6,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "ClosedCrew": "false"
         },
         "items": [
             "twoseatbiplane"

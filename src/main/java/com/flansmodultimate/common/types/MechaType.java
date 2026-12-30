@@ -77,6 +77,13 @@ public class MechaType extends DriveableType implements IMechaType
     protected String panicSound = StringUtils.EMPTY;
     protected String runAmokSound = StringUtils.EMPTY;
 
+    /** Too different to guess: some are cabins on legs, others are animals. */
+    @Override
+    protected boolean isClosedByDefault()
+    {
+        return false;
+    }
+
     @Override
     protected void read(TypeFile file)
     {

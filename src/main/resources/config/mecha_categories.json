@@ -3,7 +3,8 @@
         "properties": {
             "IssueDate": "Future",
             "RealMassKg": 10000,
-            "UseRealisticVehicleHealth": "true"
+            "UseRealisticVehicleHealth": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "alphatitan"
@@ -14,7 +15,8 @@
         "properties": {
             "IssueDate": "Future",
             "RealMassKg": 5000,
-            "UseRealisticVehicleHealth": "true"
+            "UseRealisticVehicleHealth": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "ampsuit"
@@ -223,7 +225,8 @@
         "properties": {
             "IssueDate": "Future",
             "RealMassKg": 7000,
-            "UseRealisticVehicleHealth": "true"
+            "UseRealisticVehicleHealth": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "glasgow"
@@ -276,7 +279,8 @@
         "properties": {
             "IssueDate": "Future",
             "RealMassKg": 1000,
-            "UseRealisticVehicleHealth": "true"
+            "UseRealisticVehicleHealth": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "hapa"
@@ -319,7 +323,8 @@
         "properties": {
             "IssueDate": "Future",
             "RealMassKg": 285500,
-            "UseRealisticVehicleHealth": "true"
+            "UseRealisticVehicleHealth": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "monster",
@@ -333,7 +338,8 @@
         "properties": {
             "IssueDate": "Future",
             "RealMassKg": 1000,
-            "UseRealisticVehicleHealth": "true"
+            "UseRealisticVehicleHealth": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "madox",
@@ -345,7 +351,8 @@
         "properties": {
             "IssueDate": "Future",
             "RealMassKg": 75000,
-            "UseRealisticVehicleHealth": "true"
+            "UseRealisticVehicleHealth": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "madcat"
@@ -367,7 +374,8 @@
         "properties": {
             "IssueDate": "Future",
             "RealMassKg": 60000,
-            "UseRealisticVehicleHealth": "true"
+            "UseRealisticVehicleHealth": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "tripod"
@@ -378,7 +386,8 @@
         "properties": {
             "IssueDate": "Future",
             "RealMassKg": 12000,
-            "UseRealisticVehicleHealth": "true"
+            "UseRealisticVehicleHealth": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "metalwolf",
@@ -414,7 +423,8 @@
         "properties": {
             "IssueDate": "Future",
             "RealMassKg": 50000,
-            "UseRealisticVehicleHealth": "true"
+            "UseRealisticVehicleHealth": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "peregrine",
@@ -440,7 +450,8 @@
         "properties": {
             "IssueDate": "Future",
             "RealMassKg": 5000,
-            "UseRealisticVehicleHealth": "true"
+            "UseRealisticVehicleHealth": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "bfpa",
@@ -467,7 +478,8 @@
         "properties": {
             "IssueDate": "Future",
             "RealMassKg": 1250,
-            "UseRealisticVehicleHealth": "true"
+            "UseRealisticVehicleHealth": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "prototitan"
@@ -546,7 +558,8 @@
         "properties": {
             "IssueDate": "Future",
             "RealMassKg": 60000,
-            "UseRealisticVehicleHealth": "true"
+            "UseRealisticVehicleHealth": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "rex",
@@ -568,7 +581,8 @@
         "properties": {
             "IssueDate": "Future",
             "RealMassKg": 5000,
-            "UseRealisticVehicleHealth": "true"
+            "UseRealisticVehicleHealth": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "st1"
@@ -579,7 +593,8 @@
         "properties": {
             "IssueDate": "Future",
             "RealMassKg": 10000,
-            "UseRealisticVehicleHealth": "true"
+            "UseRealisticVehicleHealth": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "fcpackclassic_omega",
@@ -591,7 +606,8 @@
         "properties": {
             "IssueDate": "Future",
             "RealMassKg": 60000,
-            "UseRealisticVehicleHealth": "true"
+            "UseRealisticVehicleHealth": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "fafnir",
@@ -648,7 +664,8 @@
         "properties": {
             "IssueDate": "Future",
             "RealMassKg": 410000,
-            "UseRealisticVehicleHealth": "true"
+            "UseRealisticVehicleHealth": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "wh40k_mecha_warhound_1a"
@@ -659,7 +676,8 @@
         "properties": {
             "IssueDate": "Future",
             "RealMassKg": 30000,
-            "UseRealisticVehicleHealth": "true"
+            "UseRealisticVehicleHealth": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "zerotitanii"
@@ -670,7 +688,8 @@
         "properties": {
             "IssueDate": "Future",
             "RealMassKg": 30000,
-            "UseRealisticVehicleHealth": "true"
+            "UseRealisticVehicleHealth": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "zerotitan"

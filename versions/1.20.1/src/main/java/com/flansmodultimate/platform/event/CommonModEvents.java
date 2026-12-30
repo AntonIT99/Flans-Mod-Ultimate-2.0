@@ -8,6 +8,7 @@ import com.flansmodultimate.common.entity.EvilCrew;
 import com.flansmodultimate.common.entity.ProjectedImage;
 import com.flansmodultimate.common.integration.AgentHooks;
 import com.flansmodultimate.common.recipe.GunpowderRecipeCondition;
+import com.flansmodultimate.compat.adastra.AdAstraCompat;
 import com.flansmodultimate.config.ConfigBaking;
 import com.flansmodultimate.config.ModApocalypseConfig;
 import com.flansmodultimate.content.ContentManager;
@@ -44,6 +45,7 @@ public final class CommonModEvents
     {
         NetworkPlatform.register();
         event.enqueueWork(() -> CraftingHelper.register(GunpowderRecipeCondition.SERIALIZER));
+        event.enqueueWork(AdAstraCompat::init);
         // Checked first, because AgentHooks refers to classes of the bridge.
         if (ModList.get().isLoaded("testbridge") || ModList.get().isLoaded("promptbridge"))
             AgentHooks.register();

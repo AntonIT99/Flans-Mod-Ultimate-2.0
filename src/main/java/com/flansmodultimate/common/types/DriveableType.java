@@ -429,6 +429,8 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
     protected boolean centralControl;
     /** Labjac {@code canStab}: energy blades and thrown spears ({@code SwordEnergy}) strike this machine instead of passing through it to its crew. */
     protected boolean canStab;
+    /** {@code ClosedCrew}: the crew sits behind closed hatches, safe from the air, cold, heat and rain of other planets. */
+    protected boolean closedCrew;
     /** Labjac {@code needsThrottle}: the primary weapon is a ram, which strikes only above 70 % throttle and throws the machine back. */
     protected boolean needsThrottle;
     /** Labjac {@code troopCapacity}: soldiers the troop hold carries, each in a hidden hold seat after the authored seats. */
@@ -585,6 +587,8 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
         readParticles(file);
         readRealWorldSpec(file);
         readArmorAndHealthSpec(file);
+        // After the armour, which decides where the key is absent.
+        closedCrew = readValue("ClosedCrew", isClosedByDefault(), file);
         finishDerivedValues();
     }
 
@@ -600,6 +604,12 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
         for (String warning : result.warnings())
             logError(warning, file);
         authoredMassKg = file.hasConfigLine("Mass") ? readValue("Mass", 0F, file) * legacyMassKilogramsPerUnit() : null;
+    }
+
+    /** What {@code ClosedCrew} is for a definition that does not say. Asked once armour and service dates are read. */
+    protected boolean isClosedByDefault()
+    {
+        return ClosedCrew.byArmor(armorSpec);
     }
 
     private void readArmorAndHealthSpec(TypeFile file)

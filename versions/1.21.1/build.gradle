@@ -89,6 +89,9 @@ dependencies {
     if (project.hasProperty('withSable'))
         localRuntime sableDependency
 
+    // Optional integration; Ad Astra never ships in our jar. Modrinth file ID selects the NeoForge build of 1.16.26.
+    compileOnly 'maven.modrinth:ad-astra:9pnKHdCG'
+
     // Optional mods loaded only in development runs.
     localRuntime customNpcsDependency
     // NPC unit tests use Custom NPCs data classes; ModDevGradle's localRuntime does not reach the test runtime.

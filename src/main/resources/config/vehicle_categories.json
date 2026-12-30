@@ -758,7 +758,8 @@
             "TurretArmorSideMm": 7.0,
             "TurretArmorRearMm": 7.0,
             "TurretArmorTopMm": 0.0,
-            "ShootDelayPrimarySeconds": 15.0
+            "ShootDelayPrimarySeconds": 15.0,
+            "ClosedCrew": "true"
         },
         "items": [
             "brdm2atgm"
@@ -1394,7 +1395,8 @@
             "AmmoMuzzleVelocity": "44_mediumheshell 381",
             "AmmoExplosiveMassTNTg": "44_mediumheshell 666",
             "AmmoPenetrationAt100m": "44_mediumheshell 6",
-            "UseAmmoGroup": "75mm M2/M3 Howitzer"
+            "UseAmmoGroup": "75mm M2/M3 Howitzer",
+            "ClosedCrew": "false"
         },
         "items": [
             "44_m8hmcscott"
@@ -2054,7 +2056,8 @@
             "RealMaxReverseSpeedKmh": 36,
             "RealTurnRateDegPerSec": 16.23,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "khalid"
@@ -6259,7 +6262,8 @@
             "PartArmorMm": [
                 "leftTrack 20",
                 "rightTrack 20"
-            ]
+            ],
+            "ClosedCrew": "true"
         },
         "items": [
             "chally3",
@@ -7436,7 +7440,8 @@
             "RealMaxReverseSpeedKmh": 46,
             "RealTurnRateDegPerSec": 20.73,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "tappu42_ariete"
@@ -9459,7 +9464,8 @@
             "RealMaxReverseSpeedKmh": 17,
             "RealTurnRateDegPerSec": 26.22,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "osorio"
@@ -10790,7 +10796,8 @@
             "RealMaxReverseSpeedKmh": 20,
             "RealTurnRateDegPerSec": 212.21,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "pars"
@@ -11104,7 +11111,8 @@
             "RealMaxReverseSpeedKmh": 11,
             "RealTurnRateDegPerSec": 12.55,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "sgtyork"
@@ -12429,7 +12437,8 @@
             "RealMaxReverseSpeedKmh": 36,
             "RealTurnRateDegPerSec": 16.23,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "hussein"
@@ -14822,7 +14831,8 @@
             "RealMaxReverseSpeedKmh": 25,
             "RealTurnRateDegPerSec": 21.89,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "k1tank"
@@ -14839,7 +14849,8 @@
             "RealMaxReverseSpeedKmh": 20,
             "RealTurnRateDegPerSec": 212.21,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "jupiter",
@@ -15859,7 +15870,8 @@
             "RealTurnRateDegPerSec": 8.05,
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true",
-            "ArmorFrontMm": "78"
+            "ArmorFrontMm": "78",
+            "ClosedCrew": "true"
         },
         "items": [
             "matildagpan",
@@ -15973,7 +15985,8 @@
             "RealMaxReverseSpeedKmh": 4.2,
             "RealTurnRateDegPerSec": 18.87,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "t72lion",
@@ -16191,7 +16204,8 @@
             "RealMaxReverseSpeedKmh": 9.5,
             "RealTurnRateDegPerSec": 13.05,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "is4"
@@ -17150,7 +17164,8 @@
             "RealMaxReverseSpeedKmh": 22,
             "RealTurnRateDegPerSec": 175.91,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "lastwinter_typhoon"
@@ -17211,7 +17226,8 @@
             "ArmorTopMm": 10,
             "ArmorBottomMm": 10,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "ClosedCrew": "false"
         },
         "items": [
             "karlgerat"
@@ -17720,7 +17736,8 @@
             "RealMaxReverseSpeedKmh": 31,
             "RealTurnRateDegPerSec": 32,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "keiler"
@@ -19071,7 +19088,8 @@
             "RealMaxReverseSpeedKmh": 38,
             "RealTurnRateDegPerSec": 26.82,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "leclercgrey"
@@ -19216,7 +19234,8 @@
             "RealMaxReverseSpeedKmh": 30,
             "RealTurnRateDegPerSec": 24.25,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "leo2a0"
@@ -19304,7 +19323,8 @@
             "RealMaxReverseSpeedKmh": 31,
             "RealTurnRateDegPerSec": 22.35,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "tapmk4_l2a5",
@@ -19404,7 +19424,8 @@
             "RealMaxReverseSpeedKmh": 29,
             "RealTurnRateDegPerSec": 21.5,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "leopard2a7t_"
@@ -19478,7 +19499,8 @@
             "RealTurnRateDegPerSec": 26.77,
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true",
-            "ArmorFrontMm": "59"
+            "ArmorFrontMm": "59",
+            "ClosedCrew": "true"
         },
         "items": [
             "l2k",
@@ -19857,7 +19879,8 @@
             "RealMaxReverseSpeedKmh": 6.91,
             "RealTurnRateDegPerSec": 29.88,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "m3a1stuart"
@@ -20283,7 +20306,8 @@
             "RealMaxReverseSpeedKmh": 38.62,
             "RealTurnRateDegPerSec": 23.21,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "m1a1abrams",
@@ -20312,7 +20336,8 @@
             "RealMaxReverseSpeedKmh": 38.62,
             "RealTurnRateDegPerSec": 19.93,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "m1a1"
@@ -20329,7 +20354,8 @@
             "RealMaxReverseSpeedKmh": 40.2,
             "RealTurnRateDegPerSec": 21.54,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "m1a1abramstusk"
@@ -20538,7 +20564,8 @@
             "RealMaxReverseSpeedKmh": 40.2,
             "RealTurnRateDegPerSec": 20.97,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "m1a2t"
@@ -20810,7 +20837,8 @@
             "RealMaxReverseSpeedKmh": 15,
             "RealTurnRateDegPerSec": 27.31,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "m8ags"
@@ -21137,7 +21165,8 @@
             "RealMaxReverseSpeedKmh": 19,
             "RealTurnRateDegPerSec": 25.58,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "m41puppy"
@@ -21588,7 +21617,8 @@
             "ArmorFrontMm": "37",
             "ArmorSideMm": "37",
             "ArmorRearMm": "37",
-            "ArmorBottomMm": "15"
+            "ArmorBottomMm": "15",
+            "ClosedCrew": "true"
         },
         "items": [
             "halo_elephant"
@@ -22072,7 +22102,8 @@
             "TurretArmorRearMm": 12.0,
             "TurretArmorTopMm": 12,
             "ShootDelayPrimarySeconds": 6,
-            "UseAmmoGroup": "105mm L7"
+            "UseAmmoGroup": "105mm L7",
+            "ClosedCrew": "true"
         },
         "items": [
             "gfs_m1128",
@@ -22091,7 +22122,8 @@
             "RealMaxReverseSpeedKmh": 12,
             "RealTurnRateDegPerSec": 153.68,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "strykermgs"
@@ -22137,7 +22169,8 @@
             "RealMaxReverseSpeedKmh": 12,
             "RealTurnRateDegPerSec": 204.91,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "strykerpfs"
@@ -22154,7 +22187,8 @@
             "RealMaxReverseSpeedKmh": 12.48,
             "RealTurnRateDegPerSec": 193.92,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "strykeratgm",
@@ -22453,7 +22487,8 @@
             "AmmoPenetrationAt100m": [
                 "44_75apshell 143",
                 "44_mediumheshell 10"
-            ]
+            ],
+            "ClosedCrew": "false"
         },
         "items": [
             "marder2",
@@ -24191,7 +24226,8 @@
             "RealMaxReverseSpeedKmh": 64,
             "RealTurnRateDegPerSec": 21.21,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "merkava4"
@@ -24567,7 +24603,8 @@
             "RealTurnRateDegPerSec": 19.48,
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true",
-            "RealEnginePowerHp": 720
+            "RealEnginePowerHp": 720,
+            "ClosedCrew": "true"
         },
         "items": [
             "t87",
@@ -24588,7 +24625,8 @@
             "RealTurnRateDegPerSec": 22.94,
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true",
-            "ArmorFrontMm": 35
+            "ArmorFrontMm": 35,
+            "ClosedCrew": "true"
         },
         "items": [
             "t89",
@@ -26059,7 +26097,8 @@
             "RealMaxReverseSpeedKmh": 15,
             "RealTurnRateDegPerSec": 23.5,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "pgz09"
@@ -26077,7 +26116,8 @@
             "RealMaxReverseSpeedKmh": 20,
             "RealTurnRateDegPerSec": 110.0,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "ztl09",
@@ -26247,7 +26287,8 @@
             "RealMaxReverseSpeedKmh": 17,
             "RealTurnRateDegPerSec": 30.84,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "pl01"
@@ -26268,7 +26309,8 @@
             "PartArmorMm": [
                 "leftTrack 15",
                 "rightTrack 15"
-            ]
+            ],
+            "ClosedCrew": "true"
         },
         "items": [
             "obyekt-681-2"
@@ -26803,7 +26845,8 @@
             "RealMaxReverseSpeedKmh": 26,
             "RealTurnRateDegPerSec": 17,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "otomatic"
@@ -30666,7 +30709,8 @@
             "RealMaxReverseSpeedKmh": 31,
             "RealTurnRateDegPerSec": 22.31,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "leorev",
@@ -30689,7 +30733,8 @@
             "PartArmorMm": [
                 "leftTrack 12",
                 "rightTrack 12"
-            ]
+            ],
+            "ClosedCrew": "true"
         },
         "items": [
             "wiesel2"
@@ -31867,7 +31912,8 @@
                 "44_20mmammo Sprgr. 1 130 6 900 4"
             ],
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "ClosedCrew": "false"
         },
         "items": [
             "44_sdkfz1401"
@@ -34115,7 +34161,8 @@
             "RealTurnRateDegPerSec": 5.41,
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true",
-            "ArmorFrontMm": "305"
+            "ArmorFrontMm": "305",
+            "ClosedCrew": "true"
         },
         "items": [
             "t28",
@@ -34980,7 +35027,8 @@
             "RealMaxReverseSpeedKmh": 4.2,
             "RealTurnRateDegPerSec": 21.43,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "t64a"
@@ -35155,7 +35203,7 @@
             "UseAmmoGroup": "125mm 2A46",
             "IssueDate": 1979
         },
-        "items": ["t72a", "t72", "tapmk2_t72", "tapmk4_t72", "tapmk5_t72", "lastwinter_t72a", "cowpack_t72a", "cw_t72a", "globalfirestormlegacy_t72a"]
+        "items": ["t72a", "t72", "tapmk2_t72", "tapmk4_t72", "tapmk5_t72", "tapunified_t72", "lastwinter_t72a", "cowpack_t72a", "cw_t72a", "globalfirestormlegacy_t72a"]
     },
 
     "T-72A Main Battle Tank own-bank ammunition": {
@@ -35366,7 +35414,8 @@
             "RealMaxReverseSpeedKmh": 4.18,
             "RealTurnRateDegPerSec": 18.74,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "t72m"
@@ -35384,7 +35433,8 @@
             "RealMaxReverseSpeedKmh": 4.18,
             "RealTurnRateDegPerSec": 18.71,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "tapjihadescalation_t72s"
@@ -35401,7 +35451,8 @@
             "RealMaxReverseSpeedKmh": 10.7,
             "RealTurnRateDegPerSec": 24.19,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "t80early"
@@ -35912,7 +35963,8 @@
             "RealMaxReverseSpeedKmh": 4,
             "RealTurnRateDegPerSec": 21.6,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "tapmk2_t90india",
@@ -37568,7 +37620,8 @@
             "PartArmorMm": [
                 "leftTrack 20",
                 "rightTrack 20"
-            ]
+            ],
+            "ClosedCrew": "true"
         },
         "items": [
             "monolithclassic2_type10",
@@ -42079,7 +42132,8 @@
             "RealMaxReverseSpeedKmh": 16,
             "RealTurnRateDegPerSec": 52,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "wieselgun"
@@ -42096,7 +42150,8 @@
             "RealMaxReverseSpeedKmh": 16,
             "RealTurnRateDegPerSec": 52,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "ClosedCrew": "true"
         },
         "items": [
             "wieseltow"
@@ -42169,7 +42224,8 @@
             "AmmoMass": "44_mediumartilleryheshell 14810",
             "AmmoMuzzleVelocity": "44_mediumartilleryheshell 470",
             "AmmoExplosiveMassTNTKg": "44_mediumartilleryheshell 1.38",
-            "AmmoPenetrationAt100m": "44_mediumartilleryheshell 20"
+            "AmmoPenetrationAt100m": "44_mediumartilleryheshell 20",
+            "ClosedCrew": "false"
         },
         "items": [
             "wespe",

@@ -5,6 +5,7 @@ import com.flansmodultimate.api.driveables.DriveableKind;
 import com.flansmodultimate.common.driveables.*;
 import com.flansmodultimate.common.driveables.damage.DriveableExplosion;
 import com.flansmodultimate.common.driveables.physics.*;
+import com.flansmodultimate.common.eras.IssueDates;
 import com.flansmodultimate.common.recipe.RecipeIngredient;
 import com.flansmodultimate.util.FlansLog;
 import com.flansmodultimate.util.ModUtils;
@@ -369,6 +370,12 @@ public class PlaneType extends DriveableType
             return value;
         FlansLog.log.warn("Ignoring {} of {}: it has to be a number above 0", key, getOriginalShortName());
         return 0F;
+    }
+
+    @Override
+    protected boolean isClosedByDefault()
+    {
+        return ClosedCrew.byYear(servicePeriod, IssueDates.eras());
     }
 
     @Override

@@ -132,6 +132,9 @@ dependencies {
     if (project.hasProperty('withJei'))
         modRuntimeOnly("mezz.jei:jei-1.20.1-forge:$version_jei")
 
+    // Optional integration; Ad Astra never ships in our jar. Modrinth file ID selects the Forge build of 1.15.21.
+    modCompileOnly('maven.modrinth:ad-astra:8EwzHQkx')
+
     // Optional mods loaded only in development runs.
     modRuntimeOnly(customNpcsDependency)
     if (project.hasProperty('withDistantHorizons'))
