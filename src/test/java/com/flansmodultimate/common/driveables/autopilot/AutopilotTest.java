@@ -49,9 +49,9 @@ class AutopilotTest
 
     static List<Ship> ships()
     {
-        return List.of(new Ship("Fury", hull(66D, 63D, 12D, -2.75D), 15.3D, 3.6D, 0.13D, 1.3F, 0.5F), new Ship("Basilisk", hull(6D, 7D, 5D, 0D), 8.3D, 1.4D, 0.1D, 2.4F, 1F),
-            new Ship("TIE Fighter", hull(7D, 7D, 7D, -2D), 16.7D, 2.8D, 0.2D, 2.3F, 1F), new Ship("TIE Interceptor", hull(10D, 7D, 7D, -2D), 17.4D, 2.8D, 0.25D, 2.4F, 1F),
-            new Ship("X-wing", hull(13D, 12D, 4D, -1.5D), 14.6D, 2.8D, 0.2D, 2F, 1F));
+        return List.of(new Ship("Fury", hull(66D, 63D, 12D, -2.75D), 15.3D, 3.6D, 0.026D, 1.3F, 0.5F), new Ship("Basilisk", hull(6D, 7D, 5D, 0D), 8.3D, 1.4D, 0.026D, 2.4F, 1F),
+            new Ship("TIE Fighter", hull(7D, 7D, 7D, -2D), 16.7D, 2.8D, 0.03D, 2.3F, 1F), new Ship("TIE Interceptor", hull(10D, 7D, 7D, -2D), 17.4D, 2.8D, 0.03D, 2.4F, 1F),
+            new Ship("X-wing", hull(13D, 12D, 4D, -1.5D), 14.6D, 2.8D, 0.03D, 2F, 1F));
     }
 
     private static IntBinaryOperator hills(Ship ship)
@@ -77,7 +77,7 @@ class AutopilotTest
         flight.grounded = true;
         flight.hover = HoverFlight.State.FLYING;
         AutopilotEnd end = flight.fly(4000, 1840D);
-        assertNull(end, ship.name());
+        assertNull(end, ship.name() + " at " + flight.position + " with " + flight.velocity + " in step " + flight.autopilot.getStep() + " after " + flight.ticks);
         assertTrue(flight.position.y >= 1840D, ship.name() + " only reached " + flight.position + " in step " + flight.autopilot.getStep());
         assertTrue(flight.velocity.normalize().y > 0.6D, "climbs steeply: " + flight.velocity);
     }
@@ -122,6 +122,19 @@ class AutopilotTest
 
     @ParameterizedTest
     @MethodSource("ships")
+    void aHoveringShipReachesAPlaceNearItWithoutFlyingInCircles(Ship ship)
+    {
+        for (Vec3 from : new Vec3[]{new Vec3(539.5D, 540D, -538D), new Vec3(-229D, 529D, 572D), new Vec3(-14D, 160D, 3D), new Vec3(3D, 110D, 1D)})
+        {
+            FlightSimulator flight = simulator(ship, new AutopilotGoal.Land(0.5D, 1.5D, NAME), from, 90F, PLAIN);
+            flight.radius = 256;
+            AutopilotEnd end = flight.fly(2400, 5000D);
+            assertEquals(AutopilotEnd.ARRIVED, end, ship.name() + " from " + from + " at " + flight.position + " in step " + flight.autopilot.getStep());
+        }
+    }
+
+    @ParameterizedTest
+    @MethodSource("ships")
     void aFastShipStopsBeforeItLandsBelow(Ship ship)
     {
         FlightSimulator flight = simulator(ship, new AutopilotGoal.LandBelow(NAME), new Vec3(0D, 300D, 0D), 0F, hills(ship));
@@ -140,6 +153,7 @@ class AutopilotTest
         {
             FlightSimulator flight = simulator(ship, new AutopilotGoal.Descend(Level.OVERWORLD, 8D * distance, 0D, 8D, 64D, NAME), new Vec3(0D, 400D, 0D), 70F, (x, z) -> -1000);
             flight.place = new Spot(8D * distance, 70D, 0D, 0F);
+            flight.bottomless = true;
             int ticks = 0;
             AutopilotEnd end = null;
             while (flight.position.y > 64D && end == null && ticks++ < 6000)

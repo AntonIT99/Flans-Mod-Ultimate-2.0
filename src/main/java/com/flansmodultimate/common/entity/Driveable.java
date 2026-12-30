@@ -250,6 +250,8 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     private static final double MAX_WRECK_SHOVE = 0.8D;
     /** Matches the radius the server used when it still broadcast emitter particles. */
     private static final double EMITTER_PARTICLE_RANGE = 128D;
+    /** Just below what movement packets cut the velocity off at in every direction, in blocks per tick. */
+    private static final double PACKET_SPEED_LIMIT = 3.89D;
     private static final double MAX_SPAWN_COORDINATE = 29_999_984D;
     private static final double MAX_DISMOUNT_DISTANCE = 12D;
     private static final double DISMOUNT_DISTANCE_STEP = 0.5D;
@@ -343,6 +345,10 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     /** Prediction of the local driver's own movement. Client only, and null while not predicting. */
     @Nullable
     private DriveablePrediction prediction;
+    /** Client side: where it was a tick ago, and how fast it has moved lately. */
+    @Nullable
+    private Vec3 clientLastPosition;
+    private Vec3 clientMeasuredVelocity = Vec3.ZERO;
     /** The throttle a prediction simulates with; the synced one is a round trip old. */
     private float predictedThrottle;
     /** Pitch pivot read from the loaded vehicle model, as the model reports it: blocks, before ModelScale. */
@@ -1661,6 +1667,29 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             super.lerpMotion(x, y, z);
     }
 
+    private void measureClientVelocity()
+    {
+        Vec3 now = position();
+        Vec3 moved = clientLastPosition == null ? Vec3.ZERO : now.subtract(clientLastPosition);
+        clientLastPosition = now;
+        // Anything further was a teleport.
+        if (moved.lengthSqr() < 4096D)
+            clientMeasuredVelocity = clientMeasuredVelocity.lerp(moved, 0.15D);
+    }
+
+    /**
+     * Movement packets cut the velocity off in every direction, so whoever does not predict the flight, such as the pilot of an
+     * aircraft that its autopilot flies, only knows from its movement how fast it is.
+     *
+     * @return the velocity to show, in blocks per tick
+     */
+    public Vec3 getDisplayedVelocity()
+    {
+        Vec3 motion = getDeltaMovement();
+        boolean cut = level().isClientSide && prediction == null && Math.max(Math.abs(motion.x), Math.max(Math.abs(motion.y), Math.abs(motion.z))) >= PACKET_SPEED_LIMIT;
+        return cut ? clientMeasuredVelocity : motion;
+    }
+
     @Override
     public void tick()
     {
@@ -1709,6 +1738,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
                 tickPredictedClientDriveable();
             else
                 tickClientDriveable();
+            measureClientVelocity();
             if (collisionHelper != null)
                 collisionHelper.tick(this);
             if (clientWreckAge >= 0)
@@ -2124,6 +2154,8 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         setOrientation(motion.yaw(), motion.pitch(), motion.roll());
         setThrottle(motion.throttle());
         setDeltaMovement(motion.velocity());
+        // It is to have this velocity, and is not pushed: its mass must not take most of it away.
+        externalImpulses.settle(motion.velocity());
         hasImpulse = true;
     }
 
@@ -6269,8 +6301,13 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             return false;
         if (configType == null || configType.getFuelTankSize() < 0F || !FlansMod.teamsManager.isVehiclesNeedFuel())
             return true;
-        Entity controller = getControllingEntity();
-        return controller instanceof Player player && player.getAbilities().instabuild || getFuel() > 0F;
+        return getFuel() > 0F || isFuelFree();
+    }
+
+    /** @return whether it flies or drives without fuel because of who controls it */
+    protected boolean isFuelFree()
+    {
+        return getControllingEntity() instanceof Player player && player.getAbilities().instabuild;
     }
 
     protected float getEngineSpeed()
@@ -6287,8 +6324,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
 
     protected void consumeFuel(float load)
     {
-        if (level().isClientSide || driveableData == null || configType == null || configType.getFuelTankSize() < 0F || !FlansMod.teamsManager.isVehiclesNeedFuel()
-            || getControllingEntity() instanceof Player player && player.getAbilities().instabuild)
+        if (level().isClientSide || driveableData == null || configType == null || configType.getFuelTankSize() < 0F || !FlansMod.teamsManager.isVehiclesNeedFuel() || isFuelFree())
             return;
         PartType engine = driveableData.getEngine();
         float consumption = engine == null ? 1F : Math.max(0F, engine.getFuelConsumption());

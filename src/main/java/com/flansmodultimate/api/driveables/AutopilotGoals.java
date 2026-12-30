@@ -48,6 +48,19 @@ public interface AutopilotGoals
     }
 
     /**
+     * Whether somebody who belongs to the aircraft without being in one of its seats flies without fuel, as a creative player at
+     * the controls does.
+     *
+     * @param aircraft
+     *            the aircraft
+     * @return whether it needs no fuel
+     */
+    default boolean hasFreeFuel(Entity aircraft)
+    {
+        return false;
+    }
+
+    /**
      * Passes a message of the autopilot on to those aboard who are in none of its seats.
      *
      * @param aircraft

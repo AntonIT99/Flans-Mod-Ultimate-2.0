@@ -146,6 +146,17 @@ final class PlaneAutopilot implements Autopilot.Surroundings
         return false;
     }
 
+    /** @return whether somebody aboard who is in none of its seats keeps the aircraft from needing fuel. Server side. */
+    static boolean hasFreeFuel(Plane plane)
+    {
+        for (AutopilotGoals goals : GOALS)
+        {
+            if (goals.hasFreeFuel(plane))
+                return true;
+        }
+        return false;
+    }
+
     // Flying
 
     /** @return whether these controls of the pilot take the aircraft over */
@@ -233,7 +244,7 @@ final class PlaneAutopilot implements Autopilot.Surroundings
     private Autopilot.Flight flight()
     {
         return new Autopilot.Flight(plane.position(), plane.getDeltaMovement(), plane.flightForwardVector(), plane.flightUpVector(), plane.getThrottle(), plane.getHoverState(),
-            plane.isSupportedByGround() || plane.onGround(), plane.currentTopSpeed(type), Plane.requiredTakeoffSpeed(type));
+            plane.isSupportedByGround() || plane.onGround(), plane.currentTopSpeed(type), Plane.requiredTakeoffSpeed(type), plane.throttleResponse(type));
     }
 
     private void act(Autopilot.Action action)
@@ -294,7 +305,11 @@ final class PlaneAutopilot implements Autopilot.Surroundings
     public double surface(double x, double z)
     {
         LevelChunk chunk = level().getChunkSource().getChunkNow(Mth.floor(x) >> 4, Mth.floor(z) >> 4);
-        return chunk == null ? Double.NaN : chunk.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(x) & 15, Mth.floor(z) & 15) + 1D;
+        if (chunk == null)
+            return Double.NaN;
+        int highest = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(x) & 15, Mth.floor(z) & 15);
+        // The bottom of an empty orbit is nothing to fly into.
+        return highest < level().getMinBuildHeight() ? Double.NEGATIVE_INFINITY : highest + 1D;
     }
 
     @Override

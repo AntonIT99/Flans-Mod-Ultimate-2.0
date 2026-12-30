@@ -477,6 +477,28 @@ public final class KeyInputHandler
     }
 
     /**
+     * Takes the keys that hover an aircraft or start its autopilot from the actions other mods have on them, before those mods hear
+     * of the press. Vanilla actions on them are claimed by {@link #claimConflictingVanillaKeys()}.
+     */
+    public static void claimKeysOfOtherMods(int key, int scanCode)
+    {
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer player = mc.player;
+        if (player == null || mc.screen != null || !hoverKey.matches(key, scanCode) && !autopilotKey.matches(key, scanCode)
+            || !(player.getVehicle() instanceof Seat seat) || !(seat.getDriveable() instanceof Plane plane) || !plane.isMovementController(seat))
+            return;
+        for (KeyMapping other : mc.options.keyMappings)
+        {
+            if (!other.matches(key, scanCode) || KeyConflictFilter.isOurs(other) || !isClaimedByHover(other, plane))
+                continue;
+            while (other.consumeClick())
+            {
+                /* claimed by the bind of the aircraft */ }
+            other.setDown(false);
+        }
+    }
+
+    /**
      * Vanilla actions that a live driveable bind takes over. Everything here is
      * switched off while the player is at the controls, which is also why the
      * controls screen has nothing left to warn about for these keys.

@@ -100,7 +100,7 @@ public final class KeyConflictFilter
         return isInertWhileRiding(outsider) || KeyInputHandler.isClaimableVanillaAction(outsider);
     }
 
-    private static boolean isOurs(KeyMapping mapping)
+    static boolean isOurs(KeyMapping mapping)
     {
         return mapping.getName().startsWith(OURS_PREFIX);
     }

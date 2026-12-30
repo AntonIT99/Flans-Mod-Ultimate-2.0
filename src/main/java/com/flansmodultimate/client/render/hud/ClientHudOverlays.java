@@ -1478,7 +1478,7 @@ public final class ClientHudOverlays
             y += LEGACY_HUD_LINE_HEIGHT;
         }
         int throttlePercent = DriveableControlPhysics.throttlePercent(driveable.getThrottle());
-        double speed = ModClientConfig.get().driveableSpeedUnit.convert(driveable.getDeltaMovement().length() * 20D);
+        double speed = ModClientConfig.get().driveableSpeedUnit.convert(driveable.getDisplayedVelocity().length() * 20D);
         Component throttleText = driveable.isEngineActive()
             ? Component.translatable("hud.flansmodultimate.driveable.throttle", throttlePercent)
             : Component.translatable("hud.flansmodultimate.driveable.engine_off");
@@ -1489,7 +1489,7 @@ public final class ClientHudOverlays
         y += LEGACY_HUD_LINE_HEIGHT;
         if (driveable instanceof Plane)
         {
-            double verticalSpeed = ModClientConfig.get().driveableVerticalSpeedUnit.convert(driveable.getDeltaMovement().y * 20D);
+            double verticalSpeed = ModClientConfig.get().driveableVerticalSpeedUnit.convert(driveable.getDisplayedVelocity().y * 20D);
             g.drawString(font, Component.translatable("hud.flansmodultimate.driveable.vertical_speed", String.format(Locale.ROOT, "%+.1f", verticalSpeed),
                 ModClientConfig.get().driveableVerticalSpeedUnit.getSymbol()), leftX, y, HUD_WHITE, false);
             y += LEGACY_HUD_LINE_HEIGHT;

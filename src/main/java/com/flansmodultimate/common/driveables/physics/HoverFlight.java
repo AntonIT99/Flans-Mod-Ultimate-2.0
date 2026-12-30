@@ -174,15 +174,17 @@ public final class HoverFlight
 
     /**
      * Moves an aircraft that is starting again without its weight: on its wings along its nose only, in lift mode with what its lift
-     * pushes it sideways. Whatever else it moves by is braked.
+     * pushes it sideways. Whatever else it moves by is braked, and until its throttle is open that is everything.
      *
      * @param winged whether it flies on its wings rather than on its lift
      * @param before velocity before this tick
      * @param after velocity its own flight gives it this tick
      * @param weight downward velocity in it that is weight
      */
-    public static Vec3 starting(boolean winged, Vec3 nose, Vec3 before, Vec3 after, double weight)
+    public static Vec3 starting(boolean winged, float throttle, Vec3 nose, Vec3 before, Vec3 after, double weight)
     {
+        if (throttle <= 0F)
+            return brake(before);
         if (!winged)
         {
             Vec3 braked = brake(before);

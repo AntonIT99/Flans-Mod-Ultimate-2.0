@@ -34,7 +34,7 @@ public final class Autopilot
     static final double STOP_TOLERANCE = 1D;
     private static final double CRUISE_SHARE = 0.7D;
     private static final double CLIMB_ANGLE = 75D;
-    private static final double LEAST_CLIMB_ANGLE = 45D;
+    private static final double LEAST_CLIMB_ANGLE = 10D;
     private static final double SLOPE = Math.tan(Math.toRadians(30D));
     /** Slope of the ground run of a leg the aircraft may still come down on, a little steeper than the approach it plans. */
     private static final double STEEPEST_DESCENT = Math.tan(Math.toRadians(33D));
@@ -45,7 +45,8 @@ public final class Autopilot
     private static final double DIRECT_DISTANCE = 600D;
     /** How far before the goal it leaves its orbit, in blocks up there. */
     private static final double DIVE_LEAD = 50D;
-    private static final double[] RAISED = {0D, 16D, 32D, 64D, 128D, 256D};
+    /** How much higher than usual it may stop where something is in the way. It still sinks from there instead of flying another curve. */
+    private static final double[] RAISED = {0D, 16D, 32D, 64D};
     private static final double CLEARANCE = 2D;
     private static final double CLIMB_CLEARANCE = 8D;
     private static final double SAMPLE = 8D;
@@ -90,8 +91,11 @@ public final class Autopilot
      *            what it reaches here at full throttle
      * @param takeoffSpeed
      *            from which on it carries itself and is no longer held
+     * @param throttleResponse
+     *            exponent that makes a share of its thrust of the throttle
      */
-    public record Flight(Vec3 position, Vec3 velocity, Vec3 nose, Vec3 up, float throttle, HoverFlight.State hover, boolean grounded, double topSpeed, double takeoffSpeed)
+    public record Flight(Vec3 position, Vec3 velocity, Vec3 nose, Vec3 up, float throttle, HoverFlight.State hover, boolean grounded, double topSpeed, double takeoffSpeed,
+        double throttleResponse)
     {}
 
     /**
@@ -551,13 +555,15 @@ public final class Autopilot
             stopAt(AutopilotEnd.BLOCKED);
     }
 
-    /** Lowers the nose from the steep climb where the aircraft gets too slow. */
+    /**
+     * Lowers the nose from the steep climb the slower the aircraft gets, down to an almost level one at its takeoff speed. A weak one so
+     * ends up at the angle it can keep.
+     */
     private Vec3 climbing(double speed)
     {
-        double third = flight.topSpeed / 3D;
+        double fast = Math.max(flight.topSpeed / 3D, flight.takeoffSpeed * 1.5D);
         // The start from the hover is slow without being too steep.
-        boolean slow = flight.hover == HoverFlight.State.FLYING && flight.velocity.y > 0D && speed < third;
-        double share = slow ? speed / third : 1D;
+        double share = flight.hover == HoverFlight.State.FLYING ? Mth.clamp((speed - flight.takeoffSpeed) / (fast - flight.takeoffSpeed), 0D, 1D) : 1D;
         double angle = Mth.lerp(share, LEAST_CLIMB_ANGLE, CLIMB_ANGLE);
         return Vec3.directionFromRotation((float) -angle, (float) Math.toDegrees(Math.atan2(-leg.direction.x, leg.direction.z)));
     }
@@ -690,12 +696,12 @@ public final class Autopilot
     }
 
     /** @return the throttle that brings the aircraft to a speed. It is never closed, as that ends a start from the hover. */
-    private static float throttle(double wanted, double speed)
+    private float throttle(double wanted, double speed)
     {
-        double full = Mth.clamp(wanted / 1.5D, 0.1D, 1D);
         if (wanted == Double.POSITIVE_INFINITY)
             return 1F;
-        return (float) Mth.clamp((wanted - speed) / wanted * 4D, IDLE, full);
+        double thrust = Mth.clamp((wanted - speed) / wanted * 4D, 0D, Mth.clamp(wanted / 1.5D, 0.1D, 1D));
+        return (float) Math.max(IDLE, Math.pow(thrust, 1D / Math.max(1.0E-3D, flight.throttleResponse)));
     }
 
     // The way

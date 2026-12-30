@@ -57,6 +57,7 @@ import lombok.NoArgsConstructor;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.*;
 import net.minecraftforge.event.entity.player.ItemTooltipEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.jetbrains.annotations.Nullable;
@@ -490,6 +491,12 @@ public final class ClientEventHandler
             case THROW -> ModClient.oneArmThrow;
             case SUPPORT -> ModClient.bowSupport;
         };
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onKey(InputEvent.Key event)
+    {
+        KeyInputHandler.claimKeysOfOtherMods(event.getKey(), event.getScanCode());
     }
 
     @SubscribeEvent

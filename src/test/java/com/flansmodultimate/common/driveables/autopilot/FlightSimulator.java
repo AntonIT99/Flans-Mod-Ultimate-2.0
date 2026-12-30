@@ -11,9 +11,11 @@ import com.flansmodultimate.common.driveables.autopilot.Autopilot.Search;
 import com.flansmodultimate.common.driveables.autopilot.LandingSearch.Ground;
 import com.flansmodultimate.common.driveables.autopilot.LandingSearch.Spot;
 import com.flansmodultimate.common.driveables.autopilot.LandingSearch.Terrain;
+import com.flansmodultimate.common.driveables.physics.AircraftPerformancePhysics;
 import com.flansmodultimate.common.driveables.physics.HoverFlight;
 import com.flansmodultimate.common.driveables.physics.LegacyPlanePhysics;
 import com.flansmodultimate.common.driveables.physics.ThrottleLeverRamp;
+import com.flansmodultimate.common.driveables.physics.VehiclePhysicsConstants;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.util.Mth;
@@ -23,12 +25,14 @@ import java.util.Set;
 import java.util.function.IntBinaryOperator;
 
 /**
- * An aircraft that moves by the hover and turning code of the real one and by a simple thrust, drag and weight in flight, above
- * made-up ground, with an autopilot at its controls.
+ * An aircraft that moves by the hover and turning code of the real one and by thrust, drag, weight and lift as weak and as slow to turn
+ * its flight path as those of the real one, above made-up ground, with an autopilot at its controls.
  */
 final class FlightSimulator implements Autopilot.Surroundings, Terrain
 {
     private static final Vec3 NOSE = LegacyDriveableCoordinates.applyPlaneModelFacing(LegacyDriveableCoordinates.toLocal(new Vec3(1D, 0D, 0D)));
+    /** The usual setting: little thrust until the throttle is far open. */
+    private static final double THROTTLE_RESPONSE = 3D;
     private static final Vec3 UP = LegacyDriveableCoordinates.toLocal(new Vec3(0D, 1D, 0D));
 
     /** What makes one ship fly differently from another. */
@@ -57,6 +61,8 @@ final class FlightSimulator implements Autopilot.Surroundings, Terrain
     LandingSearch search;
     int radius = 48;
     boolean loaded = true;
+    /** In an orbit there is no ground at all. */
+    boolean bottomless;
     boolean placeFree = true;
     double touchdown;
     double fastest;
@@ -78,7 +84,7 @@ final class FlightSimulator implements Autopilot.Surroundings, Terrain
     {
         for (ticks = 0; ticks < maxTicks; ticks++)
         {
-            Orders orders = autopilot.tick(new Autopilot.Flight(position, velocity, nose(), up(), throttle, hover, grounded, ship.topSpeed, ship.takeoffSpeed), this);
+            Orders orders = autopilot.tick(new Autopilot.Flight(position, velocity, nose(), up(), throttle, hover, grounded, ship.topSpeed, ship.takeoffSpeed, THROTTLE_RESPONSE), this);
             if (orders.end() != null)
                 return orders.end();
             act(orders.actions());
@@ -196,19 +202,24 @@ final class FlightSimulator implements Autopilot.Surroundings, Terrain
     {
         turn();
         Vec3 nose = nose();
-        double share = velocity.length() / ship.topSpeed;
-        double push = ship.thrust * (throttle - share * share);
-        double weight = LegacyPlanePhysics.GRAVITY;
-        double air = velocity.dot(nose);
-        double lift = Math.min(weight, air * air / ship.takeoffSpeed / ship.takeoffSpeed * weight) * Math.abs(up().y);
-        Vec3 swung = velocity.scale(0.85D).add(nose.scale(0.15D * velocity.length()));
-        Vec3 after = swung.add(nose.scale(push)).add(0D, lift - weight, 0D);
+        double speed = velocity.length();
+        double share = speed / ship.topSpeed;
+        double pushed = Math.max(0D, speed + ship.thrust * (Math.pow(throttle, THROTTLE_RESPONSE) - share * share));
+        double weight = VehiclePhysicsConstants.DERIVED_FLIGHT_GRAVITY_BLOCKS_PER_TICK2;
+        double air = Math.max(0D, velocity.dot(nose));
+        double carried = air * air / ship.takeoffSpeed / ship.takeoffSpeed;
+        double lift = Math.min(1D, carried) * weight * Math.abs(up().y);
+        double swing = hover == HoverFlight.State.STARTING ? 1D : Mth.clamp(0.12D + 0.6D * carried, 0.05D, 0.85D);
+        Vec3 after = velocity.scale(1D - swing).add(nose.scale(swing * pushed)).add(0D, lift - weight, 0D);
+        double path = after.length();
+        if (path > 1.0E-6D)
+            after = after.subtract(after.scale(AircraftPerformancePhysics.liftWorkAlongPath(lift, after.y, path) / path));
         if (hover == HoverFlight.State.STARTING)
         {
             if (HoverFlight.carriesItself(true, throttle, nose, velocity, after, ship.takeoffSpeed))
                 hover = HoverFlight.State.FLYING;
             else
-                after = HoverFlight.starting(true, nose, velocity, after, weight);
+                after = HoverFlight.starting(true, throttle, nose, velocity, after, weight);
         }
         velocity = after;
     }
@@ -234,6 +245,8 @@ final class FlightSimulator implements Autopilot.Surroundings, Terrain
     @Override
     public double surface(double x, double z)
     {
+        if (bottomless)
+            return Double.NEGATIVE_INFINITY;
         return loaded ? ground.applyAsInt(Mth.floor(x), Mth.floor(z)) : Double.NaN;
     }
 

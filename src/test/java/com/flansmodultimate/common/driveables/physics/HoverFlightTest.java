@@ -168,7 +168,7 @@ class HoverFlightTest
             {
                 // The flight pushes with 0.02 along the nose and pulls down with 0.05.
                 Vec3 flown = velocity.add(nose.scale(0.02D)).add(0D, -0.05D, 0D);
-                velocity = HoverFlight.starting(true, nose, velocity, flown, 0.05D);
+                velocity = HoverFlight.starting(true, 1F, nose, velocity, flown, 0.05D);
             }
             assertEquals(0D, velocity.distanceTo(nose.scale(0.8D)), 1.0E-9D);
         }
@@ -177,9 +177,22 @@ class HoverFlightTest
     @Test
     void anAircraftStartingInLiftModeDoesNotSink()
     {
-        Vec3 started = HoverFlight.starting(false, NOSE, Vec3.ZERO, new Vec3(0.02D, -0.3D, 0D), 0.3D);
+        Vec3 started = HoverFlight.starting(false, 1F, NOSE, Vec3.ZERO, new Vec3(0.02D, -0.3D, 0D), 0.3D);
         assertEquals(0D, started.y);
         assertTrue(started.x > 0D);
+    }
+
+    @Test
+    void anAircraftWaitingForItsThrottleComesToAHalt()
+    {
+        for (boolean winged : new boolean[] { true, false })
+        {
+            // The key was pressed while climbing, and the wings turn that into speed along the nose.
+            Vec3 velocity = new Vec3(0.1D, HoverFlight.LIFT_SPEED, 0D);
+            for (int tick = 0; tick < 60; tick++)
+                velocity = HoverFlight.starting(winged, 0F, NOSE, velocity, velocity.add(0.02D, -0.05D, 0D), 0.05D);
+            assertEquals(Vec3.ZERO, velocity);
+        }
     }
 
     @Test

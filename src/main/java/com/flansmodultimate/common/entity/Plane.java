@@ -1318,6 +1318,19 @@ public class Plane extends Driveable implements PlaneVisual
         setThrottle(0F);
     }
 
+    /** @return the exponent that makes a share of its thrust of the throttle */
+    public double throttleResponse(PlaneType type)
+    {
+        return usesDerivedAircraftPhysics(type) ? ModCommonConfig.realisticAircraftThrottleResponse() : 1D;
+    }
+
+    @Override
+    protected boolean isFuelFree()
+    {
+        // Nobody is at the controls of a ship whose crew sent it on its way from its rooms.
+        return super.isFuelFree() || !level().isClientSide && getControllingEntity() == null && PlaneAutopilot.hasFreeFuel(this);
+    }
+
     /** @return the speed the aircraft reaches at full throttle where it is, in blocks per tick */
     double currentTopSpeed(PlaneType type)
     {
@@ -1449,7 +1462,7 @@ public class Plane extends Driveable implements PlaneVisual
             endHover();
             return velocity;
         }
-        Vec3 held = HoverFlight.starting(winged, nose, getDeltaMovement(), velocity, flightWeight);
+        Vec3 held = HoverFlight.starting(winged, getThrottle(), nose, getDeltaMovement(), velocity, flightWeight);
         flightWeight = 0D;
         return held;
     }
@@ -1852,7 +1865,10 @@ public class Plane extends Driveable implements PlaneVisual
         double measuredTakeoffSpeed = derivedAircraft ? velocity.length() : velocity.horizontalDistance();
         boolean liftingOff = LegacyPlanePhysics.isLiftingOff(getPlaneMode(), measuredTakeoffSpeed, requiredTakeoffSpeed, flightForwardVector().y, velocity.y);
         if (getPlaneMode() == EnumPlaneMode.HELI || getPlaneMode() == EnumPlaneMode.VTOL || isHovering())
-            liftingOff = velocity.y > 0.01D;
+        {
+            // The first ticks of a lift-off are slower than that, and the wheels would hold it down for good.
+            liftingOff = velocity.y > (getHoverState() == HoverFlight.State.LIFTING_OFF ? 0D : 0.01D);
+        }
         if (!ModCommonConfig.forceLegacyPlanePhysics())
             velocity = enforceSpeedCap(velocity, ModCommonConfig.maxPlaneSpeedKmh());
         BlockPos previousSupport = wheelSupport;
@@ -3258,7 +3274,8 @@ public class Plane extends Driveable implements PlaneVisual
             // Velocity swings toward the nose in proportion to how much the wing
             // is actually biting, so a stalled aircraft keeps its old momentum
             // and mushes rather than pointing wherever the pilot aims.
-            double alignment = Mth.clamp(0.12D + 0.6D * liftFraction, 0.05D, 0.85D);
+            // One that starts from its hover has no momentum of its own yet, and all of its thrust counts.
+            double alignment = getHoverState() == HoverFlight.State.STARTING ? 1D : Mth.clamp(0.12D + 0.6D * liftFraction, 0.05D, 0.85D);
             velocity = current.scale(1D - alignment).add(forward.scale(alignment * newSpeed));
         }
 
@@ -3353,14 +3370,21 @@ public class Plane extends Driveable implements PlaneVisual
         // A wing that has run out of speed stops holding the nose up. Simulation
         // pitch is negative nose-up, so the correction is added, and it is only
         // ever a bias back toward level: the pilot keeps full authority.
+        // While its hover still carries it, the nose stays where it was pointed.
+        if (getHoverState() != HoverFlight.State.STARTING)
+            recoverFromStall(physics, velocity);
+        angularYaw *= (float) ModPhysics.dragRetention(0.99D, level());
+        angularPitch *= (float) ModPhysics.dragRetention(0.99D, level());
+        angularRoll *= (float) ModPhysics.dragRetention(0.99D, level());
+    }
+
+    private void recoverFromStall(ResolvedVehiclePhysics physics, Vec3 velocity)
+    {
         Vec3 adjustedForward = flightForwardVector();
         float pitch = axes.getPitch() + AircraftPerformancePhysics.stallRecoveryPitchDegrees(
             VehiclePhysicsUnits.blocksPerTickToMetresPerSecond(LegacyPlanePhysics.forwardAirspeed(velocity.x, velocity.y, velocity.z, adjustedForward.x, adjustedForward.y, adjustedForward.z)),
             physics.referenceSpeedMs(ModCommonConfig.realisticSpeedScale(physics.category()), ModCommonConfig.realisticAircraftReferenceSpeedScale()), axes.getPitch());
         setOrientation(axes.getYaw(), pitch, axes.getRoll());
-        angularYaw *= (float) ModPhysics.dragRetention(0.99D, level());
-        angularPitch *= (float) ModPhysics.dragRetention(0.99D, level());
-        angularRoll *= (float) ModPhysics.dragRetention(0.99D, level());
     }
 
     public float getRotorRenderAngle(float partialTick, float speedRatio)

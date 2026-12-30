@@ -55,6 +55,7 @@ import com.flansmodultimate.util.ModUtils;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
@@ -503,6 +504,12 @@ public final class ClientEventHandler
             case THROW -> ModClient.oneArmThrow;
             case SUPPORT -> ModClient.bowSupport;
         };
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onKey(InputEvent.Key event)
+    {
+        KeyInputHandler.claimKeysOfOtherMods(event.getKey(), event.getScanCode());
     }
 
     @SubscribeEvent
