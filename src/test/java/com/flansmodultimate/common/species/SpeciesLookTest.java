@@ -137,7 +137,7 @@ class SpeciesLookTest
     {
         assertNull(SpeciesType.find("human"));
         assertSame(BodyState.HUMAN, new SpeciesChoice("human", "").resolve());
-        assertSame(BodyState.HUMAN, new SpeciesChoice("human", "", look("female,hair=long")).resolve(), "nothing is painted on the own skin");
+        assertSame(BodyState.HUMAN, new SpeciesChoice("human", "", look("hair=long")).resolve(), "nothing is painted on the own skin");
 
         BodyState taller = new SpeciesChoice("human", "", look("size=3,hair=long")).resolve();
         assertTrue(taller.isHuman());
@@ -149,6 +149,24 @@ class SpeciesLookTest
         assertTrue(created.isHuman());
         assertTrue(created.hasSkin());
         assertFalse(new SpeciesChoice("human", "ivory").isHuman());
+    }
+
+    @Test
+    void womenKeepTheirOwnSkinWithTheArmsItWasMadeFor()
+    {
+        SpeciesChoice choice = SpeciesChoice.parse(new SpeciesChoice("human", "", look("female,size=2,hair=long")).text());
+        BodyState own = choice.resolve();
+        assertTrue(own.isHuman());
+        assertFalse(own.hasSkin());
+        assertTrue(own.isFemaleInOwnSkin());
+        assertFalse(own.hasSlimArms());
+        assertEquals("female,size=2", own.look().text());
+
+        BodyState created = new SpeciesChoice("human", "ivory", look("female")).resolve();
+        assertFalse(created.isFemaleInOwnSkin());
+        assertTrue(created.hasSlimArms());
+        assertFalse(BodyState.HUMAN.isFemaleInOwnSkin());
+        assertFalse(zabrak.withLook("red", look("female")).isFemaleInOwnSkin());
     }
 
     @Test
@@ -194,6 +212,14 @@ class SpeciesLookTest
             assertTrue(type.randomLook(random, Map.of("implants", 0)).options().values().stream().allMatch(SpeciesLook.Pick::isNothing));
             assertFalse(type.randomLook(random, Map.of("implants", 100)).options().values().stream().allMatch(SpeciesLook.Pick::isNothing));
         }
+    }
+
+    @Test
+    void ownColoursReplaceThoseOfTheOtherSpecies()
+    {
+        SpeciesOptions.Group hair = species("lookTestBlueHair", "Skin blue blue", "OptionGroup hair From=human", "OptionColor hair blue 3E62B0").getOptions().group("hair");
+        assertEquals(Set.of("blue"), hair.colours().keySet());
+        assertEquals(Set.of("short", "long"), hair.entries().keySet());
     }
 
     @Test

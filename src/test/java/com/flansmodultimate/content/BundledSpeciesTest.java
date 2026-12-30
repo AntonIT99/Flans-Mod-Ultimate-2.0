@@ -108,8 +108,12 @@ class BundledSpeciesTest
 
         TypeFile type = new TypeFile(file.getFileName().toString(), EnumType.ARMOR, new ContentPack("test", Path.of("build", "test-packs", "bundled-species")),
             Files.readAllLines(file, StandardCharsets.ISO_8859_1));
+        checkHitboxes(file, SpeciesBodyKeys.read(type, "BodyHeight", "BodyEyeHeight").applyTo(SpeciesBody.STANDARD), mistakes);
+    }
+
+    private static void checkHitboxes(Path file, SpeciesBody body, List<String> mistakes) throws IOException
+    {
         int boxes = BundledPackShortNamesTest.values(file, SpeciesHitbox.KEY).size();
-        SpeciesBody body = SpeciesBodyKeys.read(type, "BodyHeight", "BodyEyeHeight").applyTo(SpeciesBody.STANDARD);
         if (body.hitboxes().size() != boxes)
             mistakes.add(file + " has a hit box that cannot be read");
         if (boxes > 0 && Math.abs(body.hitHeight() - body.height()) > TOLERANCE)
@@ -131,6 +135,7 @@ class BundledSpeciesTest
                     Files.readAllLines(file, StandardCharsets.ISO_8859_1));
                 SpeciesOptions options = SpeciesOptions.read(type, ResourceUtils::sanitize);
                 checkRead(file, options, mistakes);
+                checkHitboxes(file, SpeciesBodyKeys.read(type, "Height", "EyeHeight").applyTo(SpeciesBody.STANDARD), mistakes);
                 checkTextures(file, options, skins, mistakes);
                 checkModels(file, definitions.getParent().getParent().getParent().resolveSibling("java"), mistakes);
                 String name = BundledPackShortNamesTest.shortName(file).toLowerCase(Locale.ROOT);
@@ -163,9 +168,21 @@ class BundledSpeciesTest
                 checkTexture(file, skins, entry.modelLayer(), false, mistakes);
             }
         }
+        Set<String> names = new HashSet<>();
         for (String[] skin : BundledPackShortNamesTest.values(file, "Skin"))
+            names.add(skin[1]);
+        List<String[]> looks = new ArrayList<>(BundledPackShortNamesTest.values(file, "Skin"));
+        for (String[] skin : BundledPackShortNamesTest.values(file, "FemaleSkin"))
         {
-            checkTexture(file, skins, skin[2], true, mistakes);
+            looks.add(skin);
+            if (!names.contains(skin[1]))
+                mistakes.add(file + " has a skin of women with the name " + skin[1] + ", which no other skin has");
+        }
+        // The texture of a body of its own has the layout of the model.
+        boolean free = BundledPackShortNamesTest.values(file, "Body").stream().anyMatch(line -> line[1].equalsIgnoreCase("Free"));
+        for (String[] skin : looks)
+        {
+            checkTexture(file, skins, skin[2], !free, mistakes);
             checkTexture(file, skins, skin.length > 3 ? skin[3] : "", false, mistakes);
         }
         for (String[] body : BundledPackShortNamesTest.values(file, "FemaleBody"))

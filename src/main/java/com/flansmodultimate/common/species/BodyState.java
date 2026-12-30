@@ -28,10 +28,16 @@ public record BodyState(@Nullable SpeciesType species, String skin, SpeciesBody 
         this(species, skin, body, armor, SpeciesLook.DEFAULT);
     }
 
-    /** Whether the body has the narrow arms of the slim player model. */
+    /** Whether the skin of the species is made for the narrow arms of the slim player model. The entity's own skin keeps the arms it was made for. */
     public boolean hasSlimArms()
     {
-        return species != null && look.female() && species.isFemaleSlim();
+        return hasSkin() && look.female() && species.isFemaleSlim();
+    }
+
+    /** Whether the body is that of a woman, drawn with the skin the entity has anyway. */
+    public boolean isFemaleInOwnSkin()
+    {
+        return look.female() && species == SpeciesType.human() && skin.isEmpty();
     }
 
     /** Whether the species gives the player model a skin, so that the entity's own one is not seen. */

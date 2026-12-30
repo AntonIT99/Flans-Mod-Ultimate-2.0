@@ -331,7 +331,7 @@ public final class SpeciesOptions
         {
             SpeciesOptions source = sourceOf(group, species);
             Group borrowed = source.groups.get(group.name());
-            Group whole = inherit(borrowed == null ? group : merge(group, borrowed), borrowed);
+            Group whole = inherit(borrowed == null ? group : borrow(group, borrowed), borrowed);
             // A group whose entries come from a content pack that is missing has nothing to offer.
             if (!whole.entries().isEmpty())
                 resolved.put(whole.name(), whole);
@@ -342,6 +342,13 @@ public final class SpeciesOptions
             return source == null ? group : withContent(group, group.entries(), source.colours());
         });
         return resolved.isEmpty() ? NONE : new SpeciesOptions(resolved, resolveSets(resolved.values(), species));
+    }
+
+    /** What a group offers together with one of another species. With colours of its own it leaves those of the other one out, as hair of a species does. */
+    private static Group borrow(Group group, Group borrowed)
+    {
+        Group whole = merge(group, borrowed);
+        return group.colours().isEmpty() ? whole : withContent(whole, whole.entries(), group.colours());
     }
 
     /** The options of the species a group borrows from. */

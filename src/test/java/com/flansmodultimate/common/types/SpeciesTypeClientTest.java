@@ -49,25 +49,25 @@ class SpeciesTypeClientTest
     void aSkinHasASheetForTheBodyAndOneForTheExtraParts()
     {
         SpeciesType type = species("Skin green Lizard_Green lizard_green_horns", "Skin brown lizard_brown");
-        assertTrue(type.getSkinTexture("green").getPath().endsWith("/lizard_green.png"));
-        assertTrue(type.getModelTexture("green").getPath().endsWith("/lizard_green_horns.png"));
-        assertEquals(type.getSkinTexture("brown"), type.getModelTexture("brown"));
-        assertEquals(type.getModelTexture("green"), type.getTexture());
+        assertTrue(type.getSkinTexture("green", false).getPath().endsWith("/lizard_green.png"));
+        assertTrue(type.getModelTexture("green", false).getPath().endsWith("/lizard_green_horns.png"));
+        assertEquals(type.getSkinTexture("brown", false), type.getModelTexture("brown", false));
+        assertEquals(type.getModelTexture("green", false), type.getTexture());
     }
 
     @Test
     void withoutAPickedSkinTheFirstOneIsWorn()
     {
         SpeciesType type = species("Skin green lizard_green", "Skin brown lizard_brown");
-        assertEquals(type.getSkinTexture("green"), type.getSkinTexture(""));
+        assertEquals(type.getSkinTexture("green", false), type.getSkinTexture("", false));
     }
 
     @Test
     void aSpeciesWithoutSkinsKeepsThatOfThePlayer()
     {
         SpeciesType type = species("Texture horns");
-        assertNull(type.getSkinTexture(""));
-        assertTrue(type.getModelTexture("").getPath().endsWith("/horns.png"));
+        assertNull(type.getSkinTexture("", false));
+        assertTrue(type.getModelTexture("", false).getPath().endsWith("/horns.png"));
     }
 
     @Test
@@ -81,6 +81,27 @@ class SpeciesTypeClientTest
         assertEquals(same.getModelClassName(false), same.getModelClassName(true));
         SpeciesType noWomen = species("Model Lizard", "FemaleModel LizardFemale");
         assertEquals(noWomen.getModelClassName(false), noWomen.getModelClassName(true));
+    }
+
+    @Test
+    void womenCanHaveSkinsOfTheirOwn()
+    {
+        SpeciesType type = species("Skin green lizard_green lizard_green_horns", "Skin brown lizard_brown", "FemaleBody Slim", "FemaleSkin green lizard_green_female lizard_green_female_horns");
+        assertTrue(type.getSkinTexture("green", true).getPath().endsWith("/lizard_green_female.png"));
+        assertTrue(type.getModelTexture("green", true).getPath().endsWith("/lizard_green_female_horns.png"));
+        assertTrue(type.getSkinTexture("green", false).getPath().endsWith("/lizard_green.png"));
+        assertEquals(type.getSkinTexture("brown", false), type.getSkinTexture("brown", true), "The skin of men, as there is no other");
+        assertEquals(type.getSkinTexture("green", true), type.getSkinTexture("", true), "The first skin, but that of women");
+    }
+
+    @Test
+    void aSkinOfWomenNeedsTheSameSkinForMen()
+    {
+        SpeciesType type = species("Skin green lizard_green", "FemaleBody Slim", "FemaleSkin blue lizard_blue_female");
+        assertEquals(List.of("green"), List.copyOf(type.getSkinNames()));
+        assertEquals(type.getSkinTexture("green", false), type.getSkinTexture("blue", true));
+        SpeciesType noWomen = species("Skin green lizard_green", "FemaleSkin green lizard_green_female");
+        assertEquals(noWomen.getSkinTexture("green", false), noWomen.getSkinTexture("green", true));
     }
 
     private static SpeciesType species(String... lines)

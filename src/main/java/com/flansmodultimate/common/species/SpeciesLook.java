@@ -158,14 +158,14 @@ public record SpeciesLook(boolean female, int size, Map<String, Pick> options)
         return new SpeciesLook(female, 0, kept);
     }
 
-    /** The size, and the parts of other mods, which are not painted on the skin. */
+    /** Male or female, the size, and the parts of other mods, which are not painted on the skin. */
     public SpeciesLook withoutPaint()
     {
-        if (!female && options.isEmpty())
+        if (options.isEmpty())
             return this;
         Map<String, Pick> kept = new TreeMap<>(options);
         kept.keySet().removeIf(group -> !group.startsWith(SpeciesOptions.FOREIGN_PREFIX));
-        return new SpeciesLook(false, size, kept);
+        return new SpeciesLook(female, size, kept);
     }
 
     public SpeciesLook withFemale(boolean newFemale)

@@ -79,7 +79,7 @@ public final class SpeciesSkins
     public static ResourceLocation getSkin(BodyState state, boolean slim)
     {
         SpeciesType species = state.species();
-        ResourceLocation base = species == null || !species.isHumanoidBody() ? null : species.getSkinTexture(state.skin());
+        ResourceLocation base = species == null || !species.isHumanoidBody() ? null : species.getSkinTexture(state.skin(), state.look().female());
         if (base == null)
             return null;
         if (!slim && isPlain(state))
@@ -92,7 +92,7 @@ public final class SpeciesSkins
     public static ResourceLocation getModelTexture(BodyState state)
     {
         SpeciesType species = state.species();
-        ResourceLocation base = species == null ? null : species.getModelTexture(state.skin());
+        ResourceLocation base = species == null ? null : species.getModelTexture(state.skin(), state.look().female());
         return base == null || isPlain(state) ? base : find(new Key(state, false, true));
     }
 
@@ -153,7 +153,7 @@ public final class SpeciesSkins
     private static ResourceLocation paint(Key key)
     {
         SpeciesType species = key.species;
-        ResourceLocation base = key.model ? species.getModelTexture(key.skin) : species.getSkinTexture(key.skin);
+        ResourceLocation base = key.model ? species.getModelTexture(key.skin, key.look.female()) : species.getSkinTexture(key.skin, key.look.female());
         List<PaintedLayer> layers = layers(key.look, species, key.model);
         if (layers.isEmpty() && !key.slim)
             return key.model ? base : unpainted(base, species);

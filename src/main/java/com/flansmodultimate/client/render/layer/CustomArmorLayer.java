@@ -237,6 +237,12 @@ public class CustomArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
         // The parts belong to the player model. Something else that wears an armor of the species keeps its own look.
         if (species.isHumanoidBody() && (getParentModel().getClass() != PlayerModel.class || CustomArmorItem.hidesBody(entity)))
             return;
+        if (state.isFemaleInOwnSkin())
+        {
+            if (!isCovered(entity, EquipmentSlot.CHEST))
+                FemaleShape.render(getParentModel(), getTextureLocation(entity), poseStack, scope.buffer, packedLight, overlay);
+            return;
+        }
         ModelCustomArmour model = SpeciesModels.getModel(species, state.look().female());
         ResourceLocation texture = model == null ? null : SpeciesSkins.getModelTexture(state);
         if (texture != null)

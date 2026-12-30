@@ -94,6 +94,9 @@ public final class SpeciesType extends InfoType
     /** The skins by name, as commands and classes write it. */
     private final Map<String, Skin> skins = new LinkedHashMap<>();
     private final Map<String, SkinSheets> skinSheets = new LinkedHashMap<>();
+    /** The same for a female body, as far as it has a skin of its own. */
+    private final Map<String, Skin> femaleSkins = new LinkedHashMap<>();
+    private final Map<String, SkinSheets> femaleSkinSheets = new LinkedHashMap<>();
     @Nullable
     private FemaleBody femaleBody;
     @Nullable
@@ -174,6 +177,8 @@ public final class SpeciesType extends InfoType
     {
         definition.skins.forEach(skins::putIfAbsent);
         definition.skinSheets.forEach(skinSheets::putIfAbsent);
+        definition.femaleSkins.forEach(femaleSkins::putIfAbsent);
+        definition.femaleSkinSheets.forEach(femaleSkinSheets::putIfAbsent);
         ownOptions = ownOptions.merge(definition.ownOptions);
         options.set(null);
         if (femaleBody == null)
@@ -210,8 +215,7 @@ public final class SpeciesType extends InfoType
             logError("A species with 'Body Free' needs a Model; using the body of a player", file);
             bodyKind = BodyKind.HUMANOID;
         }
-        for (String[] values : readValuesInLines("Skin", file, 2).orElse(List.of()))
-            skins.putIfAbsent(values[0], new Skin(ResourceUtils.sanitize(values[1]), ResourceUtils.sanitize(values[values.length > 2 && isHumanoidBody() ? 2 : 1])));
+        readSkins("Skin", skins, file);
 
         // Only the body of a player has parts to change.
         SpeciesProportions proportions = isHumanoidBody() ? SpeciesProportions.read(file) : SpeciesProportions.STANDARD;
@@ -221,6 +225,9 @@ public final class SpeciesType extends InfoType
         coveredParts = SpeciesArmorFit.readSlots("HidePartsUnder", file);
         ownOptions = isArmorBody() ? SpeciesOptions.NONE : SpeciesOptions.read(file, ResourceUtils::sanitize);
         femaleBody = isArmorBody() ? null : readFemaleBody(file);
+        readSkins("FemaleSkin", femaleSkins, file);
+        if (femaleSkins.keySet().removeIf(skin -> femaleBody == null || !skins.containsKey(skin)))
+            logError("FemaleSkin needs a FemaleBody and a Skin of the same name", file);
         femaleModelName = readValue("FemaleModel", femaleModelName, file);
         if (!femaleModelName.isEmpty() && (femaleBody == null || StringUtils.isBlank(modelName)))
         {
@@ -245,6 +252,12 @@ public final class SpeciesType extends InfoType
         stepSound = readSound("StepSound", stepSound, file);
     }
 
+    private void readSkins(String key, Map<String, Skin> read, TypeFile file)
+    {
+        for (String[] values : readValuesInLines(key, file, 2).orElse(List.of()))
+            read.putIfAbsent(values[0], new Skin(ResourceUtils.sanitize(values[1]), ResourceUtils.sanitize(values[values.length > 2 && isHumanoidBody() ? 2 : 1])));
+    }
+
     @Nullable
     private static FemaleBody readFemaleBody(TypeFile file)
     {
@@ -265,7 +278,8 @@ public final class SpeciesType extends InfoType
     {
         super.readClient(file);
         femaleModelClassName = findModelClass(femaleModelName, contentPack);
-        skins.forEach((skin, sheets) -> skinSheets.put(skin, new SkinSheets(loadTexture(sheets.texture(), this), loadTexture(sheets.modelTexture(), this))));
+        skins.forEach((skin, sheets) -> skinSheets.put(skin, findSheets(sheets)));
+        femaleSkins.forEach((skin, sheets) -> femaleSkinSheets.put(skin, findSheets(sheets)));
         ownOptions = ownOptions.withTextures(name -> loadTexture(name, this));
         if (femaleBody != null)
         {
@@ -275,6 +289,11 @@ public final class SpeciesType extends InfoType
         // The model is fitted to the size of this texture, which has to be one it is drawn with.
         if (StringUtils.isBlank(textureName) && !skinSheets.isEmpty())
             texture = skinSheets.values().iterator().next().modelTexture();
+    }
+
+    private SkinSheets findSheets(Skin skin)
+    {
+        return new SkinSheets(loadTexture(skin.texture(), this), loadTexture(skin.modelTexture(), this));
     }
 
     @Nullable
@@ -404,7 +423,7 @@ public final class SpeciesType extends InfoType
         return femaleBody != null && femaleBody.slim();
     }
 
-    /** The class of the model a male or a female body has, or empty when the species has none. Both are drawn with the same sheet. Client only. */
+    /** The class of the model a male or a female body has, or empty when the species has none. Both use the same places of the sheet. Client only. */
     public String getModelClassName(boolean female)
     {
         return female && !femaleModelClassName.isEmpty() ? femaleModelClassName : getModelClassName();
@@ -431,19 +450,19 @@ public final class SpeciesType extends InfoType
         return femaleOverlay;
     }
 
-    /** The sheet of a humanoid body, or null when the species has none and keeps the entity's own. Client only. */
+    /** The sheet of a male or female humanoid body, or null when the species has none and keeps the entity's own. Client only. */
     @Nullable
-    public ResourceLocation getSkinTexture(String skin)
+    public ResourceLocation getSkinTexture(String skin, boolean female)
     {
-        SkinSheets sheets = sheets(skin);
+        SkinSheets sheets = sheets(skin, female);
         return sheets == null ? null : sheets.texture();
     }
 
     /** The sheet the species' model is drawn with, or null for a human with their own skin. Client only. */
     @Nullable
-    public ResourceLocation getModelTexture(String skin)
+    public ResourceLocation getModelTexture(String skin, boolean female)
     {
-        SkinSheets sheets = sheets(skin);
+        SkinSheets sheets = sheets(skin, female);
         if (sheets == null)
             return this == human() ? null : texture;
         return sheets.modelTexture();
@@ -451,13 +470,14 @@ public final class SpeciesType extends InfoType
 
     /** Someone who has not picked a skin gets the first one. */
     @Nullable
-    private SkinSheets sheets(String skin)
+    private SkinSheets sheets(String skin, boolean female)
     {
         // Humans who made nothing of themselves keep their own skin.
         if (skin.isEmpty() && this == human())
             return null;
-        SkinSheets picked = skinSheets.get(skin);
-        return picked != null || skinSheets.isEmpty() ? picked : skinSheets.values().iterator().next();
+        String name = skinSheets.containsKey(skin) || skinSheets.isEmpty() ? skin : skinSheets.keySet().iterator().next();
+        SkinSheets own = female ? femaleSkinSheets.get(name) : null;
+        return own != null ? own : skinSheets.get(name);
     }
 
     @Override

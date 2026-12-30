@@ -147,7 +147,7 @@ public final class SpeciesLookScreen extends Screen
         List<String> names = new ArrayList<>();
         if (species.getSkinNames().size() + (ownSkin() ? 1 : 0) > 1)
             names.add(SKIN_GROUP);
-        if (species.getSizeRange() > 0 || species.hasFemaleBody() && isPainted())
+        if (species.getSizeRange() > 0 || species.hasFemaleBody())
             names.add(BODY);
         if (isPainted())
             species.getOptions().groups().stream().filter(group -> !group.entries(look.female()).isEmpty()).map(SpeciesOptions.Group::name).forEach(names::add);
@@ -186,7 +186,7 @@ public final class SpeciesLookScreen extends Screen
             return skin.isEmpty() ? tr("own_skin") : entryName(skin);
         if (name.equals(BODY))
         {
-            if (!species.hasFemaleBody() || !isPainted())
+            if (!species.hasFemaleBody())
                 return sizeText();
             return tr(look.female() ? FEMALE : MALE);
         }
@@ -301,7 +301,7 @@ public final class SpeciesLookScreen extends Screen
         }
         if (shown.equals(BODY))
         {
-            if (species.hasFemaleBody() && isPainted())
+            if (species.hasFemaleBody())
             {
                 rows.add(row(MALE, tr(MALE), !look.female()));
                 rows.add(row(FEMALE, tr(FEMALE), look.female()));
@@ -476,7 +476,7 @@ public final class SpeciesLookScreen extends Screen
 
     private void renderSize(GuiGraphics graphics, int left, int column)
     {
-        int y = species.hasFemaleBody() && isPainted() ? TOP + BODY_ROWS * CentreList.ROW_HEIGHT + GAP : TOP;
+        int y = species.hasFemaleBody() ? TOP + BODY_ROWS * CentreList.ROW_HEIGHT + GAP : TOP;
         graphics.drawString(font, tr("size"), left, y + 2, CentreStyle.DIM);
         graphics.drawCenteredString(font, sizeText(), left + column / 2, y + LINE_SPACE + 4, CentreStyle.TEXT);
     }
