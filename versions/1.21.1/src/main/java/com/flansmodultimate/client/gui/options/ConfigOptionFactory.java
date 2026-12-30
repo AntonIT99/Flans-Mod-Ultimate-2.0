@@ -185,7 +185,7 @@ public final class ConfigOptionFactory
         Codec<T> codec = Codec.STRING.xmap(constant -> Enum.valueOf(type, constant), Enum::name);
         Function<T, Component> valueText = constant -> valueLabel(type, constant);
         return new OptionInstance<>(captionKey(value), tooltip(target, value, valueSpec, valueText), (caption, constant) -> valueText.apply(constant),
-            new OptionInstance.Enum<>(List.of(type.getEnumConstants()), codec), current, newValue -> target.set(value, newValue));
+            new OptionInstance.Enum<>(Arrays.stream(type.getEnumConstants()).filter(valueSpec::test).toList(), codec), current, newValue -> target.set(value, newValue));
     }
 
     @Nullable

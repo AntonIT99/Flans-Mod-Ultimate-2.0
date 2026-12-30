@@ -1,5 +1,6 @@
 package com.flansmodultimate.client.render.hud;
 
+import com.flansmodultimate.config.EnumHudPosition;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -66,10 +67,39 @@ class VehicleHudLayoutTest
     }
 
     @Test
+    void theBackgroundEndsWithTheTextButAvoidsTinySteps()
+    {
+        assertArrayEquals(new int[] {130, 50, 50, 90}, VehicleHudLayout.backgroundWidths(new int[] {130, 45, 50, 90}));
+        assertArrayEquals(new int[] {60, 30}, VehicleHudLayout.backgroundWidths(new int[] {60, 30}));
+        assertArrayEquals(new int[0], VehicleHudLayout.backgroundWidths(new int[0]));
+    }
+
+    @Test
     void lampsThatDoNotFitGoToTheNextRow()
     {
         assertArrayEquals(new int[] {0, 0, 1, 1}, VehicleHudLayout.rows(new int[] {40, 50, 30, 60}, 5, 100));
         assertArrayEquals(new int[] {0, 1, 2}, VehicleHudLayout.rows(new int[] {40, 150, 30}, 5, 100));
         assertArrayEquals(new int[0], VehicleHudLayout.rows(new int[0], 5, 100));
+    }
+
+    @Test
+    void aPartOfTheHudKeepsItsDistanceFromTheChosenCornerAndStaysOnTheScreen()
+    {
+        assertEquals(new RadarLayout.Position(3F, 5F), VehicleHudLayout.corner(EnumHudPosition.TOP_LEFT, 3F, 5F, 42F, 50F, 427, 240));
+        assertEquals(new RadarLayout.Position(382F, 5F), VehicleHudLayout.corner(EnumHudPosition.TOP_RIGHT, 3F, 5F, 42F, 50F, 427, 240));
+        assertEquals(new RadarLayout.Position(3F, 185F), VehicleHudLayout.corner(EnumHudPosition.BOTTOM_LEFT, 3F, 5F, 42F, 50F, 427, 240));
+        assertEquals(new RadarLayout.Position(382F, 185F), VehicleHudLayout.corner(EnumHudPosition.BOTTOM_RIGHT, 3F, 5F, 42F, 50F, 427, 240));
+        assertEquals(new RadarLayout.Position(385F, 190F), VehicleHudLayout.corner(EnumHudPosition.TOP_LEFT, 500F, 500F, 42F, 50F, 427, 240));
+    }
+
+    @Test
+    void theLinesBesideTheHotbarOnlyMakeWayForAGaugeInTheirPlace()
+    {
+        // Narrow window: above the gauge. Wide window: beside it.
+        assertEquals(45F, VehicleHudLayout.sideLinesLift(new RadarLayout.Position(382F, 195F), 42F, 309F, 225F));
+        assertEquals(0F, VehicleHudLayout.sideLinesLift(new RadarLayout.Position(595F, 315F), 42F, 416F, 345F));
+        // The gauge in an upper corner, or the lines moved up there as well.
+        assertEquals(0F, VehicleHudLayout.sideLinesLift(new RadarLayout.Position(382F, 3F), 42F, 309F, 225F));
+        assertEquals(0F, VehicleHudLayout.sideLinesLift(new RadarLayout.Position(382F, 3F), 42F, 309F, 60F));
     }
 }

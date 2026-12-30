@@ -4,6 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 
 import java.util.ArrayList;
@@ -15,7 +16,14 @@ final class HudPanel
     static final int LINE_HEIGHT = 10;
     static final int BACKGROUND = 0x58101418;
 
+    /** Widest a line at the right edge of the screen gets before it goes on below. */
+    static final int NARROW = 130;
+
     private static final int PADDING = 3;
+    /** Clear space between the backgrounds of two blocks below each other. */
+    private static final int BLOCK_GAP = 2;
+    /** How far the rest of a broken line is moved in, to tell it from the next one. */
+    private static final int INDENT = 6;
     private static final int GAP = 4;
     private static final int BAR_WIDTH = 50;
     private static final int BAR_HEIGHT = 5;
@@ -44,6 +52,21 @@ final class HudPanel
 
     private final List<Row> rows = new ArrayList<>();
     private final List<Component> barLabels = new ArrayList<>();
+    private final int lineLimit;
+
+    HudPanel()
+    {
+        this(Integer.MAX_VALUE);
+    }
+
+    /**
+     * @param lineLimit
+     *            width from which on a line of text is broken
+     */
+    HudPanel(int lineLimit)
+    {
+        this.lineLimit = lineLimit;
+    }
 
     HudPanel line(Component text, int colour)
     {
@@ -54,8 +77,18 @@ final class HudPanel
     HudPanel line(Component text, int colour, float alpha)
     {
         int opacity = Math.round(alpha * 255F);
-        if (opacity >= LEAST_ALPHA)
-            rows.add(new TextRow(text, opacity << 24 | colour & 0xFFFFFF));
+        if (opacity < LEAST_ALPHA)
+            return this;
+        Font font = Minecraft.getInstance().font;
+        int argb = opacity << 24 | colour & 0xFFFFFF;
+        if (font.width(text) <= lineLimit)
+        {
+            rows.add(new TextRow(text.getVisualOrderText(), 0, argb));
+            return this;
+        }
+        List<FormattedCharSequence> parts = font.split(text, lineLimit - INDENT);
+        for (int i = 0; i < parts.size(); i++)
+            rows.add(new TextRow(parts.get(i), i == 0 ? 0 : INDENT, argb));
         return this;
     }
 
@@ -100,13 +133,17 @@ final class HudPanel
         return rows.stream().mapToInt(row -> row.height(font)).sum();
     }
 
+    /** From the top of this block's text to that of a block right below it. */
+    int pitch()
+    {
+        return height() + 2 * PADDING - 1 + BLOCK_GAP;
+    }
+
     /**
-     * Draws the block with the upper left corner of its text at the given place of the screen.
-     *
-     * @param width
-     *            width of the panel behind the text
+     * Draws the block with the upper left corner of its text at the given place of the screen. Each line darkens only as much
+     * of the view as it needs itself.
      */
-    void render(GuiGraphics g, float x, float y, float scale, int width)
+    void render(GuiGraphics g, float x, float y, float scale)
     {
         if (isEmpty())
             return;
@@ -114,22 +151,28 @@ final class HudPanel
         g.pose().pushPose();
         g.pose().translate(x, y, 0F);
         g.pose().scale(scale, scale, 1F);
-        g.fill(-PADDING, -PADDING, width + PADDING, height() + PADDING - 1, BACKGROUND);
+        int[] widths = VehicleHudLayout.backgroundWidths(rows.stream().mapToInt(row -> row.width(font)).toArray());
         int top = 0;
-        for (Row row : rows)
+        int backgroundTop = -PADDING;
+        for (int i = 0; i < widths.length; i++)
         {
+            Row row = rows.get(i);
+            int bottom = top + row.height(font);
+            int backgroundBottom = i == widths.length - 1 ? bottom + PADDING - 1 : bottom - 1;
+            g.fill(-PADDING, backgroundTop, widths[i] + PADDING, backgroundBottom, BACKGROUND);
             row.draw(g, font, top);
-            top += row.height(font);
+            top = bottom;
+            backgroundTop = backgroundBottom;
         }
         g.pose().popPose();
     }
 
-    private record TextRow(Component text, int colour) implements Row
+    private record TextRow(FormattedCharSequence text, int left, int colour) implements Row
     {
         @Override
         public int width(Font font)
         {
-            return font.width(text);
+            return left + font.width(text);
         }
 
         @Override
@@ -141,7 +184,7 @@ final class HudPanel
         @Override
         public void draw(GuiGraphics g, Font font, int y)
         {
-            g.drawString(font, text, 0, y, colour, true);
+            g.drawString(font, text, left, y, colour, true);
         }
     }
 

@@ -38,6 +38,8 @@ import java.util.List;
 public class FlansOptionsScreen extends Screen
 {
     private static final String SECTION_KEY_PREFIX = "gui.flansmodultimate.options.section.";
+    /** Shown below the other settings of the HUD, on the same screen. */
+    private static final String VEHICLE_HUD_SECTION = "vehicle_hud";
     private static final int TITLE_TOP = 16;
     private static final int LIST_TOP = 32;
     private static final int LIST_BOTTOM_MARGIN = 66;
@@ -74,8 +76,14 @@ public class FlansOptionsScreen extends Screen
         new QuickSection("hud",
             List.of(ModClientConfig.SHOW_FLANS_HUD, ModClientConfig.SHOW_TUTORIAL_HINTS, ModClientConfig.SHOW_AMMO_HUD, ModClientConfig.AMMO_HUD_LAYOUT, ModClientConfig.SHOW_ARMOR_DAMAGE_ABSORPTION_BAR,
                 ModClientConfig.SHOW_SHOOTABLE_DURABILITY_BARS, ModClientConfig.SHOW_FLASHES_WHEN_WOUNDED, ModClientConfig.SHOW_ABILITY_HUD, ModClientConfig.REDUCE_ABILITY_FLASHES, ModClientConfig.KILL_FEED_LINES, ModClientConfig.KILL_FEED_SCALE,
-                ModClientConfig.BULLET_FLYBY_SOUNDS, ModClientConfig.BULLET_FLYBY_VOLUME, ModClientConfig.VEHICLE_HUD_LEFT_X, ModClientConfig.VEHICLE_HUD_LEFT_Y, ModClientConfig.VEHICLE_HUD_RIGHT_X,
-                ModClientConfig.VEHICLE_HUD_RIGHT_Y, ModClientConfig.VEHICLE_HUD_SCALE, ModClientConfig.EXTENDED_VEHICLE_HUD, ModClientConfig.SHOW_RADAR_SCREEN, ModClientConfig.RADAR_SCREEN_SCALE, ModClientConfig.SHOW_VEHICLE_ATTITUDE)),
+                ModClientConfig.BULLET_FLYBY_SOUNDS, ModClientConfig.BULLET_FLYBY_VOLUME)),
+        new QuickSection(VEHICLE_HUD_SECTION,
+            List.of(ModClientConfig.EXTENDED_VEHICLE_HUD, ModClientConfig.VEHICLE_HUD_SCALE, ModClientConfig.SHOW_VEHICLE_NAME, ModClientConfig.SHOW_COCKPIT_DISPLAY,
+                ModClientConfig.SHOW_VEHICLE_STATUS, ModClientConfig.SHOW_VEHICLE_WEAPONS, ModClientConfig.VEHICLE_HUD_LEFT_X, ModClientConfig.VEHICLE_HUD_LEFT_Y,
+                ModClientConfig.VEHICLE_HUD_RIGHT_X, ModClientConfig.VEHICLE_HUD_RIGHT_Y, ModClientConfig.SHOW_RADAR_SCREEN, ModClientConfig.RADAR_SCREEN_SCALE,
+                ModClientConfig.RADAR_SCREEN_POSITION, ModClientConfig.SHOW_VEHICLE_ATTITUDE, ModClientConfig.RADAR_SCREEN_X, ModClientConfig.RADAR_SCREEN_Y,
+                ModClientConfig.VEHICLE_ATTITUDE_POSITION, ModClientConfig.SHOW_VEHICLE_SIDE_LINES, ModClientConfig.VEHICLE_ATTITUDE_X, ModClientConfig.VEHICLE_ATTITUDE_Y,
+                ModClientConfig.VEHICLE_SIDE_LINES_X, ModClientConfig.VEHICLE_SIDE_LINES_Y)),
         new QuickSection("crosshair",
             List.of(ModClientConfig.HIDE_CROSSHAIR_FOR_GUNS, ModClientConfig.SHOW_CROSSHAIR_WHILE_SCOPED, ModClientConfig.HIT_MARKER_STYLE, ModClientConfig.FANCY_HIT_MARKER,
                 ModClientConfig.MUZZLE_FLASH_STYLE)),
@@ -169,7 +177,8 @@ public class FlansOptionsScreen extends Screen
     {
         for (QuickSection section : QUICK_SECTIONS)
         {
-            if (mode == Mode.HUD && !section.name().equals("hud"))
+            boolean vehicleHud = section.name().equals(VEHICLE_HUD_SECTION);
+            if (mode == Mode.HUD ? !vehicleHud && !section.name().equals("hud") : vehicleHud)
                 continue;
             addQuickClientSection(section);
         }
@@ -185,18 +194,11 @@ public class FlansOptionsScreen extends Screen
         if (section.name().equals(DISTANT_HORIZONS_SECTION) && !PlatformEnvironment.isModLoaded(DistantHorizonsClient.MOD_ID))
             return;
 
-        List<ConfigOptionFactory.Option> options = new ArrayList<>();
-        for (ConfigValue<?> value : section.values())
-        {
-            ConfigOptionFactory.Option option = ConfigOptionFactory.option(clientTarget, value);
-            if (option != null)
-                options.add(option);
-        }
-
+        List<ConfigOptionFactory.Option> options = clientOptions(section);
         if (options.isEmpty())
             return;
 
-        if (mode == Mode.QUICK)
+        if (mode == Mode.QUICK || section.name().equals(VEHICLE_HUD_SECTION))
             list.addHeader(Component.translatable(SECTION_KEY_PREFIX + section.name()));
         if (section.name().equals("rendering"))
         {
@@ -217,6 +219,18 @@ public class FlansOptionsScreen extends Screen
             }).width(BUTTON_WIDTH * 2 + BUTTON_GAP).build(), null);
             list.addWidgetRow(resetTutorialButton(), null);
         }
+    }
+
+    private List<ConfigOptionFactory.Option> clientOptions(QuickSection section)
+    {
+        List<ConfigOptionFactory.Option> options = new ArrayList<>();
+        for (ConfigValue<?> value : section.values())
+        {
+            ConfigOptionFactory.Option option = ConfigOptionFactory.option(clientTarget, value);
+            if (option != null)
+                options.add(option);
+        }
+        return options;
     }
 
     /** Lets the tutorial hints the player has already seen appear once more. */

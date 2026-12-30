@@ -53,7 +53,7 @@ public final class FighterHud
     private static Seat shownSeat(Minecraft mc)
     {
         LocalPlayer player = mc.player;
-        if (player == null || mc.options.hideGui || mc.options.getCameraType() != CameraType.FIRST_PERSON)
+        if (player == null || mc.options.hideGui || mc.options.getCameraType() != CameraType.FIRST_PERSON || !ModClientConfig.vehicleHudShows(ModClientConfig.SHOW_COCKPIT_DISPLAY))
             return null;
         // A remote drone's pilot sees its HUD over the drone's own camera.
         Seat seat = player.getVehicle() instanceof Seat ridden ? ridden : RemoteDroneClient.hudSeat(player);

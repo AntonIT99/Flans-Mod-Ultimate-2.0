@@ -1,5 +1,6 @@
 package com.flansmodultimate.config;
 
+import com.electronwill.nightconfig.core.CommentedConfig;
 import net.minecraftforge.common.ForgeConfigSpec;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -17,6 +18,25 @@ class ModClientConfigTest
 {
     @TempDir
     Path tempDir;
+
+    @Test
+    void valueNotSavedYetSurvivesAReloadOfTheFile()
+    {
+        ModClientConfig.configSpec.setConfig(defaults());
+        assertTrue(ModClientConfig.set(ModClientConfig.RADAR_SCREEN_Y, 77));
+        ModClientConfig.configSpec.setConfig(defaults());
+        assertEquals(3, ModClientConfig.RADAR_SCREEN_Y.get());
+
+        ModClientConfig.flushPendingChanges();
+        assertEquals(77, ModClientConfig.RADAR_SCREEN_Y.get());
+
+        // Back to the value a reload has already put there
+        ModClientConfig.set(ModClientConfig.RADAR_SCREEN_Y, 90);
+        ModClientConfig.configSpec.setConfig(defaults());
+        assertTrue(ModClientConfig.set(ModClientConfig.RADAR_SCREEN_Y, 3));
+        ModClientConfig.flushPendingChanges();
+        assertEquals(3, ModClientConfig.RADAR_SCREEN_Y.get());
+    }
 
     @Test
     void explosionVisualMultipliersPreserveDefaultsAndRejectUnsafeValues() throws IllegalAccessException
@@ -58,5 +78,12 @@ class ModClientConfigTest
     void defaultsToDisabledWhenStartupConfigDoesNotExist()
     {
         assertFalse(ModClientConfig.readUncensoredContentSetting(tempDir.resolve("missing.toml")));
+    }
+
+    private static CommentedConfig defaults()
+    {
+        CommentedConfig config = CommentedConfig.inMemory();
+        ModClientConfig.configSpec.correct(config);
+        return config;
     }
 }

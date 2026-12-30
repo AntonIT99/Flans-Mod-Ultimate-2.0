@@ -28,6 +28,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
@@ -227,6 +229,11 @@ public final class ModClientConfig
     public static final DoubleValue PLANE_ENGINE_PITCH_BASE;
     public static final DoubleValue PLANE_ENGINE_PITCH_AT_50;
     public static final DoubleValue PLANE_ENGINE_PITCH_AT_100;
+    public static final BooleanValue SHOW_VEHICLE_NAME;
+    public static final BooleanValue SHOW_VEHICLE_STATUS;
+    public static final BooleanValue SHOW_VEHICLE_WEAPONS;
+    public static final BooleanValue SHOW_VEHICLE_SIDE_LINES;
+    public static final BooleanValue SHOW_COCKPIT_DISPLAY;
     public static final IntValue VEHICLE_HUD_LEFT_X;
     public static final IntValue VEHICLE_HUD_LEFT_Y;
     public static final IntValue VEHICLE_HUD_RIGHT_X;
@@ -235,10 +242,21 @@ public final class ModClientConfig
     public static final BooleanValue EXTENDED_VEHICLE_HUD;
     public static final BooleanValue SHOW_RADAR_SCREEN;
     public static final DoubleValue RADAR_SCREEN_SCALE;
+    public static final EnumValue<EnumHudPosition> RADAR_SCREEN_POSITION;
+    public static final IntValue RADAR_SCREEN_X;
+    public static final IntValue RADAR_SCREEN_Y;
     public static final BooleanValue SHOW_VEHICLE_ATTITUDE;
+    public static final EnumValue<EnumHudPosition> VEHICLE_ATTITUDE_POSITION;
+    public static final IntValue VEHICLE_ATTITUDE_X;
+    public static final IntValue VEHICLE_ATTITUDE_Y;
+    public static final IntValue VEHICLE_SIDE_LINES_X;
+    public static final IntValue VEHICLE_SIDE_LINES_Y;
     private static final int DEFAULT_VEHICLE_HUD_LEFT_X = 2;
     private static final int DEFAULT_VEHICLE_HUD_RIGHT_X = 12;
     private static final int DEFAULT_VEHICLE_HUD_TOP = 2;
+    private static final int DEFAULT_VEHICLE_HUD_CORNER = 3;
+    private static final int DEFAULT_VEHICLE_SIDE_LINES_X = 96;
+    private static final int DEFAULT_VEHICLE_SIDE_LINES_Y = 15;
     private static final int MAX_VEHICLE_HUD_OFFSET = 500;
     public static final EnumValue<EnumHitMarkerStyle> HIT_MARKER_STYLE;
     private static final Supplier<Boolean> HD_HIT_MARKER;
@@ -374,8 +392,8 @@ public final class ModClientConfig
 
     private static final Builder builder = new Builder();
     private static final AtomicReference<ModClientConfig> instance = new AtomicReference<>();
-    /** Option changes the options screen has made in memory but not written to the file yet. */
-    private static final AtomicBoolean pendingChanges = new AtomicBoolean();
+    /** Values chosen in the options screen that are not written to the file yet. */
+    private static final Map<ConfigValue<?>, Object> pendingChanges = new ConcurrentHashMap<>();
 
     static
     {
@@ -518,6 +536,11 @@ public final class ModClientConfig
         builder.pop();
 
         builder.push("Vehicle HUD Settings");
+        SHOW_VEHICLE_NAME = builder.comment("Show the name of the vehicle or manned gun at the top of the vehicle HUD's left block.").define("showVehicleName", true);
+        SHOW_VEHICLE_STATUS = builder.comment("Show the vehicle HUD's left block below the name: health, fuel, crew, throttle, speed and warnings.").define("showVehicleStatus", true);
+        SHOW_VEHICLE_WEAPONS = builder.comment("Show the vehicle HUD's right block: aim, weapons and ammunition.").define("showVehicleWeapons", true);
+        SHOW_VEHICLE_SIDE_LINES = builder.comment("Show the lines right of the hotbar in a vehicle: stabilizer, fire control, diving, hover hold, troops and artillery range.").define("showVehicleSideLines", true);
+        SHOW_COCKPIT_DISPLAY = builder.comment("Show the green cockpit display of fighters in first person. Without it, height and bank stand in the vehicle HUD's right block.").define("showCockpitDisplay", true);
         VEHICLE_HUD_LEFT_X = builder
             .comment("Distance in GUI pixels from the left screen edge to the vehicle HUD's left block (name, health, fuel, speed). Also used by AA gun and deployed gun readouts.")
             .defineInRange("vehicleHudLeftX", DEFAULT_VEHICLE_HUD_LEFT_X, 0, MAX_VEHICLE_HUD_OFFSET);
@@ -533,8 +556,23 @@ public final class ModClientConfig
         EXTENDED_VEHICLE_HUD = builder.comment("Write everything out on the vehicle HUD instead of using bars, lamps and merged lines. A key switches this while riding.").define("extendedVehicleHud", false);
         SHOW_RADAR_SCREEN = builder.comment("Show the radar screen in vehicles, ships and aircraft that have a radar.").define("showRadarScreen", true);
         RADAR_SCREEN_SCALE = builder.comment("Size of the radar screen. 1.0 is a fifth of the screen height.").defineInRange("radarScreenScale", 1D, 0.5D, 2D);
-        SHOW_VEHICLE_ATTITUDE = builder.comment("Show a small model of the vehicle in the lower right corner: which way its turret points, or how far an aircraft is pitched and banked.",
-            "In narrow windows it moves below the readout at the upper left.").define("showVehicleAttitude", true);
+        RADAR_SCREEN_POSITION = builder.comment("Corner of the screen the radar screen stands in. AUTOMATIC places it below the vehicle HUD's right block, or beside it where there is no room.")
+            .defineEnum("radarScreenPosition", EnumHudPosition.AUTOMATIC);
+        RADAR_SCREEN_X = builder.comment("Distance in GUI pixels from the side of the screen to the radar screen. Only used with a radarScreenPosition other than AUTOMATIC.").defineInRange("radarScreenX",
+            DEFAULT_VEHICLE_HUD_CORNER, 0, MAX_VEHICLE_HUD_OFFSET);
+        RADAR_SCREEN_Y = builder.comment("Distance in GUI pixels from the upper or lower edge of the screen to the radar screen. Only used with a radarScreenPosition other than AUTOMATIC.")
+            .defineInRange("radarScreenY", DEFAULT_VEHICLE_HUD_CORNER, 0, MAX_VEHICLE_HUD_OFFSET);
+        SHOW_VEHICLE_ATTITUDE = builder.comment("Show a gauge with a small model of the vehicle: which way its turret points, or how far an aircraft is pitched and banked.").define("showVehicleAttitude", true);
+        VEHICLE_ATTITUDE_POSITION = builder.comment("Corner of the screen the gauge with the small model of the vehicle stands in.").defineEnum("vehicleAttitudePosition", EnumHudPosition.BOTTOM_RIGHT,
+            EnumHudPosition.TOP_LEFT, EnumHudPosition.TOP_RIGHT, EnumHudPosition.BOTTOM_LEFT, EnumHudPosition.BOTTOM_RIGHT);
+        VEHICLE_ATTITUDE_X = builder.comment("Distance in GUI pixels from the side of the screen to the gauge with the small model of the vehicle.").defineInRange("vehicleAttitudeX", DEFAULT_VEHICLE_HUD_CORNER, 0,
+            MAX_VEHICLE_HUD_OFFSET);
+        VEHICLE_ATTITUDE_Y = builder.comment("Distance in GUI pixels from the upper or lower edge of the screen to the gauge with the small model of the vehicle.").defineInRange("vehicleAttitudeY",
+            DEFAULT_VEHICLE_HUD_CORNER, 0, MAX_VEHICLE_HUD_OFFSET);
+        VEHICLE_SIDE_LINES_X = builder.comment("Distance in GUI pixels from the middle of the screen to the lines right of the hotbar. A negative distance is to the left.").defineInRange("vehicleSideLinesX",
+            DEFAULT_VEHICLE_SIDE_LINES_X, -MAX_VEHICLE_HUD_OFFSET, MAX_VEHICLE_HUD_OFFSET);
+        VEHICLE_SIDE_LINES_Y = builder.comment("Distance in GUI pixels from the lower edge of the screen to the lowest of the lines right of the hotbar. They move up where the gauge would cover them.")
+            .defineInRange("vehicleSideLinesY", DEFAULT_VEHICLE_SIDE_LINES_Y, 0, MAX_VEHICLE_HUD_OFFSET);
         builder.pop();
 
         builder.push("Entity Rendering Settings");
@@ -1004,6 +1042,17 @@ public final class ModClientConfig
         return configSpec.isLoaded() ? value.get() : value.getDefault();
     }
 
+    public static EnumHudPosition vehicleHudPosition(EnumValue<EnumHudPosition> value)
+    {
+        return configSpec.isLoaded() ? value.get() : value.getDefault();
+    }
+
+    /** @return whether a part of the vehicle HUD that can be turned off is on */
+    public static boolean vehicleHudShows(BooleanValue part)
+    {
+        return configSpec.isLoaded() ? part.get() : part.getDefault();
+    }
+
     public static int killFeedLines()
     {
         return configSpec.isLoaded() ? KILL_FEED_LINES.get() : KILL_FEED_LINES.getDefault();
@@ -1028,19 +1077,9 @@ public final class ModClientConfig
         EXTENDED_VEHICLE_HUD.save();
     }
 
-    public static boolean showRadarScreen()
-    {
-        return configSpec.isLoaded() ? SHOW_RADAR_SCREEN.get() : SHOW_RADAR_SCREEN.getDefault();
-    }
-
     public static float radarScreenScale()
     {
         return (configSpec.isLoaded() ? RADAR_SCREEN_SCALE.get() : RADAR_SCREEN_SCALE.getDefault()).floatValue();
-    }
-
-    public static boolean showVehicleAttitude()
-    {
-        return configSpec.isLoaded() ? SHOW_VEHICLE_ATTITUDE.get() : SHOW_VEHICLE_ATTITUDE.getDefault();
     }
 
     public static float killFeedScale()
@@ -1221,10 +1260,10 @@ public final class ModClientConfig
         if (spec == null || !spec.getClazz().isInstance(newValue) || !spec.test(newValue) || newValue instanceof Double number && !Double.isFinite(number))
             return false;
 
-        if (newValue.equals(value.get()))
+        if (newValue.equals(value.get()) && !pendingChanges.containsKey(value))
             return false;
 
-        pendingChanges.set(true);
+        pendingChanges.put(value, newValue);
         try
         {
             // The file config autosaves on every set, so this can hit the disk mid-drag
@@ -1409,19 +1448,29 @@ public final class ModClientConfig
         }
     }
 
+    // Only values that passed the check of their own option are remembered
+    @SuppressWarnings("unchecked")
+    private static <T> void setAgain(ConfigValue<T> value, Object newValue)
+    {
+        if (!newValue.equals(value.get()))
+            value.set((T) newValue);
+    }
+
     /** Writes any deferred option changes to the config file and applies them. */
     public static void flushPendingChanges()
     {
-        if (!pendingChanges.getAndSet(false) || !configSpec.isLoaded())
+        if (pendingChanges.isEmpty() || !configSpec.isLoaded())
             return;
 
         try
         {
+            // The config watcher may have read an older file since, which drops values not saved yet
+            pendingChanges.forEach(ModClientConfig::setAgain);
             configSpec.save();
+            pendingChanges.clear();
         }
         catch (WritingException e)
         {
-            pendingChanges.set(true);
             FlansLog.log.warn("Could not save {}, will retry on the next change: {}", CONFIG_FILE_NAME, e.getCause() != null ? e.getCause().getMessage() : e.getMessage());
         }
         bake();

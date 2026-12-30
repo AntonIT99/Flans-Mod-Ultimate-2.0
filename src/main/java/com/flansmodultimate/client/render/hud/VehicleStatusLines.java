@@ -221,18 +221,17 @@ final class VehicleStatusLines
             : Component.translatable("hud.flansmodultimate.driveable.speed", value, unit);
     }
 
-    /** The throttle, speed and climb in one line, without what the cockpit display shows already. */
-    static Component motion(Driveable driveable, boolean cockpit)
+    /** The throttle, speed and climb in one line. */
+    static Component motion(Driveable driveable)
     {
         List<Component> parts = new ArrayList<>();
         if (!driveable.isEngineActive())
             parts.add(Component.translatable(KEY + "engine_off"));
-        else if (!cockpit)
+        else
             parts.add(Component.translatable(KEY + "compact.throttle", DriveableControlPhysics.throttlePercent(driveable.getThrottle())));
         double blocksPerTick = driveable.getDisplayedVelocity().length();
         EnumSpeedUnit unit = ModClientConfig.get().driveableSpeedUnit;
-        if (!cockpit)
-            parts.add(Component.literal(String.format(Locale.ROOT, "%.0f %s", unit.convert(blocksPerTick * 20D), unit.getSymbol())));
+        parts.add(Component.literal(String.format(Locale.ROOT, "%.0f %s", unit.convert(blocksPerTick * 20D), unit.getSymbol())));
         double mach = mach(blocksPerTick);
         if (mach > 1D)
             parts.add(Component.translatable(KEY + "compact.mach", String.format(Locale.ROOT, "%.1f", mach)));
@@ -240,8 +239,7 @@ final class VehicleStatusLines
         {
             EnumSpeedUnit vertical = ModClientConfig.get().driveableVerticalSpeedUnit;
             String climb = String.format(Locale.ROOT, "%+.1f", vertical.convert(driveable.getDisplayedVelocity().y * 20D));
-            // Without the speed beside it, the figure needs its name.
-            parts.add(cockpit ? Component.translatable(KEY + "vertical_speed", climb, vertical.getSymbol()) : Component.literal(climb + " " + vertical.getSymbol()));
+            parts.add(Component.literal(climb + " " + vertical.getSymbol()));
         }
         return join(parts);
     }

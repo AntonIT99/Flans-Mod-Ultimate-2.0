@@ -43,12 +43,10 @@ class VehicleStatusLinesTest
     }
 
     @Test
-    void theAttitudeModelFitsItsBoxAndLeavesTheHotbarLinesAlone()
+    void theAttitudeModelFitsItsGauge()
     {
         // A ship is long, but seen from behind; an aircraft may loop, so its length counts in full.
         assertTrue(VehicleAttitudeHud.scale(30D, 40D, 250D, false) > VehicleAttitudeHud.scale(30D, 40D, 250D, true));
         assertEquals(0F, VehicleAttitudeHud.scale(0D, 0D, 0D, false));
-        assertTrue(VehicleAttitudeHud.hasRoom(480));
-        assertFalse(VehicleAttitudeHud.hasRoom(427));
     }
 }

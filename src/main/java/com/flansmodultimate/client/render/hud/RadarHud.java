@@ -5,6 +5,7 @@ import com.flansmodultimate.client.input.KeyInputHandler;
 import com.flansmodultimate.common.driveables.radar.RadarContact;
 import com.flansmodultimate.common.driveables.radar.RadarStatus;
 import com.flansmodultimate.common.entity.Driveable;
+import com.flansmodultimate.config.EnumHudPosition;
 import com.flansmodultimate.config.ModClientConfig;
 import com.flansmodultimate.network.client.driveable.PacketRadarContacts;
 import com.flansmodultimate.platform.client.ClientPlatform;
@@ -58,7 +59,7 @@ final class RadarHud
     /** @return whether the screen, which names the state of the radar itself, is shown for this driveable */
     static boolean isShown(Driveable driveable)
     {
-        return driveable.hasRadar() && ModClientConfig.get().showFlansHud && ModClientConfig.showRadarScreen();
+        return driveable.hasRadar() && ModClientConfig.get().showFlansHud && ModClientConfig.vehicleHudShows(ModClientConfig.SHOW_RADAR_SCREEN);
     }
 
     /**
@@ -80,9 +81,9 @@ final class RadarHud
      * @param driver
      *            whether the player can switch the radar
      * @param extended
-     *            whether its readout takes the two full lines
+     *            whether its readout is written out in full
      * @param hinting
-     *            whether the short one names the key that switches it
+     *            whether the short readout names the key that switches it
      */
     static void render(GuiGraphics g, Driveable driveable, Space space, boolean driver, boolean extended, boolean hinting)
     {
@@ -97,24 +98,31 @@ final class RadarHud
         float shown = sweep == null ? range : RadarClient.shownRange(driveable, sweep);
         String reach = shown < range ? Math.round(shown) + "/" + Math.round(range) : Integer.toString(Math.round(range));
         int contacts = sweep == null ? 0 : sweep.getContacts().size();
-        List<Component> lines = extended ? fullLines(contacts, reach, emitting, driver) : List.of(shortLine(contacts, reach, emitting, driver, hinting));
+        List<Component> lines = extended ? fullLines(contacts, reach, emitting, driver) : shortLines(contacts, reach, emitting, driver, hinting);
 
         float size = RadarLayout.size(g.guiHeight(), ModClientConfig.radarScreenScale());
         float textScale = VehicleHud.textScale();
         float textWidth = lines.stream().mapToInt(font::width).max().orElse(0) * textScale;
         float textHeight = lines.size() * LINE_HEIGHT * textScale;
         float height = size + 2F + textHeight;
-        RadarLayout.Position position = RadarLayout.place(space.blockLeft(), space.blockBottom(), space.right(), space.limit(), size, height);
+        EnumHudPosition corner = ModClientConfig.vehicleHudPosition(ModClientConfig.RADAR_SCREEN_POSITION);
+        RadarLayout.Position position = corner == EnumHudPosition.AUTOMATIC ? RadarLayout.place(space.blockLeft(), space.blockBottom(), space.right(), space.limit(), size, height)
+            : VehicleHudLayout.corner(corner, ModClientConfig.vehicleHudOffset(ModClientConfig.RADAR_SCREEN_X), ModClientConfig.vehicleHudOffset(ModClientConfig.RADAR_SCREEN_Y), size, height, g.guiWidth(), g.guiHeight());
 
         g.pose().pushPose();
         g.pose().translate(position.x() + size / 2F, position.y() + size / 2F, 0F);
         renderScreen(g, font, driveable, sweep, shown, emitting, size);
         float y = size / 2F + 2F;
-        // The screen keeps its place whatever the text says; text wider than it ends at its right edge.
-        float middle = Math.min(0F, (size - textWidth) / 2F);
-        g.fill(Mth.floor(middle - textWidth / 2F) - 1, Mth.floor(y) - 1, Mth.ceil(middle + textWidth / 2F) + 1, Mth.ceil(y + textHeight), HudPanel.BACKGROUND);
+        // The screen keeps its place whatever the text says; text wider than it starts or ends at the edge that faces the side of the window.
+        float overhang = Math.max(0F, (textWidth - size) / 2F);
+        float middle = corner.isLeft() ? overhang : -overhang;
         for (int i = 0; i < lines.size(); i++)
-            text(g, font, lines.get(i), middle, y + i * LINE_HEIGHT * textScale, textScale, WHITE);
+        {
+            float half = font.width(lines.get(i)) * textScale / 2F;
+            float top = y + i * LINE_HEIGHT * textScale;
+            g.fill(Mth.floor(middle - half) - 1, Mth.floor(top) - 1, Mth.ceil(middle + half) + 1, Mth.floor(top + LINE_HEIGHT * textScale) - 1, HudPanel.BACKGROUND);
+            text(g, font, lines.get(i), middle, top, textScale, WHITE);
+        }
         g.pose().popPose();
     }
 
@@ -127,15 +135,15 @@ final class RadarHud
         return List.of(summary, coloured(Component.translatable(key, KeyInputHandler.getRadarKeyName()), emitting));
     }
 
-    private static Component shortLine(int contacts, String reach, boolean emitting, boolean driver, boolean hinting)
+    private static List<Component> shortLines(int contacts, String reach, boolean emitting, boolean driver, boolean hinting)
     {
-        MutableComponent line = Component.translatable("hud.flansmodultimate.radar.compact", contacts, reach);
+        Component line = Component.translatable("hud.flansmodultimate.radar.compact", contacts, reach);
         if (!driver)
-            return line;
+            return List.of(line);
         MutableComponent state = Component.translatable(emitting ? "hud.flansmodultimate.radar.active" : "hud.flansmodultimate.radar.passive");
         if (hinting)
             state.append(" (").append(KeyInputHandler.getRadarKeyName()).append(")");
-        return line.append(" | ").append(coloured(state, emitting));
+        return List.of(line, coloured(state, emitting));
     }
 
     private static Component coloured(MutableComponent state, boolean emitting)
@@ -218,7 +226,7 @@ final class RadarHud
         };
     }
 
-    private static void disc(GuiGraphics g, ResourceLocation texture, float size, float degrees)
+    static void disc(GuiGraphics g, ResourceLocation texture, float size, float degrees)
     {
         g.pose().pushPose();
         g.pose().mulPose(Axis.ZP.rotationDegrees(degrees));

@@ -1,5 +1,6 @@
 package com.flansmodultimate.client.render.hud;
 
+import com.flansmodultimate.config.EnumHudPosition;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
@@ -15,9 +16,18 @@ final class VehicleHudLayout
     private static final float WHOLE_PIXELS = 2F;
     private static final float WIDEST_ASPECT = 16F / 9F;
 
+    /** Lines that differ in length by no more than this get the same background width. */
+    private static final int BACKGROUND_STEP = 12;
+
     /** How long the key hints stay after getting in, and how long they take to fade. */
     private static final long HINT_MILLIS = 10_000L;
     private static final long HINT_FADE_MILLIS = 1_000L;
+
+    /** Room the lines right of the hotbar take: the longest of them, one line, and from the lowest up to the highest. */
+    private static final int SIDE_LINES_WIDTH = 98;
+    private static final int SIDE_LINE_HEIGHT = 9;
+    private static final int SIDE_LINES_HEIGHT = 77;
+    private static final int SIDE_LINES_GAP = 6;
 
     private static final int TOAST_SLOT_HEIGHT = 32;
     static final int TOAST_WIDTH = 160;
@@ -65,6 +75,27 @@ final class VehicleHudLayout
     }
 
     /**
+     * How wide the background of each line is: no wider than its text needs, except next to a slightly longer line, where a small
+     * step would only look untidy.
+     *
+     * @param widths
+     *            width of each line
+     */
+    static int[] backgroundWidths(int[] widths)
+    {
+        int[] fitted = widths.clone();
+        for (int i = 0; i < widths.length; i++)
+        {
+            for (int j = Math.max(0, i - 1); j <= Math.min(widths.length - 1, i + 1); j++)
+            {
+                if (widths[j] - widths[i] <= BACKGROUND_STEP)
+                    fitted[i] = Math.max(fitted[i], widths[j]);
+            }
+        }
+        return fitted;
+    }
+
+    /**
      * The row each of several lamps goes to.
      *
      * @param widths
@@ -90,5 +121,31 @@ final class VehicleHudLayout
             rows[i] = row;
         }
         return rows;
+    }
+
+    /** Upper left corner of something of this size at a distance from a corner of the screen, which it never leaves. */
+    static RadarLayout.Position corner(EnumHudPosition corner, float x, float y, float width, float height, int screenWidth, int screenHeight)
+    {
+        float left = corner.isLeft() ? x : screenWidth - x - width;
+        float top = corner.isBottom() ? screenHeight - y - height : y;
+        return new RadarLayout.Position(Math.max(0F, Math.min(left, screenWidth - width)), Math.max(0F, Math.min(top, screenHeight - height)));
+    }
+
+    /**
+     * How far the lines right of the hotbar move up, to stay clear of the gauge where both are at the same place and there is room above it.
+     *
+     * @param gauge
+     *            upper left corner of the gauge
+     * @param linesLeft
+     *            left edge of the lines
+     * @param lowest
+     *            upper edge of the lowest line, without moving up
+     */
+    static float sideLinesLift(RadarLayout.Position gauge, float gaugeSize, float linesLeft, float lowest)
+    {
+        boolean beside = linesLeft + SIDE_LINES_WIDTH > gauge.x() && linesLeft < gauge.x() + gaugeSize;
+        boolean below = lowest + SIDE_LINE_HEIGHT > gauge.y() && lowest - SIDE_LINES_HEIGHT < gauge.y() + gaugeSize;
+        boolean room = gauge.y() >= SIDE_LINES_HEIGHT + SIDE_LINE_HEIGHT + SIDE_LINES_GAP;
+        return beside && below && room ? lowest + SIDE_LINE_HEIGHT + SIDE_LINES_GAP - gauge.y() : 0F;
     }
 }

@@ -104,11 +104,11 @@ public final class ClientHudOverlays
     private static final double[] BAR_X_OFFSETS = {2.0, 19.0, 36.0, 53.0, 70.0, 87.0, 104.0};
 
     /** Altitude, ceiling and commanded lift of an airship. */
-    private static void drawAirshipStatus(GuiGraphics g, Minecraft mc, Vehicle vehicle, VehicleType type, int x, int y)
+    private static void drawAirshipStatus(GuiGraphics g, Vehicle vehicle, VehicleType type, int sw, int sh)
     {
         Component label = Component.translatable("gui.flansmodultimate.airship.status", String.format(Locale.ROOT, "%.0f", vehicle.getY()), String.format(Locale.ROOT, "%.0f", type.getMaxAltitude()),
             Math.round(100F * vehicle.getDivingRate()));
-        g.drawString(mc.font, label, x, y, vehicle.getY() >= type.getMaxAltitude() ? 0xFFAA00 : 0xFFFFFF);
+        sideLine(g, label, sw, sh, 22, vehicle.getY() >= type.getMaxAltitude() ? 0xFFAA00 : 0xFFFFFF);
     }
 
     /** A line at the right edge, above the chat, which reaches far to the right on small screens. */
@@ -126,6 +126,24 @@ public final class ClientHudOverlays
         if (player == null)
             return null;
         return player.getVehicle() instanceof Seat seat ? seat : RemoteDroneClient.hudSeat(player);
+    }
+
+    /**
+     * A line right of the hotbar about the driveable the player controls.
+     *
+     * @param row
+     *            how far it stands above the lowest line
+     */
+    private static void sideLine(GuiGraphics g, Component text, int sw, int sh, int row, int color)
+    {
+        if (!ModClientConfig.vehicleHudShows(ModClientConfig.SHOW_VEHICLE_SIDE_LINES))
+            return;
+        Minecraft mc = Minecraft.getInstance();
+        Seat seat = pilotSeat(mc.player);
+        int x = sw / 2 + ModClientConfig.vehicleHudOffset(ModClientConfig.VEHICLE_SIDE_LINES_X);
+        int lowest = sh - ModClientConfig.vehicleHudOffset(ModClientConfig.VEHICLE_SIDE_LINES_Y);
+        float lift = VehicleAttitudeHud.sideLinesLift(seat == null ? null : seat.getDriveable(), x, lowest, sw, sh);
+        g.drawString(mc.font, text, x, lowest - row - Math.round(lift), color);
     }
 
     public static void register(HudOverlayPlatform.Registrar registrar)
@@ -164,7 +182,7 @@ public final class ClientHudOverlays
         if (player == null || mc.options.hideGui || !(player.getVehicle() instanceof Seat seat) || !seat.supportsTurretStabilization() && !seat.supportsHeliStabilization())
             return;
         Component label = Component.translatable("gui.flansmodultimate.turret_stabilizer.indicator");
-        g.drawString(mc.font, label, sw / 2 + 96, sh - 15, seat.isTurretStabilizerEngaged() || seat.isHeliStabilizerEngaged() ? 0x55FF55 : 0xFF5555);
+        sideLine(g, label, sw, sh, 0, seat.isTurretStabilizerEngaged() || seat.isHeliStabilizerEngaged() ? 0x55FF55 : 0xFF5555);
     };
 
     /** The range the adjusting-barrel fire control works with, beside the hotbar. */
@@ -176,7 +194,7 @@ public final class ClientHudOverlays
         double range = FireControlClient.range();
         Component label = range < 0D ? Component.translatable("gui.flansmodultimate.fire_control.no_range")
             : Component.translatable("gui.flansmodultimate.fire_control.range", String.format(Locale.ROOT, "%.0f", range));
-        g.drawString(mc.font, label, sw / 2 + 96, sh - 26, range < 0D ? 0xAAAAAA : 0xFFFFFF);
+        sideLine(g, label, sw, sh, 11, range < 0D ? 0xAAAAAA : 0xFFFFFF);
     };
 
     /** Depth and oxygen of a diving vehicle or the altitude of an airship, for its driver. */
@@ -188,7 +206,7 @@ public final class ClientHudOverlays
             return;
         VehicleType type = vehicle.getVehicleType();
         if (type != null && type.isAirship())
-            drawAirshipStatus(g, mc, vehicle, type, sw / 2 + 96, sh - 37);
+            drawAirshipStatus(g, vehicle, type, sw, sh);
         if (type == null || !type.isCanDive() || type.isAirship())
             return;
         double depth = vehicle.getDiveDepth();
@@ -199,7 +217,7 @@ public final class ClientHudOverlays
         Component label = empty ? Component.translatable("gui.flansmodultimate.submarine.no_oxygen")
             : Component.translatable("gui.flansmodultimate.submarine.status", depthText, share);
         boolean crushing = Double.isFinite(depth) && depth > type.getMaxDepth();
-        g.drawString(mc.font, label, sw / 2 + 96, sh - 37, empty || crushing ? 0xFF5555 : share < 25 ? 0xFFAA00 : 0xFFFFFF);
+        sideLine(g, label, sw, sh, 22, empty || crushing ? 0xFF5555 : share < 25 ? 0xFFAA00 : 0xFFFFFF);
     };
 
     /** Whether the driver's radar is emitting, green while active and red while passive, with the key that switches it. The radar screen says so itself. */
@@ -212,7 +230,7 @@ public final class ClientHudOverlays
             return;
         boolean emitting = seat.getDriveable().isRadarEmitting();
         Component label = Component.translatable(emitting ? "gui.flansmodultimate.radar.active" : "gui.flansmodultimate.radar.passive", KeyInputHandler.getRadarKeyName());
-        g.drawString(mc.font, label, sw / 2 + 96, sh - 48, emitting ? 0x55FF55 : 0xFF5555);
+        sideLine(g, label, sw, sh, 33, emitting ? 0x55FF55 : 0xFF5555);
     };
 
     /** A helicopter pilot's hover hold, green while it holds the height and white with the key that engages it. */
@@ -225,7 +243,7 @@ public final class ClientHudOverlays
             return;
         boolean engaged = plane.isHoverHoldEngaged();
         Component label = engaged ? Component.translatable("gui.flansmodultimate.hover_hold.on") : Component.translatable("gui.flansmodultimate.hover_hold.off", KeyInputHandler.getModeKeyName());
-        g.drawString(mc.font, label, sw / 2 + 96, sh - 59, engaged ? 0x55FF55 : 0xFFFFFF);
+        sideLine(g, label, sw, sh, 44, engaged ? 0x55FF55 : 0xFFFFFF);
     };
 
     /** Whether an aircraft that can hover does so, for its pilot: white with the key that starts it, green while it stands still. */
@@ -282,8 +300,8 @@ public final class ClientHudOverlays
         float range = seat.getDriveable().getArtilleryRange();
         Component estimate = Float.isFinite(range) && range > 0F ? Component.translatable("gui.flansmodultimate.artillery.range", Math.round(range))
             : Component.translatable("gui.flansmodultimate.artillery.no_range");
-        g.drawString(mc.font, aim, sw / 2 + 96, sh - 92, 0xFFFFFF);
-        g.drawString(mc.font, estimate, sw / 2 + 96, sh - 81, 0xFFFFFF);
+        sideLine(g, aim, sw, sh, 77, 0xFFFFFF);
+        sideLine(g, estimate, sw, sh, 66, 0xFFFFFF);
     };
 
     public static final HudOverlayPlatform.HudLayer TROOPS = (g, partialTick, sw, sh) ->
@@ -295,7 +313,7 @@ public final class ClientHudOverlays
             return;
         int capacity = seat.getDriveable().getConfigType().getTroopCapacity();
         Component label = Component.translatable("gui.flansmodultimate.troops", seat.getDriveable().getTroopsAboard(), capacity);
-        g.drawString(mc.font, label, sw / 2 + 96, sh - 70, 0xFFFFFF);
+        sideLine(g, label, sw, sh, 55, 0xFFFFFF);
     };
 
     /** A panicking mount's morale for its rider, or a red warning while it bolts. */
@@ -308,7 +326,7 @@ public final class ClientHudOverlays
             return;
         int morale = mecha.getMoraleDisplay();
         Component label = morale < 0 ? Component.translatable("gui.flansmodultimate.mecha.panic") : Component.translatable("gui.flansmodultimate.mecha.morale", morale);
-        g.drawString(mc.font, label, sw / 2 + 96, sh - 15, morale < 0 ? 0xFF5555 : 0xFFFFFF);
+        sideLine(g, label, sw, sh, 0, morale < 0 ? 0xFF5555 : 0xFFFFFF);
     };
 
     public static final HudOverlayPlatform.HudLayer SCOPE = (g, partialTick, sw, sh) ->

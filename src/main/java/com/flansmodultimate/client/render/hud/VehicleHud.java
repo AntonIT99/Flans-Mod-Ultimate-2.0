@@ -39,6 +39,7 @@ import net.minecraft.world.entity.Entity;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Pattern;
 
 /**
  * The readouts of driveables, AA guns and deployed guns: one block at the left with the state of the machine and one at the right
@@ -47,6 +48,7 @@ import java.util.Locale;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class VehicleHud
 {
+    private static final Pattern NUMBER = Pattern.compile("-?\\d+");
     private static final String KEY = "hud.flansmodultimate.driveable.";
     private static final int WHITE = 0xFFFFFF;
     private static final int GREY = 0xC8C8C8;
@@ -132,17 +134,17 @@ public final class VehicleHud
     private static void renderAAGun(GuiGraphics g, AAGun gun, AAGunType type, float partialTick, int sw, int sh)
     {
         boolean extended = ModClientConfig.extendedVehicleHud();
-        HudPanel left = new HudPanel().line(ModUtils.getDisplayName(type), WHITE);
+        HudPanel left = new HudPanel();
         int healthPercent = type.getHealth() <= 0 ? 0 : Mth.clamp(Math.round(gun.getHealth() * 100F / type.getHealth()), 0, 100);
         if (extended)
             left.line(Component.translatable("hud.flansmodultimate.aa_gun.health", healthPercent, gun.getHealth(), type.getHealth()), healthColor(healthPercent));
         else
             left.bar(Component.translatable(KEY + "compact.health"), healthPercent / 100F, percentBelow(healthPercent, 100), healthColor(healthPercent));
-        renderLeft(g, left);
+        renderLeft(g, ModUtils.getDisplayName(type), left);
 
         Component yaw = Component.translatable("hud.flansmodultimate.aa_gun.yaw", Math.round(Mth.rotLerp(partialTick, gun.getPrevGunYaw(), gun.getGunYaw())));
         Component pitch = Component.translatable("hud.flansmodultimate.aa_gun.gun_pitch", Math.round(-Mth.lerp(partialTick, gun.getPrevGunPitch(), gun.getGunPitch())));
-        HudPanel right = new HudPanel();
+        HudPanel right = new HudPanel(HudPanel.NARROW);
         addAim(right, List.of(yaw, pitch), extended);
         // The mask is the authoritative loaded-state sync. The display name is
         // presentation data and can briefly be empty while a saved entity is
@@ -151,9 +153,14 @@ public final class VehicleHud
         // An AA gun reads its readiness from the same builder a driveable shell
         // bank does, so the two say the same thing in the same words.
         List<VehicleStatusLines.Line> readiness = new ArrayList<>();
-        addWeaponLine(readiness, KEY + "shell", gun.getHudReloadTicks(), loaded, gun.getMagazineLeft(), gun.getMagazineSize());
+        Component ammo = loaded ? gun.getCurrentAmmoName() : Component.empty();
+        if (extended || ammo.getString().isEmpty())
+            addWeaponLine(readiness, KEY + "shell", gun.getHudReloadTicks(), loaded, gun.getMagazineLeft(), gun.getMagazineSize());
+        else
+            addLoadedLine(readiness, ammo, gun.getHudReloadTicks(), gun.getMagazineLeft(), gun.getMagazineSize());
         right.lines(readiness);
-        addAmmoNames(right, loaded ? List.of(gun.getCurrentAmmoName()) : List.of(), extended);
+        if (extended && loaded)
+            addAmmoNames(right, List.of(ammo));
         renderRight(g, right, sw, sh);
     }
 
@@ -161,10 +168,10 @@ public final class VehicleHud
     private static void renderDeployedGun(GuiGraphics g, DeployedGun gun, GunType type, int sw, int sh)
     {
         Component name = ModUtils.getDisplayName(type);
-        renderLeft(g, new HudPanel().line(name, WHITE));
+        renderLeft(g, name, new HudPanel());
         List<VehicleStatusLines.Line> lines = new ArrayList<>();
-        addGunAmmoLines(lines, name, gun.getRoundsLeft(), gun.getMagazineSize(), gun.getHudReloadTicks());
-        renderRight(g, new HudPanel().lines(lines), sw, sh);
+        addGunAmmoLines(lines, name, gun.getRoundsLeft(), gun.getMagazineSize(), gun.getHudReloadTicks(), ModClientConfig.extendedVehicleHud());
+        renderRight(g, new HudPanel(HudPanel.NARROW).lines(lines), sw, sh);
     }
 
     private static void renderDriveable(GuiGraphics g, Driveable driveable, @Nullable Seat ridden, int sw, int sh)
@@ -177,33 +184,34 @@ public final class VehicleHud
         boolean cockpit = !extended && FighterHud.isShown();
         float hint = extended ? 1F : VehicleHudLayout.hintAlpha(Util.getMillis() - ownedSince);
 
-        HudPanel left = new HudPanel().line(ModUtils.getDisplayName(driveable.getConfigType()), WHITE);
+        HudPanel left = new HudPanel();
         addHull(left, driveable, extended);
-        addMotion(left, driveable, cockpit, extended);
+        addMotion(left, driveable, extended);
         VehicleStatusLines.Line repair = atDriverControls ? VehicleStatusLines.repair(driveable) : null;
         if (repair != null)
             left.line(repair.text(), repair.colour());
         left.lines(AircraftCockpit.warningLines(driveable));
         left.line(Component.translatable(KEY + (extended ? "hint.compact" : "hint.extended"), KeyInputHandler.getExtendedHudKeyName()), GREY, hint);
-        renderLeft(g, left);
+        renderLeft(g, ModUtils.getDisplayName(driveable.getConfigType()), left);
 
-        HudPanel right = new HudPanel();
+        HudPanel right = new HudPanel(HudPanel.NARROW);
         addAttitude(right, driveable, ridden, cockpit, extended);
         addWeapons(right, driveable, ridden, atDriverControls, extended, hint);
         renderRight(g, right, sw, sh);
 
         float scale = textScale();
         float margin = ModClientConfig.vehicleHudOffset(ModClientConfig.VEHICLE_HUD_RIGHT_X);
-        float blockLeft = right.isEmpty() ? sw - margin : rightX(sw, scale);
+        boolean block = !right.isEmpty() && ModClientConfig.vehicleHudShows(ModClientConfig.SHOW_VEHICLE_WEAPONS);
+        float blockLeft = block ? rightX(sw, scale) : sw - margin;
         // Beside the block the radar starts at the top, where a pop-up would cover it.
         if (toastShift > 0F)
             blockLeft = Math.min(blockLeft, (float) sw - VehicleHudLayout.TOAST_WIDTH);
-        float blockBottom = rightY() + right.height() * scale;
+        float blockBottom = rightY() + (block ? right.height() * scale : 0F);
         RadarHud.render(g, driveable, new RadarHud.Space(blockLeft, blockBottom, sw - margin, ClientHudOverlays.killFeedTop(sh)), atDriverControls, extended, hint > 0F);
         if (ModClient.isDebug())
             renderDebug(g, driveable, sw, sh);
         else
-            leftBottom = VehicleAttitudeHud.render(g, driveable, sw, sh, ModClientConfig.vehicleHudOffset(ModClientConfig.VEHICLE_HUD_LEFT_X), leftBottom);
+            VehicleAttitudeHud.render(g, driveable, sw, sh);
     }
 
     /** Health, fuel, crew, flooding and the heat of the weapons. */
@@ -279,14 +287,12 @@ public final class VehicleHud
     }
 
     /** Engine, speed and everything that is switched on or off. */
-    private static void addMotion(HudPanel panel, Driveable driveable, boolean cockpit, boolean extended)
+    private static void addMotion(HudPanel panel, Driveable driveable, boolean extended)
     {
         List<VehicleStatusLines.Setting> settings = VehicleStatusLines.settings(driveable);
         if (!extended)
         {
-            Component motion = VehicleStatusLines.motion(driveable, cockpit);
-            if (!motion.getString().isEmpty())
-                panel.line(motion, WHITE);
+            panel.line(VehicleStatusLines.motion(driveable), WHITE);
             panel.lamps(settings.stream().map(VehicleStatusLines.Setting::lamp).toList());
             return;
         }
@@ -348,32 +354,30 @@ public final class VehicleHud
         addAim(panel, RadarHud.isShown(plane) ? List.of(height) : List.of(height, compass), false);
     }
 
+    /** The figures share a line where they fit on one with long numbers too, so that they do not jump while the numbers change. */
     private static void addAim(HudPanel panel, List<Component> figures, boolean extended)
     {
-        if (extended)
+        Component joined = VehicleStatusLines.join(figures);
+        String widest = NUMBER.matcher(joined.getString()).replaceAll("-000");
+        if (extended || Minecraft.getInstance().font.width(widest) > HudPanel.NARROW)
             figures.forEach(figure -> panel.line(figure, WHITE));
         else
-            panel.line(VehicleStatusLines.join(figures), WHITE);
+            panel.line(joined, WHITE);
     }
 
     private static void addWeapons(HudPanel panel, Driveable driveable, @Nullable Seat ridden, boolean atDriverControls, boolean extended, float hint)
     {
-        DriveableType type = driveable.getConfigType();
         List<VehicleStatusLines.Line> weapons = new ArrayList<>();
         List<Component> ammoNames = new ArrayList<>();
         if (atDriverControls)
         {
-            Component primary = driveable.getCurrentPrimaryAmmoName();
-            Component secondary = driveable.getCurrentSecondaryAmmoName();
-            addBankLine(weapons, driveable, false, primary);
-            addBankLine(weapons, driveable, true, secondary);
-            addAmmoName(ammoNames, primary);
-            addAmmoName(ammoNames, secondary);
+            addBank(weapons, ammoNames, driveable, false, extended);
+            addBank(weapons, ammoNames, driveable, true, extended);
         }
         // A seat gun is named, with its rounds and its readiness, whoever sits
         // behind it, including a driver whose own seat mounts one.
-        if (ridden != null && addSeatGunLine(weapons, driveable, ridden))
-            addAmmoName(ammoNames, ridden.getGunAmmoName());
+        if (ridden != null && addSeatGunLine(weapons, driveable, ridden, extended))
+            addAmmoName(weapons, ammoNames, ridden.getGunAmmoName(), extended);
         panel.lines(weapons);
 
         VehicleStatusLines.Line countermeasures = atDriverControls ? VehicleStatusLines.countermeasures(driveable) : null;
@@ -383,20 +387,29 @@ public final class VehicleHud
         if (atDriverControls && driveable instanceof Vehicle vehicle && vehicle.getVehicleType() != null && vehicle.getVehicleType().isShootWithOpenDoor())
             panel.line(Component.translatable(KEY + (driveable.isDoorOpen() ? "weapon.ready" : "weapon.disabled"), KeyInputHandler.getDoorKeyName()), driveable.isDoorOpen() ? GREEN : RED);
 
-        // Listed in the same order as the weapon lines above.
-        addAmmoNames(panel, ammoNames, extended);
-        boolean canSwitchAmmo = atDriverControls && (EnumWeaponType.TAB_DRIVEABLES_TYPES.contains(type.weaponType(false)) || EnumWeaponType.TAB_DRIVEABLES_TYPES.contains(type.weaponType(true)));
+        // Listed in the same order as the weapon lines above. The short form has them there already.
+        if (extended)
+            addAmmoNames(panel, ammoNames);
+        if (atDriverControls)
+            addAmmoSwitch(panel, driveable, extended, hint);
+    }
+
+    /** What the driver loads next and the key that changes it. */
+    private static void addAmmoSwitch(HudPanel panel, Driveable driveable, boolean extended, float hint)
+    {
+        DriveableType type = driveable.getConfigType();
+        boolean canSwitchAmmo = EnumWeaponType.TAB_DRIVEABLES_TYPES.contains(type.weaponType(false)) || EnumWeaponType.TAB_DRIVEABLES_TYPES.contains(type.weaponType(true));
         if (!canSwitchAmmo)
             return;
         Component next = driveable.getNextAmmoName();
         if (!next.getString().isEmpty())
-            panel.line(Component.translatable(KEY + "next_ammo", next), GOLD);
+            panel.line(Component.translatable(KEY + (extended ? "next_ammo" : "compact.next_ammo"), next), GOLD);
         panel.line(Component.translatable(KEY + "switch_ammo", KeyInputHandler.getPreferredAmmoKeyName()), GREY, hint);
     }
 
-    private static void addAmmoNames(HudPanel panel, List<Component> names, boolean extended)
+    private static void addAmmoNames(HudPanel panel, List<Component> names)
     {
-        if (extended && !names.isEmpty())
+        if (!names.isEmpty())
             panel.line(Component.translatable("hud.flansmodultimate.aa_gun.current_ammo"), WHITE);
         names.forEach(name -> panel.line(name, AMMO_GREEN));
     }
@@ -406,16 +419,28 @@ public final class VehicleHud
         return percent < limit ? Component.literal(percent + "%") : Component.empty();
     }
 
-    private static void renderLeft(GuiGraphics g, HudPanel panel)
+    /** The name stands in a box of its own, so that a long one does not widen the box of the readout below. */
+    private static void renderLeft(GuiGraphics g, Component name, HudPanel panel)
     {
         float scale = textScale();
         float y = ModClientConfig.vehicleHudOffset(ModClientConfig.VEHICLE_HUD_LEFT_Y);
-        panel.render(g, ModClientConfig.vehicleHudOffset(ModClientConfig.VEHICLE_HUD_LEFT_X), y, scale, panel.width());
-        leftBottom = y + panel.height() * scale;
+        float x = ModClientConfig.vehicleHudOffset(ModClientConfig.VEHICLE_HUD_LEFT_X);
+        float panelY = y;
+        if (ModClientConfig.vehicleHudShows(ModClientConfig.SHOW_VEHICLE_NAME))
+        {
+            HudPanel title = new HudPanel().line(name, WHITE);
+            title.render(g, x, y, scale);
+            leftBottom = y + title.height() * scale;
+            panelY = snap(y + title.pitch() * scale);
+        }
+        if (panel.isEmpty() || !ModClientConfig.vehicleHudShows(ModClientConfig.SHOW_VEHICLE_STATUS))
+            return;
+        panel.render(g, x, panelY, scale);
+        leftBottom = panelY + panel.height() * scale;
     }
 
     /**
-     * The right block keeps the greatest width it has had while the player stays at the same seat or gun. Ammunition names differ
+     * The right block keeps the place of the greatest width it has had while the player stays at the same seat or gun. Ammunition names differ
      * in length, so measuring each frame alone would slide the right-anchored block sideways every time the ammunition is switched.
      */
     private static void renderRight(GuiGraphics g, HudPanel panel, int sw, int sh)
@@ -425,7 +450,8 @@ public final class VehicleHud
         rightExtended = extended;
         float scale = textScale();
         moveForToasts(sw, sh);
-        panel.render(g, rightX(sw, scale), rightY(), scale, rightWidth);
+        if (ModClientConfig.vehicleHudShows(ModClientConfig.SHOW_VEHICLE_WEAPONS))
+            panel.render(g, rightX(sw, scale), rightY(), scale);
     }
 
     /** Left edge of the right block, which is anchored by its right edge and never runs off the left of the screen. */
@@ -467,13 +493,14 @@ public final class VehicleHud
      *            ticks of reload still owed, including a delay between shots long
      *            enough to count as loading the next round; see {@link ShotCooldown#hudReloadTicks}
      */
-    private static void addGunAmmoLines(List<VehicleStatusLines.Line> lines, Component gunName, int rounds, int magazineSize, int reloadTicks)
+    private static void addGunAmmoLines(List<VehicleStatusLines.Line> lines, Component gunName, int rounds, int magazineSize, int reloadTicks, boolean extended)
     {
         if (rounds < 0)
             return;
         if (reloadTicks > 0)
         {
-            lines.add(new VehicleStatusLines.Line(Component.translatable("hud.flansmodultimate.gun.reloading", gunName, String.format(Locale.ROOT, "%.1f", reloadTicks / 20F)), RED));
+            String key = extended ? "hud.flansmodultimate.gun.reloading" : KEY + "compact.reloading";
+            lines.add(new VehicleStatusLines.Line(Component.translatable(key, gunName, String.format(Locale.ROOT, "%.1f", reloadTicks / 20F)), RED));
             return;
         }
         lines.add(rounds == 0
@@ -490,7 +517,7 @@ public final class VehicleHud
      *
      * @return whether the seat mounts a gun and so got a line
      */
-    private static boolean addSeatGunLine(List<VehicleStatusLines.Line> lines, Driveable driveable, Seat seat)
+    private static boolean addSeatGunLine(List<VehicleStatusLines.Line> lines, Driveable driveable, Seat seat, boolean extended)
     {
         if (seat.getGunRounds() < 0 || driveable.getConfigType() == null)
             return false;
@@ -498,12 +525,15 @@ public final class VehicleHud
         GunType gun = info == null ? null : info.getGunType();
         if (gun == null)
             return false;
-        addGunAmmoLines(lines, ModUtils.getDisplayName(gun), seat.getGunRounds(), seat.getGunMagazineSize(), seat.getGunReloadTicks());
+        addGunAmmoLines(lines, ModUtils.getDisplayName(gun), seat.getGunRounds(), seat.getGunMagazineSize(), seat.getGunReloadTicks(), extended);
         return true;
     }
 
-    /** Adds a loaded ammunition name to the Current Ammo list, once, skipping weapons with nothing loaded. */
-    private static void addAmmoName(List<Component> names, Component name)
+    /**
+     * Adds a loaded ammunition name to the Current Ammo list, once, skipping weapons with nothing loaded. The short form has no
+     * such list and puts the name below its weapon.
+     */
+    private static void addAmmoName(List<VehicleStatusLines.Line> weapons, List<Component> names, Component name, boolean extended)
     {
         String text = name.getString();
         if (text.isEmpty())
@@ -512,6 +542,8 @@ public final class VehicleHud
             if (listed.getString().equals(text))
                 return;
         names.add(name);
+        if (!extended)
+            weapons.add(new VehicleStatusLines.Line(name, AMMO_GREEN));
     }
 
     /** From green to red by what is left of something. */
@@ -526,7 +558,31 @@ public final class VehicleHud
         return RED;
     }
 
-        /**
+    /** One of the driver's weapon banks and what is loaded in it. The short form takes a single line for both where it can. */
+    private static void addBank(List<VehicleStatusLines.Line> weapons, List<Component> ammoNames, Driveable driveable, boolean secondary, boolean extended)
+    {
+        Component ammo = secondary ? driveable.getCurrentSecondaryAmmoName() : driveable.getCurrentPrimaryAmmoName();
+        EnumWeaponType weapon = driveable.getConfigType().weaponType(secondary);
+        if (!extended && !ammo.getString().isEmpty() && EnumWeaponType.TAB_DRIVEABLES_TYPES.contains(weapon))
+        {
+            int reloadTicks = secondary ? driveable.getSecondaryReloadTicks() : driveable.getPrimaryReloadTicks();
+            addLoadedLine(weapons, ammo, reloadTicks, driveable.getMagazineLeft(secondary), driveable.getMagazineSize(secondary));
+            return;
+        }
+        addBankLine(weapons, driveable, secondary, ammo, extended);
+        addAmmoName(weapons, ammoNames, ammo, extended);
+    }
+
+    /** Names what is loaded: green when it is ready to fire, red with the seconds left while it is being loaded. */
+    private static void addLoadedLine(List<VehicleStatusLines.Line> lines, Component ammo, int reloadTicks, int magazineLeft, int magazineSize)
+    {
+        if (reloadTicks > 0)
+            lines.add(new VehicleStatusLines.Line(Component.translatable(KEY + "compact.reloading", ammo, String.format(Locale.ROOT, "%.1f", reloadTicks / 20F)), RED));
+        else
+            lines.add(new VehicleStatusLines.Line(magazineSize > 1 ? Component.translatable("hud.flansmodultimate.gun.rounds", ammo, magazineLeft, magazineSize) : ammo, GREEN));
+    }
+
+    /**
      * The readout for one of the driver's weapon banks.
      *
      * <p>
@@ -535,7 +591,7 @@ public final class VehicleHud
      * to the driver it is a machine gun and not an "ordnance bank". A bank firing
      * the vehicle's own ordnance gets the Shell/Bomb/Missile readiness line.
      */
-    private static void addBankLine(List<VehicleStatusLines.Line> lines, Driveable driveable, boolean secondary, Component ammoName)
+    private static void addBankLine(List<VehicleStatusLines.Line> lines, Driveable driveable, boolean secondary, Component ammoName, boolean extended)
     {
         DriveableType type = driveable.getConfigType();
         EnumWeaponType weapon = type.weaponType(secondary);
@@ -547,7 +603,7 @@ public final class VehicleHud
         {
             GunType gun = type.getPilotGunType(secondary);
             if (gun != null)
-                addGunAmmoLines(lines, ModUtils.getDisplayName(gun), left, size, reloadTicks);
+                addGunAmmoLines(lines, ModUtils.getDisplayName(gun), left, size, reloadTicks, extended);
             else
                 addWeaponLine(lines, "hud.flansmodultimate.driveable.gun", reloadTicks, left > 0, left, size);
             return;

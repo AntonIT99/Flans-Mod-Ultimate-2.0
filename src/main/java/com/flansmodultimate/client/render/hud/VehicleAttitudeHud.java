@@ -1,5 +1,7 @@
 package com.flansmodultimate.client.render.hud;
 
+import com.flansmodultimate.FlansMod;
+import com.flansmodultimate.client.ModClient;
 import com.flansmodultimate.client.model.ModelPreloader;
 import com.flansmodultimate.client.render.entity.DriveableRenderer;
 import com.flansmodultimate.client.render.preview.TypeModelPreview;
@@ -14,11 +16,13 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 
@@ -29,48 +33,41 @@ import net.minecraft.world.phys.AABB;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 final class VehicleAttitudeHud
 {
-    private static final int SIZE = 38;
-    private static final int MARGIN = 3;
-    /** Room the lines right of the hotbar take, from the middle of the screen. */
-    private static final int SIDE_LINES_RIGHT = 96 + 98;
+    private static final int SIZE = 42;
     /** How far the camera looks down on the model. */
     private static final float TILT = 30F;
-    /** Share of the box the model fills at rest, which leaves room for a gun barrel swung to the side. */
-    private static final float FILL = 0.9F;
+    /** Share of the gauge the model fills at rest, which keeps it inside the rim. */
+    private static final float FILL = 0.8F;
     private static final double DEPTH = 100D;
-    /** Lighter than the panels of the text, since most models are dark. */
-    private static final int BACKGROUND = 0x48A0B0B8;
-    /** How far down the screen the model may reach at the left edge, above the chat. */
-    private static final float LOWEST_AT_LEFT = 0.6F;
+    /** A round gauge, so that the model is not taken for another vehicle in the distance. Light in the middle, since most models are dark. */
+    private static final ResourceLocation FRAME = ResourceLocation.fromNamespaceAndPath(FlansMod.FLANSMOD_ID, "textures/gui/vehicle_attitude.png");
 
-    /**
-     * Draws the model in the lower right corner, or below the readout at the left in a window too narrow for that.
-     *
-     * @param left
-     *            left edge of the readout at the left
-     * @param leftBottom
-     *            its lower edge
-     * @return the lower edge of what is at the left now
-     */
-    static float render(GuiGraphics g, Driveable driveable, int sw, int sh, float left, float leftBottom)
+    static void render(GuiGraphics g, Driveable driveable, int sw, int sh)
     {
-        if (!ModClientConfig.showVehicleAttitude() || driveable.isWreck())
-            return leftBottom;
         DriveableType type = driveable.getConfigType();
-        if (type == null || ModelPreloader.isLoadPending(type))
-            return leftBottom;
-        boolean corner = hasRoom(sw);
-        float top = leftBottom + MARGIN;
-        if (!corner && top + SIZE > sh * LOWEST_AT_LEFT)
-            return leftBottom;
-        AABB bounds = TypeModelPreview.bounds(type).orElse(null);
-        if (bounds == null)
-            return leftBottom;
-        render(g, driveable, bounds, corner ? sw - MARGIN - SIZE : left, corner ? sh - MARGIN - SIZE : top);
-        return corner ? leftBottom : top + SIZE;
+        if (!isShown(driveable) || type == null || ModelPreloader.isLoadPending(type))
+            return;
+        TypeModelPreview.bounds(type).ifPresent(bounds -> render(g, driveable, bounds, position(sw, sh)));
     }
 
-    private static void render(GuiGraphics g, Driveable driveable, AABB bounds, float x, float y)
+    private static boolean isShown(Driveable driveable)
+    {
+        return ModClientConfig.vehicleHudShows(ModClientConfig.SHOW_VEHICLE_ATTITUDE) && !driveable.isWreck() && !ModClient.isDebug();
+    }
+
+    private static RadarLayout.Position position(int sw, int sh)
+    {
+        return VehicleHudLayout.corner(ModClientConfig.vehicleHudPosition(ModClientConfig.VEHICLE_ATTITUDE_POSITION), ModClientConfig.vehicleHudOffset(ModClientConfig.VEHICLE_ATTITUDE_X),
+            ModClientConfig.vehicleHudOffset(ModClientConfig.VEHICLE_ATTITUDE_Y), SIZE, SIZE, sw, sh);
+    }
+
+    /** How far the lines right of the hotbar move up, to stay clear of the model. */
+    static float sideLinesLift(@Nullable Driveable driveable, float linesLeft, float lowest, int sw, int sh)
+    {
+        return driveable != null && isShown(driveable) ? VehicleHudLayout.sideLinesLift(position(sw, sh), SIZE, linesLeft, lowest) : 0F;
+    }
+
+    private static void render(GuiGraphics g, Driveable driveable, AABB bounds, RadarLayout.Position position)
     {
         Minecraft mc = Minecraft.getInstance();
         float partialTick = ClientPlatform.partialTick();
@@ -80,10 +77,13 @@ final class VehicleAttitudeHud
 
         PoseStack pose = g.pose();
         pose.pushPose();
-        pose.translate(x, y, 0F);
-        g.fill(0, 0, SIZE, SIZE, BACKGROUND);
+        pose.translate(position.x(), position.y(), 0F);
+        pose.translate(SIZE / 2D, SIZE / 2D, 0D);
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        RadarHud.disc(g, FRAME, SIZE, 0F);
         g.flush();
-        pose.translate(SIZE / 2D, SIZE / 2D, DEPTH);
+        pose.translate(0D, 0D, DEPTH);
         pose.scale(scale, scale, -scale);
         pose.mulPose(Axis.ZP.rotationDegrees(180F));
         pose.mulPose(Axis.XP.rotationDegrees(-TILT));
@@ -100,12 +100,6 @@ final class VehicleAttitudeHud
         buffers.endBatch();
         Lighting.setupFor3DItems();
         pose.popPose();
-    }
-
-    /** @return whether the corner is free of the lines that start beside the hotbar */
-    static boolean hasRoom(int screenWidth)
-    {
-        return screenWidth / 2 + SIDE_LINES_RIGHT <= screenWidth - MARGIN - SIZE;
     }
 
     /**
