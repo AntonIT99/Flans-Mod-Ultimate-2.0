@@ -30,6 +30,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -60,11 +61,22 @@ public final class ArmorAttachments
     }
 
     /** @return the name of an armour piece with what its attachments add to it behind, as in "Field Tunic (Feldwebel, Grossdeutschland)" */
-    public static Component getName(Component pieceName, List<ArmorAttachmentType> attached)
+    public static Component getName(Component pieceName, ItemStack armor)
     {
+        if (!(armor.getItem() instanceof CustomArmorItem item))
+            return pieceName;
+        List<ArmorAttachmentType> defaults = item instanceof ReplacedArmorItem replaced ? replaced.getDefaultAttachments() : getDefaults(item.getConfigType(), ItemStackData.view(armor));
+        return getName(pieceName, getAttached(armor), defaults);
+    }
+
+    /** Suffixes that are left out by default, such as branches, come after those that always show, such as ranks. */
+    static Component getName(Component pieceName, List<ArmorAttachmentType> attached, List<ArmorAttachmentType> defaults)
+    {
+        List<ArmorAttachmentType> named = attached.stream().filter(attachment -> !attachment.isHideDefaultNameSuffix() || !defaults.contains(attachment))
+            .sorted(Comparator.comparing(ArmorAttachmentType::isHideDefaultNameSuffix)).toList();
         MutableComponent name = Component.empty().append(pieceName);
         Set<String> added = new HashSet<>();
-        for (ArmorAttachmentType attachment : attached)
+        for (ArmorAttachmentType attachment : named)
         {
             String suffix = attachment.getNameSuffix();
             if (suffix.isEmpty() || !added.add(suffix))

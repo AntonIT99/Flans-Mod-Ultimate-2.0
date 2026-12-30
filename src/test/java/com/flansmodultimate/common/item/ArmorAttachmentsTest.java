@@ -78,7 +78,8 @@ class ArmorAttachmentsTest
         }
         content.when(() -> ContentManager.getShortnameAliasInContentPack(anyString(), any())).thenAnswer(call -> call.getArgument(0));
         content.when(ContentManager::getShortnameReferences).thenReturn(Map.of(PACK, Map.of("tunic", new DynamicReference("tunic"), "suffixrank", new DynamicReference("suffixrank"), "suffixdivision", new DynamicReference("suffixdivision"),
-            "suffixcufftitle", new DynamicReference("suffixcufftitle"))));
+            "suffixcufftitle", new DynamicReference("suffixcufftitle"), "suffixinfantry", new DynamicReference("suffixinfantry"),
+            "suffixarmoured", new DynamicReference("suffixarmoured"))));
 
         red = attachment("red_dye", "Point Piping", "Tint 200 30 300");
         white = attachment("white_dye", "Point piping", "Tint 255 255 255");
@@ -146,9 +147,22 @@ class ArmorAttachmentsTest
         ArmorAttachmentType division = attachment("suffixDivision", "Point collar", "Tint 1 2 3", "NameSuffix Guard Division");
         ArmorAttachmentType cuffTitle = attachment("suffixCuffTitle", "Point cuff", "Tint 1 2 3", "NameSuffix Guard Division");
         Component name = Component.literal("Field Tunic");
-        assertEquals("Field Tunic", ArmorAttachments.getName(name, List.of(red, badge)).getString());
-        assertEquals("Field Tunic (Staff Sergeant)", ArmorAttachments.getName(name, List.of(badge, rank)).getString());
-        assertEquals("Field Tunic (Staff Sergeant, Guard Division)", ArmorAttachments.getName(name, List.of(rank, division, red, cuffTitle)).getString());
+        assertEquals("Field Tunic", ArmorAttachments.getName(name, List.of(red, badge), List.of()).getString());
+        assertEquals("Field Tunic (Staff Sergeant)", ArmorAttachments.getName(name, List.of(badge, rank), List.of(rank)).getString());
+        assertEquals("Field Tunic (Staff Sergeant, Guard Division)", ArmorAttachments.getName(name, List.of(rank, division, red, cuffTitle), List.of()).getString());
+    }
+
+    @Test
+    void aBranchIsNamedAfterTheRankAndOnlyWhenItIsNotTheDefault()
+    {
+        ArmorAttachmentType rank = attachment("suffixRank", "Point rank", "Tint 1 2 3", "NameSuffix Staff Sergeant");
+        ArmorAttachmentType infantry = attachment("suffixInfantry", "Point piping", "Tint 1 2 3", "NameSuffix Infantry", "HideDefaultNameSuffix true");
+        ArmorAttachmentType armoured = attachment("suffixArmoured", "Point piping", "Tint 4 5 6", "NameSuffix Armoured Troops", "HideDefaultNameSuffix true");
+        Component name = Component.literal("Field Tunic");
+        assertEquals("Field Tunic", ArmorAttachments.getName(name, List.of(infantry), List.of(infantry)).getString());
+        assertEquals("Field Tunic (Staff Sergeant)", ArmorAttachments.getName(name, List.of(infantry, rank), List.of(infantry)).getString());
+        assertEquals("Field Tunic (Staff Sergeant, Armoured Troops)", ArmorAttachments.getName(name, List.of(armoured, rank), List.of(infantry)).getString());
+        assertEquals("Field Tunic (Infantry)", ArmorAttachments.getName(name, List.of(infantry), List.of()).getString());
     }
 
     @Test

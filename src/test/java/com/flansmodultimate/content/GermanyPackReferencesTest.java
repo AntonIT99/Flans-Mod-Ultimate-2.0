@@ -43,7 +43,7 @@ class GermanyPackReferencesTest
         "tankbody", "tankturret", "cattrack", "wheel", "vehicleseat");
 
     /** Lines of free text, names of the pack's own, and {@code Primary} and {@code Secondary}, which name a kind of weapon. */
-    private static final Set<String> OTHER_KEYS = Set.of("shortname", "name", "description", "replaces", "primary", "secondary");
+    private static final Set<String> OTHER_KEYS = Set.of("shortname", "name", "namesuffix", "description", "replaces", "primary", "secondary");
 
     /** A class with this line is left out without the Classic Packs, so it may use anything of theirs. */
     private static final String OPTIONAL_CLASS = "requirespack";
