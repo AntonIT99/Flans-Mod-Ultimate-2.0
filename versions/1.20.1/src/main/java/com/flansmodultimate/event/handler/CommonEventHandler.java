@@ -162,6 +162,7 @@ public final class CommonEventHandler
         GunAttachmentsCommand.register(event.getDispatcher());
         FlansModHelpCommand.register(event.getDispatcher());
         RearmCommand.register(event.getDispatcher());
+        RefuelDriveableCommand.register(event.getDispatcher());
         RepairDriveableCommand.register(event.getDispatcher());
         ShootPointDebugCommand.register(event.getDispatcher());
         HitboxDebugCommand.register(event.getDispatcher());

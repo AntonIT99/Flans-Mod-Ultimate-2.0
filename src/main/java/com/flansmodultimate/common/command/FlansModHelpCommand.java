@@ -34,6 +34,7 @@ public final class FlansModHelpCommand
                 new Entry(TargetPlaneCommand.NAME, "Send up aircraft to practise anti-air fire on",
                     "spawn <aircraft> [straight | circle | figure8 | loop | weave] [<km/h>] [<pos>] | clear", "", true),
                 new Entry("repair", "Fully repair driveables or vehicle NPCs; order NPC maintenance", "[target] | start <target>", "", true),
+                new Entry(RefuelDriveableCommand.NAME, "Fill the tank of driveables", "[target | all]", "/refuel", true),
                 new Entry("armorBreaking", "Choose whether Flan's armor can break", "[on | off | unbreakable | content_pack | all_breakable]", "/armorBreaking", true),
                 new Entry("physics", "Inspect dimension physics", "[gravity | drag] [<dimension> [<factor> | reset]]", "/flansphysics", true),
                 new Entry("ability", "Manage players' abilities", "list [players] | give <players> <ability> [level] | take <players> <ability> | points light/dark <players> <amount> | refill [players] | clear <players>", "", true),

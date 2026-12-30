@@ -1023,6 +1023,7 @@
   "gui.flansmodultimate.tutorial.command.craftingparts": "%s: 제작 재료 받기",
   "gui.flansmodultimate.tutorial.command.defaultammo": "%s: 맞는 탄약 받기",
   "gui.flansmodultimate.tutorial.command.rearm": "%s: 모든 무기 장전",
+  "gui.flansmodultimate.tutorial.command.refuel": "%s: 연료 가득 채우기",
   "gui.flansmodultimate.tutorial.command.repair": "%s: 완전히 수리",
   "gui.flansmodultimate.tutorial.deployable_gun_held.place": "단단한 블록 윗면에 %s: 설치합니다.",
   "gui.flansmodultimate.tutorial.deployable_gun_held.title": "포 설치하기",

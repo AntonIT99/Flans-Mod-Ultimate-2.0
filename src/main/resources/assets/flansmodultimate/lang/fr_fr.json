@@ -1023,6 +1023,7 @@
   "gui.flansmodultimate.tutorial.command.craftingparts": "%s te donne les pièces pour le fabriquer",
   "gui.flansmodultimate.tutorial.command.defaultammo": "%s te donne les munitions adaptées",
   "gui.flansmodultimate.tutorial.command.rearm": "%s charge toutes les armes",
+  "gui.flansmodultimate.tutorial.command.refuel": "%s remplit le réservoir",
   "gui.flansmodultimate.tutorial.command.repair": "%s le répare entièrement",
   "gui.flansmodultimate.tutorial.deployable_gun_held.place": "%s sur le dessus d'un bloc solide pour l'installer.",
   "gui.flansmodultimate.tutorial.deployable_gun_held.title": "Installer un canon",

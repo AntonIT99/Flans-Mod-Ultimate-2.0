@@ -61,7 +61,7 @@ record TutorialCard(Component title, List<Component> lines)
             case VEHICLE_STUCK -> lines.add(situation.isTankEmpty(player) ? text("vehicle_stuck.fuel", inventoryKey()) : text("vehicle_stuck.engine", modKey("driveable.engine")));
             case VEHICLE_DAMAGED -> addRepair(lines, situation.getDriven());
         }
-        addCommands(lines, hint, player);
+        addCommands(lines, hint, situation, player);
         return new TutorialCard(Component.translatable(KEY_PREFIX + hint.id() + ".title"), List.copyOf(lines));
     }
 
@@ -133,7 +133,7 @@ record TutorialCard(Component title, List<Component> lines)
     }
 
     /** Names the commands that help here, if the player may use them. */
-    private static void addCommands(List<Component> lines, TutorialHint hint, LocalPlayer player)
+    private static void addCommands(List<Component> lines, TutorialHint hint, TutorialSituation situation, LocalPlayer player)
     {
         List<String> commands = switch (hint)
         {
@@ -141,6 +141,7 @@ record TutorialCard(Component title, List<Component> lines)
             case GUN_HELD, DEPLOYABLE_GUN_HELD -> List.of("defaultammo", "craftingparts");
             case NO_AMMO -> List.of("defaultammo");
             case GROUND_VEHICLE_ENTERED, SHIP_ENTERED, PLANE_ENTERED, HELICOPTER_ENTERED, MECHA_ENTERED, DEPLOYED_GUN -> List.of("rearm");
+            case VEHICLE_STUCK -> situation.isTankEmpty(player) ? List.of("refuel") : List.of();
             case VEHICLE_DAMAGED -> List.of("repair");
             default -> List.of();
         };

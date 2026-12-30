@@ -1023,6 +1023,7 @@
   "gui.flansmodultimate.tutorial.command.craftingparts": "%s dá a você as peças para fabricá-lo",
   "gui.flansmodultimate.tutorial.command.defaultammo": "%s dá a você munição compatível",
   "gui.flansmodultimate.tutorial.command.rearm": "%s carrega todas as armas",
+  "gui.flansmodultimate.tutorial.command.refuel": "%s enche o tanque",
   "gui.flansmodultimate.tutorial.command.repair": "%s repara tudo por completo",
   "gui.flansmodultimate.tutorial.deployable_gun_held.place": "%s em cima de um bloco sólido para montá-lo.",
   "gui.flansmodultimate.tutorial.deployable_gun_held.title": "Montar um canhão",

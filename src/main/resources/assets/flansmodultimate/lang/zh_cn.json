@@ -1023,6 +1023,7 @@
   "gui.flansmodultimate.tutorial.command.craftingparts": "%s 给予制作所需的部件",
   "gui.flansmodultimate.tutorial.command.defaultammo": "%s 给予匹配的弹药",
   "gui.flansmodultimate.tutorial.command.rearm": "%s 为所有武器装弹",
+  "gui.flansmodultimate.tutorial.command.refuel": "%s 加满燃料",
   "gui.flansmodultimate.tutorial.command.repair": "%s 完全修复",
   "gui.flansmodultimate.tutorial.deployable_gun_held.place": "对着实心方块顶面按 %s 即可架设。",
   "gui.flansmodultimate.tutorial.deployable_gun_held.title": "架设火炮",

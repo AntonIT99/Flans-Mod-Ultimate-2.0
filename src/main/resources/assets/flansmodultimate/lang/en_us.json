@@ -1023,6 +1023,7 @@
   "gui.flansmodultimate.tutorial.command.craftingparts": "%s gives you the parts to craft it",
   "gui.flansmodultimate.tutorial.command.defaultammo": "%s gives you matching ammunition",
   "gui.flansmodultimate.tutorial.command.rearm": "%s loads all weapons",
+  "gui.flansmodultimate.tutorial.command.refuel": "%s fills the tank",
   "gui.flansmodultimate.tutorial.command.repair": "%s repairs it completely",
   "gui.flansmodultimate.tutorial.deployable_gun_held.place": "%s on top of a solid block sets it up.",
   "gui.flansmodultimate.tutorial.deployable_gun_held.title": "Setting Up a Gun",

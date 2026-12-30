@@ -1023,6 +1023,7 @@
   "gui.flansmodultimate.tutorial.command.craftingparts": "%s daje części do wytworzenia",
   "gui.flansmodultimate.tutorial.command.defaultammo": "%s daje pasującą amunicję",
   "gui.flansmodultimate.tutorial.command.rearm": "%s ładuje wszystkie bronie",
+  "gui.flansmodultimate.tutorial.command.refuel": "%s napełnia zbiornik",
   "gui.flansmodultimate.tutorial.command.repair": "%s naprawia całkowicie",
   "gui.flansmodultimate.tutorial.deployable_gun_held.place": "%s na wierzchu stałego bloku, aby ustawić.",
   "gui.flansmodultimate.tutorial.deployable_gun_held.title": "Ustawianie działa",

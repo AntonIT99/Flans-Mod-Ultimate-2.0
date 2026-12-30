@@ -1023,6 +1023,7 @@
   "gui.flansmodultimate.tutorial.command.craftingparts": "%s で作成に必要な部品を入手",
   "gui.flansmodultimate.tutorial.command.defaultammo": "%s で対応する弾薬を入手",
   "gui.flansmodultimate.tutorial.command.rearm": "%s で全武器に装填",
+  "gui.flansmodultimate.tutorial.command.refuel": "%s で燃料を満タンにする",
   "gui.flansmodultimate.tutorial.command.repair": "%s で完全に修理",
   "gui.flansmodultimate.tutorial.deployable_gun_held.place": "固体ブロックの上面に %s で設置します。",
   "gui.flansmodultimate.tutorial.deployable_gun_held.title": "砲を設置する",
