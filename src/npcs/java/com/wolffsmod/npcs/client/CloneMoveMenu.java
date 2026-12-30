@@ -42,7 +42,9 @@ public final class CloneMoveMenu extends GuiBasic
         for (int index = 0; index < tabs.size(); index++)
         {
             int tab = index + 1;
-            GuiButtonNop button = new GuiButtonNop(this, tab, guiLeft + 8 + index % 2 * 106, guiTop + 24 + index / 2 * 23, 98, 20, tabs.get(index));
+            GuiButtonNop button = new GuiButtonNop(this, tab, guiLeft + 8 + index % 2 * 106, guiTop + 24 + index / 2 * 23, 98, 20, "");
+            // Names given by players are no translation keys.
+            button.setMessage(Component.literal(tabs.get(index)));
             button.setEnabled(tab != current);
             addButton(button);
         }

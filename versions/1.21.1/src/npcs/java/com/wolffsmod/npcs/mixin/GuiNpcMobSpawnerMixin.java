@@ -148,7 +148,9 @@ public abstract class GuiNpcMobSpawnerMixin extends GuiNPCInterface implements C
     @Unique
     private void wolffsmodnpcsFolderButton(int id, int x, String symbol, String key)
     {
-        GuiButtonNop button = new GuiButtonNop(this, id, guiLeft + x, guiTop + 192, 32, 20, symbol);
+        GuiButtonNop button = new GuiButtonNop(this, id, guiLeft + x, guiTop + 192, 32, 20, "");
+        // Custom NPCs would look the caption up as a translation key, and Minecraft Comes Alive crashes on the key "#".
+        button.setMessage(Component.literal(symbol));
         button.setTooltip(Tooltip.create(Component.translatable(WOLFFSMODNPCS_PREFIX + key)));
         addButton(button);
     }
@@ -217,7 +219,7 @@ public abstract class GuiNpcMobSpawnerMixin extends GuiNPCInterface implements C
         {
             GuiMenuSideButton button = getSideButton(WOLFFSMODNPCS_TAB_BUTTONS + tab);
             if (button != null)
-                button.setDisplayText(CloneFolderControls.tabLabel(wolffsmodnpcsServerTab(), tab));
+                button.setMessage(Component.literal(CloneFolderControls.tabLabel(wolffsmodnpcsServerTab(), tab)));
         }
     }
 
