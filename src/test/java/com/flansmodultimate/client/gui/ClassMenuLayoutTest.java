@@ -11,7 +11,7 @@ class ClassMenuLayoutTest
 
     private static ClassMenuLayout choose(int width, int height, double playerScale, int classes)
     {
-        return ClassMenuLayout.choose(width, height, playerScale, classes, scale -> 40, WANTED);
+        return ClassMenuLayout.choose(width, height, playerScale, classes, scale -> 40, scale -> 40, WANTED);
     }
 
     @Test
@@ -47,6 +47,14 @@ class ClassMenuLayoutTest
         ClassMenuLayout layout = choose(1920, 1080, 4, 69);
 
         assertEquals(new ClassMenuLayout(2, 3, 19, 68), layout);
+    }
+
+    @Test
+    void onlyTheFinestScaleShortensNamesForAnotherColumn()
+    {
+        assertEquals(2, ClassMenuLayout.choose(1920, 1080, 4, 26, scale -> 230, scale -> 40, 250).guiScale());
+        assertEquals(2, ClassMenuLayout.choose(1920, 1080, 4, 38, scale -> 230, scale -> 200, 250).columns());
+        assertEquals(1, ClassMenuLayout.choose(1920, 1080, 4, 38, scale -> 230, scale -> 230, 250).columns());
     }
 
     @Test

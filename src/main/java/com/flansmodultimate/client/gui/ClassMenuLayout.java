@@ -25,19 +25,22 @@ record ClassMenuLayout(double guiScale, int columns, int rowsPerPage, int extraW
      * Finds the largest scale, up to the one of the player, at which all classes fit on one page. If there is none, the
      * finest one shows as many as it can.
      *
-     * @param minExtraWidth    the extra width a column needs at a scale for its names to stay readable
+     * @param allNames
+     *            the extra width a column needs at a scale for all names to be readable
+     * @param mostNames
+     *            the same if a few long names may be shortened, which the finest scale accepts for another column
      * @param wantedExtraWidth the extra width at which all names have their full size
      */
-    static ClassMenuLayout choose(int windowWidth, int windowHeight, double playerScale, int classes, DoubleToIntFunction minExtraWidth, int wantedExtraWidth)
+    static ClassMenuLayout choose(int windowWidth, int windowHeight, double playerScale, int classes, DoubleToIntFunction allNames, DoubleToIntFunction mostNames, int wantedExtraWidth)
     {
         double finest = Math.min(playerScale, Math.max(MIN_GUI_SCALE, Math.ceil(windowHeight / (double) MAX_SCREEN_HEIGHT)));
         for (double scale = playerScale; scale > finest; scale--)
         {
             int rows = rows(windowHeight, scale, 0);
-            if (classes <= rows * maxColumns(windowWidth, scale, minExtraWidth))
+            if (classes <= rows * maxColumns(windowWidth, scale, allNames))
                 return create(windowWidth, scale, columnsFor(classes, rows), rows, wantedExtraWidth);
         }
-        int columns = maxColumns(windowWidth, finest, minExtraWidth);
+        int columns = maxColumns(windowWidth, finest, mostNames);
         int rows = rows(windowHeight, finest, 0);
         if (classes <= rows * columns)
             return create(windowWidth, finest, columnsFor(classes, rows), rows, wantedExtraWidth);

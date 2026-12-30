@@ -58,6 +58,10 @@ public final class TeamsSelectScreen extends Screen
     /** Where the band with the equipment slots starts in the panel texture. */
     private static final int SLOTS_V = 23;
     private static final int UNIFORM_WIDTH = 20;
+    /** The uniform buttons get this narrow before a class name is shortened. */
+    private static final int NARROW_UNIFORM_WIDTH = 16;
+    /** The part of the class names that has to fit for another column. The few longer ones are shortened then. */
+    private static final double WHOLE_NAMES = 0.8;
     private static final int BORDER_WIDTH = ClassMenuLayout.BORDER_WIDTH;
     /** Height of the class skin switch, which fits into the title bar. */
     private static final int SKIN_SWITCH_HEIGHT = 14;
@@ -320,16 +324,18 @@ public final class TeamsSelectScreen extends Screen
     private int spreadOverWindow(int count)
     {
         Window window = minecraft.getWindow();
-        int longest = classChoices.stream().mapToInt(choice -> font.width(choice.displayName())).max().orElse(0);
         int buttons = Math.max(1, classChoices.stream().mapToInt(this::uniformButtons).max().orElse(0));
-        ClassMenuLayout layout = ClassMenuLayout.choose(window.getWidth(), window.getHeight(), playerScale(), count, scale -> extraWidth(longest * smallestNameScale(scale), buttons),
-            Math.max(CLASS_WIDTH, extraWidth(longest, buttons)));
+        ClassMenuLayout layout = ClassMenuLayout.choose(window.getWidth(), window.getHeight(), playerScale(), count, scale -> extraWidth(1D, smallestNameScale(scale), NARROW_UNIFORM_WIDTH),
+            scale -> extraWidth(WHOLE_NAMES, smallestNameScale(scale), NARROW_UNIFORM_WIDTH), Math.max(CLASS_WIDTH, extraWidth(1D, 1D, UNIFORM_WIDTH)));
         window.setGuiScale(layout.guiScale());
         width = window.getGuiScaledWidth();
         height = window.getGuiScaledHeight();
         columns = layout.columns();
         extraWidth = layout.extraWidth();
-        uniformWidth = Math.min(UNIFORM_WIDTH, (CLASS_WIDTH + extraWidth - MIN_NAME_WIDTH) / buttons - 1);
+        uniformWidth = UNIFORM_WIDTH;
+        while (uniformWidth > NARROW_UNIFORM_WIDTH && extraWidth(1D, smallestNameScale(layout.guiScale()), uniformWidth) > extraWidth)
+            uniformWidth--;
+        uniformWidth = Math.min(uniformWidth, (CLASS_WIDTH + extraWidth - MIN_NAME_WIDTH) / buttons - 1);
         return layout.rowsPerPage();
     }
 
@@ -339,9 +345,12 @@ public final class TeamsSelectScreen extends Screen
         return minecraft.getWindow().calculateScale(minecraft.options.guiScale().get(), minecraft.isEnforceUnicode());
     }
 
-    private static int extraWidth(double nameWidth, int buttons)
+    /** The extra width at which this part of the classes has room for the whole name beside the uniform buttons. */
+    private int extraWidth(double part, double nameScale, int buttonWidth)
     {
-        return (int) Math.ceil(nameWidth) + 2 * NAME_MARGIN + buttons * (UNIFORM_WIDTH + 1) - CLASS_WIDTH;
+        int[] widths = classChoices.stream()
+            .mapToInt(choice -> (int) Math.ceil(font.width(choice.displayName()) * nameScale) + 2 * NAME_MARGIN + uniformButtons(choice) * (buttonWidth + 1) - CLASS_WIDTH).sorted().toArray();
+        return widths.length == 0 ? 0 : widths[(int) Math.ceil(part * widths.length) - 1];
     }
 
     /** The smallest size of class names at which each of their dots covers whole pixels of the window. */
@@ -350,7 +359,7 @@ public final class TeamsSelectScreen extends Screen
         return Math.min(1D, Math.ceil(MIN_NAME_SCALE * guiScale) / guiScale);
     }
 
-    /** One size for all names, at which the longest one fits. */
+    /** One size for all names, at which the longest one fits unless it is shortened in favor of another column. */
     private float nameScale()
     {
         float scale = 1F;
@@ -359,7 +368,9 @@ public final class TeamsSelectScreen extends Screen
         // Letters look even only if each of their dots covers whole pixels of the window.
         float guiScale = (float) minecraft.getWindow().getGuiScale();
         float even = (float) Math.floor(scale * guiScale + 0.001F) / guiScale;
-        return Math.max(MIN_NAME_SCALE, even >= MIN_NAME_SCALE ? even : scale);
+        if (even >= MIN_NAME_SCALE)
+            return even;
+        return columns > 1 ? (float) smallestNameScale(guiScale) : Math.max(MIN_NAME_SCALE, scale);
     }
 
     private int left()
