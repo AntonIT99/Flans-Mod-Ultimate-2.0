@@ -249,6 +249,25 @@ class StarWarsLightsaberTest
         assertEquals(PRESETS, presets);
     }
 
+    /** A class with a misspelled preset would hand out the default lightsaber without any error. */
+    @Test
+    void everyLightsaberOfAClassNamesAPreset() throws IOException
+    {
+        List<String> named = new ArrayList<>();
+        for (List<String> lines : definitions("classes", "AddItem Lightsaber"))
+        {
+            for (String line : lines.stream().filter(item -> item.startsWith("AddItem Lightsaber")).toList())
+            {
+                String[] reference = line.substring("AddItem ".length()).trim().split("@");
+                assertEquals(2, reference.length, line);
+                WeaponPreset preset = weapon(reference[0]).getWeaponParts().findPreset(reference[1]);
+                assertNotNull(preset, line);
+                named.add(preset.title());
+            }
+        }
+        assertTrue(named.containsAll(List.of("Darth Vader's Lightsaber", "Darth Malgus's Lightsaber", "Darth Sidious's Lightsaber", "Mandalorian Darksaber", "Jedi Temple Guard's Lightsaber")));
+    }
+
     @Test
     void everyCrystalHasASingleAndADoubleBladedPreset()
     {
