@@ -18,6 +18,7 @@ import com.flansmodultimate.network.client.teams.PacketTeamsState;
 import com.flansmodultimate.network.server.teams.PacketTeamsAction;
 import com.flansmodultimate.platform.client.ClientPlatform;
 import com.flansmodultimate.util.ModUtils;
+import com.mojang.blaze3d.platform.Window;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -54,10 +55,10 @@ public final class TeamsSelectScreen extends Screen
     /** How many species of a class its tooltip lists. */
     private static final int SPECIES_LINES = 12;
     private static final int CLASS_WIDTH = 73;
+    /** Where the band with the equipment slots starts in the panel texture. */
+    private static final int SLOTS_V = 23;
     private static final int UNIFORM_WIDTH = 20;
-    /** Left border of the panel, which stays outside the part repeated to widen it. */
-    private static final int BORDER_WIDTH = 9;
-    private static final int SCREEN_MARGIN = 8;
+    private static final int BORDER_WIDTH = ClassMenuLayout.BORDER_WIDTH;
     /** Height of the class skin switch, which fits into the title bar. */
     private static final int SKIN_SWITCH_HEIGHT = 14;
     /** Space left free beside the name inside a class button. */
@@ -83,12 +84,14 @@ public final class TeamsSelectScreen extends Screen
     /** What the attachment button of a class shows, by class id; only classes with attachments to choose from have one. */
     private final Map<String, ItemStack> attachmentIcons = new HashMap<>();
     private int panelHeight;
-    /** Pixels the class menu is wider than its texture, so that class names fit beside the uniform buttons. */
+    /** Pixels a column of the class menu is wider than its texture, so that class names fit beside the uniform buttons. */
     private int extraWidth;
+    private int columns = 1;
     private int uniformWidth = UNIFORM_WIDTH;
     private int page;
     private int pageCount;
-    private int firstRow;
+    private int firstChoice;
+    private int visibleChoices;
     private int visibleRows;
 
     public TeamsSelectScreen(boolean classMenu)
@@ -130,15 +133,22 @@ public final class TeamsSelectScreen extends Screen
             return;
         }
         int count = classMenu ? classChoices.size() : teamChoices.size();
-        // Leave eight pixels above and below the panel, reserving one row for navigation when needed.
-        int availableRows = Math.max(1, (height - 45) / 24);
-        int rowsPerPage = count > availableRows ? Math.max(1, (height - 69) / 24) : availableRows;
-        pageCount = Math.max(1, (count + rowsPerPage - 1) / rowsPerPage);
+        int rowsPerPage;
+        if (classMenu)
+            rowsPerPage = spreadOverWindow(count);
+        else
+        {
+            // Leave eight pixels above and below the panel, reserving one row for navigation when needed.
+            int availableRows = Math.max(1, (height - 45) / 24);
+            rowsPerPage = count > availableRows ? Math.max(1, (height - 69) / 24) : availableRows;
+        }
+        int choicesPerPage = rowsPerPage * columns;
+        pageCount = Math.max(1, (count + choicesPerPage - 1) / choicesPerPage);
         page = Math.min(page, pageCount - 1);
-        firstRow = page * rowsPerPage;
-        visibleRows = Math.min(rowsPerPage, count - firstRow);
+        firstChoice = page * choicesPerPage;
+        visibleChoices = Math.min(choicesPerPage, count - firstChoice);
+        visibleRows = (visibleChoices + columns - 1) / columns;
         panelHeight = 29 + 24 * visibleRows + (pageCount > 1 ? 24 : 0);
-        extraWidth = classMenu ? extraWidth() : 0;
         int left = left();
         int top = height / 2 - panelHeight / 2;
 
@@ -146,20 +156,22 @@ public final class TeamsSelectScreen extends Screen
         {
             addSkinSwitch(left, top);
             float nameScale = nameScale();
-            for (int i = 0; i < visibleRows; i++)
+            for (int i = 0; i < visibleChoices; i++)
             {
-                PacketTeamsState.ClassChoice choice = classChoices.get(firstRow + i);
-                Button button = new ClassButton(left + BORDER_WIDTH, top + 24 + 24 * i, classWidth(choice), choice.displayName().copy(), nameScale, ignored -> chooseClass(choice));
+                PacketTeamsState.ClassChoice choice = classChoices.get(firstChoice + i);
+                int x = columnLeft(left, i / visibleRows);
+                int y = top + 24 + 24 * (i % visibleRows);
+                Button button = new ClassButton(x, y, classWidth(choice), choice.displayName().copy(), nameScale, ignored -> chooseClass(choice));
                 button.active = state.getPlayerRank() >= choice.unlockLevel() && state.getPlayerPrestige() >= choice.requiredPrestige() && !choice.isFull() && !choice.isEraBlocked();
                 addRenderableWidget(button);
-                addUniformButtons(choice, left + BORDER_WIDTH + classWidth(choice) + 1, top + 24 + 24 * i, button.active);
+                addUniformButtons(choice, x + classWidth(choice) + 1, y, button.active);
             }
         }
         else
         {
             for (int i = 0; i < visibleRows; i++)
             {
-                PacketTeamsState.TeamChoice choice = teamChoices.get(firstRow + i);
+                PacketTeamsState.TeamChoice choice = teamChoices.get(firstChoice + i);
                 Component label = choice.displayName().copy().withStyle(style -> style.withColor(choice.colour()));
                 addRenderableWidget(Button.builder(label, ignored -> chooseTeam(choice.id())).bounds(left + 10, top + 24 + 24 * i, 236, 20).build());
             }
@@ -170,7 +182,7 @@ public final class TeamsSelectScreen extends Screen
             Button previous = Button.builder(Component.literal("<"), ignored -> changePage(-1)).bounds(left + BORDER_WIDTH, navigationY, 30, 20).build();
             previous.active = page > 0;
             addRenderableWidget(previous);
-            Button next = Button.builder(Component.literal(">"), ignored -> changePage(1)).bounds(left + extraWidth + 217, navigationY, 30, 20).build();
+            Button next = Button.builder(Component.literal(">"), ignored -> changePage(1)).bounds(left + panelWidth() - 39, navigationY, 30, 20).build();
             next.active = page < pageCount - 1;
             addRenderableWidget(next);
         }
@@ -180,7 +192,7 @@ public final class TeamsSelectScreen extends Screen
     private void addSkinSwitch(int left, int top)
     {
         int titleEnd = left + 8 + font.width(title) + 6;
-        int right = left + extraWidth + 256 - BORDER_WIDTH;
+        int right = left + panelWidth() - BORDER_WIDTH;
         int needed = Math.max(font.width(skinSwitchLabel(true)), font.width(skinSwitchLabel(false))) + 8;
         int switchWidth = Math.min(needed, right - titleEnd);
         addRenderableWidget(Button.builder(skinSwitchLabel(ModClientConfig.WEAR_CLASS_SKIN.get()), button ->
@@ -299,17 +311,43 @@ public final class TeamsSelectScreen extends Screen
         return playerClass == null ? List.of() : options(choice, playerClass, slot, uniform(choice));
     }
 
-    /** Enough for the longest name at the smallest even size, as far as the screen has room. */
-    private int extraWidth()
+    /**
+     * Takes as many columns as the classes need, and a finer GUI scale if they do not fit at the one of the player. The scale
+     * is put back when the menu closes.
+     *
+     * @return the rows of a page
+     */
+    private int spreadOverWindow(int count)
     {
-        double guiScale = minecraft.getWindow().getGuiScale();
-        double scale = Math.min(1D, Math.ceil(MIN_NAME_SCALE * guiScale) / guiScale);
+        Window window = minecraft.getWindow();
         int longest = classChoices.stream().mapToInt(choice -> font.width(choice.displayName())).max().orElse(0);
         int buttons = Math.max(1, classChoices.stream().mapToInt(this::uniformButtons).max().orElse(0));
-        int needed = (int) Math.ceil(longest * scale) + 2 * NAME_MARGIN + buttons * (UNIFORM_WIDTH + 1) - CLASS_WIDTH;
-        int extra = Math.max(0, Math.min(Math.max(CLASS_WIDTH, needed), width - 256 - 2 * SCREEN_MARGIN));
-        uniformWidth = Math.min(UNIFORM_WIDTH, (CLASS_WIDTH + extra - MIN_NAME_WIDTH) / buttons - 1);
-        return extra;
+        ClassMenuLayout layout = ClassMenuLayout.choose(window.getWidth(), window.getHeight(), playerScale(), count, scale -> extraWidth(longest * smallestNameScale(scale), buttons),
+            Math.max(CLASS_WIDTH, extraWidth(longest, buttons)));
+        window.setGuiScale(layout.guiScale());
+        width = window.getGuiScaledWidth();
+        height = window.getGuiScaledHeight();
+        columns = layout.columns();
+        extraWidth = layout.extraWidth();
+        uniformWidth = Math.min(UNIFORM_WIDTH, (CLASS_WIDTH + extraWidth - MIN_NAME_WIDTH) / buttons - 1);
+        return layout.rowsPerPage();
+    }
+
+    /** The GUI scale the player has set. */
+    private double playerScale()
+    {
+        return minecraft.getWindow().calculateScale(minecraft.options.guiScale().get(), minecraft.isEnforceUnicode());
+    }
+
+    private static int extraWidth(double nameWidth, int buttons)
+    {
+        return (int) Math.ceil(nameWidth) + 2 * NAME_MARGIN + buttons * (UNIFORM_WIDTH + 1) - CLASS_WIDTH;
+    }
+
+    /** The smallest size of class names at which each of their dots covers whole pixels of the window. */
+    private static double smallestNameScale(double guiScale)
+    {
+        return Math.min(1D, Math.ceil(MIN_NAME_SCALE * guiScale) / guiScale);
     }
 
     /** One size for all names, at which the longest one fits. */
@@ -326,7 +364,18 @@ public final class TeamsSelectScreen extends Screen
 
     private int left()
     {
-        return (width - 256 - extraWidth) / 2;
+        return (width - panelWidth()) / 2;
+    }
+
+    private int panelWidth()
+    {
+        return ClassMenuLayout.panelWidth(columns, extraWidth);
+    }
+
+    /** Where the class buttons of a column start. */
+    private int columnLeft(int left, int column)
+    {
+        return left + BORDER_WIDTH + column * (ClassMenuLayout.COLUMN_WIDTH + extraWidth + ClassMenuLayout.COLUMN_GAP);
     }
 
     private String uniform(PacketTeamsState.ClassChoice choice)
@@ -403,6 +452,8 @@ public final class TeamsSelectScreen extends Screen
     {
         super.removed();
         sendUniforms();
+        if (classMenu && minecraft != null)
+            minecraft.getWindow().setGuiScale(playerScale());
     }
 
     private void chooseClass(PacketTeamsState.ClassChoice choice)
@@ -420,11 +471,11 @@ public final class TeamsSelectScreen extends Screen
             return;
         int left = left();
         int top = height / 2 - panelHeight / 2;
-        renderPanel(graphics, left, top, 0, 22);
+        renderPanel(graphics, left, top, 0, 22, 0);
         int count = visibleRows + (pageCount > 1 ? 1 : 0);
         for (int row = 0; row < count; row++)
-            renderPanel(graphics, left, top + 22 + 24 * row, classMenu && row < visibleRows ? 23 : 48, 24);
-        renderPanel(graphics, left, top + 22 + 24 * count, 73, 7);
+            renderPanel(graphics, left, top + 22 + 24 * row, 48, 24, classMenu && row < visibleRows ? (visibleChoices - row + visibleRows - 1) / visibleRows : 0);
+        renderPanel(graphics, left, top + 22 + 24 * count, 73, 7, 0);
         graphics.drawString(font, title, left + 8, top + 7, 0xFFFFFF, true);
         if (pageCount > 1)
             graphics.drawCenteredString(font, (page + 1) + " / " + pageCount, width / 2, top + 30 + 24 * visibleRows, 0xFFFFFF);
@@ -436,13 +487,30 @@ public final class TeamsSelectScreen extends Screen
             renderTeamFlags(graphics, left, top);
     }
 
-    /** Draws a band of the panel. The plain part under the class buttons is repeated for the extra width. */
-    private void renderPanel(GuiGraphics graphics, int x, int y, int v, int bandHeight)
+    /**
+     * Draws a band of the panel. The plain part under the class buttons is repeated for the extra width.
+     *
+     * @param classes how many columns, from the left, have a class in this band and so get the equipment slots
+     */
+    private void renderPanel(GuiGraphics graphics, int left, int y, int v, int bandHeight, int classes)
     {
-        graphics.blit(FlansModTextures.TEXTURE_GUI_TEAMS, x, y, 0, v, BORDER_WIDTH, bandHeight, 256, 256);
-        for (int drawn = 0; drawn < extraWidth; drawn += CLASS_WIDTH)
-            graphics.blit(FlansModTextures.TEXTURE_GUI_TEAMS, x + BORDER_WIDTH + drawn, y, BORDER_WIDTH, v, Math.min(CLASS_WIDTH, extraWidth - drawn), bandHeight, 256, 256);
-        graphics.blit(FlansModTextures.TEXTURE_GUI_TEAMS, x + BORDER_WIDTH + extraWidth, y, BORDER_WIDTH, v, 256 - BORDER_WIDTH, bandHeight, 256, 256);
+        blitPanel(graphics, left, y, 0, v, BORDER_WIDTH, bandHeight);
+        for (int column = 0; column < columns; column++)
+        {
+            int x = columnLeft(left, column);
+            int columnV = column < classes ? SLOTS_V : v;
+            for (int drawn = 0; drawn < extraWidth; drawn += CLASS_WIDTH)
+                blitPanel(graphics, x + drawn, y, BORDER_WIDTH, columnV, Math.min(CLASS_WIDTH, extraWidth - drawn), bandHeight);
+            blitPanel(graphics, x + extraWidth, y, BORDER_WIDTH, columnV, ClassMenuLayout.COLUMN_WIDTH, bandHeight);
+            if (column < columns - 1)
+                blitPanel(graphics, x + extraWidth + ClassMenuLayout.COLUMN_WIDTH, y, BORDER_WIDTH, v, ClassMenuLayout.COLUMN_GAP, bandHeight);
+        }
+        blitPanel(graphics, left + panelWidth() - BORDER_WIDTH, y, 256 - BORDER_WIDTH, v, BORDER_WIDTH, bandHeight);
+    }
+
+    private static void blitPanel(GuiGraphics graphics, int x, int y, int u, int v, int bandWidth, int bandHeight)
+    {
+        graphics.blit(FlansModTextures.TEXTURE_GUI_TEAMS, x, y, u, v, bandWidth, bandHeight, 256, 256);
     }
 
     /** The flag of each team at the left end of its button. */
@@ -450,7 +518,7 @@ public final class TeamsSelectScreen extends Screen
     {
         for (int i = 0; i < visibleRows; i++)
         {
-            TeamFlagTextures.FlagTexture flag = TeamFlagTextures.get(Team.getTeam(teamChoices.get(firstRow + i).id()));
+            TeamFlagTextures.FlagTexture flag = TeamFlagTextures.get(Team.getTeam(teamChoices.get(firstChoice + i).id()));
             if (flag != null)
                 TeamFlagTextures.draw(graphics, flag, left + 14, top + 26 + 24 * i, TEAM_FLAG_WIDTH, TEAM_FLAG_HEIGHT);
         }
@@ -458,13 +526,15 @@ public final class TeamsSelectScreen extends Screen
 
     private void renderLoadouts(GuiGraphics graphics, int left, int top, int mouseX, int mouseY)
     {
-        for (int row = 0; row < visibleRows; row++)
+        for (int i = 0; i < visibleChoices; i++)
         {
-            PacketTeamsState.ClassChoice choice = classChoices.get(firstRow + row);
+            PacketTeamsState.ClassChoice choice = classChoices.get(firstChoice + i);
+            int columnLeft = columnLeft(left, i / visibleRows);
+            int row = i % visibleRows;
             List<ItemStack> loadout = choice.loadout();
             for (int slot = 0; slot < Math.min(9, loadout.size()); slot++)
             {
-                int x = left + extraWidth + 85 + 18 * slot;
+                int x = columnLeft + extraWidth + 76 + 18 * slot;
                 int y = top + 26 + 24 * row;
                 ItemStack stack = loadout.get(slot);
                 graphics.renderItem(stack, x, y);
@@ -474,8 +544,8 @@ public final class TeamsSelectScreen extends Screen
             }
             int y = top + 24 + 24 * row;
             boolean hoveredRow = mouseY >= y && mouseY < y + 20;
-            renderUniform(graphics, choice, left + BORDER_WIDTH + classWidth(choice) + 1, y, mouseX, hoveredRow ? mouseY : -1);
-            if (hoveredRow && mouseX >= left + BORDER_WIDTH && mouseX < left + BORDER_WIDTH + classWidth(choice))
+            renderUniform(graphics, choice, columnLeft + classWidth(choice) + 1, y, mouseX, hoveredRow ? mouseY : -1);
+            if (hoveredRow && mouseX >= columnLeft && mouseX < columnLeft + classWidth(choice))
                 graphics.renderComponentTooltip(font, classTooltip(choice), mouseX, mouseY);
         }
     }
