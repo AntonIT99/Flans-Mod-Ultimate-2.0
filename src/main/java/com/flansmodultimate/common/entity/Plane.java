@@ -116,6 +116,7 @@ public class Plane extends Driveable implements PlaneVisual
     /** Share of a windmilling rotor's lift a dead helicopter's wreck keeps. */
     private static final float WRECK_ROTOR_LIFT = 0.3F;
     private static final String NBT_HOVER_ALTITUDE = "hover_altitude";
+    private static final String NBT_FREE_FLIGHT = "FreeFlight";
     private static final String NBT_HOVERING = "hovering";
     private static final String NBT_HOVER_VELOCITY = "hover_velocity";
     /** Mouse stick deflection, in flap degrees, from which the pilot of a hovering aircraft is turning it. */
@@ -237,6 +238,10 @@ public class Plane extends Driveable implements PlaneVisual
     private double flightWeight;
     /** Climb the way out of the atmosphere adds to what the flight model makes, in blocks per tick. */
     private double climbBoost;
+    /** Where the nose pointed in the last tick the climb was looked at, and how fast it has turned lately, in degrees per tick. */
+    @Nullable
+    private Vec3 climbNose;
+    private double climbTurn;
     /** The hover state this client predicts ahead of the server, or null while it follows the server's. Client side. */
     @Nullable
     private HoverFlight.State predictedHover;
@@ -274,6 +279,9 @@ public class Plane extends Driveable implements PlaneVisual
     /** Flies this aircraft while it is set. Server side, not saved. */
     @Nullable
     private PlaneAutopilot autopilot;
+    /** Whether whoever sent it on its way with the autopilot did so without using fuel. Server side. */
+    @Getter
+    private boolean freeFlight;
 
     public Plane(EntityType<?> entityType, Level level)
     {
@@ -482,6 +490,7 @@ public class Plane extends Driveable implements PlaneVisual
         ListTag velocity = tag.getList(NBT_HOVER_VELOCITY, Tag.TAG_DOUBLE);
         if (hovering && velocity.size() == 3)
             setDeltaMovement(velocity.getDouble(0), velocity.getDouble(1), velocity.getDouble(2));
+        freeFlight = tag.getBoolean(NBT_FREE_FLIGHT);
         remoteOwner = tag.hasUUID(NBT_REMOTE_OWNER) ? tag.getUUID(NBT_REMOTE_OWNER) : null;
         if (tag.contains(NBT_TARGET_FLIGHT, Tag.TAG_COMPOUND))
             becomeTarget(TargetFlight.load(tag.getCompound(NBT_TARGET_FLIGHT)));
@@ -502,6 +511,8 @@ public class Plane extends Driveable implements PlaneVisual
                 velocity.add(DoubleTag.valueOf(part));
             tag.put(NBT_HOVER_VELOCITY, velocity);
         }
+        if (freeFlight)
+            tag.putBoolean(NBT_FREE_FLIGHT, true);
         if (remoteOwner != null)
             tag.putUUID(NBT_REMOTE_OWNER, remoteOwner);
         if (targetAircraft)
@@ -1244,19 +1255,21 @@ public class Plane extends Driveable implements PlaneVisual
      * Has the autopilot fly to a goal, in place of any it had. Server side.
      *
      * @param note what those aboard are told instead of the usual message, or null
+     * @param freeFuel whether the flight takes no fuel
      * @return why it cannot, or null once it flies
      */
     @Nullable
-    public Component startAutopilot(AutopilotGoal goal, @Nullable Component note)
+    public Component startAutopilot(AutopilotGoal goal, @Nullable Component note, boolean freeFuel)
     {
         PlaneType type = getPlaneType();
-        Component refusal = PlaneAutopilot.refusal(this);
+        Component refusal = PlaneAutopilot.refusal(this, freeFuel);
         if (type == null || refusal != null)
             return refusal;
         boolean flew = autopilot != null;
         if (flew)
             LandingPlaces.release(getUUID());
         autopilot = new PlaneAutopilot(this, type, goal);
+        freeFlight = freeFuel;
         setFlightControls(0F, 0F, isMouseControlEnabled());
         Component message = note == null ? autopilot.startMessage() : note;
         setAutopilotText(message);
@@ -1277,7 +1290,7 @@ public class Plane extends Driveable implements PlaneVisual
             return;
         }
         AutopilotGoals.Choice choice = PlaneAutopilot.choose(this, player, held);
-        Component refusal = choice.goal() == null ? choice.refusal() : startAutopilot(choice.goal(), choice.note());
+        Component refusal = choice.goal() == null ? choice.refusal() : startAutopilot(choice.goal(), choice.note(), player.isCreative());
         if (refusal != null)
             player.displayClientMessage(refusal, true);
     }
@@ -1327,8 +1340,10 @@ public class Plane extends Driveable implements PlaneVisual
     @Override
     protected boolean isFuelFree()
     {
-        // Nobody is at the controls of a ship whose crew sent it on its way from its rooms.
-        return super.isFuelFree() || !level().isClientSide && getControllingEntity() == null && PlaneAutopilot.hasFreeFuel(this);
+        // On autopilot it counts who gave the order, and not who sits at the controls.
+        if (autopilot != null)
+            return freeFlight;
+        return super.isFuelFree() || freeFlight && isHovering() && getControllingEntity() == null;
     }
 
     /** @return the speed the aircraft reaches at full throttle where it is, in blocks per tick */
@@ -1930,12 +1945,17 @@ public class Plane extends Driveable implements PlaneVisual
     private double nextClimbBoost(PlaneType type, double climb)
     {
         FlightEnvironment environment = environment();
-        double share = ClimbBoost.heightShare(environment, getY());
+        // The autopilot goes straight up and never turns back, so it gets all of the help from the start.
+        boolean autopilotClimbs = autopilot != null && autopilot.isClimbing() && environment.climbTop() > 0D;
+        Vec3 nose = flightForwardVector();
+        climbTurn = ClimbBoost.turnRate(climbTurn, climbNose == null ? nose : climbNose, nose);
+        climbNose = nose;
+        double share = autopilotClimbs ? 1D : ClimbBoost.heightShare(environment, getY()) * ClimbBoost.steadyShare(climbTurn);
         if (climbBoost <= 0D && share <= 0D)
             return 0D;
         boolean helped = type.isCanReachOrbit() && type.getSpaceSpeedMglt() > 0F && hasFlightController() && isEngineActive() && !isHovering() && !uncontrollableCrash(type).falling();
         double wanted = helped ? SpaceFlight.topSpeed(type.getSpaceSpeedMglt(), environment.kmhPerMglt(), 0D) * Math.max(0F, getThrottle()) * environment.climbStrength() : 0D;
-        climbBoost = ClimbBoost.next(climbBoost, wanted, climb, share * ClimbBoost.noseShare(flightForwardVector().y));
+        climbBoost = ClimbBoost.next(climbBoost, wanted, climb, share * ClimbBoost.noseShare(nose.y));
         if (!level().isClientSide)
             entityData.set(DATA_CLIMB_BOOST, (float) climbBoost);
         return climbBoost;

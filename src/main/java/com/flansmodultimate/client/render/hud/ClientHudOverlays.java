@@ -37,6 +37,7 @@ import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -106,6 +107,8 @@ public final class ClientHudOverlays
      * the boundary between its four middle pixels, so its center is the middle of the drawn image.
      */
     private static final int HIT_MARKER_CENTER = HIT_MARKER_SIZE / 2;
+    /** Pixels between the chat and the lower edge of the screen. */
+    private static final int CHAT_BOTTOM = 40;
     private static final float WOUNDED_FLASH_FADE_TICKS = 20F;
     /** Fraction of a flashbang's duration spent fading back out. */
     private static final float FLASH_FADE_FRACTION = 0.4F;
@@ -121,6 +124,14 @@ public final class ClientHudOverlays
         Component label = Component.translatable("gui.flansmodultimate.airship.status", String.format(Locale.ROOT, "%.0f", vehicle.getY()), String.format(Locale.ROOT, "%.0f", type.getMaxAltitude()),
             Math.round(100F * vehicle.getDivingRate()));
         g.drawString(mc.font, label, x, y, vehicle.getY() >= type.getMaxAltitude() ? 0xFFAA00 : 0xFFFFFF);
+    }
+
+    /** A line at the right edge, above the chat, which reaches far to the right on small screens. */
+    private static void drawAboveChat(GuiGraphics g, Minecraft mc, Component line, int sw, int sh, int color)
+    {
+        double chatHeight = ChatComponent.getHeight(mc.options.chatHeightUnfocused().get()) * mc.options.chatScale().get();
+        int y = Math.max(sh / 4, sh - CHAT_BOTTOM - (int) Math.ceil(chatHeight) - mc.font.lineHeight - 2);
+        g.drawString(mc.font, line, sw - mc.font.width(line) - 4, y, color);
     }
 
     /** The seat the player sits in, or the driver seat of the remote drone they fly when it shows its pilot HUD. */
@@ -244,7 +255,7 @@ public final class ClientHudOverlays
         if (autopilot != null)
         {
             Component line = Component.translatable("gui.flansmodultimate.autopilot", KeyInputHandler.getAutopilotKeyName(), autopilot);
-            g.drawString(mc.font, line, Math.min(sw / 2 + 96, sw - mc.font.width(line) - 2), sh - 59, 0x55FFFF);
+            drawAboveChat(g, mc, line, sw, sh, 0x55FFFF);
             return;
         }
         HoverFlight.State state = plane.getHoverState();
@@ -264,7 +275,7 @@ public final class ClientHudOverlays
             case STARTING -> 0xFFFF55;
             default -> braking ? 0xFFFF55 : 0x55FF55;
         };
-        g.drawString(mc.font, Component.translatable("gui.flansmodultimate.hover." + key, KeyInputHandler.getHoverKeyName()), sw / 2 + 96, sh - 59, color);
+        drawAboveChat(g, mc, Component.translatable("gui.flansmodultimate.hover." + key, KeyInputHandler.getHoverKeyName()), sw, sh, color);
     };
 
     /** Soldiers aboard a troop transport's hold, out of its capacity, for its driver. */

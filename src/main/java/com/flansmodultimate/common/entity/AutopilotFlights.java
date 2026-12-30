@@ -21,8 +21,8 @@ public final class AutopilotFlights
     }
 
     /** @return why the autopilot cannot fly there, or empty once it does */
-    public static Optional<Component> start(Entity entity, AutopilotGoal goal, @Nullable Component note)
+    public static Optional<Component> start(Entity entity, AutopilotGoal goal, @Nullable Component note, boolean freeFuel)
     {
-        return entity instanceof Plane plane ? Optional.ofNullable(plane.startAutopilot(goal, note)) : Optional.of(PlaneAutopilot.unavailable());
+        return entity instanceof Plane plane ? Optional.ofNullable(plane.startAutopilot(goal, note, freeFuel)) : Optional.of(PlaneAutopilot.unavailable());
     }
 }

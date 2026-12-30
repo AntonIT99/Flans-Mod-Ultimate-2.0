@@ -1,6 +1,7 @@
 package com.flansmodultimate.common.entity;
 
 import com.flansmodultimate.common.driveables.DriveableData;
+import com.flansmodultimate.common.driveables.FluidFuel;
 import com.flansmodultimate.common.driveables.weapons.DriveableAmmoLoader;
 import com.flansmodultimate.common.item.PartItem;
 import com.flansmodultimate.common.item.ShootableItem;
@@ -9,6 +10,7 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 import net.minecraft.util.Mth;
+import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.OptionalDouble;
@@ -37,6 +39,18 @@ public final class DriveableSupplies
             return false;
         driveable.setFuel(driveable.initializedType().getFuelTankSize());
         return true;
+    }
+
+    /** Fills the tank from the first slot of a container with fuel in it, or from its charged items for an electric driveable. */
+    public static void refuelFrom(Driveable driveable, Container container)
+    {
+        driveable.refuelFrom(container);
+    }
+
+    /** @return whether an item is a fuel part or a container of liquid fuel */
+    public static boolean isFuel(ItemStack stack)
+    {
+        return capacity(stack) > 0 || FluidFuel.isFuelContainer(stack);
     }
 
     /** Fills the tank from a fuel part, as far as either reaches. @return whether any fuel was added */

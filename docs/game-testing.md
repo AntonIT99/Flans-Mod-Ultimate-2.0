@@ -123,6 +123,8 @@ powershell -NoProfile -File scripts/run-on.ps1 auto :forge-1.20.1:runClientOnlyW
   Never open the world of a client with more packs there: it would lose their items, blocks and vehicles.
 - Use the normal client when the test involves another pack, the NPC module (`wolffsmodnpcs`) with its soldiers and
   editor. Servers and GameTests always load every pack.
+- The Star Wars client has no fuel item, no X-wing and no TIE fighter, since they come from other packs. Test refuelling and
+  fighters in the normal client.
 
 ### Testing beside another mod
 

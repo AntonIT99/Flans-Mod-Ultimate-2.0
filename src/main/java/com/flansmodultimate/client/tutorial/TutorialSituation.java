@@ -272,9 +272,9 @@ final class TutorialSituation
         return TutorialHint.GROUND_VEHICLE_ENTERED;
     }
 
-    /** Whether an empty tank is what keeps the driven vehicle from starting. Creative players need no fuel. */
+    /** Whether an empty tank that is filled from the inventory is what keeps the driven vehicle from starting. Creative players need no fuel. */
     boolean isTankEmpty(LocalPlayer player)
     {
-        return driven != null && driven.getConfigType() != null && driven.getConfigType().getFuelTankSize() > 0F && driven.getFuel() <= 0F && !player.getAbilities().instabuild;
+        return driven != null && driven.getConfigType() != null && driven.getConfigType().getFuelTankSize() > 0F && driven.getConfigType().isRefuelFromInventory() && driven.getFuel() <= 0F && !player.getAbilities().instabuild;
     }
 }

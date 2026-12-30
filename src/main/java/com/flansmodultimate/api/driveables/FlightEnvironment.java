@@ -27,11 +27,12 @@ import org.jetbrains.annotations.ApiStatus;
  * @param kmhPerMglt
  *            speed in km/h of one MGLT, the unit of an aircraft's {@code SpaceSpeedMglt}
  * @param climbTop
- *            height, as a y coordinate, at which the climb of aircraft that reach orbit is helped fully; 0 or less for no help
+ *            height, as a y coordinate, of the border to space, for the climb of aircraft that reach orbit; 0 or less for no help
  * @param climbStart
- *            share of {@code climbTop}, from 0 to below 1, from which on it is helped at all
+ *            share of {@code climbTop}, from 0 to below 1, from which on it is helped at all. It is helped fully half-way from there to
+ *            the top
  * @param climbStrength
- *            how much of its speed in space, times its throttle, such an aircraft climbs with at {@code climbTop}
+ *            how much of its speed in space, times its throttle, such an aircraft climbs with once it is helped fully
  */
 @ApiStatus.Experimental
 public record FlightEnvironment(double gravityFactor, double dragFactor, boolean air, double zeroHeight, double kmhPerMglt, double climbTop, double climbStart, double climbStrength)
@@ -59,11 +60,11 @@ public record FlightEnvironment(double gravityFactor, double dragFactor, boolean
      * @param kmhPerMglt
      *            speed in km/h of one MGLT
      * @param climbTop
-     *            height at which their climb is helped fully, as a y coordinate
+     *            height of the border to space, as a y coordinate
      * @param climbStart
-     *            share of that height from which on it is helped at all
+     *            share of that height from which on it is helped at all. It is helped fully half-way from there to the top
      * @param climbStrength
-     *            how much of their speed in space they climb with at the top
+     *            how much of their speed in space they climb with once they are helped fully
      * @return the environment
      */
     public static FlightEnvironment atmosphere(double kmhPerMglt, double climbTop, double climbStart, double climbStrength)

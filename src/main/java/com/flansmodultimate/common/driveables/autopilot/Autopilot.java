@@ -45,6 +45,8 @@ public final class Autopilot
     private static final double DIRECT_DISTANCE = 600D;
     /** How far before the goal it leaves its orbit, in blocks up there. */
     private static final double DIVE_LEAD = 50D;
+    /** So far from where it leaves its orbit, in blocks, it flies there as fast as it can. */
+    private static final double LONG_WAY = 2000D;
     /** How much higher than usual it may stop where something is in the way. It still sinks from there instead of flying another curve. */
     private static final double[] RAISED = {0D, 16D, 32D, 64D};
     private static final double CLEARANCE = 2D;
@@ -302,12 +304,13 @@ public final class Autopilot
         double depth = Math.max(0D, flight.position.y - descend.border());
         Vec3 ahead = distance < 1D ? horizontal(flight.nose) : way.scale(1D / distance);
         Vec3 border = below.subtract(ahead.scale(DIVE_LEAD));
+        double speed = flight.topSpeed * (Math.hypot(distance, depth) > LONG_WAY ? 1D : CRUISE_SHARE);
         if (distance >= DIVE_LEAD + depth)
-            begin(new Leg(border.subtract(flight.position).normalize(), null, flight.topSpeed * CRUISE_SHARE));
+            begin(new Leg(border.subtract(flight.position).normalize(), null, speed));
         else
         {
             Vec3 start = below.subtract(ahead.scale(DIVE_LEAD + depth * 1.1D + SHIFT_DISTANCE));
-            begin(toTarget(new Vec3(start.x, flight.position.y, start.z), flight.topSpeed * CRUISE_SHARE));
+            begin(toTarget(new Vec3(start.x, flight.position.y, start.z), speed));
         }
     }
 

@@ -23,6 +23,7 @@ import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.Container;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -281,11 +282,27 @@ public final class FlansDriveables
      *            where to fly
      * @param note
      *            what to tell those aboard instead of the usual message, or null
+     * @param freeFuel
+     *            whether the flight takes no fuel, as one that a creative player orders. Who sits at the controls meanwhile does
+     *            not matter
      * @return the reason why it cannot, or empty when it does
      */
-    public static Optional<Component> startAutopilot(Entity entity, AutopilotGoal goal, @Nullable Component note)
+    public static Optional<Component> startAutopilot(Entity entity, AutopilotGoal goal, @Nullable Component note, boolean freeFuel)
     {
-        return AutopilotFlights.start(entity, goal, note);
+        return AutopilotFlights.start(entity, goal, note, freeFuel);
+    }
+
+    /**
+     * Whether whoever sent an aircraft on its way did so without using fuel. That holds for a flight of the autopilot and for
+     * the hovering after it, until somebody takes the controls. Server thread.
+     *
+     * @param entity
+     *            any entity
+     * @return whether its last flight on autopilot was free
+     */
+    public static boolean isAutopilotFuelFree(Entity entity)
+    {
+        return entity instanceof Plane plane && plane.isFreeFlight();
     }
 
     /**
@@ -416,6 +433,34 @@ public final class FlansDriveables
     public static boolean refuel(Entity entity, ItemStack fuel, boolean consume)
     {
         return entity instanceof Driveable driveable && DriveableSupplies.refuel(driveable, fuel, consume);
+    }
+
+    /**
+     * Fills a driveable's fuel tank from a container that is not its own, as its inventory would: from fuel parts and from
+     * containers of liquid fuel, which stay behind empty, or from charged items for an electric driveable. A call takes no more
+     * than one item or bucket, so call it every tick. Server thread.
+     *
+     * @param entity
+     *            any entity; one without a tank takes nothing
+     * @param container
+     *            what to take the fuel out of
+     */
+    public static void refuelFrom(Entity entity, Container container)
+    {
+        if (entity instanceof Driveable driveable)
+            DriveableSupplies.refuelFrom(driveable, container);
+    }
+
+    /**
+     * Whether an item is fuel for driveables that are not electric. Either side.
+     *
+     * @param stack
+     *            any item
+     * @return whether it is a fuel part, such as a jerry can, or a container of liquid fuel
+     */
+    public static boolean isFuel(ItemStack stack)
+    {
+        return DriveableSupplies.isFuel(stack);
     }
 
     /**

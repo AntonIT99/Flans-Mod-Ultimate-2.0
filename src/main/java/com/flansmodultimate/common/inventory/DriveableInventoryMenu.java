@@ -196,7 +196,7 @@ public final class DriveableInventoryMenu extends AbstractContainerMenu
             case BOMBS -> data.getNumBombSlots() > 0;
             case MISSILES -> data.getNumMissileSlots() > 0;
             case CARGO -> data.getNumCargoSlots() > 0;
-            case FUEL -> driveable.getConfigType().getFuelTankSize() > 0F;
+            case FUEL -> driveable.getConfigType().getFuelTankSize() > 0F && driveable.getConfigType().isRefuelFromInventory();
             case ADDONS -> data.getNumMechaSlots() > 0;
             case REPAIR -> getRepairParts().stream().anyMatch(part -> part.getMaxHealth() > 0F);
         };

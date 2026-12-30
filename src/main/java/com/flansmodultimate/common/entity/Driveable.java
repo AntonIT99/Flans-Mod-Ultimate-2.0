@@ -6297,11 +6297,17 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
 
     protected boolean hasFuelForEngine()
     {
+        return hasFuelForEngine(isFuelFree());
+    }
+
+    /** @param free whether it needs none */
+    protected boolean hasFuelForEngine(boolean free)
+    {
         if (configType != null && !configType.isWorksUnderWater() && isUnderWater())
             return false;
         if (configType == null || configType.getFuelTankSize() < 0F || !FlansMod.teamsManager.isVehiclesNeedFuel())
             return true;
-        return getFuel() > 0F || isFuelFree();
+        return getFuel() > 0F || free;
     }
 
     /** @return whether it flies or drives without fuel because of who controls it */
@@ -6331,32 +6337,57 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         setFuel(getFuel() - consumption * Math.max(0F, load) / 20F);
     }
 
-    protected void refuelFromInventory()
+    /** @return whether there is room in the tank, and fuel is needed at all */
+    private boolean takesFuel()
     {
-        if (driveableData == null || configType == null || !FlansMod.teamsManager.isVehiclesNeedFuel() || configType.getFuelTankSize() <= 0F || getFuel() >= configType.getFuelTankSize())
+        return driveableData != null && configType != null && FlansMod.teamsManager.isVehiclesNeedFuel() && configType.getFuelTankSize() > 0F && getFuel() < configType.getFuelTankSize();
+    }
+
+    /** Fills the tank from a container that is not its own, by the same rules as from its inventory. Server side. */
+    void refuelFrom(Container container)
+    {
+        if (level().isClientSide || isWreck() || !takesFuel())
             return;
-        PartType engine = driveableData.getEngine();
+        PartType engine = initializedData().getEngine();
         if (engine != null && engine.isUseRFPower())
         {
-            refuelFromEnergyItems(engine);
+            refuelFromEnergyItems(engine, container);
             return;
         }
-        if (refuelFromSlot(driveableData.getFuelSlot()))
+        for (int slot = 0; slot < container.getContainerSize(); slot++)
+        {
+            if (refuelFromSlot(container, slot))
+                return;
+        }
+    }
+
+    protected void refuelFromInventory()
+    {
+        if (!takesFuel() || !initializedType().isRefuelFromInventory())
+            return;
+        DriveableData data = initializedData();
+        PartType engine = data.getEngine();
+        if (engine != null && engine.isUseRFPower())
+        {
+            refuelFromEnergyItems(engine, data);
+            return;
+        }
+        if (refuelFromSlot(data, data.getFuelSlot()))
             return;
 
-        int cargoStart = driveableData.getCargoInventoryStart();
-        int cargoEnd = cargoStart + driveableData.getNumCargoSlots();
+        int cargoStart = data.getCargoInventoryStart();
+        int cargoEnd = cargoStart + data.getNumCargoSlots();
         for (int slot = cargoStart; slot < cargoEnd; slot++)
         {
-            if (refuelFromSlot(slot))
+            if (refuelFromSlot(data, slot))
                 return;
         }
     }
 
     /** Burns whatever is in this slot: a fuel part, or a container of liquid fuel. */
-    private boolean refuelFromSlot(int slot)
+    private boolean refuelFromSlot(Container container, int slot)
     {
-        return refuelFromFuelSlot(slot) || refuelFromFluidContainer(slot);
+        return refuelFromFuelSlot(container, slot) || refuelFromFluidContainer(container, slot);
     }
 
     /**
@@ -6368,10 +6399,9 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
      * container is left behind, exactly where the full one was.
      * </p>
      */
-    private boolean refuelFromFluidContainer(int slot)
+    private boolean refuelFromFluidContainer(Container container, int slot)
     {
-        DriveableData data = initializedData();
-        ItemStack stack = data.getItem(slot);
+        ItemStack stack = container.getItem(slot);
         var handler = FluidContainerPlatform.handlerFor(stack);
         if (handler == null)
             return false;
@@ -6392,8 +6422,8 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             return false;
 
         setFuel(getFuel() + drained.getAmount() * fuelPerBucket / (float) FluidFuel.BUCKET);
-        returnEmptiedContainer(slot, stack, handler.getContainer());
-        data.setChanged();
+        returnEmptiedContainer(container, slot, stack, handler.getContainer());
+        container.setChanged();
         return true;
     }
 
@@ -6406,28 +6436,26 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
      * driveable is full, rather than being destroyed.
      * </p>
      */
-    private void returnEmptiedContainer(int slot, ItemStack original, ItemStack emptied)
+    private void returnEmptiedContainer(Container container, int slot, ItemStack original, ItemStack emptied)
     {
-        DriveableData data = initializedData();
         if (original.getCount() <= 1)
         {
-            data.setItem(slot, emptied);
+            container.setItem(slot, emptied);
             return;
         }
 
         original.shrink(1);
-        data.setItem(slot, original);
+        container.setItem(slot, original);
         if (emptied.isEmpty())
             return;
-        if (!InventoryHelper.addItemStackToContainer(driveableData, emptied, false, true, false, data.getContainerSize()))
+        if (!InventoryHelper.addItemStackToContainer(container, emptied, false, true, false, container.getContainerSize()))
             spawnAtLocation(emptied);
     }
 
     /** Transfers fuel from one inventory slot, preserving partial-can damage and stack state. */
-    private boolean refuelFromFuelSlot(int slot)
+    private boolean refuelFromFuelSlot(Container container, int slot)
     {
-        DriveableData data = initializedData();
-        ItemStack stack = data.getItem(slot);
+        ItemStack stack = container.getItem(slot);
         if (!(stack.getItem() instanceof PartItem partItem) || partItem.getConfigType().getCategory() != PartType.Category.FUEL)
             return false;
         int capacity = Math.max(0, partItem.getConfigType().getFuel());
@@ -6437,7 +6465,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         if (stored == 0)
         {
             stack.shrink(1);
-            data.setItem(slot, stack.isEmpty() ? ItemStack.EMPTY : stack);
+            container.setItem(slot, stack.isEmpty() ? ItemStack.EMPTY : stack);
             return false;
         }
         int transfer = Math.min(stored, Math.max(1, Mth.ceil(initializedType().getFuelTankSize() - getFuel())));
@@ -6445,18 +6473,17 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         stack.setDamageValue(stack.getDamageValue() + transfer);
         if (stack.getDamageValue() >= capacity)
             stack.shrink(1);
-        data.setItem(slot, stack.isEmpty() ? ItemStack.EMPTY : stack);
+        container.setItem(slot, stack.isEmpty() ? ItemStack.EMPTY : stack);
         return true;
     }
 
-    private void refuelFromEnergyItems(@NotNull PartType engine)
+    private void refuelFromEnergyItems(@NotNull PartType engine, Container container)
     {
-        DriveableData data = initializedData();
         int drawRate = Math.max(1, engine.getRfDrawRate());
         float tankCapacity = Math.max(0F, initializedType().getFuelTankSize());
-        for (int slot = 0; slot < data.getContainerSize() && getFuel() < tankCapacity; slot++)
+        for (int slot = 0; slot < container.getContainerSize() && getFuel() < tankCapacity; slot++)
         {
-            ItemStack stack = data.getItem(slot);
+            ItemStack stack = container.getItem(slot);
             if (stack.isEmpty())
                 continue;
             var energy = ItemCapabilities.energy(stack);
@@ -6471,7 +6498,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             if (extracted == 0)
                 continue;
             setFuel((float) Math.min(tankCapacity, getFuel() + 2D * extracted / drawRate));
-            data.setChanged();
+            container.setChanged();
         }
     }
 

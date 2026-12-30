@@ -266,6 +266,8 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
     protected int numBombSlots;
     protected int numMissileSlots;
     protected int fuelTankSize = 100;
+    /** Whether fuel in its inventory goes into the tank. Otherwise an addon has to fill it, such as from a block aboard. */
+    protected boolean refuelFromInventory = true;
     protected float yOffset = 10F / 16F;
     protected float cameraDistance = 5F;
     protected final List<ParticleEmitter> emitters = new ArrayList<>();
@@ -1156,6 +1158,7 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
         numBombSlots = Math.max(0, aliasInt(numBombSlots, file, "BombSlots", "MineSlots"));
         numMissileSlots = Math.max(0, aliasInt(numMissileSlots, file, "MissileSlots", "ShellSlots"));
         fuelTankSize = Math.max(0, readValue("FuelTankSize", fuelTankSize, file));
+        refuelFromInventory = readValue("RefuelFromInventory", refuelFromInventory, file);
         engineStartTime = Math.max(0, readValue("EngineStartTime", engineStartTime, file));
         filterAmmunition = readValue("FilterAmmunitionInput", filterAmmunition, file);
         bulletDetectionRadius = readValue("BulletDetection", bulletDetectionRadius, file);

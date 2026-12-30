@@ -97,6 +97,12 @@ final class PlaneAutopilot implements Autopilot.Surroundings
             LandingPlaces.get(level(), plane.getUUID()).ifPresent(reserved -> place = spotOf(reserved));
     }
 
+    /** @return whether it is on its way out of the atmosphere */
+    boolean isClimbing()
+    {
+        return goal instanceof AutopilotGoal.Climb;
+    }
+
     // Goals of addons
 
     static void addGoals(AutopilotGoals goals)
@@ -146,17 +152,6 @@ final class PlaneAutopilot implements Autopilot.Surroundings
         return false;
     }
 
-    /** @return whether somebody aboard who is in none of its seats keeps the aircraft from needing fuel. Server side. */
-    static boolean hasFreeFuel(Plane plane)
-    {
-        for (AutopilotGoals goals : GOALS)
-        {
-            if (goals.hasFreeFuel(plane))
-                return true;
-        }
-        return false;
-    }
-
     // Flying
 
     /** @return whether these controls of the pilot take the aircraft over */
@@ -182,9 +177,9 @@ final class PlaneAutopilot implements Autopilot.Surroundings
         return Component.translatable(TEXT + "unavailable");
     }
 
-    /** @return why an aircraft cannot start its autopilot now, or null if it can */
+    /** @param freeFuel whether the flight takes no fuel @return why an aircraft cannot start its autopilot now, or null if it can */
     @Nullable
-    static Component refusal(Plane plane)
+    static Component refusal(Plane plane, boolean freeFuel)
     {
         PlaneType type = plane.getPlaneType();
         if (type == null || !plane.hasAutopilot() || plane.isHeld())
@@ -195,7 +190,7 @@ final class PlaneAutopilot implements Autopilot.Surroundings
             return Component.translatable(TEXT + "cannot_fly");
         if (plane.isEngineShotOut() || plane.isEngineDisabled())
             return Component.translatable(TEXT + "start_no_engine");
-        if (!plane.hasFuelForEngine())
+        if (!plane.hasFuelForEngine(freeFuel))
             return Component.translatable(TEXT + "start_no_fuel");
         return plane.isSupportedByGround() ? roof(plane, type) : null;
     }
