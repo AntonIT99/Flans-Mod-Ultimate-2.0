@@ -177,6 +177,29 @@ public final class DriveableAmmoLoader
         return (fired.isEmpty() ? bank : fired).contains(bullet.getWeaponType());
     }
 
+    /**
+     * Whether an ammunition slot takes the item: only what its mounted gun or its weapon bank can fire. A gun slot without
+     * a gun has nothing to compare with and is left to {@code FilterAmmunitionInput}.
+     *
+     * @param slot
+     *            the inventory slot, which has to be one of the ammunition slots
+     */
+    public static boolean acceptsInSlot(DriveableType type, DriveableData data, int slot, ItemStack stack)
+    {
+        return acceptsInSlot(type, data, slot, stack.getItem() instanceof ShootableItem item ? item.getConfigType() : null);
+    }
+
+    /** @param round the round to put into the slot, or null for an item that is no ammunition */
+    static boolean acceptsInSlot(DriveableType type, DriveableData data, int slot, @Nullable ShootableType round)
+    {
+        if (slot >= data.getBombInventoryStart())
+            return round != null && isBankChoice(type, slot < data.getMissileInventoryStart(), round);
+        int gunSlot = slot - data.getAmmoInventoryStart();
+        if (type.getGunTypeForAmmoSlot(gunSlot) == null)
+            return round != null || !type.isFilterAmmunition();
+        return type.isValidGunAmmo(gunSlot, round);
+    }
+
     private static List<Integer> slotRange(int first, int count)
     {
         return IntStream.range(first, first + count).boxed().toList();

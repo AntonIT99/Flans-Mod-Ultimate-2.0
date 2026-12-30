@@ -1,5 +1,6 @@
 package com.flansmodultimate.common.driveables;
 
+import com.flansmodultimate.common.driveables.weapons.DriveableAmmoLoader;
 import com.flansmodultimate.common.item.*;
 import com.flansmodultimate.common.types.*;
 import com.flansmodultimate.platform.item.ItemCapabilities;
@@ -419,7 +420,7 @@ public final class DriveableData implements Container
         if (slot < 0 || slot >= inventory.size() || stack == null || stack.isEmpty())
             return false;
         if (slot < getCargoInventoryStart())
-            return allowsAmmunitionInput(driveableType.isFilterAmmunition(), stack.getItem() instanceof ShootableItem);
+            return DriveableAmmoLoader.acceptsInSlot(driveableType, this, slot, stack);
         if (slot < getMechaInventoryStart())
             return canPlaceCargo(stack);
         if (slot < getFuelSlot())
@@ -440,11 +441,6 @@ public final class DriveableData implements Container
         if (stack.getItem() instanceof PartItem partItem && partItem.getConfigType().getCategory() == PartType.Category.FUEL)
             return true;
         return FluidFuel.isFuelContainer(stack);
-    }
-
-    static boolean allowsAmmunitionInput(boolean filterAmmunition, boolean shootableItem)
-    {
-        return !filterAmmunition || shootableItem;
     }
 
     private boolean canPlaceCargo(ItemStack stack)

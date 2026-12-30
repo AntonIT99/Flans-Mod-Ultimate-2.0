@@ -24,13 +24,4 @@ class DriveableDataTest
         assertEquals(-1, DriveableData.remapPilotFirstAmmoIndex(-1, 2, 2));
         assertEquals(-1, DriveableData.remapPilotFirstAmmoIndex(4, 2, 2));
     }
-
-    @Test
-    void honoursLegacyFilterAmmunitionInputSemantics()
-    {
-        assertTrue(DriveableData.allowsAmmunitionInput(false, false));
-        assertTrue(DriveableData.allowsAmmunitionInput(false, true));
-        assertFalse(DriveableData.allowsAmmunitionInput(true, false));
-        assertTrue(DriveableData.allowsAmmunitionInput(true, true));
-    }
 }

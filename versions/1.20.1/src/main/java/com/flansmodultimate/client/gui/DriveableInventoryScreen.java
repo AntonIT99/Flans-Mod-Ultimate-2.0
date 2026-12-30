@@ -26,6 +26,8 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.*;
@@ -41,6 +43,7 @@ public final class DriveableInventoryScreen extends AbstractContainerScreen<Driv
     private final Map<Page, Button> pageButtons = new EnumMap<>(Page.class);
     private final List<Button> repairButtons = new ArrayList<>();
     private final DriveableAmmoButtons ammoButtons;
+    private final RefusalMessage refusal = new RefusalMessage();
     private int repairOffset;
     private String ammoTooltipKey = "";
     private int ammoTooltipPage;
@@ -249,6 +252,15 @@ public final class DriveableInventoryScreen extends AbstractContainerScreen<Driv
         super.render(graphics, mouseX, mouseY, partialTick);
         renderTooltip(graphics, mouseX, mouseY);
         renderLegacyTooltip(graphics, mouseX, mouseY);
+        refusal.render(graphics, font, legacyLeft() + LEGACY_WIDTH / 2, topPos);
+    }
+
+    /** Tells the player why a weapon does not take an item, which otherwise only stays where it is. */
+    @Override
+    protected void slotClicked(@Nullable Slot slot, int slotId, int mouseButton, ClickType type)
+    {
+        refusal.show(menu.getRefusal(slot, mouseButton, type));
+        super.slotClicked(slot, slotId, mouseButton, type);
     }
 
     @Override

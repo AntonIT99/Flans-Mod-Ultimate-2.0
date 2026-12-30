@@ -22,6 +22,7 @@ import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -29,10 +30,12 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.*;
+import java.util.stream.Stream;
 
 /** One compact, scrollable menu for every driveable inventory and repair page. */
 public final class DriveableInventoryMenu extends AbstractContainerMenu
@@ -54,6 +57,8 @@ public final class DriveableInventoryMenu extends AbstractContainerMenu
     private static final int GRID_SLOT_COUNT = COLUMN_COUNT * VISIBLE_ROWS;
     private static final int GUN_SLOT_COUNT = 3;
     private static final int SLOT_SIZE = 18;
+    /** How many of the rounds a weapon takes are named when it refuses another one. */
+    private static final int MAX_NAMED_ROUNDS = 3;
 
     public enum Page
     {
@@ -365,7 +370,7 @@ public final class DriveableInventoryMenu extends AbstractContainerMenu
     {
         if (!isWeaponPage())
             return List.of();
-        return Arrays.stream(page == Page.GUNS ? gunSlots : gridSlots).filter(Slot::isActive).map(Slot::getItem).toList();
+        return weaponSlots().map(Slot::getItem).toList();
     }
 
     /** The gun fed by a slot of the guns page, counted from the first one of the page. */
@@ -505,10 +510,9 @@ public final class DriveableInventoryMenu extends AbstractContainerMenu
         return switch (page)
         {
             case MENU -> false;
-            // Legacy FilterAmmunitionInput accepts bullets and grenades in all
-            // weapon pages; when disabled it intentionally accepts any item.
+            // The mapped DriveableData slot only takes rounds its weapon can fire.
             // As in the Labjac fork, an aircraft in flight takes no new ammunition unless a creative player loads it.
-            case GUNS, BOMBS, MISSILES -> !rearmingInFlight() && (!driveable.getConfigType().isFilterAmmunition() || stack.getItem() instanceof ShootableItem);
+            case GUNS, BOMBS, MISSILES -> !rearmingInFlight();
             case CARGO -> true;
             case FUEL -> stack.getItem() instanceof PartItem part && part.getConfigType().getCategory() == PartType.Category.FUEL;
             // The mapped DriveableData slot enforces the exact mecha slot type,
@@ -516,6 +520,65 @@ public final class DriveableInventoryMenu extends AbstractContainerMenu
             case ADDONS -> true;
             case REPAIR -> false;
         };
+    }
+
+    /**
+     * Why a click on the open weapon page leaves an item where it is.
+     *
+     * @param slot
+     *            the clicked slot, or null for a click beside all slots
+     * @param button
+     *            the mouse button, or the hotbar slot of a swap
+     * @return the lines to tell the player, or none if nothing was refused
+     */
+    public List<Component> getRefusal(@Nullable Slot slot, int button, ClickType click)
+    {
+        if (slot == null || !canChooseAmmo())
+            return List.of();
+        if (click == ClickType.QUICK_MOVE)
+        {
+            // Anything but ammunition is only moved between the hotbar and the rest of the inventory.
+            ItemStack moved = slot instanceof DriveableMappedSlot || !(slot.getItem().getItem() instanceof ShootableItem) ? ItemStack.EMPTY : slot.getItem();
+            if (moved.isEmpty() || weaponSlots().anyMatch(candidate -> candidate.mayPlace(moved)))
+                return List.of();
+            return refusal(moved, page == Page.GUNS && getWeaponSlotCount() > 1 ? -1 : 0);
+        }
+        if (!(slot instanceof DriveableMappedSlot) || !slot.isActive())
+            return List.of();
+        ItemStack placed = switch (click)
+        {
+            case PICKUP -> getCarried();
+            case SWAP -> viewer.getInventory().getItem(button);
+            default -> ItemStack.EMPTY;
+        };
+        return placed.isEmpty() || slot.mayPlace(placed) ? List.of() : refusal(placed, slot.getContainerSlot() - getPageStart());
+    }
+
+    private Stream<DriveableMappedSlot> weaponSlots()
+    {
+        return Arrays.stream(page == Page.GUNS ? gunSlots : gridSlots).filter(Slot::isActive);
+    }
+
+    /** @param slot the slot that refused the item, counted from the first one of the page, or -1 if several different guns did */
+    private List<Component> refusal(ItemStack stack, int slot)
+    {
+        if (rearmingInFlight())
+            return List.of(Component.translatable("gui.flansmodultimate.driveable.pick_ammo.in_flight"));
+        List<Component> lines = new ArrayList<>();
+        GunType gun = page == Page.GUNS && slot >= 0 ? getGunType(slot) : null;
+        lines.add(gun == null ? Component.translatable("gui.flansmodultimate.driveable.wrong_ammo", stack.getHoverName())
+            : Component.translatable("gui.flansmodultimate.driveable.wrong_ammo.gun", stack.getHoverName(), ModUtils.getDisplayName(gun)));
+        List<ShootableType> choices = slot < 0 ? List.of() : getAmmoChoices(slot);
+        if (!choices.isEmpty())
+        {
+            MutableComponent names = Component.empty();
+            for (int i = 0; i < Math.min(choices.size(), MAX_NAMED_ROUNDS); i++)
+                names.append(i > 0 ? ", " : "").append(ModUtils.getDisplayName(choices.get(i)));
+            if (choices.size() > MAX_NAMED_ROUNDS)
+                names.append(", …");
+            lines.add(Component.translatable("gui.flansmodultimate.driveable.wrong_ammo.takes", names));
+        }
+        return lines;
     }
 
     @Override

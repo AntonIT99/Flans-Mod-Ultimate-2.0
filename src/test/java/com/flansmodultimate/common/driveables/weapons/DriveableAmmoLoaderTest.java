@@ -4,13 +4,16 @@ import com.flansmodultimate.common.driveables.DriveableData;
 import com.flansmodultimate.common.driveables.EnumWeaponType;
 import com.flansmodultimate.common.types.*;
 import com.flansmodultimate.content.IContentProvider;
+import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.*;
 
 class DriveableAmmoLoaderTest
@@ -128,6 +131,37 @@ class DriveableAmmoLoaderTest
         when(type.weaponType(true)).thenReturn(EnumWeaponType.NONE);
         assertEquals(List.of(), DriveableAmmoLoader.bankSlotsFor(type, data, true, 0, 1, shell));
         verifyNoInteractions(data);
+    }
+
+    @Test
+    void weaponSlotsOnlyTakeWhatTheirWeaponFires()
+    {
+        DriveableType type = mock(DriveableType.class);
+        DriveableData data = mock(DriveableData.class);
+        // Two gun slots, of which only the first has a gun, then a bomb slot and a shell slot.
+        when(data.getBombInventoryStart()).thenReturn(2);
+        when(data.getMissileInventoryStart()).thenReturn(3);
+        when(type.weaponType(false)).thenReturn(EnumWeaponType.SHELL);
+        when(type.weaponType(true)).thenReturn(EnumWeaponType.BOMB);
+        BulletType belt = round(type, EnumWeaponType.NONE);
+        BulletType bomb = round(type, EnumWeaponType.BOMB);
+        BulletType shell = round(type, EnumWeaponType.SHELL);
+        when(type.getGunTypeForAmmoSlot(0)).thenReturn(mock(GunType.class));
+        when(type.isValidGunAmmo(0, belt)).thenReturn(true);
+        assertEquals(List.of(true, false, false), slotsTaking(type, data, belt));
+        assertEquals(List.of(false, true, false), slotsTaking(type, data, bomb));
+        assertEquals(List.of(false, false, true), slotsTaking(type, data, shell));
+        // An item that is no ammunition only gets past a gun slot without a gun, unless the driveable filters its ammunition.
+        assertEquals(List.of(false, false, false), slotsTaking(type, data, null));
+        assertTrue(DriveableAmmoLoader.acceptsInSlot(type, data, 1, (ShootableType) null));
+        when(type.isFilterAmmunition()).thenReturn(true);
+        assertFalse(DriveableAmmoLoader.acceptsInSlot(type, data, 1, (ShootableType) null));
+        assertTrue(DriveableAmmoLoader.acceptsInSlot(type, data, 1, shell));
+    }
+
+    private static List<Boolean> slotsTaking(DriveableType type, DriveableData data, @Nullable ShootableType round)
+    {
+        return Stream.of(0, 2, 3).map(slot -> DriveableAmmoLoader.acceptsInSlot(type, data, slot, round)).toList();
     }
 
     private static BulletType round(DriveableType type, EnumWeaponType weapon)
