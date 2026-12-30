@@ -4166,7 +4166,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         else
             ++ticksSinceUsed;
         int lifeSeconds = getLifetimeSeconds();
-        if (lifeSeconds > 0 && ticksSinceUsed > lifeSeconds * 20)
+        if (lifeSeconds > 0 && ticksSinceUsed > lifeSeconds * 20 && !DriveableUseRules.isKept(this))
         {
             suppressDrops = true;
             discard();
@@ -5454,7 +5454,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         int targetIndex = SeatCycle.nextAvailable(current.getSeatIndex(), seats.length, index ->
         {
             Seat candidate = seats[index];
-            return isUsableSeat(candidate) && SeatOccupants.canEnter(candidate, player, false);
+            return isUsableSeat(candidate) && SeatOccupants.canEnter(candidate, player, false) && canPlayerUse(player, candidate.getUse());
         });
         if (targetIndex < 0)
             return false;
@@ -5995,7 +5995,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     {
         if (source == null || destroyed || hasDriveableOccupant())
             return false;
-        if (!(source.getEntity() instanceof Player player) || !canPlayerAccess(player) || !level().isClientSide && DriveablePickupRules.refused(this, player))
+        if (!(source.getEntity() instanceof Player player) || !canPlayerUse(player, DriveableUse.PICK_UP) || !level().isClientSide && DriveablePickupRules.refused(this, player))
             return false;
         if (!player.getAbilities().instabuild && (!isSupportedByGround() || !FlansMod.teamsManager.isSurvivalCanBreakVehicles()))
             return false;
@@ -6100,7 +6100,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
 
     public boolean repairFromTool(@NotNull Player player, int amount)
     {
-        if (level().isClientSide || amount <= 0 || driveableData == null || !canPlayerAccess(player))
+        if (level().isClientSide || amount <= 0 || driveableData == null || !canPlayerUse(player, DriveableUse.RIDE))
             return false;
         Vec3 origin = player.getEyePosition();
         Vec3 motion = player.getLookAngle().scale(6D);
@@ -6510,6 +6510,25 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             || hasMatchingKey(player.getOffhandItem());
     }
 
+    /** Whether the player may use this driveable: other mods are asked first, then the lock. The client only knows the lock. */
+    public boolean canPlayerUse(@NotNull Player player, @NotNull DriveableUse use)
+    {
+        DriveableUseRule.Answer answer = askUseRules(player, use);
+        return answer == DriveableUseRule.Answer.ALLOW || answer == DriveableUseRule.Answer.UNDECIDED && canPlayerAccess(player);
+    }
+
+    /** {@link #canPlayerUse} without binding a blank key or changing ownership. */
+    public boolean canPlayerUseWithoutBinding(@NotNull Player player, @NotNull DriveableUse use)
+    {
+        DriveableUseRule.Answer answer = askUseRules(player, use);
+        return answer == DriveableUseRule.Answer.ALLOW || answer == DriveableUseRule.Answer.UNDECIDED && canPlayerAccessWithoutBinding(player);
+    }
+
+    private DriveableUseRule.Answer askUseRules(Player player, DriveableUse use)
+    {
+        return level().isClientSide ? DriveableUseRule.Answer.UNDECIDED : DriveableUseRules.ask(this, player, use);
+    }
+
     private boolean hasMatchingKey(ItemStack stack)
     {
         return stack.getItem() instanceof ToolItem tool && tool.getConfigType().isKey() && getUUID().toString().equals(ItemStackData.copy(stack).getString(NBT_KEY_ID));
@@ -6517,7 +6536,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
 
     public boolean canPlayerAccessInventory(@NotNull Player player)
     {
-        if (!player.isAlive() || !canPlayerAccess(player))
+        if (!player.isAlive() || !canPlayerUse(player, DriveableUse.CARGO))
             return false;
         // Seats of large driveables, such as a titan's cockpit, sit far beyond reach
         // of the hull origin, so the reach limit only applies to players outside.
@@ -6580,7 +6599,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             return InteractionResult.sidedSuccess(level().isClientSide || bindOrCheckKey(player, held));
         if (isWreck() || ToolItem.isHoldingRepairTool(player))
             return InteractionResult.PASS;
-        if (!canPlayerAccess(player) || player.isSpectator() || !FlanEntityPermissions.allows(player, FlanEntityPermissions.DRIVEABLE_ENTER))
+        if (!canPlayerUse(player, DriveableUse.RIDE) || player.isSpectator() || !FlanEntityPermissions.allows(player, FlanEntityPermissions.DRIVEABLE_ENTER))
             return InteractionResult.PASS;
         if (level().isClientSide)
             return InteractionResult.SUCCESS;
@@ -6604,7 +6623,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     boolean toggleTieDown(Player player, InteractionHand hand)
     {
         if (level().isClientSide || hand != InteractionHand.MAIN_HAND || !player.isShiftKeyDown() || !player.getItemInHand(hand).isEmpty()
-            || player.isSpectator() || isWreck() || !canPlayerAccess(player) || !FlanEntityPermissions.allows(player, FlanEntityPermissions.DRIVEABLE_ENTER))
+            || player.isSpectator() || isWreck() || !canPlayerUse(player, DriveableUse.DRIVE) || !FlanEntityPermissions.allows(player, FlanEntityPermissions.DRIVEABLE_ENTER))
             return false;
         boolean aircraft = this instanceof Plane;
         if (!aircraft && !(this instanceof Vehicle && getConfigType() instanceof VehicleType type && !type.getWheelPositions().isEmpty()))
@@ -6755,7 +6774,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         Seat fallback = null;
         for (Seat seat : seats)
         {
-            if (isUsableSeat(seat) && SeatOccupants.canEnter(seat, player, false))
+            if (isUsableSeat(seat) && SeatOccupants.canEnter(seat, player, false) && canPlayerUse(player, seat.getUse()))
             {
                 fallback = seat;
                 if (seat.isDriverSeat())
@@ -6826,6 +6845,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         if (!stack.isEmpty() && !player.getInventory().add(stack))
             spawnAtLocation(stack, 0.25F);
         suppressDrops = true;
+        DriveableUseRules.pickedUp(this, player);
         discard();
     }
 

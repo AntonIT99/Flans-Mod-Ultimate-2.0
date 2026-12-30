@@ -116,7 +116,7 @@ public final class CraftingPartsCommand
         List<ItemStack> ingredients = new ArrayList<>(type.getDriveableRecipe());
         if (type.numEngines() <= 0)
             return ingredients;
-        PartType engine = PartType.getDefaultEngine(type.getType(), type.getContentPack(), type.getEngine());
+        PartType engine = type.findDefaultEngine();
         if (engine == null || !engine.worksWith(type.getType()))
             return List.of();
         ItemStack engineStack = ModUtils.getItemStack(engine, type.numEngines()).orElse(ItemStack.EMPTY);

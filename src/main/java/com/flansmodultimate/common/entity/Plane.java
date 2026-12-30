@@ -596,7 +596,7 @@ public class Plane extends Driveable implements PlaneVisual
     {
         if (!isRemoteDrone() || !isAlive() || isWreck())
             return RemoteDroneLink.Outcome.LOST;
-        if (!canPlayerAccess(player))
+        if (!canPlayerUse(player, DriveableUse.DRIVE))
             return RemoteDroneLink.Outcome.NOT_OWNER;
         UUID pilot = getRemotePilotId();
         if (pilot != null && !pilot.equals(player.getUUID()))
@@ -613,7 +613,7 @@ public class Plane extends Driveable implements PlaneVisual
             return RemoteDroneLink.Outcome.NOT_LINKED;
         if (!isRemoteDrone() || !isAlive() || isWreck())
             return RemoteDroneLink.Outcome.LOST;
-        if (remoteOwner != null && !remoteOwner.equals(player.getUUID()) || !canPlayerAccessWithoutBinding(player))
+        if (remoteOwner != null && !remoteOwner.equals(player.getUUID()) || !canPlayerUseWithoutBinding(player, DriveableUse.DRIVE))
             return RemoteDroneLink.Outcome.NOT_OWNER;
         UUID pilot = getRemotePilotId();
         if (pilot != null && !pilot.equals(player.getUUID()) || !isPilotSeatFree() || player.isPassenger())

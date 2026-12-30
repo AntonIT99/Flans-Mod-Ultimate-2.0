@@ -44,6 +44,7 @@ public final class DriveableData implements Container
     private static final String NBT_PARTS = "parts";
     private static final String NBT_AMMO_LAYOUT = "ammo_layout";
     private static final String NBT_STOCK_TROOPS = "stock_troops";
+    private static final String NBT_MATERIALS_PAID = "materials_paid";
     private static final int AMMO_LAYOUT_PASSENGER_FIRST = 1;
 
     @Getter
@@ -78,6 +79,8 @@ public final class DriveableData implements Container
     @Getter
     private int stockTroops;
     private CompoundTag preservedTag = new CompoundTag();
+    /** What the crafting table took for it, or empty for one that was not crafted there. */
+    private List<ItemStack> materialsPaid = List.of();
 
     public DriveableData(@NotNull DriveableType driveableType, @NotNull HolderLookup.Provider registries)
     {
@@ -97,7 +100,7 @@ public final class DriveableData implements Container
         driveableType.getCrewComplements().forEach((part, men) -> parts.get(part).setCrewComplement(men, driveableType.crewLossOverHealth(part)));
         debugHitboxRevision = driveableType.getDebugHitboxRevision();
 
-        PartType defaultEngine = PartType.getDefaultEngine(driveableType.getType(), driveableType.getContentPack(), driveableType.getEngine());
+        PartType defaultEngine = driveableType.findDefaultEngine();
         if (defaultEngine != null)
             engineShortName = defaultEngine.getShortName();
         stockTroops = fullTroopStock();
@@ -158,6 +161,33 @@ public final class DriveableData implements Container
         this.engineShortName = StringUtils.defaultString(engineShortName).trim();
     }
 
+    /** Copies of what was paid at the crafting table. */
+    public List<ItemStack> getMaterialsPaid()
+    {
+        return materialsPaid.stream().map(ItemStack::copy).toList();
+    }
+
+    /** Notes what was paid, with equal items put together as far as they stack. */
+    public void setMaterialsPaid(List<ItemStack> paid)
+    {
+        List<ItemStack> noted = new ArrayList<>();
+        for (ItemStack material : paid)
+        {
+            ItemStack rest = material.copy();
+            for (ItemStack other : noted)
+            {
+                if (rest.isEmpty() || !ItemStackData.isSameItemSameData(other, rest))
+                    continue;
+                int moved = Math.min(rest.getCount(), other.getMaxStackSize() - other.getCount());
+                other.grow(moved);
+                rest.shrink(moved);
+            }
+            while (!rest.isEmpty())
+                noted.add(rest.split(rest.getMaxStackSize()));
+        }
+        materialsPaid = List.copyOf(noted);
+    }
+
     public void setFuelInTank(float fuelInTank)
     {
         float finiteFuel = Float.isFinite(fuelInTank) ? fuelInTank : 0F;
@@ -168,7 +198,7 @@ public final class DriveableData implements Container
     public PartType getEngine()
     {
         InfoType resolved = InfoType.getInfoType(engineShortName, driveableType.getContentPack());
-        return resolved instanceof PartType partType ? partType : PartType.getDefaultEngine(driveableType.getType(), driveableType.getContentPack(), driveableType.getEngine());
+        return resolved instanceof PartType partType ? partType : driveableType.findDefaultEngine();
     }
 
     // Kept as a method alongside the other inventory section offsets.
@@ -464,6 +494,14 @@ public final class DriveableData implements Container
         }
         data.put(NBT_PARTS, partTags);
 
+        data.remove(NBT_MATERIALS_PAID);
+        if (!materialsPaid.isEmpty())
+        {
+            ListTag paidTags = new ListTag();
+            materialsPaid.forEach(material -> paidTags.add(ItemStackData.save(material, registries)));
+            data.put(NBT_MATERIALS_PAID, paidTags);
+        }
+
         // Keep one root-level legacy mirror for old worlds and integrations. Writing it
         // inside the canonical payload as well needlessly tripled occupied slot data.
         writeLegacyState(output);
@@ -576,6 +614,7 @@ public final class DriveableData implements Container
         setFuelInTank(readFuel(data, hasNestedData ? source : null));
         paintjobID = readPaintjobId(source, data, hasNestedData);
         readStockTroops(data);
+        readMaterialsPaid(data);
 
         inventory.replaceAll(ignored -> ItemStack.EMPTY);
         CompoundTag rootInventory = hasNestedData && source.contains(NBT_ITEMS, Tag.TAG_LIST) ? source : null;
@@ -609,6 +648,15 @@ public final class DriveableData implements Container
         }
         inventoryChanged = false;
         ++inventoryRevision;
+    }
+
+    private void readMaterialsPaid(CompoundTag data)
+    {
+        ListTag paidTags = data.getList(NBT_MATERIALS_PAID, Tag.TAG_COMPOUND);
+        List<ItemStack> paid = new ArrayList<>();
+        for (int index = 0; index < paidTags.size(); index++)
+            paid.add(ItemStackData.parse(registries, paidTags.getCompound(index)));
+        setMaterialsPaid(paid);
     }
 
     private static int readPaintjobId(CompoundTag source, CompoundTag data, boolean hasNestedData)

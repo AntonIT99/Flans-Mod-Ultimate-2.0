@@ -145,6 +145,8 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
     protected int engineStartTime;
     /** Optional engine shortname/item ID that overrides global automatic engine selection. */
     protected String engine = StringUtils.EMPTY;
+    /** Short name of the only engine this driveable is crafted with, or empty for any that fits. */
+    protected String requiredEngine = StringUtils.EMPTY;
 
     protected EnumWeaponType primary = EnumWeaponType.NONE;
     protected EnumWeaponType secondary = EnumWeaponType.NONE;
@@ -556,6 +558,7 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
             meleeDamageThreshold = -1F;
         super.read(file);
         engine = readValue("Engine", engine, file).trim();
+        requiredEngine = readValue("RequiredEngine", requiredEngine, file).trim();
         readSeats(file);
         readTroopHold(file);
         optics = VehicleOpticsReader.read(file, seats, warning -> logError(warning, file), issue -> logRecoverable(issue, file));
@@ -2163,6 +2166,23 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
     public int getNumEngines()
     {
         return numEngines();
+    }
+
+    /** Whether the driveable can be crafted with this engine. */
+    public boolean acceptsEngine(PartType part)
+    {
+        if (part.getCategory() != PartType.Category.ENGINE || !part.worksWith(getType()))
+            return false;
+        return requiredEngine.isEmpty() || requiredEngine.equalsIgnoreCase(part.getOriginalShortName()) || part == InfoType.getInfoType(requiredEngine, contentPack);
+    }
+
+    /** The engine of one that was not crafted: the only one it takes, or else the one chosen by definition and configuration. */
+    @Nullable
+    public PartType findDefaultEngine()
+    {
+        if (!requiredEngine.isEmpty() && InfoType.getInfoType(requiredEngine, contentPack) instanceof PartType required && acceptsEngine(required))
+            return required;
+        return PartType.getDefaultEngine(getType(), contentPack, engine);
     }
 
     // Base implementation of a hook; overriding subclasses use the parameter.

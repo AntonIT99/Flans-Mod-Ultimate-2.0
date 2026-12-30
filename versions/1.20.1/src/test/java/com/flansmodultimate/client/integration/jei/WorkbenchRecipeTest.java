@@ -48,7 +48,7 @@ class WorkbenchRecipeTest
     {
         DriveableType driveable = mock(DriveableType.class);
         when(driveable.numEngines()).thenReturn(2);
-        when(driveable.getType()).thenReturn(EnumType.VEHICLE);
+        when(driveable.acceptsEngine(any())).thenAnswer(call -> call.<PartType> getArgument(0).getCategory() == PartType.Category.ENGINE && call.<PartType> getArgument(0).worksWith(EnumType.VEHICLE));
         when(driveable.getDriveableRecipe()).thenReturn(List.of(new ItemStack(Items.IRON_INGOT, 64)));
         PartType compatible = mock(PartType.class);
         when(compatible.getCategory()).thenReturn(PartType.Category.ENGINE);

@@ -13,6 +13,7 @@ import com.flansmodultimate.common.entity.EvilCrew;
 import com.flansmodultimate.common.entity.DriveablePickupRules;
 import com.flansmodultimate.common.entity.DriveableSeatSupport;
 import com.flansmodultimate.common.entity.DriveableSupplies;
+import com.flansmodultimate.common.entity.DriveableUseRules;
 import com.flansmodultimate.config.ModCommonConfig;
 import org.jetbrains.annotations.ApiStatus;
 
@@ -21,8 +22,10 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalDouble;
+import java.util.function.BiConsumer;
 import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 
@@ -123,6 +126,57 @@ public final class FlansDriveables
     public static void addPickupRefusalRule(BiPredicate<Entity, Player> rule)
     {
         DriveablePickupRules.refuse(rule);
+    }
+
+    /**
+     * Has a rule say who may ride, drive, open or pick up driveables, before their lock, their keys and creative mode are
+     * looked at. For example a ship whose owner decides who is crew. Asked on the server thread; register once while the
+     * mod loads.
+     *
+     * @param rule
+     *            answers for the driveables it knows and is undecided about all others
+     */
+    public static void addUseRule(DriveableUseRule rule)
+    {
+        DriveableUseRules.add(rule);
+    }
+
+    /**
+     * Keeps driveables the rule accepts from being removed after nobody has sat in them for a while, as a server can set
+     * for each kind of driveable. Asked on the server thread; register once while the mod loads.
+     *
+     * @param rule
+     *            given a driveable whose time has run out, whether it stays
+     */
+    public static void addKeepUnusedRule(Predicate<Entity> rule)
+    {
+        DriveableUseRules.keepUnused(rule);
+    }
+
+    /**
+     * Tells an addon when a player has picked a placed driveable up as an item. The item is already on its way to the
+     * player and the driveable is about to leave the world. Called on the server thread; register once while the mod loads.
+     *
+     * @param listener
+     *            given the driveable and the player who picked it up
+     */
+    public static void addPickupListener(BiConsumer<Entity, Player> listener)
+    {
+        DriveableUseRules.onPickedUp(listener);
+    }
+
+    /**
+     * What was paid for a driveable at the vehicle crafting table, its engines included. The item notes it, and it stays
+     * with the driveable through placing and picking up. Server side.
+     *
+     * @param entity
+     *            any entity
+     * @return copies of the materials; empty for a driveable from creative mode or a command, for one crafted before this
+     *         was noted, and for any other entity
+     */
+    public static List<ItemStack> getMaterialsPaid(Entity entity)
+    {
+        return entity instanceof Driveable driveable && driveable.getDriveableData() != null ? driveable.getDriveableData().getMaterialsPaid() : List.of();
     }
 
     /**

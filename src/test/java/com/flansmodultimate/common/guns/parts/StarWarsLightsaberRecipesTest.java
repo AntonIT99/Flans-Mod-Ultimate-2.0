@@ -145,6 +145,9 @@ class StarWarsLightsaberRecipesTest
         Set<String> made = new HashSet<>();
         while (modern.values().stream().anyMatch(recipe -> ingredients(recipe).stream().allMatch(choices -> choices.stream().anyMatch(item -> isObtainable(item, made))) && made.add(result(recipe))))
             assertTrue(made.size() <= modern.size());
+        // The parts of the starships have their recipes in the same folder.
+        for (List<String> part : definitions("parts", "ShortName "))
+            assertTrue(made.remove("flansmod:" + value(part, "ShortName")));
         assertEquals(wanted, made);
     }
 
