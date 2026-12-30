@@ -1,8 +1,14 @@
 package com.flansmodultimate.client.creative;
 
+import com.flansmodultimate.client.eras.EraClientState;
 import com.flansmodultimate.common.creative.ItemRanking;
+import com.flansmodultimate.common.eras.EraCatalog;
+import com.flansmodultimate.common.eras.EraState;
+import com.flansmodultimate.common.eras.ServicePeriod;
 import com.flansmodultimate.common.item.IFlanItem;
+import com.flansmodultimate.common.teams.editor.EditorCatalog;
 import com.flansmodultimate.common.types.InfoType;
+import com.flansmodultimate.common.types.PaintedType;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
@@ -42,10 +48,23 @@ final class CreativeTabSorter
      *            the items they were made from; the game makes a new collection whenever it builds the tab
      * @param language
      *            the language the names were read in
+     * @param teams
+     *            the teams as the server has edited them
+     * @param eras
+     *            the dates of the server
      * @param rows
-     *            the finished rows of sets for each chosen pack
+     *            the finished rows of an order for each chosen pack
      */
-    private record SortedTab(Collection<ItemStack> source, Language language, Map<CreativeSortOrder, List<ItemStack>> orders, Map<String, List<ItemStack>> rows)
+    private record SortedTab(Collection<ItemStack> source, Language language, EditorCatalog teams, EraState eras, Map<CreativeSortOrder, List<ItemStack>> orders,
+        Map<Rows, List<ItemStack>> rows)
+    {
+        private boolean isCurrent(Collection<ItemStack> items)
+        {
+            return source == items && language == Language.getInstance() && teams == EditorCatalog.current() && eras == EraClientState.state();
+        }
+    }
+
+    private record Rows(CreativeSortOrder order, String pack)
     {}
 
     private record Keyed<K>(ItemStack stack, K key)
@@ -62,11 +81,19 @@ final class CreativeTabSorter
      *            the content pack the rows are limited to, or empty
      * @param arrange
      *            makes the rows when they are not known yet
-     * @return the items of the tab in rows of sets, as a list that must not be changed
+     * @return the items of the tab in the rows of an order, as a list that must not be changed
      */
-    static List<ItemStack> rows(CreativeModeTab tab, String pack, Supplier<List<ItemStack>> arrange)
+    static List<ItemStack> rows(CreativeModeTab tab, CreativeSortOrder order, String pack, Supplier<List<ItemStack>> arrange)
     {
-        return current(tab).rows().computeIfAbsent(pack, key -> List.copyOf(arrange.get()));
+        Map<Rows, List<ItemStack>> known = current(tab).rows();
+        Rows key = new Rows(order, pack);
+        List<ItemStack> rows = known.get(key);
+        if (rows == null)
+        {
+            rows = List.copyOf(arrange.get());
+            known.put(key, rows);
+        }
+        return rows;
     }
 
     /** @return what is known of the tab as it is now */
@@ -74,9 +101,9 @@ final class CreativeTabSorter
     {
         Collection<ItemStack> source = tab.getDisplayItems();
         SortedTab sorted = TABS.get(tab);
-        if (sorted == null || sorted.source() != source || sorted.language() != Language.getInstance())
+        if (sorted == null || !sorted.isCurrent(source))
         {
-            sorted = new SortedTab(source, Language.getInstance(), new EnumMap<>(CreativeSortOrder.class), new HashMap<>());
+            sorted = new SortedTab(source, Language.getInstance(), EditorCatalog.current(), EraClientState.state(), new EnumMap<>(CreativeSortOrder.class), new HashMap<>());
             TABS.put(tab, sorted);
         }
         return sorted;
@@ -109,6 +136,8 @@ final class CreativeTabSorter
         {
             case SETS -> items;
             case KIND -> sortBy(items, perType(items, stack -> ItemRanking.kindOf(typeOf(stack))), Comparator.nullsLast(Comparator.<ItemRanking.Kind> naturalOrder()));
+            case YEAR -> sortBy(items, perType(items, stack -> introductionOf(typeOf(stack))), Comparator.nullsLast(Comparator.<Integer> naturalOrder()));
+            case FACTION -> groupByFaction(items).stream().flatMap(List::stream).map(FactionTabLayout.Entry::item).toList();
             case STRENGTH -> sortBy(items, perType(items, stack -> ItemRanking.strengthOf(typeOf(stack), stack.copy())), Comparator.nullsLast(Comparator.<Double> reverseOrder()));
             case NAME ->
             {
@@ -143,6 +172,20 @@ final class CreativeTabSorter
                 keys.put(type, keyOf.apply(stack));
         }
         return stack -> keys.get(typeOf(stack));
+    }
+
+    /** @return the items each team uses in a block, and the others in the last one */
+    static List<List<FactionTabLayout.Entry<ItemStack, PaintedType>>> groupByFaction(Collection<ItemStack> items)
+    {
+        return FactionTabLayout.group(items, PaintedType::of, CreativeFactions::plainOf, CreativeFactions.get());
+    }
+
+    /** @return the month a type entered service, or null when nothing dates it */
+    private static Integer introductionOf(InfoType type)
+    {
+        ServicePeriod period = EraClientState.periodOf(type);
+        EraCatalog eras = EraClientState.state().eras();
+        return period == null || !period.introduction().isResolvable(eras) ? null : period.introduction().first(eras);
     }
 
     static InfoType typeOf(ItemStack stack)

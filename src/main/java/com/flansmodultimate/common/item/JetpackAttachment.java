@@ -183,7 +183,8 @@ public final class JetpackAttachment
         return getLoadoutPieces(definition, provider).stream().map(PaintedType::type).toList();
     }
 
-    private static List<PaintedType> getLoadoutPieces(String definition, @Nullable IContentProvider provider)
+    /** As {@link #getLoadoutTypes}, each in the paintjob it is named in. */
+    public static List<PaintedType> getLoadoutPieces(String definition, @Nullable IContentProvider provider)
     {
         PaintedType whole = PaintedType.resolve(definition, provider);
         if (whole != null)

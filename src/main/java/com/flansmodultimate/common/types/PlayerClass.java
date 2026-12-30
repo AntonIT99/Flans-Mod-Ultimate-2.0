@@ -209,6 +209,25 @@ public class PlayerClass extends InfoType implements IPlayerClass
         return List.copyOf(types);
     }
 
+    /** The content behind the starting items and what is fitted to them, each in its paintjob, without the effort of making the items. */
+    public List<PaintedType> getStartingTypes()
+    {
+        List<PaintedType> types = new ArrayList<>();
+        for (StartingItem definition : startingItems)
+        {
+            String[] parts = definition.itemAndAttachments().split("\\+");
+            for (int i = 0; i < parts.length; i++)
+            {
+                PaintedType painted = PaintedType.resolve(parts[i], contentPack);
+                if (i == 0 && definition.paintjob() != 0 && painted != null && painted.type() instanceof PaintableType paintable)
+                    painted = new PaintedType(paintable, paintable.getPaintjob(definition.paintjob()), painted.mergedName());
+                if (painted != null)
+                    types.add(painted);
+            }
+        }
+        return types;
+    }
+
     private Set<InfoType> getItemTypes()
     {
         Set<InfoType> types = new LinkedHashSet<>();
