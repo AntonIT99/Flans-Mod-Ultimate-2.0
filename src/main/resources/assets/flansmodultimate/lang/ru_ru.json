@@ -1560,6 +1560,7 @@
   "tooltip.flansmodultimate.physics.wingSpan": "Размах крыла",
   "tooltip.flansmodultimate.placeable": "[Можно установить]",
   "tooltip.flansmodultimate.protects_alone": "Другая броня не защищает",
+  "tooltip.flansmodultimate.reaches_orbit": "Может выйти на орбиту",
   "tooltip.flansmodultimate.recoil": "Отдача",
   "tooltip.flansmodultimate.recoil_control": "Контроль отдачи",
   "tooltip.flansmodultimate.recruitment.blank": "Используйте, чтобы выбрать солдат",

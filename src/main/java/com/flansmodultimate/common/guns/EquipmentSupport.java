@@ -143,7 +143,8 @@ public final class EquipmentSupport
         if (!(stack.getItem() instanceof CustomArmorItem item) || item.isDepleted(stack))
             return Optional.empty();
         var type = item.getConfigType();
-        return Optional.of(new EquippedArmorProperties(type.getDefence(), type.getBulletDefence(), JetpackAttachment.negatesFallDamage(stack), type.isWaterBreathing(), type.isFireResistance(), type.isInvisible()));
+        return Optional.of(new EquippedArmorProperties(type.getDefence(), type.getBulletDefence(), JetpackAttachment.negatesFallDamage(stack), type.isWaterBreathing(), type.isFireResistance(), type.isInvisible(),
+            type.isSmokeProtection()));
     }
 
     public static boolean hasLoadedRound(ItemStack stack)

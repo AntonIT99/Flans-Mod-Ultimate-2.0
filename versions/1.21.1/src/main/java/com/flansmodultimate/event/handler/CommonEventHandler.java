@@ -146,6 +146,11 @@ public final class CommonEventHandler
     @SubscribeEvent
     public static void onEntityMount(EntityMountEvent event)
     {
+        if (event.isDismounting() && !event.getLevel().isClientSide && event.getEntityBeingMounted() instanceof Seat seat && seat.keepsIn(event.getEntityMounting()))
+        {
+            event.setCanceled(true);
+            return;
+        }
         if (!event.isMounting() || event.getLevel().isClientSide || !(event.getEntityBeingMounted() instanceof Driveable driveable))
             return;
         event.setCanceled(true);

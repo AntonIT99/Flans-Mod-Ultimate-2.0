@@ -12,7 +12,10 @@ import org.jetbrains.annotations.ApiStatus;
  *
  * @param invisibility
  *            whether the armor makes its wearer invisible: the wearer's body is not drawn, while the armor itself stays visible
+ * @param smokeProtection
+ *            whether the armor keeps its wearer from breathing what is outside, as a gas mask or a sealed helmet does
  */
 @ApiStatus.Experimental
-public record EquippedArmorProperties(double defense, double bulletDefense, boolean negatesFallDamage, boolean waterBreathing, boolean fireResistance, boolean invisibility)
+public record EquippedArmorProperties(double defense, double bulletDefense, boolean negatesFallDamage, boolean waterBreathing, boolean fireResistance, boolean invisibility,
+    boolean smokeProtection)
 {}

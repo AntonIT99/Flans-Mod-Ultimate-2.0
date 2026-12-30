@@ -1557,7 +1557,7 @@ public final class ClientHudOverlays
         int idleSmokeColor = driveable.isCountermeasureReloading() ? HUD_GOLD : HUD_GREEN;
         int smokeColor = driveable.isVarFlare() ? HUD_RED : idleSmokeColor;
         Component rollText = Component.translatable("hud.flansmodultimate.driveable.roll", Math.round(driveable.getRoll()));
-        long altitude = Math.round(driveable.getY() - driveable.level().getSeaLevel());
+        long altitude = Math.round(driveable.getAltitude());
         float ceiling = driveable instanceof Plane plane && plane.getPlaneType() != null ? plane.getPlaneType().getFlightCeiling() : 0F;
         Component altitudeText = ceiling > 0F ? Component.translatable("hud.flansmodultimate.driveable.altitude_ceiling", altitude, Math.round(ceiling))
             : Component.translatable("hud.flansmodultimate.driveable.altitude", altitude);

@@ -14,6 +14,7 @@ import com.flansmodultimate.common.entity.DriveablePickupRules;
 import com.flansmodultimate.common.entity.DriveableSeatSupport;
 import com.flansmodultimate.common.entity.DriveableSupplies;
 import com.flansmodultimate.common.entity.DriveableUseRules;
+import com.flansmodultimate.common.physics.DimensionPhysics;
 import com.flansmodultimate.config.ModCommonConfig;
 import org.jetbrains.annotations.ApiStatus;
 
@@ -21,12 +22,14 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.function.BiConsumer;
 import java.util.function.BiPredicate;
+import java.util.function.Function;
 import java.util.function.Predicate;
 
 /** Reads who is in charge of a driveable, for addons that answer for what it does. */
@@ -163,6 +166,92 @@ public final class FlansDriveables
     public static void addPickupListener(BiConsumer<Entity, Player> listener)
     {
         DriveableUseRules.onPickedUp(listener);
+    }
+
+    /**
+     * Says what the dimensions of an addon do to flight, such as a space without gravity and air. The first answer counts, and
+     * gravity and drag a server has set for a dimension come before it. Asked on both sides, several times a tick for each
+     * driveable and shot, so it should answer quickly, and the same on both. Register once while the mod loads.
+     *
+     * @param environment
+     *            gives the environment of the levels it knows, and null for all others
+     */
+    public static void addFlightEnvironment(Function<Level, FlightEnvironment> environment)
+    {
+        DimensionPhysics.register(environment);
+    }
+
+    /**
+     * Holds a driveable where it is, or lets it go again: held, it does not move, takes no damage and no keys, and nobody gets
+     * in or out. It has no speed when it is let go; {@link #setMotion} gives it one. The hold is not saved with the world.
+     * Server thread.
+     *
+     * @param entity
+     *            any entity
+     * @param held
+     *            whether it is held
+     * @return whether it is a driveable that is not destroyed, which alone can be held
+     */
+    public static boolean setHeld(Entity entity, boolean held)
+    {
+        if (!(entity instanceof Driveable driveable) || driveable.isDead())
+            return false;
+        driveable.setHeld(held);
+        return true;
+    }
+
+    /**
+     * Whether {@link #setHeld} holds a driveable at the moment. Either side.
+     *
+     * @param entity
+     *            any entity
+     * @return whether it is a driveable that is held
+     */
+    public static boolean isHeld(Entity entity)
+    {
+        return entity instanceof Driveable driveable && driveable.isHeld();
+    }
+
+    /**
+     * How a driveable moves at the moment. Server thread.
+     *
+     * @param entity
+     *            any entity
+     * @return its speed, attitude and throttle; empty for any other entity
+     */
+    public static Optional<DriveableMotion> getMotion(Entity entity)
+    {
+        return entity instanceof Driveable driveable ? Optional.of(driveable.getMotion()) : Optional.empty();
+    }
+
+    /**
+     * Gives a driveable another speed, attitude and throttle, and lets an aircraft that can hover do so. A held driveable has
+     * to be let go first. Server thread.
+     *
+     * @param entity
+     *            any entity
+     * @param motion
+     *            how it moves from now on
+     * @return whether it is a driveable that is not destroyed
+     */
+    public static boolean setMotion(Entity entity, DriveableMotion motion)
+    {
+        if (!(entity instanceof Driveable driveable) || driveable.isDead())
+            return false;
+        driveable.setMotion(motion);
+        return true;
+    }
+
+    /**
+     * The seats of a driveable, in the order of its definition. One just created gets its seats with this call. Server thread.
+     *
+     * @param entity
+     *            any entity
+     * @return the seats, each of them an {@link ISeat} to put riders on; empty for any other entity
+     */
+    public static List<Entity> getSeats(Entity entity)
+    {
+        return entity instanceof Driveable driveable ? DriveableSeatSupport.seats(driveable) : List.of();
     }
 
     /**

@@ -1560,6 +1560,7 @@
   "tooltip.flansmodultimate.physics.wingSpan": "翼幅",
   "tooltip.flansmodultimate.placeable": "[設置可能]",
   "tooltip.flansmodultimate.protects_alone": "他の防具は防護効果なし",
+  "tooltip.flansmodultimate.reaches_orbit": "軌道に到達可能",
   "tooltip.flansmodultimate.recoil": "反動",
   "tooltip.flansmodultimate.recoil_control": "反動制御",
   "tooltip.flansmodultimate.recruitment.blank": "使用して兵士を選択",

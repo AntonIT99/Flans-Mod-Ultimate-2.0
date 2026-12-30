@@ -1560,6 +1560,7 @@
   "tooltip.flansmodultimate.physics.wingSpan": "Envergure",
   "tooltip.flansmodultimate.placeable": "[Plaçable]",
   "tooltip.flansmodultimate.protects_alone": "Les autres armures ne protègent pas",
+  "tooltip.flansmodultimate.reaches_orbit": "Peut atteindre l'orbite",
   "tooltip.flansmodultimate.recoil": "Recul",
   "tooltip.flansmodultimate.recoil_control": "Contrôle du recul",
   "tooltip.flansmodultimate.recruitment.blank": "Utiliser pour choisir des soldats",

@@ -11,10 +11,12 @@ import com.flansmodultimate.common.driveables.physics.*;
 import com.flansmodultimate.common.driveables.visual.PlaneVisual;
 import com.flansmodultimate.common.guns.ProjectileChunkLoader;
 import com.flansmodultimate.common.item.PlaneItem;
+import com.flansmodultimate.common.physics.DimensionPhysics;
 import com.flansmodultimate.common.physics.ModPhysics;
 import com.flansmodultimate.common.raytracing.RotatedAxes;
 import com.flansmodultimate.common.raytracing.hits.BulletHit;
 import com.flansmodultimate.common.raytracing.hits.DriveableHit;
+import com.flansmodultimate.common.types.DriveableMobilityProfiles;
 import com.flansmodultimate.common.types.PlaneType;
 import com.flansmodultimate.config.ModCommonConfig;
 import com.flansmodultimate.network.PacketHandler;
@@ -131,6 +133,11 @@ public class Plane extends Driveable implements PlaneVisual
     private static final EntityDataAccessor<Integer> DATA_HOVER_CLEARANCE = SynchedEntityData.defineId(Plane.class, EntityDataSerializers.INT);
     /** Ticks left of a catapult launch, synced so the pilot's client leaves the launch to the server. */
     private static final EntityDataAccessor<Integer> DATA_CATAPULT_TICKS = SynchedEntityData.defineId(Plane.class, EntityDataSerializers.INT);
+    /** The server's {@link #climbBoost}, which the pilot's client takes over when its own is far off. */
+    private static final EntityDataAccessor<Float> DATA_CLIMB_BOOST = SynchedEntityData.defineId(Plane.class, EntityDataSerializers.FLOAT);
+    private static final double CLIMB_BOOST_TOLERANCE = 1.5D;
+    /** Ticks after which an aircraft that falls apart where there is no ground to strike has blown up. */
+    private static final float SPACE_CRASH_TICKS = 100F;
     /** The round a Labjac {@code missileVisible} aircraft shows under its wings, or empty. */
     private static final EntityDataAccessor<String> DATA_WING_STORE = SynchedEntityData.defineId(Plane.class, EntityDataSerializers.STRING);
     /** The player flying this {@code RemoteDrone} aircraft through a linked controller, if any. Synced so their client follows it. */
@@ -220,6 +227,8 @@ public class Plane extends Driveable implements PlaneVisual
     private Vec3 crashRotation = Vec3.ZERO;
     /** Downward velocity this tick's flight step applied as weight, which the water carries while the hull floats. */
     private double flightWeight;
+    /** Climb the way out of the atmosphere adds to what the flight model makes, in blocks per tick. */
+    private double climbBoost;
     /** The hover state this client predicts ahead of the server, or null while it follows the server's. Client side. */
     @Nullable
     private HoverFlight.State predictedHover;
@@ -284,6 +293,7 @@ public class Plane extends Driveable implements PlaneVisual
         data.define(DATA_HOVER, HoverFlight.State.FLYING.ordinal());
         data.define(DATA_HOVER_CLEARANCE, HoverFlight.Clearance.FAR.ordinal());
         data.define(DATA_CATAPULT_TICKS, 0);
+        data.define(DATA_CLIMB_BOOST, 0F);
         data.define(DATA_WING_STORE, "");
         data.define(DATA_REMOTE_PILOT, Optional.empty());
     }
@@ -1200,26 +1210,39 @@ public class Plane extends Driveable implements PlaneVisual
      */
     private void turnWhileHovering(PlaneType type, boolean still, boolean levelling)
     {
-        LegacyPlanePhysics.ControlRates rates = LegacyPlanePhysics.controlRates(EnumPlaneMode.HELI, 0F, 0F, HOVER_CLIMB_LEVER, flapYaw, (flapPitchLeft + flapPitchRight) * 0.5F,
-            (flapPitchRight - flapPitchLeft) * 0.5F, type.getTurnLeftModifier(), type.getTurnRightModifier(), type.getLookUpModifier(), type.getLookDownModifier(), type.getRollLeftModifier(),
-            type.getRollRightModifier());
+        if (!levelling)
+        {
+            turnFreely(type, hoverRates(type), still);
+            return;
+        }
+        float response = usesDerivedAircraftPhysics(type) ? 1F / type.getResolvedPhysics().rollInertiaFactor() : 1F;
+        angularYaw = still ? 0F : LegacyPlanePhysics.approachMomentum(angularYaw, hoverRates(type).yaw(), response);
+        angularPitch = 0F;
+        angularRoll = 0F;
+        RotatedAxes heading = new RotatedAxes(getYaw(), 0F, 0F);
+        heading.rotateLocalYaw(angularYaw);
+        setOrientation(heading.getYaw(), HoverFlight.level(getPitch()), HoverFlight.level(getRoll()));
+        angularYaw *= (float) ModPhysics.dragRetention(0.95D, level());
+    }
+
+    /** @return the turn rates the controls give a helicopter with full authority */
+    private LegacyPlanePhysics.ControlRates hoverRates(PlaneType type)
+    {
+        return LegacyPlanePhysics.controlRates(EnumPlaneMode.HELI, 0F, 0F, HOVER_CLIMB_LEVER, flapYaw, (flapPitchLeft + flapPitchRight) * 0.5F, (flapPitchRight - flapPitchLeft) * 0.5F,
+            type.getTurnLeftModifier(), type.getTurnRightModifier(), type.getLookUpModifier(), type.getLookDownModifier(), type.getRollLeftModifier(), type.getRollRightModifier());
+    }
+
+    /** Turns the aircraft about its own axes as its inertia lets it. */
+    private void turnFreely(PlaneType type, LegacyPlanePhysics.ControlRates rates, boolean still)
+    {
         float response = usesDerivedAircraftPhysics(type) ? 1F / type.getResolvedPhysics().rollInertiaFactor() : 1F;
         angularYaw = still ? 0F : LegacyPlanePhysics.approachMomentum(angularYaw, rates.yaw(), response);
-        angularPitch = levelling ? 0F : LegacyPlanePhysics.approachMomentum(angularPitch, rates.pitch(), response);
-        angularRoll = levelling ? 0F : LegacyPlanePhysics.approachMomentum(angularRoll, rates.roll(), response);
-        if (levelling)
-        {
-            RotatedAxes heading = new RotatedAxes(getYaw(), 0F, 0F);
-            heading.rotateLocalYaw(angularYaw);
-            setOrientation(heading.getYaw(), HoverFlight.level(getPitch()), HoverFlight.level(getRoll()));
-        }
-        else
-        {
-            axes.rotateLocalYaw(angularYaw);
-            axes.rotateLocalPitch(angularPitch);
-            axes.rotateLocalRoll(-angularRoll);
-            setOrientation(axes.getYaw(), axes.getPitch(), axes.getRoll());
-        }
+        angularPitch = LegacyPlanePhysics.approachMomentum(angularPitch, rates.pitch(), response);
+        angularRoll = LegacyPlanePhysics.approachMomentum(angularRoll, rates.roll(), response);
+        axes.rotateLocalYaw(angularYaw);
+        axes.rotateLocalPitch(angularPitch);
+        axes.rotateLocalRoll(-angularRoll);
+        setOrientation(axes.getYaw(), axes.getPitch(), axes.getRoll());
         float kept = (float) ModPhysics.dragRetention(0.95D, level());
         angularYaw *= kept;
         angularPitch *= kept;
@@ -1622,6 +1645,7 @@ public class Plane extends Driveable implements PlaneVisual
             updateLandingAutomation(type);
 
         openThrottleOnCatapult(catapult);
+        takeOutClimbBoost();
         Vec3 velocity = flightVelocity(type);
         // Flotation belongs to every flight path, including model-plane ships
         // whose marine propulsion returns before the aerodynamic drag path.
@@ -1656,6 +1680,7 @@ public class Plane extends Driveable implements PlaneVisual
             velocity = applyMinimumGroundDeceleration(startVelocity, velocity, VehiclePhysicsConstants.PARKED_GROUND_FRICTION_DECELERATION_MS2);
         if (previousSupport != null && wheelSupport == null)
             velocity = velocity.add(VehicleDeckContact.release(this, previousSupport));
+        velocity = velocity.add(0D, nextClimbBoost(type, velocity.y), 0D);
         moveWithCollisions(velocity);
         handleGroundImpact(type, impactVelocity);
         slideOnBelly(type);
@@ -1664,6 +1689,91 @@ public class Plane extends Driveable implements PlaneVisual
             consumeFuel(DriveableControlPhysics.aircraftFuelLoad(getThrottle(), configuredThrottlePower(type), getEngineSpeed()));
         leakFuel(type);
         tickCarrierOperations(type, catapult);
+    }
+
+    // Space and the way there
+
+    private FlightEnvironment environment()
+    {
+        return DimensionPhysics.of(level());
+    }
+
+    /** @return the top speed the flight model gives this aircraft in the air, in blocks per tick */
+    private static double airTopSpeed(PlaneType type)
+    {
+        if (usesDerivedAircraftPhysics(type))
+            return type.getResolvedPhysics().maxSpeedBlocksPerTick(ModCommonConfig.realisticSpeedScale(type.getResolvedPhysics().category()));
+        return DriveableMobilityProfiles.flight(type).map(FlightPerformance::topSpeed).orElse((double) type.getMaxSpeed());
+    }
+
+    /** Leaves the flight model the climb it made itself, without what was added to it in the last tick. */
+    private void takeOutClimbBoost()
+    {
+        if (level().isClientSide && Math.abs(entityData.get(DATA_CLIMB_BOOST) - climbBoost) > CLIMB_BOOST_TOLERANCE)
+            climbBoost = entityData.get(DATA_CLIMB_BOOST);
+        double added = Math.min(climbBoost, Math.max(0D, getDeltaMovement().y));
+        if (added > 0D)
+            setDeltaMovement(getDeltaMovement().subtract(0D, added, 0D));
+    }
+
+    private double nextClimbBoost(PlaneType type, double climb)
+    {
+        FlightEnvironment environment = environment();
+        double share = ClimbBoost.heightShare(environment, getY());
+        if (climbBoost <= 0D && share <= 0D)
+            return 0D;
+        boolean helped = type.isCanReachOrbit() && type.getSpaceSpeedMglt() > 0F && hasFlightController() && isEngineActive() && !isHovering() && !uncontrollableCrash(type).falling();
+        double wanted = helped ? SpaceFlight.topSpeed(type.getSpaceSpeedMglt(), environment.kmhPerMglt(), 0D) * Math.max(0F, getThrottle()) * environment.climbStrength() : 0D;
+        climbBoost = ClimbBoost.next(climbBoost, wanted, climb, share * ClimbBoost.noseShare(flightForwardVector().y));
+        if (!level().isClientSide)
+            entityData.set(DATA_CLIMB_BOOST, (float) climbBoost);
+        return climbBoost;
+    }
+
+    /** Flies where the nose points, without weight or lift, at the aircraft's speed in space. */
+    private Vec3 spaceVelocity(PlaneType type)
+    {
+        gLoad = 1F;
+        overspeed = false;
+        Vec3 current = getDeltaMovement();
+        double airTop = airTopSpeed(type);
+        double top = SpaceFlight.topSpeed(type.getSpaceSpeedMglt(), environment().kmhPerMglt(), airTop);
+        turnInSpace(type, current.length(), top);
+        double throttle = hasFlightController() && isEngineActive() && hasWorkingPropeller(type) ? Math.max(0F, getThrottle()) : 0D;
+        double speed = current.length();
+        double scale = airTop > 0D ? top / airTop : 1D;
+        double airSpeedMs = VehiclePhysicsUnits.blocksPerTickToMetresPerSecond(speed / scale);
+        double acceleration = usesDerivedAircraftPhysics(type) ? derivedSpaceAcceleration(type, airSpeedMs, VehiclePhysicsUnits.blocksPerTickToMetresPerSecond(airTop), throttle) * scale
+            : SpaceFlight.legacyAcceleration(speed, throttle, top);
+        acceleration -= VehiclePhysicsUnits.metresPerSecondSquaredToBlocksPerTickSquared(airBrakeDecelerationMs2(type, airSpeedMs)) * scale;
+        return SpaceFlight.velocity(current, flightForwardVector(), SpaceFlight.speed(speed, acceleration, throttle > 0D, top));
+    }
+
+    /** @return the change of speed in a tick thrust and drag make in the air at this speed */
+    private double derivedSpaceAcceleration(PlaneType type, double airSpeedMs, double airTopMs, double throttle)
+    {
+        ResolvedVehiclePhysics physics = type.getResolvedPhysics();
+        double powerKw = physics.effectivePowerWatts() / VehiclePhysicsUnits.WATTS_PER_KILOWATT;
+        double thrustKn = physics.effectiveThrustKn();
+        double demand = AircraftPerformancePhysics.throttleThrustFactor((float) throttle, ModCommonConfig.realisticAircraftThrottleResponse()) * intactPropellerFraction(type.getPropellers());
+        double afterburner = derivedAfterburnerShare(type, thrustKn, powerKw);
+        double thrust = AircraftPerformancePhysics.thrustNewtons(thrustKn * afterburner, powerKw * afterburner, airSpeedMs, airTopMs) * demand * engineThrustShare();
+        double reference = AircraftPerformancePhysics.thrustNewtons(thrustKn, powerKw, airTopMs, airTopMs);
+        double acceleration = AircraftPerformancePhysics.accelerationMs2(thrust, physics.massKg(), airSpeedMs, airTopMs, reference, 0D, demand, 0D, 1D);
+        return VehiclePhysicsUnits.metresPerSecondSquaredToBlocksPerTickSquared(acceleration > 0D ? acceleration * SpaceFlight.THRUST_SHARE : acceleration);
+    }
+
+    /** Turns as in the air at the same share of the top speed, and at least as fast as while hovering. */
+    private void turnInSpace(PlaneType type, double speed, double top)
+    {
+        float pitch = (flapPitchLeft + flapPitchRight) * 0.5F;
+        float roll = (flapPitchRight - flapPitchLeft) * 0.5F;
+        LegacyPlanePhysics.ControlRates hover = hoverRates(type);
+        LegacyPlanePhysics.ControlRates air = LegacyPlanePhysics.derivedControlRates(AircraftPerformancePhysics.normalizedControlAuthority(speed, top), flapYaw, pitch, roll,
+            type.getTurnLeftModifier(), type.getTurnRightModifier(), type.getLookUpModifier(), type.getLookDownModifier(), type.getRollLeftModifier(), type.getRollRightModifier());
+        LegacyPlanePhysics.ControlRates rates = new LegacyPlanePhysics.ControlRates(SpaceFlight.stronger(air.yaw(), hover.yaw()), SpaceFlight.stronger(air.pitch(), hover.pitch()),
+            SpaceFlight.stronger(air.roll(), hover.roll()));
+        turnFreely(type, rates, false);
     }
 
     /** The catapult opens the throttle through its stroke, as in the fork. */
@@ -1994,6 +2104,11 @@ public class Plane extends Driveable implements PlaneVisual
             endHover();
         if (isHovering())
             return hoverVelocity(type);
+        if (!environment().air())
+        {
+            endHover();
+            return spaceVelocity(type);
+        }
         Vec3 velocity = switch (getPlaneMode())
         {
             case HELI, VTOL -> type.isQuadcopter() ? quadcopterPhysics(type) : helicopterPhysics(type);
@@ -2012,10 +2127,33 @@ public class Plane extends Driveable implements PlaneVisual
             setOrientation(getYaw(), pitch, getRoll());
     }
 
-    /** @return the height above sea level, as the HUD shows it and the flight ceiling counts it */
-    public double getAltitude()
+    @Override
+    protected double movementClamp(ResolvedVehiclePhysics physics)
     {
-        return getY() - level().getSeaLevel();
+        // The speeds of space count for every aircraft that has one, whatever flight model it has in the air.
+        return climbBoost > 0D || !environment().air() ? VehiclePhysicsConstants.REAL_WORLD_MOVEMENT_CLAMP_BLOCKS_PER_TICK : super.movementClamp(physics);
+    }
+
+    @Override
+    public DriveableMotion getMotion()
+    {
+        return new DriveableMotion(getDeltaMovement(), getYaw(), getPitch(), getRoll(), getThrottle(), isHovering());
+    }
+
+    @Override
+    public void setMotion(DriveableMotion motion)
+    {
+        climbBoost = 0D;
+        entityData.set(DATA_CLIMB_BOOST, 0F);
+        if (motion.hovering() && canHover())
+        {
+            // The throttle is closed while it hovers, and its brakes take care of the speed.
+            if (!isHovering())
+                beginHover();
+        }
+        else
+            endHover();
+        super.setMotion(motion);
     }
 
     // Progressive damage and crashes
@@ -2182,6 +2320,8 @@ public class Plane extends Driveable implements PlaneVisual
         angularPitch = 0F;
         angularRoll = 0F;
         setThrottle(approach(getThrottle(), 0F, 0.02F));
+        if (!environment().air())
+            wearCore(driveableData == null ? 0F : driveableData.getPart(EnumDriveablePart.CORE).getMaxHealth() / SPACE_CRASH_TICKS);
         return getPlaneMode() == EnumPlaneMode.PLANE ? applyShootDownSequence(type, next.velocity(), true) : next.velocity();
     }
 

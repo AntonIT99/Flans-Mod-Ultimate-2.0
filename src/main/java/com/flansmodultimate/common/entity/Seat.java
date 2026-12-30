@@ -833,6 +833,15 @@ public class Seat extends FlanEntity implements IControllable, ISeat, SeatVisual
         return tryEnter(player) ? InteractionResult.CONSUME : InteractionResult.PASS;
     }
 
+    /** @return whether a rider who asks to get out by sneaking stays, because the driveable is held. Server side. */
+    public boolean keepsIn(Entity rider)
+    {
+        if (driveable == null || !driveable.isHeld() || !(rider instanceof Player player) || !player.isAlive() || !player.isShiftKeyDown())
+            return false;
+        player.setShiftKeyDown(false);
+        return true;
+    }
+
     /** What sitting here is to those who say who may use the driveable. */
     public DriveableUse getUse()
     {
@@ -872,7 +881,7 @@ public class Seat extends FlanEntity implements IControllable, ISeat, SeatVisual
         // The troop hold takes soldiers, never players, while the hold has room beside the soldiers it counts.
         if (isTroopHold() && (passenger instanceof Player || driveable == null || !TroopHold.hasRoom(driveable)))
             return false;
-        if (driveable != null && driveable.locksOut(passenger, this))
+        if (driveable != null && (driveable.isHeld() || driveable.locksOut(passenger, this)))
             return false;
         // Nobody boards a wreck, NPC gunners included.
         return getPassengers().isEmpty() && (driveable == null || !driveable.isWreck()) && passenger instanceof LivingEntity
