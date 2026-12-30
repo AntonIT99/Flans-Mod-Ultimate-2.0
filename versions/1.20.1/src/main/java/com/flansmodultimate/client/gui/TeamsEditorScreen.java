@@ -671,13 +671,17 @@ public final class TeamsEditorScreen extends Screen
         int weight = entry.get(SpeciesFields.WEIGHT).getAsInt();
         long total = 0L;
         for (JsonElement other : list)
-            total += other.getAsJsonObject().get(SpeciesFields.WEIGHT).getAsInt();
+        {
+            if (EditorSpeciesPickerScreen.isInstalled(other.getAsJsonObject().get(SpeciesFields.NAME).getAsString()))
+                total += other.getAsJsonObject().get(SpeciesFields.WEIGHT).getAsInt();
+        }
+        boolean drawn = total > 0L && EditorSpeciesPickerScreen.isInstalled(name);
         int right = left + panelWidth - 8;
         int labelWidth = right - 156 - left - 8;
         button(Component.literal(font.plainSubstrByWidth(EditorSpeciesPickerScreen.describe(looks, name), labelWidth - 8)), left + 8, y, labelWidth,
             () -> minecraft.setScreen(EditorSpeciesPickerScreen.forLooks(this, name, looks))).active = EditorSpeciesPickerScreen.hasLooks(name);
         button(Component.literal("-"), right - 152, y, 20, () -> weigh(entry, weight - (hasShiftDown() ? 10 : 1)));
-        button(Component.literal(weight + " (" + (total == 0L ? 0L : Math.round(100D * weight / total)) + "%)"), right - 130, y, 80, () -> weigh(entry, weight)).active = false;
+        button(Component.literal(weight + " (" + (drawn ? Math.round(100D * weight / total) : 0L) + "%)"), right - 130, y, 80, () -> weigh(entry, weight)).active = false;
         button(Component.literal("+"), right - 48, y, 20, () -> weigh(entry, weight + (hasShiftDown() ? 10 : 1)));
         button(Component.literal("×"), right - 20, y, 20, () ->
         {

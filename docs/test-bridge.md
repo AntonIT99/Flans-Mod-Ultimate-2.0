@@ -87,6 +87,7 @@ none, send the same calls to `http://127.0.0.1:<port>/mcp`, with the header `MCP
   in a `ui_capture`, times `gui_width` and divided by the width of the picture. Empty a field with `press_key` `end`, then
   `backspace` with `times`, before `ui_type`. A click elsewhere in the editor takes the text over.
   A window the screen opens inside itself, such as the one that names a clone tab, is not listed by `ui_state`: click it by position too.
+  The model of another creature reaches the server only when the model screen is closed, so click its **X** before `data get`.
 
 ## Endpoints for scripts
 
@@ -302,6 +303,9 @@ Look at effects that draw a whole figure on somebody in full pack armor too: its
 
 **A round with bots** needs a flagpole and player spawners for each team on the map, otherwise no bot appears.
 `/teams ai round current team` takes the team name in lower case.
+Commands can build such a map: add it with `teams admin map add`, summon a `flansmodultimate:flagpole` per team with `UUID`, `default_owner`,
+`owner`, `map` and `objects:[{id:<spawner id>}, ...]`, set `flansmod:teams_player_spawner` blocks, and give each its `object_id` and the
+flagpole's UUID as `base_id` with `data merge block`. Then `teams admin round add`, `teams admin enabled true` and `teams admin start 0 force`.
 
 ## Tools and driveables for agents
 

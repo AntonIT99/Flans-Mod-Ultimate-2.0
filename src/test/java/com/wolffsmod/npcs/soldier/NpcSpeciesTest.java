@@ -134,6 +134,20 @@ class NpcSpeciesTest
     }
 
     @Test
+    void aDroidArmorLeftOutMakesAHumanOfAnotherSpecies()
+    {
+        NpcSpecies.become(npc, "twilek/blue");
+        NpcSpecies.dropOwn(npc);
+        assertEquals("", NpcSpecies.of(npc));
+        assertEquals(20, npc.stats.getMaxHealth());
+        assertEquals(5, npc.ais.getWalkingSpeed());
+
+        NpcSpecies.become(npc, DROID);
+        NpcSpecies.dropOwn(npc);
+        assertTrue(npc.inventory.armor.containsKey(HEAD));
+    }
+
+    @Test
     void theBodyOfAnotherEntityHasNoSpecies()
     {
         NpcSpecies.become(npc, "twilek/blue");

@@ -270,10 +270,10 @@ public final class FlanSoldierBrowser
             request(screen, dressed);
         }
         // Without the loadout a droid stays the armour that is left out; any other species belongs to the looks.
-        if (!applyClassLoadout && !dressed.playerClass().getSpeciesChoices().isEmpty() && !NpcSpecies.isWorn(dressed.species()))
+        if (!applyClassLoadout && !dressed.playerClass().getSpeciesChoices().isEmpty())
         {
             screen.save();
-            FlanSpeciesBrowser.send(screen, dressed.species());
+            FlanSpeciesBrowser.send(screen, NpcSpecies.isWorn(dressed.species()) ? NpcSpecies.NONE : dressed.species());
         }
     }
 

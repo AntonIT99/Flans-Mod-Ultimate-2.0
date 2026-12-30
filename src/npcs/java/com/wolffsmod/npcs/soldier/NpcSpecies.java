@@ -23,6 +23,8 @@ public final class NpcSpecies
 {
     /** Key of the species in the model's extra data, as {@link FlansSpecies} writes it; missing for a human. */
     public static final String SPECIES_KEY = "WolffsModSpecies";
+    /** Requested for an NPC that is to have no species of its own but keeps the armour it wears, a droid's included. */
+    public static final String NONE = "";
     /** Persistent data: the species whose health and speed the editor was last given; missing for a human. */
     static final String NBT_FILLED = "WolffsModSpeciesFilled";
 
@@ -63,8 +65,21 @@ public final class NpcSpecies
     public static void request(ServerPlayer player, int entityId, String species)
     {
         EntityNPCInterface npc = FlanSoldierLoadout.editedNpc(player, entityId);
-        if (npc != null)
+        if (npc == null)
+            return;
+        if (NONE.equals(species))
+            dropOwn(npc);
+        else
             become(npc, species);
+    }
+
+    /** Takes the species of its own from an NPC, whose health and speed then follow what it is without. Server thread. */
+    static void dropOwn(EntityNPCInterface npc)
+    {
+        if (npc instanceof EntityCustomNpc custom)
+            write(custom.modelData.extra, NONE);
+        fillStatistics(npc);
+        npc.updateClient = true;
     }
 
     /** Makes an NPC a species: the armour that is its body goes on or comes off, and the health and speed of the species are filled in. Server thread. */

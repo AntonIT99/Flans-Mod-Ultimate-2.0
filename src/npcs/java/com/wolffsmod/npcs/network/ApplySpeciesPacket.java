@@ -12,7 +12,7 @@ import net.minecraft.server.level.ServerPlayer;
  * @param entityId
  *            the NPC being edited, so a request that arrives for another NPC is refused
  * @param species
- *            the species, as {@link com.flansmodultimate.api.species.FlansSpecies} writes it
+ *            the species, as {@link com.flansmodultimate.api.species.FlansSpecies} writes it, or {@link NpcSpecies#NONE}
  */
 public record ApplySpeciesPacket(int entityId, String species)
 {

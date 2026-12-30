@@ -27,6 +27,9 @@ public final class FlanSpeciesBrowser
     private final List<PlayableSpecies> species = FlansSpecies.getAll().stream().sorted(Comparator.comparing(type -> type.displayName().getString(), String.CASE_INSENSITIVE_ORDER)).toList();
     @Nullable
     private PlayableSpecies opened;
+    /** What the last click picked, until the list is redrawn for it: a droid's armour arrives from the server only after that. */
+    @Nullable
+    private String picked;
 
     /** @return the rows of the current level, below the back row */
     public List<String> labels()
@@ -56,26 +59,34 @@ public final class FlanSpeciesBrowser
      */
     public Optional<String> open(int row)
     {
-        if (row < 0)
-            return Optional.empty();
-        if (opened != null)
-            return row < opened.choices().size() ? Optional.of(opened.choices().get(row)) : Optional.empty();
-        if (row == 0)
-            return Optional.of(FlansSpecies.HUMAN);
-        if (row > species.size())
-            return Optional.empty();
-        PlayableSpecies picked = species.get(row - 1);
-        // A droid is listed even alone, as the row names the armour the NPC is given.
-        if (picked.choices().size() == 1 && !picked.worn())
-            return Optional.of(picked.choices().get(0));
-        opened = picked;
-        return Optional.empty();
+        picked = pick(row);
+        return Optional.ofNullable(picked);
     }
 
-    /** @return the row of what the NPC is now, or -1 when the level does not list it */
+    @Nullable
+    private String pick(int row)
+    {
+        if (row < 0)
+            return null;
+        if (opened != null)
+            return row < opened.choices().size() ? opened.choices().get(row) : null;
+        if (row == 0)
+            return FlansSpecies.HUMAN;
+        if (row > species.size())
+            return null;
+        PlayableSpecies entered = species.get(row - 1);
+        // A droid is listed even alone, as the row names the armour the NPC is given.
+        if (entered.choices().size() == 1 && !entered.worn())
+            return entered.choices().get(0);
+        opened = entered;
+        return null;
+    }
+
+    /** @return the row of what the NPC is now, or was just made, or -1 when the level does not list it */
     public int selectedRow(GuiCreationScreenInterface screen)
     {
-        String current = FlansSpecies.get(screen.npc);
+        String current = picked == null ? FlansSpecies.get(screen.npc) : picked;
+        picked = null;
         if (opened != null)
             return opened.choices().indexOf(current);
         for (int row = 0; row < species.size(); row++)

@@ -85,6 +85,13 @@ public final class EditorSpeciesPickerScreen extends Screen
         return type != null && (type.isArmorBody() ? SpeciesArmors.of(type) : type.getSkinNames()).size() > 1;
     }
 
+    /** Whether anyone can be drawn as this species with the content that is installed. */
+    static boolean isInstalled(String species)
+    {
+        SpeciesType type = SpeciesType.find(species);
+        return SpeciesType.HUMAN.equalsIgnoreCase(species) || type != null && (!type.isArmorBody() || !SpeciesArmors.of(type).isEmpty());
+    }
+
     /** The name of a species as players read it. */
     static String name(String species)
     {
