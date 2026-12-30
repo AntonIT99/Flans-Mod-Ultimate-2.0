@@ -25,7 +25,7 @@ public final class CommandCentreClient
 {
     private static final Map<String, ICommandCentrePage> PAGES = new ConcurrentHashMap<>();
     /** Pages shown as tabs of one side bar entry, the entry's own page first. */
-    private static final List<List<String>> TAB_GROUPS = List.of(List.of(RulesPage.ID, RoundRulesPage.ID), List.of(ErasPage.ID, TimelinePage.ID));
+    private static final List<List<String>> TAB_GROUPS = List.of(List.of(MapsPage.ID, ArenaCheckPage.ID), List.of(RulesPage.ID, RoundRulesPage.ID), List.of(ErasPage.ID, TimelinePage.ID));
     private static final List<CommandCentre.Feedback> PENDING = new ArrayList<>();
     private static CompoundTag sections = new CompoundTag();
     @Nullable
@@ -36,7 +36,7 @@ public final class CommandCentreClient
 
     static
     {
-        for (ICommandCentrePage builtIn : List.of(new OverviewPage(), new RotationPage(), new MapsPage(), new RulesPage(), new RoundRulesPage(), new ErasPage(), new TimelinePage(), new ServerPage()))
+        for (ICommandCentrePage builtIn : List.of(new OverviewPage(), new RotationPage(), new MapsPage(), new ArenaCheckPage(), new RulesPage(), new RoundRulesPage(), new ErasPage(), new TimelinePage(), new ServerPage()))
             PAGES.put(builtIn.getId(), builtIn);
     }
 

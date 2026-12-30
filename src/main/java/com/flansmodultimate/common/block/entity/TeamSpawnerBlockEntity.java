@@ -130,6 +130,12 @@ public final class TeamSpawnerBlockEntity extends FlanBlockEntity implements ITe
         setChangedAndSync();
     }
 
+    /** Whether there is anything for this plate to put out. */
+    public boolean hasTemplates()
+    {
+        return !templates.isEmpty();
+    }
+
     /** Whether this plate's shared spawn cooldown has expired. Server thread only. */
     public boolean isSpawnReady()
     {

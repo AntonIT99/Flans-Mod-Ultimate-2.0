@@ -2,6 +2,7 @@ package com.flansmodultimate.common.command;
 
 import com.flansmodultimate.FlansModItems;
 import com.flansmodultimate.common.PlayerData;
+import com.flansmodultimate.common.entity.geometry.EmplacementFrame;
 import com.flansmodultimate.common.teams.*;
 import com.flansmodultimate.common.types.*;
 import com.flansmodultimate.platform.entity.EntityPlatform;
@@ -10,11 +11,15 @@ import com.mojang.brigadier.arguments.*;
 import com.mojang.brigadier.context.CommandContext;
 
 import net.minecraft.commands.*;
+import net.minecraft.commands.arguments.DimensionArgument;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.*;
 
@@ -193,6 +198,8 @@ public final class TeamsCommand
                 manager().applySurvivalPreset();
                 return success(context, "Survival preset applied");
             })).then(Commands.literal("kit").executes(TeamsCommand::giveKit))
+            .then(Commands.literal("goto").then(Commands.argument("dimension", DimensionArgument.dimension())
+                .then(Commands.argument("position", BlockPosArgument.blockPos()).executes(TeamsCommand::goToPlace))))
             .then(Commands.literal("loadoutpool")
                 .then(Commands.argument("id", StringArgumentType.word())
                     .suggests((context, builder) -> SharedSuggestionProvider
@@ -474,7 +481,7 @@ public final class TeamsCommand
                 "Maps and Labjac rules: /teams <addMap|addMapWithBounds|removeMap|renameMap|setMapImage|addRound|removeRound|listRotation>, /teams <pacifism|movieProp> <true|false>, /teams seaLevel <y|default>, /teams shake <strength>, /teams setRank <rank> [player]"),
                 false);
             context.getSource().sendSuccess(() -> Component.literal(
-                "Administration: /teams stop; /teams restart; /teams admin <loadoutpool|xpmultiplier|xp|resetrank|giverewardbox|enabled|voting|scoreDisplayTime|rankUpdateTime|votingTime|autobalancetime|roundsGenerator|start|next|setnext|stop|arena|survival|kit|map|round|setvariable|ping|bltss>"),
+                "Administration: /teams stop; /teams restart; /teams admin <loadoutpool|xpmultiplier|xp|resetrank|giverewardbox|enabled|voting|scoreDisplayTime|rankUpdateTime|votingTime|autobalancetime|roundsGenerator|start|next|setnext|stop|arena|survival|kit|goto|map|round|setvariable|ping|bltss>"),
                 false);
         }
         return 1;
@@ -1020,6 +1027,20 @@ public final class TeamsCommand
             if (!player.getInventory().add(stack))
                 player.drop(stack, false);
         return success(context, "Teams operator kit added to your inventory");
+    }
+
+    /** Takes the operator to a place of a map, as the arena check does with what it found. */
+    private static int goToPlace(CommandContext<CommandSourceStack> context) throws com.mojang.brigadier.exceptions.CommandSyntaxException
+    {
+        ServerPlayer player = context.getSource().getPlayerOrException();
+        ServerLevel level = DimensionArgument.getDimension(context, "dimension");
+        BlockPos position = BlockPosArgument.getBlockPos(context, "position");
+        // The part of the map may be loaded only once the player gets there.
+        level.getChunkAt(position);
+        Vec3 place = EmplacementFrame.worldPoint(level, Vec3.atBottomCenterOf(position));
+        player.stopRiding();
+        player.teleportTo(level, place.x, place.y, place.z, player.getYRot(), player.getXRot());
+        return success(context, Component.translatable("message.flansmodultimate.centre.went_there", position.getX() + " " + position.getY() + " " + position.getZ()));
     }
 
     private static java.util.concurrent.CompletableFuture<com.mojang.brigadier.suggestion.Suggestions> suggestMaps(com.mojang.brigadier.suggestion.SuggestionsBuilder builder)

@@ -41,6 +41,8 @@ public final class TeamsSection
     public static final String GAME_RULES = "game_rules";
     public static final String SETTINGS = "settings";
     public static final String VARIABLES = "variables";
+    /** What the {@link ArenaCheck} found. */
+    public static final String FINDINGS = "findings";
 
     public static final String ID = "id";
     public static final String NAME = "name";
@@ -144,6 +146,9 @@ public final class TeamsSection
         CompoundTag variables = new CompoundTag();
         manager.getCurrentGameType().ifPresent(type -> type.getVariables().forEach(variables::putString));
         tag.put(VARIABLES, variables);
+        ListTag findings = new ListTag();
+        ArenaCheck.run(manager).forEach(finding -> findings.add(finding.save()));
+        tag.put(FINDINGS, findings);
         return tag;
     }
 

@@ -2796,6 +2796,12 @@ public final class TeamsManager
         return Optional.ofNullable(liveObjects.get(id));
     }
 
+    /** Every loaded base, flag and spawner, connected or not. */
+    public List<ITeamObject> getObjects()
+    {
+        return List.copyOf(liveObjects.values());
+    }
+
     public void assignBaseToMap(ITeamBase base, TeamsMap map)
     {
         getMap(base.getMapId()).ifPresent(old -> old.removeBase(base.getObjectId()));

@@ -3,6 +3,7 @@ package com.flansmodultimate.client.gui.centre;
 import com.flansmodultimate.api.client.commandcentre.ICommandCentreView;
 import com.flansmodultimate.common.teams.centre.TeamsSection;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Items;
@@ -70,13 +71,24 @@ final class OverviewPage extends TeamsPage
         button(view, Component.translatable("gui.flansmodultimate.editor.teams"), rightLeft + 6, editorY, editorHalf, editorTip, () -> run(view, EDITOR));
         button(view, Component.translatable("gui.flansmodultimate.editor.classes"), rightLeft + 6 + editorHalf + GAP, editorY, rightWidth - 12 - editorHalf - GAP, editorTip,
             () -> run(view, EDITOR, "class"));
-        button(view, tr("kit"), rightLeft + 6, view.getTop() + TEAMS_PANEL - WIDGET_HEIGHT - 6, rightWidth - 12, tr("kit.tip"), () -> run(view, KIT));
+        int kitY = view.getTop() + TEAMS_PANEL - WIDGET_HEIGHT - 6;
+        button(view, tr("kit"), rightLeft + 6, kitY, editorHalf, tr("kit.tip"), () -> run(view, KIT));
+        button(view, checkText(data), rightLeft + 6 + editorHalf + GAP, kitY, rightWidth - 12 - editorHalf - GAP, tr("page.check.description"), () -> view.showPage(ArenaCheckPage.ID));
 
         int stepsBottom = view.getTop() + view.getHeight() - WIDGET_HEIGHT - 6;
         if (!setUp(view, data))
             steps(view, data).stream().filter(step -> !step.done()).findFirst().ifPresent(missing -> button(view, tr("do_step"), rightLeft + 6, stepsBottom, rightWidth - 12, missing.go()));
         else if (data.next() >= 0)
             button(view, tr("change_next"), rightLeft + 6, stepsBottom, rightWidth - 12, () -> view.showPage(RotationPage.ID));
+    }
+
+    /** The name of the arena check with how much it found, in the colour of the worst of it. */
+    private static Component checkText(TeamsData data)
+    {
+        if (data.findings().isEmpty())
+            return tr("page.check");
+        boolean serious = data.findings().stream().anyMatch(finding -> finding.problem().isSerious());
+        return tr("check_count", data.findings().size()).withStyle(serious ? ChatFormatting.RED : ChatFormatting.GOLD);
     }
 
     /** Whether everything a round needs before it starts is done, so the page shows what comes next instead of the steps. */

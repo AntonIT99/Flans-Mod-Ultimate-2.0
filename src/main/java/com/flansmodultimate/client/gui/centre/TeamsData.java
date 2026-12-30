@@ -1,6 +1,7 @@
 package com.flansmodultimate.client.gui.centre;
 
 import com.flansmodultimate.api.teams.ArmourVariant;
+import com.flansmodultimate.common.teams.centre.ArenaCheck;
 import com.flansmodultimate.common.teams.centre.TeamsSection;
 import org.jetbrains.annotations.Nullable;
 
@@ -21,7 +22,7 @@ import java.util.function.Function;
  *            the rotation index of the round an operator queued, or -1
  */
 public record TeamsData(boolean enabled, int players, int current, int next, int queued, @Nullable LiveRound running, List<Round> rounds, List<MapInfo> maps, List<GameTypeInfo> gameTypes,
-    List<TeamInfo> teams, List<Pool> pools, CompoundTag rules, CompoundTag settings, Map<String, String> variables)
+    List<TeamInfo> teams, List<Pool> pools, CompoundTag rules, CompoundTag settings, Map<String, String> variables, List<ArenaCheck.Finding> findings)
 {
     /**
      * A round of the rotation.
@@ -93,7 +94,7 @@ public record TeamsData(boolean enabled, int players, int current, int next, int
             live, List.copyOf(rounds), list(tag, TeamsSection.MAPS, TeamsData::map), list(tag, TeamsSection.GAME_TYPES, TeamsData::gameType),
             list(tag, TeamsSection.TEAMS, entry -> new TeamInfo(entry.getString(TeamsSection.ID), displayName(entry), entry.getInt(TeamsSection.COLOUR))),
             list(tag, TeamsSection.POOLS, entry -> new Pool(entry.getString(TeamsSection.ID), displayName(entry))), tag.getCompound(TeamsSection.RULES), tag.getCompound(TeamsSection.SETTINGS),
-            Collections.unmodifiableMap(variables));
+            Collections.unmodifiableMap(variables), list(tag, TeamsSection.FINDINGS, ArenaCheck.Finding::load));
     }
 
     private static int index(CompoundTag tag, String key)

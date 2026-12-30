@@ -42,13 +42,11 @@ public final class ItemOpStick extends FlanItem
 
     public enum Mode
     {
-        OWNERSHIP("Ownership"), CONNECTING("Connecting"), MAPPING("Mapping"), DESTRUCTION("Destruction");
+        OWNERSHIP, CONNECTING, MAPPING, DESTRUCTION;
 
-        private final String displayName;
-
-        Mode(String displayName)
+        public Component getDisplayName()
         {
-            this.displayName = displayName;
+            return Component.translatable("tooltip.flansmodultimate.operator_stick.mode." + name().toLowerCase(Locale.ROOT));
         }
     }
 
@@ -75,7 +73,7 @@ public final class ItemOpStick extends FlanItem
             Mode next = Mode.values()[(getMode(stack).ordinal() + 1) % Mode.values().length];
             ItemStackData.update(stack, tag -> tag.putInt(NBT_MODE, next.ordinal()));
             clearConnection(stack);
-            player.displayClientMessage(Component.literal("Operator stick: " + next.displayName).withStyle(ChatFormatting.YELLOW), true);
+            player.displayClientMessage(Component.translatable(TooltipKeys.OPERATOR_STICK_MODE, next.getDisplayName()).withStyle(ChatFormatting.YELLOW), true);
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
     }
@@ -226,8 +224,7 @@ public final class ItemOpStick extends FlanItem
     @Override
     protected void appendTooltip(@NotNull ItemStack stack, @NotNull HolderLookup.Provider registries, @NotNull List<Component> tooltip, @NotNull TooltipFlag flag)
     {
-        tooltip.add(Component.translatable(TooltipKeys.OPERATOR_STICK_MODE, Component.translatable("tooltip.flansmodultimate.operator_stick.mode." + getMode(stack).name().toLowerCase(Locale.ROOT)))
-            .withStyle(ChatFormatting.YELLOW));
+        tooltip.add(Component.translatable(TooltipKeys.OPERATOR_STICK_MODE, getMode(stack).getDisplayName()).withStyle(ChatFormatting.YELLOW));
         tooltip.add(Component.translatable(TooltipKeys.OPERATOR_STICK_CHANGE_MODE).withStyle(ChatFormatting.GRAY));
     }
 }
