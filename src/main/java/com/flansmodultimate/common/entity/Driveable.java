@@ -4483,7 +4483,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
      * Sending a fresh sound from the server once per repetition, as this used to do, left the sound
      * behind at the position the vehicle had when the packet was sent, and started each repetition a
      * network round trip late, so a moving vehicle could outrun its own engine sound. Everything this
-     * needs is already synchronised: {@link #isEngineActive()} carries {@code FLAG_ENGINE} and
+     * needs is already synchronised: {@link #isEngineHeard()} follows {@link #isEngineActive()}, which carries {@code FLAG_ENGINE} and
      * {@link #getThrottle()} its own data value, so the client reaches the same state on its own.
      */
     protected void tickEngineSounds()
@@ -4491,7 +4491,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         if (configType == null)
             return;
 
-        boolean engineActive = isEngineActive();
+        boolean engineActive = isEngineHeard();
         // The server already requires a rider (or autonomous command) to keep the engine active.
         // Remote clients may not have resolved the driver seat yet, so use the synced engine flag.
         boolean active = engineActive;
@@ -4510,7 +4510,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         if (startSoundTicks > 0)
             --startSoundTicks;
 
-        if (engineActive && !wasEngineActive && StringUtils.isNotBlank(configType.getEngineStartupSound()))
+        if (engineActive && !wasEngineActive && !runsOnWithoutDriver() && StringUtils.isNotBlank(configType.getEngineStartupSound()))
         {
             ClientHooks.SOUND.playEntitySound(this, configType.getEngineStartupSound(), Math.max(1, configType.getStartSoundRange()));
             startSoundTicks = Math.max(1, configType.getEngineStartupSoundLength());
@@ -4540,6 +4540,18 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
 
         String reverseLoop = active && getThrottle() < -0.05F ? configType.getBackSound() : null;
         ClientHooks.SOUND.setLoopingEntitySound(this, SOUND_CHANNEL_REVERSE, reverseLoop, Math.max(1, configType.getBackSoundRange()), false);
+    }
+
+    /** Whether the engine can be heard, which for some goes on without anybody aboard. Client side only. */
+    protected boolean isEngineHeard()
+    {
+        return isEngineActive();
+    }
+
+    /** Whether the engine runs with or without a driver now, so that nothing is heard of it starting or stopping when one comes or leaves. */
+    protected boolean runsOnWithoutDriver()
+    {
+        return false;
     }
 
     /**
@@ -5404,7 +5416,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     {
         if (DriveableInput.isDown(rising, DriveableInput.EXIT))
         {
-            if (configType != null && StringUtils.isNotBlank(configType.getExitSound()))
+            if (configType != null && StringUtils.isNotBlank(configType.getExitSound()) && !runsOnWithoutDriver())
                 PacketPlaySound.sendSoundPacket(this, Math.max(1, configType.getEngineSoundRange()), configType.getExitSound(), false);
             player.stopRiding();
         }

@@ -1048,6 +1048,20 @@ public class Plane extends Driveable implements PlaneVisual
         return getHoverState().isHovering();
     }
 
+    /** What holds an aircraft in the air is heard, also while nobody is aboard. */
+    @Override
+    protected boolean isEngineHeard()
+    {
+        return super.isEngineHeard() || isHovering() && !isWreck();
+    }
+
+    /** Left in the air, it goes on hovering. */
+    @Override
+    protected boolean runsOnWithoutDriver()
+    {
+        return isHovering() || canHover() && !isSupportedByGround();
+    }
+
     /** @return whether the aircraft stands on the ground, ready to rise from it */
     public boolean hasLanded()
     {
