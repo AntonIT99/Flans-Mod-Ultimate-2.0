@@ -25,6 +25,14 @@ class DroidDesignationsTest
     }
 
     @Test
+    void chameleonDroidsHaveTheirOwnDesignation()
+    {
+        Pattern designation = Pattern.compile("Chameleon-[0-9]{4}");
+        for (int sample = 0; sample < 100; sample++)
+            assertTrue(designation.matcher(SoldierNames.generate(91, 0)).matches());
+    }
+
+    @Test
     void hkDroidsHaveTheirOwnNames()
     {
         for (int sample = 0; sample < 100; sample++)

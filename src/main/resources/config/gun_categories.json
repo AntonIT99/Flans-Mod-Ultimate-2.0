@@ -12336,6 +12336,35 @@
         ]
     },
 
+    "Chameleon Droid Triple Blaster (Fictional)": {
+        "properties": {
+            "IssueDate": "Future",
+            "Recoil": 0.4,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.04,
+            "RandomRecoilYawRange": 0.056,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "Damage": 1,
+            "MuzzleVelocity": 280.0,
+            "RoundsPerMin": 600.0,
+            "Dispersion": 0.3,
+            "EjectCasings": "false"
+        },
+        "items": [
+            "chameleonblaster"
+        ]
+    },
     "Chang Feng CS/LS06": {
         "properties": {
             "MuzzleVelocity": 360,
