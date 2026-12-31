@@ -39,6 +39,7 @@
       "BufferSourceAccessor",
       "CapeLayerMixin",
       "ChannelAccessor",
+      "ClientRagdollRendererMixin",
       "CreateWorldScreenMixin",
       "CreativeModeInventoryScreenMixin",
       "CustomHeadLayerMixin",
