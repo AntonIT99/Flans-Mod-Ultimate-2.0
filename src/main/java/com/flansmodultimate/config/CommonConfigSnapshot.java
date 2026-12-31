@@ -192,7 +192,7 @@ public record CommonConfigSnapshot(
     double airBrakeAssistDeceleration,
     double airBrakeAssistReferenceSpeedKmh,
     boolean enableRealisticAircraftDamage,
-    boolean enableAmmoDetonation,
+    AmmoDetonationConfigSnapshot ammoDetonation,
     boolean vehicleScreenShake,
     boolean gunScreenShake,
     boolean explosionScreenShake,
@@ -224,7 +224,7 @@ public record CommonConfigSnapshot(
     AbilityConfigSnapshot abilities
 )
 {
-    public static final int CURRENT_VERSION = 70;
+    public static final int CURRENT_VERSION = 71;
 
     public static void write(FriendlyByteBuf buf, CommonConfigSnapshot s)
     {
@@ -423,7 +423,7 @@ public record CommonConfigSnapshot(
         buf.writeDouble(s.airBrakeAssistDeceleration);
         buf.writeDouble(s.airBrakeAssistReferenceSpeedKmh);
         buf.writeBoolean(s.enableRealisticAircraftDamage);
-        buf.writeBoolean(s.enableAmmoDetonation);
+        AmmoDetonationConfigSnapshot.write(buf, s.ammoDetonation);
         buf.writeBoolean(s.vehicleScreenShake);
         buf.writeBoolean(s.gunScreenShake);
         buf.writeBoolean(s.explosionScreenShake);
@@ -645,7 +645,7 @@ public record CommonConfigSnapshot(
             buf.readDouble(),
             buf.readDouble(),
             buf.readBoolean(),
-            buf.readBoolean(),
+            AmmoDetonationConfigSnapshot.read(buf),
             buf.readBoolean(),
             buf.readBoolean(),
             buf.readBoolean(),

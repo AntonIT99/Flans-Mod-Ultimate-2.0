@@ -441,6 +441,9 @@ public final class ShootingHelper
             if (partHit != null && armoured.map(ModelArmourDamage.Result::shapedCharge).orElse(false))
                 partHit.getBody().markShapedCharge(partHit.getPart(), partHit.getHitPosition(), level.getGameTime());
 
+            DriveablePart struck = partHit == null ? null : partHit.getBody().partState(partHit.getPart());
+            float partHealth = struck == null ? 0F : struck.getHealth();
+
             if (damage > 0F && (entity instanceof LivingEntity victim
                 ? BloodEffects.hurt(victim, hit, shootingMotion, () -> hurt(entity, partHit, shot.getDamageSource(level, bullet), damage))
                 : hurtNonLiving(level, shot, bullet, entity, partHit, hit, shootingMotion, damage)) && entity instanceof LivingEntity living)
@@ -454,6 +457,8 @@ public final class ShootingHelper
                 // If the attack was allowed, we should remove their immortality cooldown so we can shoot them again. Without this, any rapid fire gun become useless
                 living.invulnerableTime = living.hurtDuration / 2;
             }
+            if (struck != null)
+                partHit.getBody().onPenetrated(partHit.getPart(), partHealth);
             if (entity instanceof LivingEntity)
                 applyKnockbackModifier(entity, motionBefore, knockbackShare);
         }

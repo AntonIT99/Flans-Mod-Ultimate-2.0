@@ -159,6 +159,7 @@ public final class ClientHudOverlays
         registrar.aboveHotbar("turret_stabilizer", TURRET_STABILIZER);
         registrar.aboveHotbar("fire_control", FIRE_CONTROL);
         registrar.aboveHotbar("submarine", SUBMARINE);
+        registrar.aboveHotbar("ammo_fire", AMMO_FIRE);
         registrar.aboveHotbar("radar", RADAR);
         registrar.aboveHotbar("hover_hold", HOVER_HOLD);
         registrar.aboveHotbar("hover", HOVER);
@@ -195,6 +196,24 @@ public final class ClientHudOverlays
         Component label = range < 0D ? Component.translatable("gui.flansmodultimate.fire_control.no_range")
             : Component.translatable("gui.flansmodultimate.fire_control.range", String.format(Locale.ROOT, "%.0f", range));
         sideLine(g, label, sw, sh, 11, range < 0D ? 0xAAAAAA : 0xFFFFFF);
+    };
+
+    /** Warns everyone aboard of a fire in the ammunition, with the seconds left to put it out or to get out. */
+    public static final HudOverlayPlatform.HudLayer AMMO_FIRE = (g, partialTick, sw, sh) ->
+    {
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer player = mc.player;
+        if (player == null || mc.options.hideGui || !(player.getVehicle() instanceof Seat seat) || !(seat.getDriveable() instanceof Vehicle vehicle))
+            return;
+        int seconds = vehicle.getAmmoFireSeconds();
+        if (seconds <= 0)
+            return;
+        int extinguishers = vehicle.getFireExtinguishersLeft();
+        Component action = extinguishers > 0 ? Component.translatable("gui.flansmodultimate.ammo_fire.extinguish", KeyInputHandler.getRepairKeyName(), extinguishers)
+            : Component.translatable("gui.flansmodultimate.ammo_fire.bail_out");
+        int y = sh / 2 + 24;
+        g.drawCenteredString(mc.font, Component.translatable("gui.flansmodultimate.ammo_fire.warning", seconds), sw / 2, y, player.tickCount % 10 < 5 ? 0xFF5555 : 0xFFAA00);
+        g.drawCenteredString(mc.font, action, sw / 2, y + 11, 0xFFFFFF);
     };
 
     /** Depth and oxygen of a diving vehicle or the altitude of an airship, for its driver. */

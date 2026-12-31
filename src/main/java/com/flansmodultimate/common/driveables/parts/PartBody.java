@@ -9,16 +9,22 @@ import com.flansmodultimate.api.parts.PartState;
 import com.flansmodultimate.common.driveables.*;
 import com.flansmodultimate.common.driveables.armor.*;
 import com.flansmodultimate.common.driveables.collision.*;
+import com.flansmodultimate.common.driveables.damage.*;
 import com.flansmodultimate.common.raytracing.hits.BulletHit;
 import com.flansmodultimate.common.raytracing.hits.PartBodyHit;
 import com.flansmodultimate.common.types.DriveableType;
 import com.flansmodultimate.common.types.PlaneType;
+import com.flansmodultimate.common.types.VehicleType;
+import com.flansmodultimate.config.ModCommonConfig;
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.nbt.*;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -37,6 +43,10 @@ public final class PartBody implements IPartBody
 {
     private static final String NBT_PARTS = "parts";
     private static final String NBT_PART = "part";
+    private static final String NBT_WRECK = "wreck";
+    private static final String NBT_AMMUNITION = "ammunition";
+    /** Steps the ammunition aboard is told apart in, so that not every shot fired is sent to clients. */
+    private static final int AMMUNITION_STEPS = 10;
     /** How far from its hit a detonation still belongs to the shaped charge that struck, squared, as on a driveable. */
     private static final double SHAPED_CHARGE_MATCH_DISTANCE_SQR = 4D;
 
@@ -70,6 +80,14 @@ public final class PartBody implements IPartBody
     @Getter
     @Nullable
     private DamageReceipt lastDamage;
+    /** Parts that only broke because the core did: they are still on the wreck and drawn. Means nothing while the core stands. */
+    private final Set<EnumDriveablePart> wreckage = EnumSet.noneOf(EnumDriveablePart.class);
+    private final AmmoFire ammoFire = new AmmoFire();
+    /** What is known to be aboard. Server side. */
+    private AmmunitionAboard ammunition = AmmunitionAboard.NONE;
+    /** Share of a full load of ammunition aboard, in steps, or negative while it is not known. */
+    @Getter
+    private float ammunitionLoad = -1F;
     /** The entity wearing the body; null for a body that only holds parts. */
     @Nullable
     private Entity owner;
@@ -324,13 +342,19 @@ public final class PartBody implements IPartBody
     }
 
     /**
-     * Whether the wearer's model draws the part: everything but a part that is broken. A part the body has no box for,
-     * or one switched off as a hitbox, is still drawn.
+     * Whether the wearer's model draws the part: everything but a part that has come off. A part the body has no box for,
+     * or one switched off as a hitbox, is still drawn, and so is what is left of a wreck.
      */
     public boolean isDrawn(@Nullable EnumDriveablePart part)
     {
         DriveablePart state = part == null ? null : parts.get(part);
-        return state == null || !enabled(state) || !state.isDestroyed();
+        return state == null || !enabled(state) || !state.isDestroyed() || isWreckage(part);
+    }
+
+    private boolean isWreckage(EnumDriveablePart part)
+    {
+        DriveablePart core = parts.get(EnumDriveablePart.CORE);
+        return core != null && core.isDestroyed() && wreckage.contains(part);
     }
 
     /** @return the state of the given part, or null when the body has no box for it */
@@ -385,13 +409,13 @@ public final class PartBody implements IPartBody
         return pose.origin().subtract(poseAnchor);
     }
 
-    /** @return the parts with a box that no longer stand: the broken ones and those switched off */
+    /** @return the parts with a box that are not drawn as they were: those that came off and those switched off */
     public Set<EnumDriveablePart> missingParts()
     {
         Set<EnumDriveablePart> missing = EnumSet.noneOf(EnumDriveablePart.class);
         for (DriveablePart part : parts.values())
         {
-            if (!enabled(part) || part.isDestroyed())
+            if (!enabled(part) || !isDrawn(part.getType()))
                 missing.add(part.getType());
         }
         return missing;
@@ -432,9 +456,23 @@ public final class PartBody implements IPartBody
         float before = getHealth();
         float partHealth = part.getHealth();
         if (part.damage(amount, fire))
-            breakChildren(part.getType());
+            broke(part.getType());
         lastDamage = new DamageReceipt(part.getType(), amount, part.isDestroyed() ? Math.max(0F, amount - partHealth) : 0F);
         return before - getHealth();
+    }
+
+    /** Breaks what hangs on a part that has just broken, and notes what the core leaves behind as a wreck. */
+    private void broke(EnumDriveablePart broken)
+    {
+        if (broken != EnumDriveablePart.CORE)
+        {
+            breakChildren(broken);
+            return;
+        }
+        wreckage.clear();
+        parts.values().stream().filter(part -> !part.isDestroyed()).map(DriveablePart::getType).forEach(wreckage::add);
+        wreckage.add(EnumDriveablePart.CORE);
+        breakChildren(broken);
     }
 
     /** A broken part takes along what hangs on it, as on a driveable. */
@@ -519,6 +557,131 @@ public final class PartBody implements IPartBody
     public void restore()
     {
         parts.values().forEach(part -> part.applyNetworkState(part.getMaxHealth(), 0, false, false));
+        wreckage.clear();
+        ammoFire.restore();
+    }
+
+    @Override
+    public Set<String> getWreckParts()
+    {
+        Set<String> names = new LinkedHashSet<>();
+        for (EnumDriveablePart part : parts.keySet())
+        {
+            if (isWreckage(part))
+                names.add(part.getShortName());
+        }
+        return names;
+    }
+
+    @Override
+    public void setWreckParts(Set<String> names)
+    {
+        wreckage.clear();
+        for (String name : names)
+        {
+            DriveablePart part = find(name);
+            if (part != null)
+                wreckage.add(part.getType());
+        }
+    }
+
+    @Override
+    public void tickWreck(int age)
+    {
+        if (owner == null || owner.level().isClientSide || age > TurretToss.LAST_TICK || !(type instanceof DriveableType driveable))
+            return;
+        List<DriveablePart> standing = enabledParts().stream().filter(part -> isDrawn(part.getType())).toList();
+        for (EnumDriveablePart lost : TurretToss.of(driveable, load(), owner.getUUID()).partsLost(driveable, age, standing))
+        {
+            DriveablePart part = parts.get(lost);
+            part.wear(part.getMaxHealth());
+            wreckage.remove(lost);
+        }
+    }
+
+    // Ammunition
+
+    @Override
+    public void setAmmunition(@Nullable List<ItemStack> rounds)
+    {
+        ammunition = rounds == null ? AmmunitionAboard.NONE : AmmunitionAboard.of(rounds);
+        setAmmunitionLoad(rounds == null ? -1F : WreckLoad.of(ammunition.charges(), 1F).ammunition());
+    }
+
+    @Override
+    public void setAmmunitionLoad(float share)
+    {
+        ammunitionLoad = share >= 0F ? Math.round(Math.min(1F, share) * AMMUNITION_STEPS) / (float) AMMUNITION_STEPS : -1F;
+    }
+
+    /** @return what the wearer carries, which is assumed while nobody has said */
+    public WreckLoad load()
+    {
+        return ammunitionLoad < 0F ? WreckLoad.UNKNOWN : new WreckLoad(ammunitionLoad, WreckLoad.UNKNOWN.fuel());
+    }
+
+    /** @return the vehicle whose ammunition can be set off, or null when nothing aboard can be */
+    @Nullable
+    private VehicleType detonatingType()
+    {
+        return type instanceof VehicleType vehicle && vehicle.ammoDetonates() && vehicle.ammoSlots() + vehicle.getNumBombSlots() + vehicle.getNumMissileSlots() > 0 ? vehicle : null;
+    }
+
+    /**
+     * A round that got through a part may set off the ammunition behind it, as on a driveable. Server side.
+     *
+     * @param healthBefore
+     *            hit points the part had before the hit
+     */
+    public void onPenetrated(EnumDriveablePart part, float healthBefore)
+    {
+        VehicleType vehicle = detonatingType();
+        DriveablePart struck = parts.get(part);
+        if (vehicle == null || owner == null || struck == null || struck.isDestroyed() || ammoFire.getPart() != null)
+            return;
+        EnumDriveablePart burning = AmmoDetonation.burningPart(vehicle.getPartDamageKind(part));
+        if (burning != null && owner.level().random.nextFloat() < AmmoDetonation.ignitionChance(load(), healthBefore - struck.getHealth(), struck.getMaxHealth()))
+            ammoFire.light(burning, ModCommonConfig.ammoFireWarningSeconds() * 20);
+    }
+
+    @Override
+    public float tickAmmoFire()
+    {
+        if (ammoFire.getPart() == null || owner == null || !(owner.level() instanceof ServerLevel level))
+            return 0F;
+        VehicleType vehicle = detonatingType();
+        DriveablePart part = parts.get(ammoFire.getPart());
+        if (vehicle == null || part == null || !enabled(part) || part.isDestroyed() || part.getMaxHealth() <= 0F || !load().cooksOff())
+        {
+            ammoFire.out();
+            return 0F;
+        }
+        Vec3 centre = partPointToWorld(part, 0.5D, 0.5D, 0.5D);
+        if (ammoFire.smoulders())
+        {
+            AmmoFireEffects.smoulder(level, centre, ammoFire, owner.tickCount);
+            ammoFire.tick();
+            if (ammoFire.crewReacts() && ammoFire.extinguish(ModCommonConfig.vehicleFireExtinguishers()))
+                AmmoFireEffects.extinguished(level, centre);
+            return 0F;
+        }
+        if (owner.tickCount % AmmoRackCookOff.PULSE_TICKS != 0)
+            return 0F;
+        AmmoFireEffects.cookOff(level, centre);
+        float before = getHealth();
+        if (part.damage(AmmoRackCookOff.damagePerPulse(part.getMaxHealth(), vehicle.getWeakspotCookTime()), false))
+            broke(part.getType());
+        return before - getHealth();
+    }
+
+    @Override
+    public void detonateAmmunition(@Nullable LivingEntity attacker)
+    {
+        ammoFire.out();
+        if (owner == null || owner.level().isClientSide || detonatingType() == null)
+            return;
+        DriveablePart core = parts.get(EnumDriveablePart.CORE);
+        ammunition.detonate(owner, attacker, core == null ? owner.position() : partPointToWorld(core, 0.5D, 0.5D, 0.5D));
     }
 
     @Override
@@ -534,7 +697,7 @@ public final class PartBody implements IPartBody
             boolean intact = !part.isDestroyed();
             part.tick();
             if (intact && part.isDestroyed())
-                breakChildren(part.getType());
+                broke(part.getType());
         }
         return Float.isNaN(before) ? 0F : before - getHealth();
     }
@@ -546,6 +709,16 @@ public final class PartBody implements IPartBody
         parts.values().forEach(part -> list.add(part.save(new CompoundTag())));
         CompoundTag tag = new CompoundTag();
         tag.put(NBT_PARTS, list);
+        Set<String> wreck = getWreckParts();
+        if (!wreck.isEmpty())
+        {
+            ListTag names = new ListTag();
+            wreck.forEach(name -> names.add(StringTag.valueOf(name)));
+            tag.put(NBT_WRECK, names);
+        }
+        if (ammunitionLoad >= 0F)
+            tag.putFloat(NBT_AMMUNITION, ammunitionLoad);
+        ammoFire.save(tag);
         return tag;
     }
 
@@ -560,18 +733,28 @@ public final class PartBody implements IPartBody
             if (part != null)
                 part.load(tag);
         }
+        if (state.contains(NBT_WRECK))
+        {
+            Set<String> names = new HashSet<>();
+            state.getList(NBT_WRECK, Tag.TAG_STRING).forEach(name -> names.add(name.getAsString()));
+            setWreckParts(names);
+        }
+        if (state.contains(NBT_AMMUNITION))
+            setAmmunitionLoad(state.getFloat(NBT_AMMUNITION));
+        ammoFire.load(state);
     }
 
     @Override
     public int signature()
     {
         int signature = Boolean.hashCode(outlined) * 31 + armorOverrides.hashCode();
+        signature = 31 * signature + Float.hashCode(ammunitionLoad);
         for (DriveablePart part : parts.values())
         {
             CollisionBox box = Objects.requireNonNull(part.getBox());
             signature = 31 * signature
                 + Arrays.hashCode(new float[]{box.getX(), box.getY(), box.getZ(), box.getWidth(), box.getHeight(), box.getDepth(), box.getHealth(), box.getPenetrationResistance(), part.getHealth()});
-            signature = 31 * signature + (part.isDestroyed() ? 1 : 0) + (part.isOnFire() ? 2 : 0) + (disabled.contains(part.getType()) ? 4 : 0);
+            signature = 31 * signature + (part.isDestroyed() ? 1 : 0) + (part.isOnFire() ? 2 : 0) + (disabled.contains(part.getType()) ? 4 : 0) + (isWreckage(part.getType()) ? 8 : 0);
         }
         return signature;
     }

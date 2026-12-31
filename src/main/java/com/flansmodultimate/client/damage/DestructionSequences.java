@@ -8,6 +8,7 @@ import com.flansmodultimate.common.driveables.damage.DamageVisualCurves;
 import com.flansmodultimate.common.driveables.damage.DriveableDamageClass;
 import com.flansmodultimate.common.driveables.damage.PartDamageKind;
 import com.flansmodultimate.common.driveables.damage.PartPieces;
+import com.flansmodultimate.common.driveables.damage.TurretToss;
 import com.flansmodultimate.common.driveables.damage.WreckLoad;
 import com.flansmodultimate.common.entity.Driveable;
 import com.flansmodultimate.platform.PlatformSounds;
@@ -46,8 +47,6 @@ final class DestructionSequences
 {
     /** Death sequences playing at once, so a battle cannot stack unbounded work. */
     private static final int MAX_ACTIVE = 16;
-    /** Share of tank deaths in which the turret is thrown off. */
-    private static final float TURRET_TOSS_CHANCE = 0.35F;
     private static final float WHEEL_LOSS_CHANCE = 0.4F;
     private static final float WING_LOSS_CHANCE = 0.3F;
     private static final int COOK_OFF_BASE_TICKS = 40;
@@ -68,11 +67,10 @@ final class DestructionSequences
         /** Draws from the entity's identity, so every client makes the same choices. */
         private final RandomSource fate;
         private final int duration;
-        private final int magazineTick;
+        private final TurretToss toss;
         /** Whether there is ammunition aboard to go off, and the type lets it. */
         private final boolean cookOff;
         private final WreckLoad load;
-        private final float magazineBurstScale;
         private int age;
         private int nextJet;
 
@@ -82,8 +80,8 @@ final class DestructionSequences
             random = source.entity().level().random;
             fate = RandomSource.create(source.entity().getUUID().getLeastSignificantBits() ^ source.entity().getUUID().getMostSignificantBits());
             load = source.load();
-            cookOff = source.type().isCookOff() && load.cooksOff();
-            magazineBurstScale = cookOff ? DestructionAmmo.of(source.type()).magazineBurstScale(load) : 0F;
+            toss = TurretToss.of(source.type(), load, source.entity().getUUID());
+            cookOff = toss.cookOff();
             duration = switch (source.damageClass())
             {
                 // The more rounds aboard, the longer they go on going off.
@@ -93,7 +91,6 @@ final class DestructionSequences
                 case GROUND -> 60;
                 default -> 30;
             };
-            magazineTick = 30 + fate.nextInt(40);
         }
     }
 
@@ -229,7 +226,7 @@ final class DestructionSequences
     {
         DamageEffectSource source = sequence.source;
         DriveablePart turret = drawnPart(source, EnumDriveablePart.TURRET);
-        if (sequence.age == 4 && turret != null && sequence.fate.nextFloat() < turretTossChance(sequence))
+        if (sequence.age == TurretToss.TANK_TICK && turret != null && sequence.toss.throwsTurret())
         {
             Vec3 at = source.pointInPart(turret, 0.5D, 0.5D, 0.5D);
             if (throwOff(source, Set.of(EnumDriveablePart.TURRET), at, 0.85D + sequence.random.nextDouble() * 0.35D, 0.12D, 1.2F, true))
@@ -258,16 +255,6 @@ final class DestructionSequences
         // Rounds going off inside.
         if (sequence.random.nextFloat() < 0.03F + 0.06F * sequence.load.ammunition())
             pop(source, seat, sequence.random);
-    }
-
-    /** @return the chance the cook-off throws the turret: the type's own or the default, and less with fewer rounds aboard */
-    private static float turretTossChance(Sequence sequence)
-    {
-        if (!sequence.cookOff)
-            return 0F;
-        float authored = sequence.source.type().getTurretTossChance();
-        float base = authored >= 0F ? Math.min(authored, 1F) : TURRET_TOSS_CHANCE;
-        return base * Math.min(1F, 0.3F + sequence.load.ammunition());
     }
 
     private static void pop(DamageEffectSource source, DriveablePart part, RandomSource random)
@@ -385,7 +372,7 @@ final class DestructionSequences
                         1.0F + random.nextFloat() * 0.6F, 50 + random.nextInt(30), true);
             }
         }
-        if (sequence.age == sequence.magazineTick && sequence.cookOff)
+        if (sequence.age == sequence.toss.magazineTick() && sequence.cookOff)
             shipMagazine(sequence);
     }
 
@@ -393,21 +380,22 @@ final class DestructionSequences
     {
         DamageEffectSource source = sequence.source;
         RandomSource random = sequence.random;
+        float burst = sequence.toss.magazineBurstScale();
         // Rifle belts pop in the fire; only explosive ammunition produces a magazine blast.
         DriveablePart turret = firstDrawnTurret(source);
         DriveablePart seat = turret != null ? turret : source.core();
         if (seat == null)
             return;
-        if (sequence.magazineBurstScale <= 0F)
+        if (burst <= 0F)
         {
             pop(source, seat, random);
             return;
         }
         Vec3 at = source.pointInPart(seat, 0.5D, 0.5D, 0.5D);
-        DamageParticles.burst(at, sequence.magazineBurstScale, random);
-        if (sequence.magazineBurstScale >= 3F && DamageParticles.density() > 0D)
-            ParticleHelper.spawnOwnedColumn(FlanParticles.FM_NUKE, source.entity(), at, Math.min(3F, sequence.magazineBurstScale));
-        explosionSound(source.entity(), 1F + 2F * DamageParticles.burstScale(sequence.magazineBurstScale), 0.6F);
+        DamageParticles.burst(at, burst, random);
+        if (burst >= 3F && DamageParticles.density() > 0D)
+            ParticleHelper.spawnOwnedColumn(FlanParticles.FM_NUKE, source.entity(), at, Math.min(3F, burst));
+        explosionSound(source.entity(), 1F + 2F * DamageParticles.burstScale(burst), 0.6F);
         if (turret != null)
             throwOff(source, Set.of(turret.getType()), at, 0.9D, 0.15D, 1F, true);
     }

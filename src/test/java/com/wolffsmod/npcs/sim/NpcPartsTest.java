@@ -164,4 +164,22 @@ class NpcPartsTest
         assertTrue(client.getPart("leftTrack").orElseThrow().destroyed());
         assertEquals(100F, client.getPart("core").orElseThrow().health(), 1.0E-4F);
     }
+
+    @Test
+    void aClientIsToldWhatIsLeftOfAWreckAndHowMuchAmmunitionItHeld()
+    {
+        PartBody server = tank();
+        server.setAmmunitionLoad(0.7F);
+        server.damage("leftTrack", 20F, false);
+        server.damage("core", 500F, false);
+        FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
+        PartStatePacket.of(7, server).write(buffer);
+        PartBody client = tank();
+        PartStatePacket.read(buffer).applyTo(client);
+        assertEquals(0, buffer.readableBytes());
+        assertEquals(Set.of("core", "turret", "rightTrack"), client.getWreckParts());
+        assertTrue(client.isDrawn(EnumDriveablePart.TURRET));
+        assertFalse(client.isDrawn(EnumDriveablePart.LEFT_TRACK));
+        assertEquals(0.7F, client.getAmmunitionLoad(), 1.0E-6F);
+    }
 }

@@ -44,6 +44,7 @@ public final class NpcParts
     public static final String NBT_KEY = "WolffsModPartState";
     private static final String CORE = "core";
     private static final int SYNC_INTERVAL = 5;
+    private static final int SUPPLY_INTERVAL = 20;
 
     @Nullable
     private IPartBody body;
@@ -63,6 +64,10 @@ public final class NpcParts
     private String struck;
     private float healthBefore = Float.NaN;
     private boolean wasKilled;
+    /** Whether the NPC was seen alive, so that a wreck loaded or copied as one does not die again. */
+    private boolean seenAlive;
+    /** Ticks since the NPC died in sight, or negative while it lives or came as a wreck. */
+    private int wreckAge = -1;
     /** Parts that stood destroyed after the last server tick, so that each one's loss is dealt with once. */
     private final Set<String> destroyedParts = new HashSet<>();
     private NpcPartEffects effects = NpcPartEffects.NONE;
@@ -161,6 +166,8 @@ public final class NpcParts
         bodyType = null;
         settingsApplied = false;
         effects = NpcPartEffects.NONE;
+        seenAlive = false;
+        wreckAge = -1;
         sent = false;
     }
 
@@ -176,8 +183,9 @@ public final class NpcParts
         if (killed)
             repairs.reset();
         wasKilled = killed;
+        tickWreck(npc, current, killed);
         float share = share(npc, current);
-        if (!options.enabled(Feature.PART_HEALTH) || share <= 0F)
+        if (!killed && (!options.enabled(Feature.PART_HEALTH) || share <= 0F))
         {
             // Without part health the parts are only hitboxes, and all of them stand.
             if (current.getHealth() < current.getMaxHealth())
@@ -191,6 +199,27 @@ public final class NpcParts
         else
             tickSeats(npc, current);
         sync(npc, current);
+    }
+
+    /** Keeps track of what the NPC carries, sets its explosives off as it dies and ages its wreck. */
+    private void tickWreck(EntityNPCInterface npc, IPartBody current, boolean killed)
+    {
+        if (!killed)
+        {
+            if (!seenAlive || npc.tickCount % SUPPLY_INTERVAL == 0)
+                current.setAmmunition(NpcEquipment.enabled(npc, Feature.CONSUME_AMMO) ? NpcAmmunition.supplies(npc) : null);
+            seenAlive = true;
+            wreckAge = -1;
+            return;
+        }
+        if (seenAlive)
+        {
+            seenAlive = false;
+            wreckAge = 0;
+            current.detonateAmmunition(npc.getLastHurtByMob());
+        }
+        if (wreckAge >= 0)
+            current.tickWreck(wreckAge++);
     }
 
     /** Kills those seated inside a turret as it is destroyed, then gets riders out of the seats of destroyed parts. */
@@ -215,6 +244,16 @@ public final class NpcParts
     {
         if (current.tickFire() > 0F)
             npc.setHealth(coreBroken(current) ? 0F : current.getHealth() * share);
+        if (current.tickAmmoFire() > 0F)
+        {
+            if (coreBroken(current))
+            {
+                npc.setHealth(0F);
+                npc.die(npc.damageSources().explosion(npc, npc.getLastHurtByMob()));
+                return;
+            }
+            npc.setHealth(current.getHealth() * share);
+        }
         reconcile(npc, current, share, options.enabled(Feature.PART_REPAIR));
         repairs.tick(npc, current);
         effects = options.enabled(Feature.PART_EFFECTS) && kind != null ? NpcPartEffects.of(current.getParts(), kind) : NpcPartEffects.NONE;

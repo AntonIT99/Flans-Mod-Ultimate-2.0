@@ -1,7 +1,8 @@
 package com.flansmodultimate.client.damage;
 
-import com.flansmodultimate.common.driveables.EnumWeaponType;
+import com.flansmodultimate.common.driveables.damage.DestructionAmmo;
 import com.flansmodultimate.common.driveables.damage.WreckLoad;
+import com.flansmodultimate.common.driveables.EnumWeaponType;
 import com.flansmodultimate.common.types.BulletType;
 import com.flansmodultimate.common.types.DriveableType;
 import com.flansmodultimate.common.types.GunType;

@@ -220,7 +220,8 @@ public final class DriveableDamageEffects
         List<EnumDriveablePart> lost = new ArrayList<>();
         for (DriveablePart part : source.parts())
         {
-            if (!part.isDestroyed())
+            // What stays on a wreck has not come off, though it broke with the core.
+            if (!part.isDestroyed() || part.getType() != EnumDriveablePart.CORE && source.body().isDrawn(part.getType()))
             {
                 if (watched.broken.remove(part.getType()))
                     restore(wearer, part.getType());

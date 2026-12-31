@@ -10,9 +10,12 @@ import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * The part hitboxes of a driveable definition, worn by an entity that is not a driveable: one box and one pool of hit
@@ -168,7 +171,7 @@ public interface IPartBody
      */
     void setHealth(String part, float health);
 
-    /** Puts every part back at full hit points and puts out every fire. */
+    /** Puts every part back at full hit points, puts out every fire and refills the extinguishers. */
     void restore();
 
     /**
@@ -178,7 +181,83 @@ public interface IPartBody
      */
     float tickFire();
 
-    /** @return the hit points and broken state of every part, for saving and for sending to clients */
+    /**
+     * Tells the body what its owner carries, which decides how easily hits set the ammunition of a vehicle off, how hard it
+     * goes up and whether it cooks off. Call from time to time as the supplies change. Server side.
+     *
+     * @param rounds
+     *            the stacks carried; those that hold no Flan ammunition are ignored. An empty list is an owner without any,
+     *            and null one whose supplies are not known or never run out, for which a moderate load is assumed that
+     *            gives no blast
+     */
+    default void setAmmunition(@Nullable List<ItemStack> rounds)
+    {}
+
+    /** @return the share of a full load of ammunition aboard, from 0 to 1, or a negative number while it is not known */
+    default float getAmmunitionLoad()
+    {
+        return -1F;
+    }
+
+    /**
+     * Takes over the load the server sent. Client side; the server uses {@link #setAmmunition}.
+     *
+     * @param share
+     *            share of a full load, from 0 to 1, or a negative number for an unknown one
+     */
+    default void setAmmunitionLoad(float share)
+    {}
+
+    /**
+     * Advances a fire a hit has started in the ammunition of a vehicle: it smoulders first, the crew puts it out while it
+     * has extinguishers, and otherwise the part burns down. Call once per tick while the owner lives. Server side.
+     *
+     * @return the hit points the body lost
+     */
+    default float tickAmmoFire()
+    {
+        return 0F;
+    }
+
+    /**
+     * Sets off the explosives among the ammunition last given to {@link #setAmmunition}. Call once as the owner dies.
+     * Server side.
+     *
+     * @param attacker
+     *            who is credited with what the blast does, or null
+     */
+    default void detonateAmmunition(@Nullable LivingEntity attacker)
+    {}
+
+    /**
+     * Ages the owner's wreck, which loses its turret when the ammunition cooking off has thrown it. Call once per tick after
+     * the owner has died, and not for a wreck that was loaded with its death behind it. Server side.
+     *
+     * @param age
+     *            ticks since the owner died
+     */
+    default void tickWreck(int age)
+    {}
+
+    /**
+     * @return the names of the parts that broke only because the core did. They stay on the wreck and are drawn, while parts
+     *         broken before are gone. Empty while the core stands
+     */
+    default Set<String> getWreckParts()
+    {
+        return Set.of();
+    }
+
+    /**
+     * Takes over the parts left on a wreck, as the server sent them. Client side.
+     *
+     * @param parts
+     *            part names as in type files; unknown ones are ignored
+     */
+    default void setWreckParts(Set<String> parts)
+    {}
+
+    /** @return the hit points and broken state of every part, the load and any fire in the ammunition, for saving and for sending to clients */
     CompoundTag saveState();
 
     /**
@@ -189,6 +268,6 @@ public interface IPartBody
      */
     void loadState(CompoundTag state);
 
-    /** @return a number that changes whenever a box, armour, a switch or the hit points of a part change */
+    /** @return a number that changes whenever a box, armour, a switch, the hit points of a part or the ammunition load change */
     int signature();
 }

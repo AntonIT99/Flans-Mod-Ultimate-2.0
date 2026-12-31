@@ -23,7 +23,6 @@ import com.flansmodultimate.common.driveables.visual.DriveableVisual;
 import com.flansmodultimate.common.driveables.weapons.PilotGun;
 import com.flansmodultimate.common.driveables.weapons.ShootPoint;
 import com.flansmodultimate.common.driveables.weapons.SparedAmmunition;
-import com.flansmodultimate.common.explosions.ExplosionScaling;
 import com.flansmodultimate.common.explosions.FlanExplosion;
 import com.flansmodultimate.common.guns.*;
 import com.flansmodultimate.common.guns.handler.ShootingHandler;
@@ -37,7 +36,6 @@ import com.flansmodultimate.common.raytracing.hits.BulletHit;
 import com.flansmodultimate.common.raytracing.hits.DriveableHit;
 import com.flansmodultimate.common.types.*;
 import com.flansmodultimate.config.ForeignMappings;
-import com.flansmodultimate.config.CommonConfigSnapshot;
 import com.flansmodultimate.config.ModCommonConfig;
 import com.flansmodultimate.event.GunFiredEvent;
 import com.flansmodultimate.event.PlayerEnterSeatEvent;
@@ -4443,6 +4441,9 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             if (partStateReceived && !wasDestroyed && part.isDestroyed() && part.getType() != EnumDriveablePart.CORE)
                 shotOff.add(part.getType());
         }
+        if (isWreck())
+            // A turret the cook-off has thrown off already flies on its own; the server only confirms its loss.
+            shotOff.removeIf(this::isThrownOff);
         // The first state a client is sent is how the driveable already was, not something happening now.
         partStateReceived = true;
         if (!shotOff.isEmpty())
@@ -5179,6 +5180,8 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             openPassengerGunInventoryMenu(player, seat);
         if (!isMovementController(seat))
         {
+            if (seat.isInputRising(DriveableInput.REPAIR))
+                useFireExtinguisher(player);
             return;
         }
 
@@ -6252,9 +6255,28 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         {
             if (ticksRepairing % 20 == 0 && getControllingEntity() instanceof ServerPlayer player)
                 player.displayClientMessage(Component.translatable("gui.flansmodultimate.driveable.repairing", (ticksRepairing + 19) / 20), true);
-            --ticksRepairing;
+            if (--ticksRepairing == 0)
+                onRepairFinished();
         }
         setFlag(FLAG_REPAIR, ticksRepairing > 0);
+    }
+
+    /** Called as a repair the driver started comes to its end. Server side. */
+    protected void onRepairFinished()
+    {
+        // Most driveables have nothing left to do.
+    }
+
+    /**
+     * Someone aboard presses the repair key, which fights a fire before it repairs. Server side.
+     *
+     * @return whether there was a fire to fight, so that no repair starts
+     */
+    // Base implementation of a hook; overriding subclasses use the parameter.
+    @SuppressWarnings("java:S1172")
+    protected boolean useFireExtinguisher(@NotNull Player player)
+    {
+        return false;
     }
 
     /** Operator repair bypasses part dependencies so even destroyed child parts are restored in one pass. */
@@ -7074,24 +7096,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
                 configType.getDeathExplosionDamageVsVehicle() * share), position());
         }
         if (byAmmunition && !(authored && configType.hasDeathExplosionDamage()))
-            detonateAmmunition(AmmoDetonation.burstChargeKg(explosivesAboardKg()));
-    }
-
-    /** The explosives aboard go off at once. They break no blocks, which only the pack's own death explosion may. */
-    // The explosion takes place in the constructor, as every one of Flan's does.
-    @SuppressWarnings("java:S1848")
-    private void detonateAmmunition(float chargeKg)
-    {
-        if (chargeKg <= 0F)
-            return;
-        CommonConfigSnapshot config = ModCommonConfig.get();
-        DamageStats blast = new DamageStats();
-        blast.setDamage(ExplosionScaling.blastDamage(config.newDamageSystemExplosiveDamageReference(), chargeKg));
-        blast.calculate();
-        FlanExplosion.Stats stats = new FlanExplosion.Stats(ExplosionScaling.craterRadius(config.newDamageSystemExplosiveRadiusReference(), chargeKg), 1F,
-            ExplosionScaling.blastRadius(config.newDamageSystemBlastRadiusReference(), chargeKg), blast, 0F, 0F, new DamageStats(), chargeKg);
-        Vec3 centre = getPartWorldCentre(EnumDriveablePart.CORE);
-        new FlanExplosion(level(), this, lastAtkEntity instanceof LivingEntity living ? living : null, centre.x, centre.y, centre.z, stats, false, true, false, 8, 4, false);
+            ammunitionAboard().detonate(this, lastAtkEntity instanceof LivingEntity living ? living : null, getPartWorldCentre(EnumDriveablePart.CORE));
     }
 
     protected void destroyDriveable()
@@ -7296,46 +7301,16 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             announcedLoad = load;
     }
 
-    /**
-     * @return the ammunition aboard, in the cargo and the weapon slots, as explosive rounds' worth: every shell, missile
-     *         and bomb counts in full, and every round in a magazine or belt without a charge counts for a little
-     */
-    private float chargesAboard()
+    /** @return the ammunition in the cargo and the weapon slots */
+    private AmmunitionAboard ammunitionAboard()
     {
-        if (driveableData == null)
-            return 0F;
-        float charges = 0F;
-        for (ItemStack stack : driveableData.getInventory())
-        {
-            if (stack.isEmpty() || !(stack.getItem() instanceof ShootableItem item) || item.getConfigType() == null)
-                continue;
-            ShootableType type = item.getConfigType();
-            boolean explosive = type.getExplosiveMass() > 0F || type.getExplosionRadius() > 0F;
-            charges += WreckLoad.charges(ShootableItem.getTotalRounds(stack), explosive);
-        }
-        return charges;
-    }
-
-    /** @return the explosives aboard in kg TNT, in the cargo and the weapon slots */
-    private float explosivesAboardKg()
-    {
-        if (driveableData == null)
-            return 0F;
-        float explosives = 0F;
-        for (ItemStack stack : driveableData.getInventory())
-        {
-            if (stack.isEmpty() || !(stack.getItem() instanceof ShootableItem item) || item.getConfigType() == null)
-                continue;
-            ShootableType type = item.getConfigType();
-            explosives += AmmoDetonation.roundChargeKg(type.getExplosiveMass(), type.getExplosionRadius()) * Math.max(0, ShootableItem.getTotalRounds(stack));
-        }
-        return explosives;
+        return driveableData == null ? AmmunitionAboard.NONE : AmmunitionAboard.of(driveableData.getInventory());
     }
 
     /** @return the ammunition and fuel aboard right now. Server side. */
     protected WreckLoad currentLoad()
     {
-        return WreckLoad.of(chargesAboard(), fuelShare());
+        return WreckLoad.of(ammunitionAboard().charges(), fuelShare());
     }
 
     /** @return whether the driveable has weapons that are loaded with ammunition */
@@ -7422,6 +7397,28 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             cosmeticallyDetached.add(part);
     }
 
+    /** @return whether a destruction effect has thrown the part off, by itself or with the turret it sits on. Client only. */
+    private boolean isThrownOff(EnumDriveablePart part)
+    {
+        return cosmeticallyDetached.contains(part) || EnumDriveablePart.isTurretMounted(part) && cosmeticallyDetached.contains(EnumDriveablePart.TURRET);
+    }
+
+    /** Takes the turret off the wreck once the cook-off has thrown it, so that it stays off for everyone who comes by later. Server side. */
+    private void loseThrownTurret()
+    {
+        if (driveableData == null || configType == null || wreckTicks > TurretToss.LAST_TICK)
+            return;
+        // Clients decide on the load as it was sent to them.
+        WreckLoad load = WreckLoad.unpack(entityData.get(DATA_WRECK_LOAD));
+        List<DriveablePart> standing = driveableData.getParts().values().stream().filter(part -> !part.isDestroyed()).toList();
+        for (EnumDriveablePart part : TurretToss.of(configType, load, getUUID()).partsLost(configType, wreckTicks, standing))
+        {
+            DriveablePart lost = driveableData.getPart(part);
+            lost.wear(lost.getMaxHealth());
+            destroyedParts.add(part);
+        }
+    }
+
     /** The wreck's own small tick: it ages, tumbles, settles and sinks, and is removed once its lifetime is over. Server side. */
     protected void tickWreck()
     {
@@ -7435,6 +7432,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             discard();
             return;
         }
+        loseThrownTurret();
         if (wreckImpactCooldown > 0)
             --wreckImpactCooldown;
         boolean water = isInWater();

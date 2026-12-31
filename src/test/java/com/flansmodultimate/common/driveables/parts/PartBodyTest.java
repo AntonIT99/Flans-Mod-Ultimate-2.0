@@ -8,6 +8,7 @@ import com.flansmodultimate.api.parts.PartState;
 import com.flansmodultimate.common.driveables.EnumDriveablePart;
 import com.flansmodultimate.common.driveables.armor.*;
 import com.flansmodultimate.common.driveables.collision.CollisionBox;
+import com.flansmodultimate.common.driveables.damage.WreckLoad;
 import com.flansmodultimate.common.raytracing.hits.BulletHit;
 import com.flansmodultimate.common.raytracing.hits.PartBodyHit;
 import com.flansmodultimate.common.types.DriveableType;
@@ -172,6 +173,42 @@ class PartBodyTest
         assertEquals(165F, body.damage("core", 500F, false), 1.0E-5F);
         assertEquals(0F, body.getHealth(), 0F);
         assertTrue(body.getParts().stream().allMatch(PartState::destroyed));
+    }
+
+    @Test
+    void aWreckKeepsWhatStoodWhenTheCoreBrokeAndLosesWhatWasShotOffBefore()
+    {
+        PartBody body = body();
+        body.damage("rightSkirt", 60F, false);
+        body.damage("core", 500F, false);
+        assertTrue(body.isDrawn(EnumDriveablePart.CORE));
+        assertTrue(body.isDrawn(EnumDriveablePart.TURRET));
+        assertFalse(body.isDrawn(EnumDriveablePart.RIGHT_SKIRT));
+        assertEquals(Set.of(EnumDriveablePart.RIGHT_SKIRT), body.missingParts());
+        PartBody loaded = body();
+        loaded.loadState(body.saveState());
+        assertEquals(body.getWreckParts(), loaded.getWreckParts());
+        assertEquals(body.signature(), loaded.signature());
+        body.restore();
+        assertTrue(body.getWreckParts().isEmpty());
+        assertTrue(body.missingParts().isEmpty());
+    }
+
+    @Test
+    void theAmmunitionLoadIsUnknownUntilTheWearerTellsAndTravelsInSteps()
+    {
+        PartBody body = body();
+        assertTrue(body.getAmmunitionLoad() < 0F);
+        assertEquals(WreckLoad.UNKNOWN, body.load());
+        body.setAmmunition(List.of());
+        assertEquals(0F, body.getAmmunitionLoad(), 0F);
+        assertFalse(body.load().cooksOff());
+        body.setAmmunitionLoad(0.52F);
+        int signature = body.signature();
+        body.setAmmunitionLoad(0.49F);
+        assertEquals(signature, body.signature());
+        body.setAmmunition(null);
+        assertTrue(body.getAmmunitionLoad() < 0F);
     }
 
     @Test

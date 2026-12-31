@@ -349,6 +349,8 @@ public final class ModCommonConfig
     private static final Supplier<Boolean> ENABLE_AIRCRAFT_ROLL_SELF_LEVELING;
     private static final Supplier<Boolean> ENABLE_REALISTIC_AIRCRAFT_DAMAGE;
     private static final Supplier<Boolean> ENABLE_AMMO_DETONATION;
+    private static final Supplier<Integer> AMMO_FIRE_WARNING_SECONDS;
+    private static final Supplier<Integer> VEHICLE_FIRE_EXTINGUISHERS;
     private static final Supplier<Double> AIR_BRAKE_EFFECTIVENESS;
     private static final Supplier<Double> AIR_BRAKE_ASSIST_DECELERATION;
     private static final Supplier<Double> AIR_BRAKE_ASSIST_REFERENCE_SPEED_KMH;
@@ -802,6 +804,10 @@ public final class ModCommonConfig
         ENABLE_AMMO_DETONATION = builder.comment("Let the ammunition aboard ground vehicles and ships matter when they are hit. Rounds that get through the hull or turret can set it off,",
             "the more likely the more is aboard, and the vehicle then burns down. The blast of a destroyed vehicle grows with its ammunition, and an empty rack does not burn.",
             "Content packs can override this for a vehicle with 'AmmoDetonation'.").define("enableAmmoDetonation", true);
+        AMMO_FIRE_WARNING_SECONDS = builder.comment("Seconds a fire a hit starts in the ammunition of a vehicle smoulders before it burns out of control and kills the driver.",
+            "The crew is warned and can use them to put it out with the repair key or to get out. 0 lets it burn at once.").defineInRange("ammoFireWarningSeconds", 5, 0, 30);
+        VEHICLE_FIRE_EXTINGUISHERS = builder.comment("Fires in its ammunition the crew of a vehicle can put out before the vehicle has to be repaired to refill its extinguishers.")
+            .defineInRange("vehicleFireExtinguishers", 1, 0, 10);
         AIR_BRAKE_EFFECTIVENESS = builder.comment("Multiplier on physical air-brake drag in both flight models; 0 disables the physical contribution.").defineInRange("airBrakeEffectiveness", 1D, 0D,
             100D);
         AIR_BRAKE_ASSIST_DECELERATION = builder.comment("Minimum additional air-brake deceleration in m/s squared at or above the assist reference speed.",
@@ -1049,7 +1055,7 @@ public final class ModCommonConfig
             List.copyOf(FLUID_FUELS_RAW.get()), VEHICLE_THROTTLE_DECAY_MULTIPLIER.get(), NEAR_MISS_SUPPRESSION.get(), SUPPRESSION_RANGE_MULTIPLIER.get(), SUPPRESSION_INTENSITY.get(),
             SUPPRESSION_AFFECTS_RIDERS.get(), BULLET_FLYBY_SOUNDS.get(), BULLET_FLYBY_RANGE_MULTIPLIER.get(), DRIVEABLE_WRECK_LIFETIME.get(), DRIVEABLE_MELEE_DAMAGE_THRESHOLD.get(),
             FORCE_UNCENSORED_CONTENT.get(), UNCENSORED_CONTENT_BY_DEFAULT.get(), SHOW_BOT_KILLS_IN_KILL_FEED.get(), EXPLOSION_PARTICLE_RANGE.get(), AIR_BRAKE_EFFECTIVENESS.get(), AIR_BRAKE_ASSIST_DECELERATION.get(),
-            AIR_BRAKE_ASSIST_REFERENCE_SPEED_KMH.get(), ENABLE_REALISTIC_AIRCRAFT_DAMAGE.get(), ENABLE_AMMO_DETONATION.get(), VEHICLE_SCREEN_SHAKE.get(), GUN_SCREEN_SHAKE.get(), EXPLOSION_SCREEN_SHAKE.get(),
+            AIR_BRAKE_ASSIST_REFERENCE_SPEED_KMH.get(), ENABLE_REALISTIC_AIRCRAFT_DAMAGE.get(), new AmmoDetonationConfigSnapshot(ENABLE_AMMO_DETONATION.get(), AMMO_FIRE_WARNING_SECONDS.get(), VEHICLE_FIRE_EXTINGUISHERS.get()), VEHICLE_SCREEN_SHAKE.get(), GUN_SCREEN_SHAKE.get(), EXPLOSION_SCREEN_SHAKE.get(),
             EXPLOSION_SHAKE_INTENSITY.get(), EXPLOSION_SHAKE_DURATION.get(), SUPPRESSION_DURATION.get(), SUPPRESSION_CAMERA_ROLL.get(), SUPPRESSION_VIGNETTE.get(), LANDING_FLAP_DRAG_EFFECTIVENESS.get(), LANDING_FLAP_ASSIST_DECELERATION.get(), LANDING_FLAP_GEAR_DRAG_MULTIPLIER.get(), ENABLE_AFTERBURNERS.get(), AFTERBURNER_JET_DRY_THRUST_RATIO.get(), AFTERBURNER_PISTON_DRY_POWER_RATIO.get(), AFTERBURNER_THROTTLE_DETENT.get(),
             AFTERBURNER_SPOOL_SECONDS.get(), AFTERBURNER_FUEL_MULTIPLIER.get(), ENABLE_SURFACE_TRACTION.get(),
             FOREIGN_WEAPONS_MEET_VEHICLE_ARMOR.get(), FOREIGN_WEAPON_PENETRATION_PER_DAMAGE.get(), FOREIGN_WEAPON_VEHICLE_DAMAGE_MULTIPLIER.get(), List.copyOf(FOREIGN_HITSCAN_WEAPONS.get()),
@@ -1295,7 +1301,21 @@ public final class ModCommonConfig
     public static boolean ammoDetonationEnabled()
     {
         CommonConfigSnapshot config = get();
-        return config == null || config.enableAmmoDetonation();
+        return config == null || config.ammoDetonation().enabled();
+    }
+
+    /** @return seconds a fire in a vehicle's ammunition smoulders before it burns */
+    public static int ammoFireWarningSeconds()
+    {
+        CommonConfigSnapshot config = get();
+        return config == null ? 5 : config.ammoDetonation().fireWarningSeconds();
+    }
+
+    /** @return the ammunition fires a vehicle's crew can put out between two repairs */
+    public static int vehicleFireExtinguishers()
+    {
+        CommonConfigSnapshot config = get();
+        return config == null ? 1 : config.ammoDetonation().fireExtinguishers();
     }
 
     /** Whether aircraft receive the weak server-authoritative roll restoring moment. */

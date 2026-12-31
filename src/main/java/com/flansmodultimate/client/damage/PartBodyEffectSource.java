@@ -2,6 +2,7 @@ package com.flansmodultimate.client.damage;
 
 import com.flansmodultimate.common.driveables.DriveablePart;
 import com.flansmodultimate.common.driveables.damage.DriveableDamageClass;
+import com.flansmodultimate.common.driveables.damage.WreckLoad;
 import com.flansmodultimate.common.driveables.parts.PartBody;
 import com.flansmodultimate.common.types.DriveableType;
 import org.jetbrains.annotations.Nullable;
@@ -29,6 +30,12 @@ record PartBodyEffectSource(Entity entity, PartBody body, DriveableType type, Dr
     public List<DriveablePart> parts()
     {
         return body.enabledParts();
+    }
+
+    @Override
+    public WreckLoad load()
+    {
+        return body.load();
     }
 
     @Override

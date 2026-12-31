@@ -4,6 +4,8 @@ import com.flansmodultimate.FlansModEntities;
 import com.flansmodultimate.common.FlanParticles;
 import com.flansmodultimate.common.driveables.*;
 import com.flansmodultimate.common.driveables.damage.AmmoDetonation;
+import com.flansmodultimate.common.driveables.damage.AmmoFire;
+import com.flansmodultimate.common.driveables.damage.AmmoFireEffects;
 import com.flansmodultimate.common.driveables.damage.AmmoRackCookOff;
 import com.flansmodultimate.common.driveables.damage.AmmoRackFlames;
 import com.flansmodultimate.common.driveables.damage.VehicleLandingDamage;
@@ -21,7 +23,6 @@ import com.flansmodultimate.common.types.VehicleType;
 import com.flansmodultimate.config.ModCommonConfig;
 import com.flansmodultimate.network.PacketHandler;
 import com.flansmodultimate.network.client.effects.*;
-import com.flansmodultimate.platform.PlatformSounds;
 import com.flansmodultimate.platform.entity.SynchedDataDefinition;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -30,12 +31,11 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -85,10 +85,10 @@ public class Vehicle extends Driveable implements VehicleVisual
     private int pivotSoundTicks;
     /** Whether a burning ammunition rack has already killed the driver. Transient and server-side, as in the Labjac fork. */
     private boolean ammoRackDriverKilled;
-    /** The part whose ammunition a hit has set off, or null. Server-side. */
-    @Nullable
-    private EnumDriveablePart ammoFire;
-    private static final String NBT_AMMO_FIRE = "ammo_fire";
+    /** The fire a hit has started in the ammunition. Server-side. */
+    private final AmmoFire ammoFire = new AmmoFire();
+    /** Seconds a smouldering ammunition fire leaves the crew, and above them the extinguishers left; 0 for no such fire. */
+    private static final EntityDataAccessor<Integer> DATA_AMMO_FIRE = SynchedEntityData.defineId(Vehicle.class, EntityDataSerializers.INT);
     /** Entity events telling clients that a pulse of a cook-off throws up its column of fire, from the turret or the hull. */
     private static final byte EVENT_TURRET_COOK_OFF = 102;
     private static final byte EVENT_HULL_COOK_OFF = 103;
@@ -181,6 +181,7 @@ public class Vehicle extends Driveable implements VehicleVisual
         float previousRightPhase = rightTrackProgress;
         advanceAnimations(type, getX() - previousX, getZ() - previousZ, Mth.wrapDegrees(getYaw() - previousYaw));
         tickWalkerStompSounds(type, previousLeftPhase, previousRightPhase);
+        tickAmmoFireWarning();
         tickAmmoRackCookOff(type);
         if (level().isClientSide)
             tickClientFireControlElevation();
@@ -198,6 +199,7 @@ public class Vehicle extends Driveable implements VehicleVisual
         super.defineEntityData(data);
         data.define(DATA_FIRE_CONTROL_ELEVATION, 0F);
         data.define(DATA_OXYGEN, -1F);
+        data.define(DATA_AMMO_FIRE, 0);
     }
 
     @Override
@@ -206,7 +208,7 @@ public class Vehicle extends Driveable implements VehicleVisual
         super.readAdditionalSaveData(tag);
         if (tag.contains(NBT_OXYGEN, Tag.TAG_ANY_NUMERIC))
             entityData.set(DATA_OXYGEN, tag.getFloat(NBT_OXYGEN));
-        ammoFire = tag.contains(NBT_AMMO_FIRE) ? EnumDriveablePart.getPart(tag.getString(NBT_AMMO_FIRE)) : null;
+        ammoFire.load(tag);
     }
 
     @Override
@@ -215,8 +217,7 @@ public class Vehicle extends Driveable implements VehicleVisual
         super.addAdditionalSaveData(tag);
         if (entityData.get(DATA_OXYGEN) >= 0F)
             tag.putFloat(NBT_OXYGEN, entityData.get(DATA_OXYGEN));
-        if (ammoFire != null)
-            tag.putString(NBT_AMMO_FIRE, ammoFire.getShortName());
+        ammoFire.save(tag);
     }
 
     /** @return the oxygen ticks a diving vehicle's crew has left: a fresh one has its full supply */
@@ -433,12 +434,12 @@ public class Vehicle extends Driveable implements VehicleVisual
     protected void onPartPenetrated(EnumDriveablePart part, float damage)
     {
         VehicleType type = getVehicleType();
-        if (type == null || ammoFire != null || driveableData == null || !type.ammoDetonates())
+        if (type == null || ammoFire.getPart() != null || driveableData == null || !type.ammoDetonates())
             return;
         EnumDriveablePart burning = AmmoDetonation.burningPart(type.getPartDamageKind(part));
         DriveablePart struck = driveableData.getPart(part);
         if (burning != null && struck != null && random.nextFloat() < AmmoDetonation.ignitionChance(currentLoad(), damage, struck.getMaxHealth()))
-            ammoFire = burning;
+            ammoFire.light(burning, ModCommonConfig.ammoFireWarningSeconds() * 20);
     }
 
     @Override
@@ -446,8 +447,15 @@ public class Vehicle extends Driveable implements VehicleVisual
     {
         if (!super.repairAllParts())
             return false;
-        ammoFire = null;
+        ammoFire.restore();
         return true;
+    }
+
+    /** A repair finished in the field refills the extinguishers. */
+    @Override
+    protected void onRepairFinished()
+    {
+        ammoFire.restore();
     }
 
     /** A destroyed or burning ammunition rack, or a lost turret the vehicle needs, kills the driver once, then burns its core or turret down with small blasts. Server side. */
@@ -458,8 +466,8 @@ public class Vehicle extends Driveable implements VehicleVisual
         // An empty rack has nothing to burn, but a vehicle that never carries ammunition keeps the weak spots its pack gave it.
         boolean loaded = !type.ammoDetonates() || !carriesAmmunition() || currentLoad().cooksOff();
         if (!loaded)
-            ammoFire = null;
-        EnumDriveablePart burning = AmmoRackCookOff.burningPart(driveableData == null ? null : driveableData.getParts(), type.isNeedsTurret(), loaded, ammoFire);
+            ammoFire.out();
+        EnumDriveablePart burning = AmmoRackCookOff.burningPart(driveableData == null ? null : driveableData.getParts(), type.isNeedsTurret(), loaded, ammoFire.burning());
         if (burning == null)
             return;
         DriveablePart part = driveableData.getPart(burning);
@@ -470,14 +478,61 @@ public class Vehicle extends Driveable implements VehicleVisual
             level().broadcastEntityEvent(this, burning == EnumDriveablePart.CORE ? EVENT_HULL_COOK_OFF : EVENT_TURRET_COOK_OFF);
         part.damage(AmmoRackCookOff.damagePerPulse(part.getMaxHealth(), type.getWeakspotCookTime()), false);
         if (level() instanceof ServerLevel serverLevel)
+            AmmoFireEffects.cookOff(serverLevel, getPartWorldCentre(burning));
+    }
+
+    /** A fire in the ammunition smoulders for a while, in which the crew is warned and can put it out or leave. Server side. */
+    private void tickAmmoFireWarning()
+    {
+        if (!(level() instanceof ServerLevel serverLevel))
+            return;
+        if (destroyed || isWreck())
+            ammoFire.out();
+        else if (ammoFire.smoulders())
         {
-            Vec3 centre = getPartWorldCentre(burning);
-            serverLevel.sendParticles(ParticleTypes.LAVA, centre.x, centre.y + 0.5D, centre.z, 6, 0.4D, 0.3D, 0.4D, 0.1D);
-            serverLevel.sendParticles(ParticleTypes.FLAME, centre.x, centre.y + 0.5D, centre.z, 8, 0.3D, 0.6D, 0.3D, 0.08D);
-            serverLevel.sendParticles(ParticleTypes.LARGE_SMOKE, centre.x, centre.y + 1D, centre.z, 4, 0.3D, 0.5D, 0.3D, 0.04D);
-            serverLevel.sendParticles(ParticleTypes.EXPLOSION, centre.x, centre.y + 0.5D, centre.z, 1, 0.2D, 0.2D, 0.2D, 0D);
-            level().playSound(null, centre.x, centre.y, centre.z, PlatformSounds.genericExplode(), SoundSource.BLOCKS, 1.5F, 0.9F + random.nextFloat() * 0.3F);
+            AmmoFireEffects.smoulder(serverLevel, getPartWorldCentre(ammoFire.getPart()), ammoFire, tickCount);
+            if (ammoFire.getPart() == EnumDriveablePart.CORE)
+                letTroopEscape();
+            ammoFire.tick();
+            // A crew that is not a player looks after itself.
+            if (ammoFire.crewReacts() && getControllingEntity() instanceof LivingEntity driver && !(driver instanceof Player))
+                putOutAmmoFire();
         }
+        int warning = ammoFire.smoulders() ? ammoFire.secondsLeft() | ammoFire.extinguishersLeft(ModCommonConfig.vehicleFireExtinguishers()) << 8 : 0;
+        if (entityData.get(DATA_AMMO_FIRE) != warning)
+            entityData.set(DATA_AMMO_FIRE, warning);
+    }
+
+    private boolean putOutAmmoFire()
+    {
+        EnumDriveablePart part = ammoFire.getPart();
+        if (part == null || !ammoFire.extinguish(ModCommonConfig.vehicleFireExtinguishers()))
+            return false;
+        if (level() instanceof ServerLevel serverLevel)
+            AmmoFireEffects.extinguished(serverLevel, getPartWorldCentre(part));
+        return true;
+    }
+
+    /** @return the seconds before a fire in the ammunition burns out of control, or 0 when there is none to warn of. Either side. */
+    public int getAmmoFireSeconds()
+    {
+        return entityData.get(DATA_AMMO_FIRE) & 0xFF;
+    }
+
+    /** @return the extinguishers left to put that fire out with. Either side. */
+    public int getFireExtinguishersLeft()
+    {
+        return entityData.get(DATA_AMMO_FIRE) >> 8;
+    }
+
+    /** Anyone aboard can reach the extinguisher with the repair key. */
+    @Override
+    protected boolean useFireExtinguisher(@NotNull Player player)
+    {
+        if (!ammoFire.smoulders())
+            return false;
+        player.displayClientMessage(Component.translatable(putOutAmmoFire() ? "gui.flansmodultimate.ammo_fire.extinguished" : "gui.flansmodultimate.ammo_fire.no_extinguisher"), true);
+        return true;
     }
 
     private void killDriverForAmmoRack()
@@ -760,7 +815,8 @@ public class Vehicle extends Driveable implements VehicleVisual
     {
         boolean deploySmoke = DriveableInput.isDown(rising, DriveableInput.FLARE);
         boolean smokeWasReady = !isVarFlare() && !isCountermeasureReloading();
-        super.handleRisingInputs(seat, player, rising);
+        boolean fightsFire = DriveableInput.isDown(rising, DriveableInput.REPAIR) && useFireExtinguisher(player);
+        super.handleRisingInputs(seat, player, fightsFire ? rising & ~DriveableInput.REPAIR : rising);
 
         VehicleType type = getVehicleType();
         if (deploySmoke && smokeWasReady && isVarFlare() && type != null && !type.getSmokers().isEmpty())

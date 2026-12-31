@@ -80,6 +80,8 @@ class CommonConfigSnapshotRoundTripTest
             return new SpeciesConfigSnapshot(EnumSpeciesChanges.AFTER_DEATH, EnumFreeSpeciesArmor.EVERYONE, false, List.of("example.com"));
         if (type == FlightConfigSnapshot.class)
             return new FlightConfigSnapshot(1.25D, false, 3);
+        if (type == AmmoDetonationConfigSnapshot.class)
+            return new AmmoDetonationConfigSnapshot(false, 7, 2);
         if (type.isEnum())
             return type.getEnumConstants()[0];
         throw new IllegalStateException("No sample for " + component);

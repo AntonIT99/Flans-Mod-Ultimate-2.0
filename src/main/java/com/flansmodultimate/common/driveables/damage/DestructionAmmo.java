@@ -1,6 +1,5 @@
-package com.flansmodultimate.client.damage;
+package com.flansmodultimate.common.driveables.damage;
 
-import com.flansmodultimate.common.driveables.damage.WreckLoad;
 import com.flansmodultimate.common.driveables.weapons.DriveableAmmoLoader;
 import com.flansmodultimate.common.types.DriveableType;
 import com.flansmodultimate.common.types.GunType;
@@ -10,13 +9,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Conservative ammunition estimate for cosmetic cook-offs, using the same defaults as driveable rearming. */
-record DestructionAmmo(float explosionRadius)
+public record DestructionAmmo(float explosionRadius)
 {
     /** Burst sizing saturates before the shared particle ceiling, independently of the hull's dimensions. */
     private static final float MAX_MAGAZINE_BURST_SCALE = 2.25F;
     private static final float BURST_SCALE_PER_RADIUS = 0.25F;
 
-    static DestructionAmmo of(DriveableType type)
+    public static DestructionAmmo of(DriveableType type)
     {
         List<ShootableType> ammunition = new ArrayList<>();
         for (int slot = 0; slot < type.getNumAmmoSlots(); slot++)
@@ -38,7 +37,7 @@ record DestructionAmmo(float explosionRadius)
     }
 
     /** Non-explosive rounds crackle; an explosive magazine's burst grows with its remaining load, not hull size. */
-    float magazineBurstScale(WreckLoad load)
+    public float magazineBurstScale(WreckLoad load)
     {
         if (!load.cooksOff() || !Float.isFinite(explosionRadius) || explosionRadius <= 0F)
             return 0F;
