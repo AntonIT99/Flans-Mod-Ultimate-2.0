@@ -672,17 +672,26 @@ tasks.named('build') {
                 throw new GradleException("Missing assembled jar: $file")
             }
         }
-        latest.listFiles().findAll { it.isFile() && it.name.endsWith('.jar') }.each { previous ->
-            File archived = new File(archive, previous.name)
+        File latestApi = new File(latest, 'api')
+        File archiveApi = new File(archive, 'api')
+        Files.createDirectories(latestApi.toPath())
+        Files.createDirectories(archiveApi.toPath())
+        String apiPrefix = "$apiArtifactId-$gameVersion-"
+        // Include API jars from the original flat layout when rotating a version.
+        def previousJars = (latest.listFiles() + latestApi.listFiles()).findAll { it.isFile() && it.name.endsWith('.jar') }
+        previousJars.each { previous ->
+            File destination = previous.name.startsWith(apiPrefix) ? archiveApi : archive
+            File archived = new File(destination, previous.name)
             int revision = 1
             while (archived.exists()) {
-                archived = new File(archive, "${previous.name - '.jar'}-${revision}.jar")
+                archived = new File(destination, "${previous.name - '.jar'}-${revision}.jar")
                 revision++
             }
             Files.move(previous.toPath(), archived.toPath())
         }
         current.each { file ->
-            Files.copy(file.toPath(), new File(latest, file.name).toPath())
+            File destination = file.name.startsWith(apiPrefix) ? latestApi : latest
+            Files.copy(file.toPath(), new File(destination, file.name).toPath())
         }
     }
 }
