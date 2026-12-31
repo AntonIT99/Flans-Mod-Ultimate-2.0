@@ -1,5 +1,6 @@
 package com.flansmodultimate.common.entity;
 
+import com.flansmodultimate.common.ForeignWeapons;
 import com.flansmodultimate.common.driveables.DriveableData;
 import com.flansmodultimate.common.driveables.DriveablePart;
 import com.flansmodultimate.common.driveables.EnumDriveablePart;
@@ -360,6 +361,28 @@ class DriveableProjectileCarryoverTest
             assertTrue(fixture.front.getHealth() < 30F);
             fixture.impactEffects.verify(() -> ArmourImpactEffects.send(any(), any(), any(), any(), anyFloat(), any(), eq(true)));
             fixture.impactEffects.verify(() -> ArmourImpactEffects.send(any(), any(), any(), any(), anyFloat(), any(), eq(false)));
+        }
+    }
+
+    @Test
+    void anotherModsUnknownRoundHasToDefeatThePlateByItsDamage()
+    {
+        try (Fixture fixture = new Fixture())
+        {
+            CommonConfigSnapshot config = ModCommonConfig.get();
+            when(config.foreignWeaponsMeetVehicleArmor()).thenReturn(true);
+            when(config.foreignWeaponVehicleDamageMultiplier()).thenReturn(1D);
+            when(config.foreignWeaponPenetrationPerDamage()).thenReturn(1D);
+            DamageSource source = mock(DamageSource.class);
+            when(source.getMsgId()).thenReturn("mob");
+            DriveableHit hit = fixture.trace(2D).get(0);
+            ForeignWeapons.Shot shot = new ForeignWeapons.Shot(hit.getHitPosition(), fixture.motion(1D).normalize(), false);
+            assertFalse(fixture.vehicle.hurtByForeignShot(shot, source, 20F));
+            assertEquals(30F, fixture.front.getHealth());
+            when(config.foreignWeaponPenetrationPerDamage()).thenReturn(10D);
+            assertTrue(fixture.vehicle.hurtByForeignShot(shot, source, 20F));
+            assertEquals(10F, fixture.front.getHealth());
+            assertEquals(200F, fixture.core.getHealth());
         }
     }
 

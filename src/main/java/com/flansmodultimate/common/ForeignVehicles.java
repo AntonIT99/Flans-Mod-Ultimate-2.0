@@ -84,7 +84,8 @@ public final class ForeignVehicles
         return AIRCRAFT_TYPES.contains(constant.name()) ? Kind.AIRCRAFT : Kind.GROUND;
     }
 
-    static boolean inherits(Class<?> type, String ancestor)
+    /** @return whether the class or one of its parents has the given name */
+    public static boolean inherits(Class<?> type, String ancestor)
     {
         for (Class<?> current = type; current != null; current = current.getSuperclass())
         {

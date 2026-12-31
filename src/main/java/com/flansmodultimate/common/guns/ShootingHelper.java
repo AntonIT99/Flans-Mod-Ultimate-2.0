@@ -19,6 +19,7 @@ import com.flansmodultimate.common.explosions.FlanExplosion;
 import com.flansmodultimate.common.guns.handler.ShootingHandler;
 import com.flansmodultimate.common.guns.penetration.PenetrableBlock;
 import com.flansmodultimate.common.guns.penetration.PenetrationLoss;
+import com.flansmodultimate.common.immersivevehicles.ImmersiveVehicles;
 import com.flansmodultimate.common.item.ShootableItem;
 import com.flansmodultimate.common.medicine.Bleeding;
 import com.flansmodultimate.common.raytracing.LagCompensation;
@@ -581,6 +582,8 @@ public final class ShootingHelper
     {
         if (partHit != null)
             return hurt(entity, partHit, shot.getDamageSource(level, bullet), damage);
+        if (ImmersiveVehicles.isVehicle(entity))
+            return hurt(entity, null, shot.getDamageSourceBy(level, ImmersiveVehicles.standIn(level, hit, shootingMotion)), damage);
         ForeignTargets.Delivery delivery = ForeignTargets.deliver(level, entity, shot, bullet, hit, shootingMotion, damage);
         if (BlockFrontVehicles.isVehicle(entity))
             return BlockFrontVehicles.hurt(entity, delivery.source().getEntity(), delivery.damage());

@@ -6051,6 +6051,24 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         return applyForeignShot(hit.getPart(), armor, round, false, source, amount);
     }
 
+    /**
+     * Another mod's shot whose flight is known but whose ballistics are not. It meets the armour of the part it strikes
+     * by the damage it deals.
+     *
+     * @param shot its line of flight, through a point on or near the hull
+     * @return whether it did damage
+     */
+    public boolean hurtByForeignShot(@NotNull ForeignWeapons.Shot shot, @NotNull DamageSource source, float amount)
+    {
+        if (level().isClientSide || isHeld() || isInvulnerableTo(source) || sparesForeignShooter(source.getEntity()))
+            return false;
+        EnumDriveablePart nearest = findNearestPart(shot.origin()).orElse(EnumDriveablePart.CORE);
+        if (destroyed || configType == null || driveableData == null || !ModCommonConfig.foreignWeaponsMeetVehicleArmor())
+            return damagePart(destroyed ? EnumDriveablePart.CORE : nearest, amount, source);
+        // The shooter may hold any gun while firing one of a vehicle, so the round is not looked up by it.
+        return foreignShot(nearest, source, shot, null, amount);
+    }
+
     /** Whether another mod's shot does nothing because of who fired it: someone aboard, out of sight in a seat or on the crew's side. */
     private boolean sparesForeignShooter(@Nullable Entity shooter)
     {
@@ -6083,6 +6101,11 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         ForeignWeapons.Shot shot = ForeignWeapons.trace(source).orElse(null);
         if (shot == null)
             return damagePartAfterMelee(proxyPart, amount, source);
+        return foreignShot(proxyPart, source, shot, ForeignWeapons.profile(source), amount);
+    }
+
+    private boolean foreignShot(EnumDriveablePart proxyPart, DamageSource source, ForeignWeapons.Shot shot, @Nullable ForeignMappings.WeaponProfile weapon, float amount)
+    {
         double reach = getBoundingBoxForCulling().getSize();
         Vec3 origin = shot.origin().subtract(shot.direction().scale(reach));
         Vec3 motion = shot.direction().scale(origin.distanceTo(position()) + reach * 3D);
@@ -6091,7 +6114,6 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         // A shot that struck a seat or wheel proxy without crossing a part box still arrives from its own direction.
         Vec3 localDirection = hit == null ? partFrameToModelLocal(worldDirectionToModelLocal(shot.direction())) : hit.getLocalProjectileDirection();
         EnumArmorFacing facing = hit == null ? EnumArmorFacing.fromOutwardNormal(localDirection.reverse()) : hit.getFacing();
-        ForeignMappings.WeaponProfile weapon = ForeignWeapons.profile(source);
         // Kinetic damage comes from the round itself, so the second half of a split hit would count it twice.
         if (weapon != null && weapon.velocityMs() > 0F && amount > 0F && isRepeatedForeignRound(source))
             return false;

@@ -9,6 +9,7 @@ import com.flansmodultimate.common.driveables.parts.PartBodies;
 import com.flansmodultimate.common.driveables.parts.PartBody;
 import com.flansmodultimate.common.entity.*;
 import com.flansmodultimate.common.guns.ShootingHelper;
+import com.flansmodultimate.common.immersivevehicles.ImmersiveVehicles;
 import com.flansmodultimate.common.raytracing.hits.*;
 import com.flansmodultimate.common.species.Species;
 import com.flansmodultimate.common.species.SpeciesBody;
@@ -125,6 +126,8 @@ public class Raytracer
                 checkTankHit(entity, origin, motion, owner, hits);
             else if (BlockFrontVehicles.isVehicle(entity))
                 checkBlockFrontHit(entity, origin, motion, owner, hits);
+            else if (ImmersiveVehicles.isVehicle(entity))
+                checkImmersiveHit(entity, origin, motion, owner, hits);
             else
                 checkEntityHit(entity, origin, motion, gameTime, rewindTicks, bulletHitBoxSize, hits);
         }
@@ -193,6 +196,13 @@ public class Raytracer
     {
         if (owner == null || owner.getVehicle() != vehicle)
             BlockFrontVehicles.trace(vehicle, origin, origin.add(motion)).ifPresent(at -> hits.add(new EntityHit(vehicle, (float) (at.distanceTo(origin) / motion.length()), at)));
+    }
+
+    /** A vehicle of Immersive Vehicles is met at the boxes it consists of. Its own crew fires out of it. */
+    private static void checkImmersiveHit(Entity vehicle, Vec3 origin, Vec3 motion, @Nullable LivingEntity owner, List<BulletHit> hits)
+    {
+        if (!ImmersiveVehicles.isAboard(owner, vehicle))
+            ImmersiveVehicles.trace(vehicle, origin, origin.add(motion)).ifPresent(at -> hits.add(new EntityHit(vehicle, (float) (at.distanceTo(origin) / motion.length()), at)));
     }
 
     /** Entities hit by the part are found by their part boxes, wherever their own box is. */

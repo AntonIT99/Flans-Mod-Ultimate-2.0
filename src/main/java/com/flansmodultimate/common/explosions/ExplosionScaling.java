@@ -110,13 +110,24 @@ public final class ExplosionScaling
      */
     public static float chargeForCraterRadius(float craterRadius, double reference)
     {
-        if (!Float.isFinite(craterRadius) || craterRadius <= 0F || !Double.isFinite(reference) || reference <= 0D)
+        return charge(craterRadius, reference, CRATER_EXPONENT, CRATER_FLATTEN_EXPONENT);
+    }
+
+    /** Inverse of {@link #blastRadius}: the charge whose blast reaches this far, for explosions that only author a radius. */
+    public static float chargeForBlastRadius(float blastRadius, double reference)
+    {
+        return charge(blastRadius, reference, BLAST_EXPONENT, BLAST_FLATTEN_EXPONENT);
+    }
+
+    private static float charge(float radius, double reference, float exponent, float flattenExponent)
+    {
+        if (!Float.isFinite(radius) || radius <= 0F || !Double.isFinite(reference) || reference <= 0D)
             return 0F;
 
-        double radiusAtKnee = reference * Math.pow(FLATTEN_KNEE_MASS_KG, CRATER_EXPONENT);
-        double charge = craterRadius <= radiusAtKnee
-            ? Math.pow(craterRadius / reference, 1D / CRATER_EXPONENT)
-            : FLATTEN_KNEE_MASS_KG * Math.pow(craterRadius / radiusAtKnee, 1D / CRATER_FLATTEN_EXPONENT);
+        double radiusAtKnee = reference * Math.pow(FLATTEN_KNEE_MASS_KG, exponent);
+        double charge = radius <= radiusAtKnee
+            ? Math.pow(radius / reference, 1D / exponent)
+            : FLATTEN_KNEE_MASS_KG * Math.pow(radius / radiusAtKnee, 1D / flattenExponent);
 
         if (!Double.isFinite(charge) || charge <= 0D)
             return 0F;

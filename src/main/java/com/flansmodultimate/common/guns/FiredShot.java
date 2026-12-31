@@ -278,6 +278,12 @@ public class FiredShot
         return getDamageSource(false, level, bullet);
     }
 
+    /** @return the matching DamageSource for the shot, delivered by an entity other than its own bullet or shooter */
+    public DamageSource getDamageSourceBy(Level level, Entity direct)
+    {
+        return FlanDamageSources.createDamageSource(level, direct, attacker, FlanDamageSources.SHOOTABLE, fireableGun != null ? fireableGun.getType() : bulletType, bulletType.isSwordEnergy());
+    }
+
     /** @return this shot's DamageSource under another damage type, which the level's registry must hold */
     public DamageSource getDamageSource(Level level, @Nullable Bullet bullet, net.minecraft.resources.ResourceKey<net.minecraft.world.damagesource.DamageType> type)
     {

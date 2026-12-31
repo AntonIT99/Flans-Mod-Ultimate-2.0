@@ -77,6 +77,15 @@ class ExplosionScalingTest
     }
 
     @Test
+    void blastInverseRoundTrips()
+    {
+        for (float radius : new float[] {0.5F, 2F, 5.5F, 9.98F, 20F})
+            assertEquals(radius, ExplosionScaling.blastRadius(BLAST,
+                ExplosionScaling.chargeForBlastRadius(radius, BLAST)), radius * 0.01F);
+        assertEquals(0F, ExplosionScaling.chargeForBlastRadius(0F, BLAST));
+    }
+
+    @Test
     void invalidInputsHaveNoEffect()
     {
         assertEquals(0F, ExplosionScaling.craterRadius(CRATER, 0F));
