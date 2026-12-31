@@ -48,6 +48,8 @@ public final class TeamsBots implements ITeamsListener, ITeamsSpawnProvider
     private static final int SWEEP_INTERVAL = 200;
     /** Ticks a fallen bot's body stays before it is removed. */
     private static final int BODY_TICKS = 60;
+    /** Ticks a destroyed vehicle bot's body stays at most, long enough for its ammunition to finish cooking off before a wreck takes its place. */
+    private static final int VEHICLE_BODY_TICKS = 160;
     /** Ticks a bot may be missing from a loaded chunk before it counts as lost. */
     private static final int LOST_TICKS = 100;
     /** Ticks before a spawn that found no spawn point is tried again. */
@@ -523,9 +525,9 @@ public final class TeamsBots implements ITeamsListener, ITeamsSpawnProvider
             }
             if (dead && slot.getDiedAt() == 0)
                 fallenUnreported(current, slot, now);
-            if (dead && now - slot.getDiedAt() > BODY_TICKS && !slot.isVehicle() && NpcCorpses.lifeSeconds(npc).isPresent())
+            if (dead && now - slot.getDiedAt() > bodyTicks(slot) && !slot.isVehicle() && NpcCorpses.lifeSeconds(npc).isPresent())
                 forget(current, slot);
-            else if (dead && now - slot.getDiedAt() > BODY_TICKS || !dead && withdrawn(current, slot))
+            else if (dead && now - slot.getDiedAt() > bodyTicks(slot) || !dead && withdrawn(current, slot))
                 removeBody(level, current, slot, npc, dead);
         }
         else if (slot.getDiedAt() > 0)
@@ -536,6 +538,16 @@ public final class TeamsBots implements ITeamsListener, ITeamsSpawnProvider
             fallen(current, slot, now);
             forget(current, slot);
         }
+    }
+
+    /** Ticks a fallen bot's body stays: a vehicle's burns out first, unless its replacement, which waits for the body to be gone, is due sooner. */
+    static int bodyTicks(BotSlot slot)
+    {
+        if (!slot.isVehicle())
+            return BODY_TICKS;
+        // Two rounds of upkeep: one removes the body, the next queues the replacement.
+        long untilRespawn = slot.getRespawnAt() - slot.getDiedAt() - 2L * UPKEEP_INTERVAL;
+        return (int) Math.max(BODY_TICKS, Math.min(VEHICLE_BODY_TICKS, untilRespawn));
     }
 
     /** Whether a living bot must leave the field after the operator changed the force or a player took its class. */

@@ -28,6 +28,25 @@ class BotVehicleRespawnTest
     }
 
     @Test
+    void destroyedVehicleBurnsOutBeforeItsWreckUnlessItsReplacementIsDue()
+    {
+        assertEquals(160, bodyTicks(BotSlot.Source.VEHICLE, 10));
+        assertEquals(160, bodyTicks(BotSlot.Source.VEHICLE, 60));
+        assertEquals(80, bodyTicks(BotSlot.Source.VEHICLE, 6));
+        assertEquals(60, bodyTicks(BotSlot.Source.VEHICLE, 0));
+        assertEquals(60, bodyTicks(BotSlot.Source.VOLUNTEER, 60), "Soldiers leave as soon as before");
+    }
+
+    private static int bodyTicks(BotSlot.Source source, int respawnSeconds)
+    {
+        BotSlot slot = mock(BotSlot.class);
+        when(slot.isVehicle()).thenReturn(source == BotSlot.Source.VEHICLE);
+        when(slot.getDiedAt()).thenReturn(1000L);
+        when(slot.getRespawnAt()).thenReturn(1000L + respawnSeconds * 20L);
+        return TeamsBots.bodyTicks(slot);
+    }
+
+    @Test
     void successfulNpcSpawnBlocksTheNextVehicleUntilThePlateIsReadyAgain()
     {
         BotSettings settings = new BotSettings();
