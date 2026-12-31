@@ -1,6 +1,7 @@
 package com.flansmodultimate.common.driveables;
 
 import com.flansmodultimate.common.driveables.weapons.DriveableAmmoLoader;
+import com.flansmodultimate.common.entity.DriveableSupplies;
 import com.flansmodultimate.common.item.*;
 import com.flansmodultimate.common.types.*;
 import com.flansmodultimate.platform.item.ItemCapabilities;
@@ -13,6 +14,7 @@ import org.jetbrains.annotations.Nullable;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.*;
+import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.entity.player.Player;
@@ -40,6 +42,7 @@ public final class DriveableData implements Container
     private static final String NBT_TYPE = "type";
     private static final String NBT_ENGINE = "engine";
     private static final String NBT_FUEL = "fuel_in_tank";
+    public static final String NBT_HYPERDRIVE_FUEL = "hyperdrive_fuel";
     private static final String NBT_PAINT = "paintjob_id";
     private static final String NBT_ITEMS = "items";
     private static final String NBT_PARTS = "parts";
@@ -67,6 +70,8 @@ public final class DriveableData implements Container
     private final NonNullList<ItemStack> inventory;
     @Getter
     private float fuelInTank;
+    @Getter
+    private float hyperdriveFuel;
     @Getter
     private int paintjobID;
     @Getter
@@ -193,6 +198,25 @@ public final class DriveableData implements Container
     {
         float finiteFuel = Float.isFinite(fuelInTank) ? fuelInTank : 0F;
         this.fuelInTank = Math.max(0F, Math.min(finiteFuel, Math.max(0F, driveableType.getFuelTankSize())));
+    }
+
+    public void setHyperdriveFuel(float fuel)
+    {
+        hyperdriveFuel = Float.isFinite(fuel) ? Mth.clamp(fuel, 0F, driveableType.getHyperdriveTankSize()) : 0F;
+    }
+
+    /** Fills the tank, and the hyperdrive of a ship that has one. */
+    public void fillUp()
+    {
+        setFuelInTank(driveableType.getFuelTankSize());
+        setHyperdriveFuel(driveableType.getHyperdriveTankSize());
+    }
+
+    private void saveFuel(CompoundTag data)
+    {
+        data.putFloat(NBT_FUEL, fuelInTank);
+        if (driveableType.getHyperdriveTankSize() > 0)
+            data.putFloat(NBT_HYPERDRIVE_FUEL, hyperdriveFuel);
     }
 
     @Nullable
@@ -435,6 +459,8 @@ public final class DriveableData implements Container
                 return true;
             return stack.getItem() instanceof MechaAddonItem addon && slotType.accepts(addon.getConfigType().getMechaItemType());
         }
+        if (DriveableSupplies.isHyperdriveFuel(stack))
+            return driveableType.getHyperdriveTankSize() > 0;
         PartType engine = getEngine();
         if (engine != null && engine.isUseRFPower())
             return ItemCapabilities.energy(stack) != null;
@@ -464,7 +490,7 @@ public final class DriveableData implements Container
         data.putString(NBT_TYPE, getType());
         data.putInt(NBT_STOCK_TROOPS, stockTroops);
         data.putString(NBT_ENGINE, engineShortName);
-        data.putFloat(NBT_FUEL, fuelInTank);
+        saveFuel(data);
         data.putInt(NBT_PAINT, paintjobID);
         data.putInt(NBT_AMMO_LAYOUT, AMMO_LAYOUT_PASSENGER_FIRST);
 
@@ -516,7 +542,7 @@ public final class DriveableData implements Container
         CompoundTag data = new CompoundTag();
         data.putString(NBT_TYPE, getType());
         data.putString(NBT_ENGINE, engineShortName);
-        data.putFloat(NBT_FUEL, fuelInTank);
+        saveFuel(data);
         data.putInt(NBT_PAINT, paintjobID);
         data.putInt(NBT_AMMO_LAYOUT, AMMO_LAYOUT_PASSENGER_FIRST);
 
@@ -568,6 +594,7 @@ public final class DriveableData implements Container
             tag.remove(NBT_TYPE);
             tag.remove(NBT_ENGINE);
             tag.remove(NBT_FUEL);
+            tag.remove(NBT_HYPERDRIVE_FUEL);
             tag.remove(NBT_PAINT);
             tag.remove(NBT_ITEMS);
             tag.remove(NBT_PARTS);
@@ -608,6 +635,7 @@ public final class DriveableData implements Container
         engineShortName = firstNonBlank(data.getString(NBT_ENGINE), data.getString(LEGACY_NBT_ENGINE), hasNestedData ? source.getString(NBT_ENGINE) : StringUtils.EMPTY,
             hasNestedData ? source.getString(LEGACY_NBT_ENGINE) : StringUtils.EMPTY, engineShortName);
         setFuelInTank(readFuel(data, hasNestedData ? source : null));
+        setHyperdriveFuel(data.getFloat(NBT_HYPERDRIVE_FUEL));
         paintjobID = readPaintjobId(source, data, hasNestedData);
         readStockTroops(data);
         readMaterialsPaid(data);

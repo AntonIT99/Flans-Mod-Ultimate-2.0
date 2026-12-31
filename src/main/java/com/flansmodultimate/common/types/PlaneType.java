@@ -221,6 +221,7 @@ public class PlaneType extends DriveableType
      * {@code RealAirBrakeAreaM2}, or from wing area when that is not researched.
      */
     protected boolean hasAirBrake = true;
+    private static final int DEFAULT_HYPERDRIVE_TANK = 1000;
     private static final float KILOWATTS_PER_HORSEPOWER = 0.7457F;
     private static final float KILOWATTS_PER_PS = 0.7355F;
 
@@ -244,6 +245,8 @@ public class PlaneType extends DriveableType
     protected boolean canReachOrbit;
     /** Hyperdrive class after the lore: 1 is normal, 0.5 twice as fast, 2 half as fast. 0 without a hyperdrive. */
     protected float hyperdriveClass;
+    /** Units of {@link PartType#getHyperdriveFuel() hyperdrive fuel} its hyperdrive holds, apart from the fuel tank. 0 without a hyperdrive. */
+    protected int hyperdriveTankSize;
     /** Speed in space after the lore, in MGLT. 0 when it is as fast there as in the air. */
     protected float spaceSpeedMglt;
     protected boolean hasWing;
@@ -498,6 +501,7 @@ public class PlaneType extends DriveableType
         canReachOrbit = readValue("CanReachOrbit", canReachOrbit, file);
         spaceSpeedMglt = readPositive("SpaceSpeedMglt", file);
         hyperdriveClass = readPositive("HyperdriveClass", file);
+        hyperdriveTankSize = hyperdriveClass > 0F ? Math.max(0, readValue("HyperdriveTankSize", DEFAULT_HYPERDRIVE_TANK, file)) : 0;
         if (hyperdriveClass > 0F && !canReachOrbit)
             FlansLog.log.warn("{} has a HyperdriveClass but not CanReachOrbit, where every jump starts", getOriginalShortName());
         invInflight = readValue("InflightInventory", invInflight, file);

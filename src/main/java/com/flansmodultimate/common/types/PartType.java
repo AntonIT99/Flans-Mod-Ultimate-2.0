@@ -41,6 +41,10 @@ public class PartType extends InfoType
     /** (Fuel) The amount of fuel this fuel tank gives */
     @Getter
     protected int fuel = 0;
+    /** (Fuel) Units one item gives to the hyperdrive of a ship, which it is used up for as a whole */
+    protected int hyperdriveFuel;
+    /** Power of the explosion with which the dropped item goes off when fire, lava or another explosion destroys it, or 0 */
+    protected float volatilePower;
     /** The types of driveables that this engine works with. Used to designate some engines as mecha CPUs and what not */
     protected Set<EnumType> worksWith = EnumSet.of(EnumType.MECHA, EnumType.PLANE, EnumType.VEHICLE);
     protected List<RecipeIngredient> partBoxRecipeRefs = new ArrayList<>();
@@ -90,6 +94,8 @@ public class PartType extends InfoType
 
         // Fuel cans
         fuel = readValue("Fuel", fuel, file);
+        hyperdriveFuel = Math.max(0, readValue("HyperdriveFuel", hyperdriveFuel, file));
+        volatilePower = Math.max(0F, readValue("VolatilePower", volatilePower, file));
 
         // Recipe
         if (hasValueForConfigField(KEY_PART_BOX_RECIPE, file))

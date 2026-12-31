@@ -406,7 +406,8 @@ public final class FlansDriveables
     }
 
     /**
-     * Fills a driveable's fuel tank to the top without using up any item. Server thread.
+     * Fills a driveable's fuel tank to the top without using up any item. The hyperdrive of a ship has fuel of its own and
+     * gets none. Server thread.
      *
      * @param entity
      *            any entity
@@ -420,7 +421,8 @@ public final class FlansDriveables
 
     /**
      * Fills a driveable's fuel tank from a fuel part, such as a jerry can, as far as the can or the tank reaches. An
-     * electric driveable takes none. Server thread.
+     * electric driveable takes none. An item of {@link #isHyperdriveFuel hyperdrive fuel} goes into the hyperdrive of a ship
+     * instead, if there is room for all of it. Server thread.
      *
      * @param entity
      *            any entity
@@ -438,7 +440,7 @@ public final class FlansDriveables
     /**
      * Fills a driveable's fuel tank from a container that is not its own, as its inventory would: from fuel parts and from
      * containers of liquid fuel, which stay behind empty, or from charged items for an electric driveable. A call takes no more
-     * than one item or bucket, so call it every tick. Server thread.
+     * than one item or bucket, so call it every tick. Hyperdrive fuel in it goes into the hyperdrive. Server thread.
      *
      * @param entity
      *            any entity; one without a tank takes nothing
@@ -461,6 +463,18 @@ public final class FlansDriveables
     public static boolean isFuel(ItemStack stack)
     {
         return DriveableSupplies.isFuel(stack);
+    }
+
+    /**
+     * Whether an item is fuel for the hyperdrive of a ship, which its engines cannot burn. Either side.
+     *
+     * @param stack
+     *            any item
+     * @return whether it is a part with {@code HyperdriveFuel}
+     */
+    public static boolean isHyperdriveFuel(ItemStack stack)
+    {
+        return DriveableSupplies.isHyperdriveFuel(stack);
     }
 
     /**

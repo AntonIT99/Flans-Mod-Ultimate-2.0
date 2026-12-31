@@ -82,7 +82,7 @@ public final class ApocalypseLoot
                 putRandomSlot(random, container, ModUtils.getItemStack(ammo, 1 + (ammo.getMaxStackSize() > 1 && random.nextBoolean() ? 1 : 0)).orElse(ItemStack.EMPTY));
         }
 
-        List<PartType> fuels = parts.stream().filter(part -> part.getCategory() == PartType.Category.FUEL).toList();
+        List<PartType> fuels = parts.stream().filter(part -> part.getCategory() == PartType.Category.FUEL && part.getHyperdriveFuel() == 0).toList();
         for (int i = 0; i < numFuel && !fuels.isEmpty(); i++)
         {
             ItemStack fuel = ModUtils.getItemStack(fuels.get(random.nextInt(fuels.size()))).orElse(ItemStack.EMPTY);

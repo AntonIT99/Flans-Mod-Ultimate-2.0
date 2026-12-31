@@ -10,6 +10,7 @@ import lombok.NoArgsConstructor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
@@ -161,6 +162,19 @@ final class PackBlockBehaviour
         int experience = ToolEnchantments.hasSilkTouch(tool) ? 0 : type.rollExperience(level.getRandom());
         if (experience > 0)
             block.popExperience(level, pos, experience);
+    }
+
+    /** Whether mining the block sets it off, which Silk Touch prevents. */
+    static boolean isSetOff(PackBlockType type, RandomSource random, ItemStack tool)
+    {
+        return type.getVolatilePower() > 0F && random.nextFloat() < type.getVolatileChance() && !ToolEnchantments.hasSilkTouch(tool);
+    }
+
+    /** Explodes in the place of a volatile block, which is gone already. */
+    static void goOff(PackBlockType type, Level level, BlockPos pos)
+    {
+        if (!level.isClientSide && type.getVolatilePower() > 0F)
+            level.explode(null, pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, type.getVolatilePower(), Level.ExplosionInteraction.BLOCK);
     }
 
     /** Someone stands in the space of the block: inside a prop without collision, or on a block lower than a full one. */

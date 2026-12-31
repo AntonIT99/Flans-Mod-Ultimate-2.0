@@ -36,7 +36,7 @@ public final class RefuelDriveableCommand
             source.sendFailure(Component.literal("Ride or select a surviving driveable to refuel it"));
             return 0;
         }
-        if (DriveableSupplies.refuel(driveable))
+        if (fill(driveable))
         {
             source.sendSuccess(() -> Component.literal("Filled the tank of ").append(driveable.getDisplayName()), true);
             return 1;
@@ -44,6 +44,13 @@ public final class RefuelDriveableCommand
         String reason = driveable.getFuelShare().isPresent() ? " already has a full tank" : " needs no fuel";
         source.sendFailure(Component.empty().append(driveable.getDisplayName()).append(reason));
         return 0;
+    }
+
+    /** Fills the tank and the hyperdrive. */
+    private static boolean fill(Driveable driveable)
+    {
+        boolean tank = DriveableSupplies.refuel(driveable);
+        return DriveableSupplies.fillHyperdrive(driveable) || tank;
     }
 
     /** Fills the tank of every surviving driveable loaded in any dimension. */
@@ -54,7 +61,7 @@ public final class RefuelDriveableCommand
         {
             for (Entity entity : level.getAllEntities())
             {
-                if (entity instanceof Driveable driveable && driveable.isAlive() && DriveableSupplies.refuel(driveable))
+                if (entity instanceof Driveable driveable && driveable.isAlive() && fill(driveable))
                     count++;
             }
         }

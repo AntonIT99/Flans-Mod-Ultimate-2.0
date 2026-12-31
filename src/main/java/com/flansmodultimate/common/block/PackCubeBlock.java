@@ -3,6 +3,7 @@ package com.flansmodultimate.common.block;
 import com.flansmodultimate.common.types.PackBlockType;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -10,13 +11,16 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.FallingBlockEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Fallable;
 import net.minecraft.world.level.block.FallingBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootParams;
 
@@ -100,6 +104,28 @@ public class PackCubeBlock extends Block implements IFlanBlock<PackBlockType>, F
     {
         super.spawnAfterBreak(state, level, pos, tool, dropExperience);
         PackBlockBehaviour.dropExperience(this, configType, level, pos, tool);
+    }
+
+    @Override
+    public void playerDestroy(@NotNull Level level, @NotNull Player player, @NotNull BlockPos pos, @NotNull BlockState state, @Nullable BlockEntity blockEntity, @NotNull ItemStack tool)
+    {
+        if (PackBlockBehaviour.isSetOff(configType, level.getRandom(), tool))
+            PackBlockBehaviour.goOff(configType, level, pos);
+        else
+            super.playerDestroy(level, player, pos, state, blockEntity, tool);
+    }
+
+    @Override
+    public boolean dropFromExplosion(@NotNull Explosion explosion)
+    {
+        return configType.getVolatilePower() <= 0F && super.dropFromExplosion(explosion);
+    }
+
+    @Override
+    public void wasExploded(@NotNull Level level, @NotNull BlockPos pos, @NotNull Explosion explosion)
+    {
+        super.wasExploded(level, pos, explosion);
+        PackBlockBehaviour.goOff(configType, level, pos);
     }
 
     @Override

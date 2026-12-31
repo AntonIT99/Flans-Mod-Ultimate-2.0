@@ -222,6 +222,7 @@ public final class VehicleHud
         {
             addHealth(panel, data, extended);
             addFuel(panel, driveable, extended);
+            addHyperdrive(panel, driveable, extended);
             addCrew(panel, driveable, extended);
         }
         addHeat(panel, driveable, extended);
@@ -257,6 +258,19 @@ public final class VehicleHud
             panel.line(Component.translatable(KEY + "fuel", percent), healthColor(percent));
         else
             panel.bar(Component.translatable(KEY + "compact.fuel"), share, percentBelow(percent, LOW_FUEL_PERCENT), healthColor(percent));
+    }
+
+    private static void addHyperdrive(HudPanel panel, Driveable driveable, boolean extended)
+    {
+        int tank = driveable.getConfigType().getHyperdriveTankSize();
+        if (tank <= 0)
+            return;
+        float share = driveable.getHyperdriveFuel() / tank;
+        int percent = Mth.clamp(Math.round(share * 100F), 0, 100);
+        if (extended)
+            panel.line(Component.translatable(KEY + "hyperdrive", percent), healthColor(percent));
+        else
+            panel.bar(Component.translatable(KEY + "compact.hyperdrive"), share, percentBelow(percent, LOW_FUEL_PERCENT), healthColor(percent));
     }
 
     private static void addCrew(HudPanel panel, Driveable driveable, boolean extended)

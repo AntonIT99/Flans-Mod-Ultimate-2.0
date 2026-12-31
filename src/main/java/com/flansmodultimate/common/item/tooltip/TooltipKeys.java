@@ -86,6 +86,8 @@ public final class TooltipKeys
     public static final String FUEL = "tooltip.flansmodultimate.fuel";
     public static final String TROOP_CAPACITY = "tooltip.flansmodultimate.troop_capacity";
     public static final String FUEL_STORED = "tooltip.flansmodultimate.fuel_stored";
+    public static final String HYPERDRIVE_FUEL = "tooltip.flansmodultimate.hyperdrive_fuel";
+    public static final String HYPERDRIVE_FUEL_STORED = "tooltip.flansmodultimate.hyperdrive_fuel_stored";
     public static final String GLOVE_HANDLING = "tooltip.flansmodultimate.glove.handling";
     public static final String GLOVE_TWO_HANDED = "tooltip.flansmodultimate.glove.two_handed";
     public static final String GRAVITY_FACTOR = "tooltip.flansmodultimate.gravity_factor";

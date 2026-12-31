@@ -18,7 +18,10 @@ public final class TeamsVehicleSupplies
     public static void provision(DriveableType type, DriveableData data, boolean fuel, int spareItems)
     {
         if (fuel)
+        {
             data.setFuelInTank(type.getFuelTankSize());
+            data.setHyperdriveFuel(type.getHyperdriveTankSize());
+        }
         if (spareItems <= 0)
             return;
         DriveableAmmoLoader.load(type, data, null);

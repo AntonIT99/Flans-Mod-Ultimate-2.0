@@ -1,5 +1,6 @@
 package com.flansmodultimate.common.types;
 
+import com.flansmodultimate.common.driveables.DriveableData;
 import com.flansmodultimate.config.Category;
 import com.flansmodultimate.content.ContentPack;
 import com.flansmodultimate.util.StringOrNumberListMapAdapter;
@@ -11,6 +12,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
+
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.nbt.CompoundTag;
 
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -47,6 +51,33 @@ class PlaneTypeSpaceTest
         assertEquals(0.5F, ship.getHyperdriveClass());
         assertEquals(75F, ship.getSpaceSpeedMglt());
         assertEquals(2F, read(file("ship", "HyperdriveClass 2")).getHyperdriveClass(), "counts without an orbit too");
+    }
+
+    @Test
+    void onlyAHyperdriveHoldsHyperdriveFuel()
+    {
+        assertEquals(0, read(file("jet", "HyperdriveTankSize 500")).getHyperdriveTankSize());
+        assertEquals(1000, read(file("ship", "CanReachOrbit True", "HyperdriveClass 1")).getHyperdriveTankSize());
+        assertEquals(500, read(file("ship", "CanReachOrbit True", "HyperdriveClass 1", "HyperdriveTankSize 500")).getHyperdriveTankSize());
+    }
+
+    @Test
+    void theHyperdriveKeepsItsFuelApartFromTheTank()
+    {
+        PlaneType ship = read(file("ship", "CanReachOrbit True", "HyperdriveClass 1", "FuelTankSize 300"));
+        DriveableData data = new DriveableData(ship, RegistryAccess.EMPTY);
+        data.setFuelInTank(200F);
+        data.setHyperdriveFuel(5000F);
+        assertEquals(1000F, data.getHyperdriveFuel());
+        data.setHyperdriveFuel(640F);
+        CompoundTag saved = data.save(new CompoundTag());
+        assertEquals(640F, saved.getCompound(DriveableData.NBT_DATA).getFloat(DriveableData.NBT_HYPERDRIVE_FUEL), "where a jump takes its price");
+        DriveableData loaded = new DriveableData(ship, saved, RegistryAccess.EMPTY);
+        assertEquals(200F, loaded.getFuelInTank());
+        assertEquals(640F, loaded.getHyperdriveFuel());
+
+        PlaneType jet = read(file("jet", "FuelTankSize 300"));
+        assertFalse(new DriveableData(jet, RegistryAccess.EMPTY).save(new CompoundTag()).getCompound(DriveableData.NBT_DATA).contains(DriveableData.NBT_HYPERDRIVE_FUEL));
     }
 
     @ParameterizedTest

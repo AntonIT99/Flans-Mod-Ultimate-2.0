@@ -210,6 +210,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     protected static final EntityDataAccessor<Integer> DATA_FLAGS = SynchedEntityData.defineId(Driveable.class, EntityDataSerializers.INT);
     protected static final EntityDataAccessor<Integer> DATA_MODE = SynchedEntityData.defineId(Driveable.class, EntityDataSerializers.INT);
     protected static final EntityDataAccessor<Float> DATA_FUEL = SynchedEntityData.defineId(Driveable.class, EntityDataSerializers.FLOAT);
+    protected static final EntityDataAccessor<Float> DATA_HYPERDRIVE_FUEL = SynchedEntityData.defineId(Driveable.class, EntityDataSerializers.FLOAT);
     protected static final EntityDataAccessor<Integer> DATA_PAINTJOB_ID = SynchedEntityData.defineId(Driveable.class, EntityDataSerializers.INT);
     protected static final EntityDataAccessor<Integer> DATA_LOCK_TARGET = SynchedEntityData.defineId(Driveable.class, EntityDataSerializers.INT);
     protected static final EntityDataAccessor<Integer> DATA_PRIMARY_RELOAD_TICKS = SynchedEntityData.defineId(Driveable.class, EntityDataSerializers.INT);
@@ -612,6 +613,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         }
         partSyncInitialized = false;
         setFuel(driveableData.getFuelInTank());
+        setHyperdriveFuel(driveableData.getHyperdriveFuel());
         if (!level().isClientSide)
             updateCurrentAmmoNames();
         refreshDimensions();
@@ -889,6 +891,19 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         return OptionalDouble.of(Mth.clamp(getFuel() / configType.getFuelTankSize(), 0F, 1F));
     }
 
+    public float getHyperdriveFuel()
+    {
+        return entityData.get(DATA_HYPERDRIVE_FUEL);
+    }
+
+    /** @return how full the hyperdrive is, from 0 to 1; empty without one, or while driveables need no fuel */
+    public OptionalDouble getHyperdriveShare()
+    {
+        if (configType == null || configType.getHyperdriveTankSize() <= 0 || !FlansMod.teamsManager.isVehiclesNeedFuel())
+            return OptionalDouble.empty();
+        return OptionalDouble.of(Mth.clamp(getHyperdriveFuel() / configType.getHyperdriveTankSize(), 0F, 1F));
+    }
+
     /**
      * Ticks of <em>reload</em> a bank still owes. A short delay between shots is
      * excluded, so an autocannon is not shown flickering between reloading and
@@ -1107,6 +1122,13 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         entityData.set(DATA_FUEL, clamped);
         if (driveableData != null)
             driveableData.setFuelInTank(clamped);
+    }
+
+    void setHyperdriveFuel(float fuel)
+    {
+        DriveableData data = initializedData();
+        data.setHyperdriveFuel(fuel);
+        entityData.set(DATA_HYPERDRIVE_FUEL, data.getHyperdriveFuel());
     }
 
     protected boolean getFlag(int flag)
@@ -1331,6 +1353,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         data.define(DATA_FLAGS, FLAG_GEAR);
         data.define(DATA_MODE, 0);
         data.define(DATA_FUEL, 0F);
+        data.define(DATA_HYPERDRIVE_FUEL, 0F);
         data.define(DATA_PAINTJOB_ID, 0);
         data.define(DATA_LOCK_TARGET, -1);
         data.define(DATA_PRIMARY_RELOAD_TICKS, 0);
@@ -1430,6 +1453,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         renderInventoryFingerprintInitialized = true;
         driveableData.setInventoryChanged(false);
         setFuel(driveableData.getFuelInTank());
+        setHyperdriveFuel(driveableData.getHyperdriveFuel());
         setOrientation(tag.getFloat(NBT_YAW), tag.getFloat(NBT_PITCH), tag.getFloat(NBT_ROLL));
         setThrottle(tag.getFloat(NBT_THROTTLE));
         setTurretAim(tag.getFloat(NBT_TURRET_YAW), tag.getFloat(NBT_TURRET_PITCH));
@@ -1632,6 +1656,8 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         }
         if (DATA_FUEL.equals(key) && driveableData != null)
             driveableData.setFuelInTank(getFuel());
+        if (DATA_HYPERDRIVE_FUEL.equals(key) && driveableData != null)
+            driveableData.setHyperdriveFuel(getHyperdriveFuel());
         if (DATA_WRECK_AGE.equals(key) && level().isClientSide)
             receiveWreckAge(entityData.get(DATA_WRECK_AGE));
     }
@@ -6431,7 +6457,10 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     /** Fills the tank from a container that is not its own, by the same rules as from its inventory. Server side. */
     void refuelFrom(Container container)
     {
-        if (level().isClientSide || isWreck() || !takesFuel())
+        if (level().isClientSide || isWreck())
+            return;
+        fuelHyperdrive(container, 0, container.getContainerSize());
+        if (!takesFuel())
             return;
         PartType engine = initializedData().getEngine();
         if (engine != null && engine.isUseRFPower())
@@ -6448,9 +6477,13 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
 
     protected void refuelFromInventory()
     {
-        if (!takesFuel() || !initializedType().isRefuelFromInventory())
+        if (driveableData == null || configType == null || !configType.isRefuelFromInventory())
             return;
         DriveableData data = initializedData();
+        if (!fuelHyperdrive(data, data.getFuelSlot(), data.getFuelSlot() + 1))
+            fuelHyperdrive(data, data.getCargoInventoryStart(), data.getCargoInventoryStart() + data.getNumCargoSlots());
+        if (!takesFuel())
+            return;
         PartType engine = data.getEngine();
         if (engine != null && engine.isUseRFPower())
         {
@@ -6467,6 +6500,23 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             if (refuelFromSlot(data, slot))
                 return;
         }
+    }
+
+    /** Puts one item of hyperdrive fuel from these slots into the hyperdrive if there is room for it. */
+    private boolean fuelHyperdrive(Container container, int from, int to)
+    {
+        if (initializedType().getHyperdriveTankSize() <= 0)
+            return false;
+        for (int slot = from; slot < to; slot++)
+        {
+            ItemStack stack = container.getItem(slot);
+            if (DriveableSupplies.fuelHyperdrive(this, stack, true))
+            {
+                container.setItem(slot, stack.isEmpty() ? ItemStack.EMPTY : stack);
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Burns whatever is in this slot: a fuel part, or a container of liquid fuel. */
@@ -7053,7 +7103,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             return result;
         // Match the creative-tab stack so vanilla Pick Item finds the painted variant.
         DriveableData creativeData = DriveableData.fromStack(configType, result, level().registryAccess());
-        creativeData.setFuelInTank(configType.getFuelTankSize());
+        creativeData.fillUp();
         return creativeData.copyToStack(result);
     }
 

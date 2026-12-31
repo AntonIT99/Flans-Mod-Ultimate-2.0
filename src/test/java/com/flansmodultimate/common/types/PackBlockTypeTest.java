@@ -65,6 +65,16 @@ class PackBlockTypeTest
     }
 
     @Test
+    void aVolatileBlockSaysHowOftenAndHowHardItGoesOff()
+    {
+        PackBlockType ore = load("ShortName ore", "Volatile 0.15 2");
+        assertEquals(0.15F, ore.getVolatileChance());
+        assertEquals(2F, ore.getVolatilePower());
+        assertEquals(1F, load("ShortName ore", "Volatile 7 2").getVolatileChance());
+        assertEquals(0F, load("ShortName stone").getVolatilePower());
+    }
+
+    @Test
     void onlyPropsShowTheirModelInTheHand()
     {
         PackBlockType book = load("ShortName book", "Model test.Book", "HeldModel True", "HeldScale 3", "HeldRotation 55 0 0");
@@ -463,9 +473,11 @@ class PackBlockTypeTest
                 for (Map.Entry<String, ResourceUtils.ModelJson> model : ResourceUtils.ModelJson.createBlockModels(block).entrySet())
                 {
                     JsonObject shipped = readJson(assets.resolve("models/block/" + id + model.getKey() + ".json"));
-                    assertEquals(gson.toJsonTree(model.getValue()), shipped, id + model.getKey());
+                    // Models with geometry of their own are kept as they are.
+                    if (!shipped.has("elements"))
+                        assertEquals(gson.toJsonTree(model.getValue()), shipped, id + model.getKey());
                     for (Map.Entry<String, JsonElement> texture : shipped.getAsJsonObject("textures").entrySet())
-                        assertTrue(Files.exists(assets.resolve("textures/" + texture.getValue().getAsString().replace("flansmod:", "") + ".png")), id + model.getKey());
+                        assertTrue(hasTexture(assets, texture.getValue().getAsString()), id + model.getKey());
                 }
                 assertEquals(definition.getFileName().toString().replace(".txt", ""), translations.get("block.flansmod." + id).getAsString());
                 if (block.getShape() == PackBlockType.Shape.MODEL)
@@ -477,6 +489,13 @@ class PackBlockTypeTest
                 }
             }
         }
+    }
+
+    private static boolean hasTexture(Path assets, String texture)
+    {
+        if (texture.startsWith("minecraft:"))
+            return Blocks.class.getResource("/assets/minecraft/textures/" + texture.replace("minecraft:", "") + ".png") != null;
+        return Files.exists(assets.resolve("textures/" + texture.replace("flansmod:", "") + ".png"));
     }
 
     private static JsonObject readJson(Path file) throws IOException

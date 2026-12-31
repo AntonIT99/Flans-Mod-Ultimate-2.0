@@ -52,6 +52,18 @@ class RefuelDriveableCommandTest
     }
 
     @Test
+    void fillsTheHyperdriveOfAShipWithAFullTank() throws Exception
+    {
+        Driveable ship = mock(Driveable.class);
+        CommandSourceStack operator = rider(ship);
+        try (var supplies = mockStatic(DriveableSupplies.class))
+        {
+            supplies.when(() -> DriveableSupplies.fillHyperdrive(ship)).thenReturn(true);
+            assertEquals(1, dispatcher.execute("refuel", operator));
+        }
+    }
+
+    @Test
     void reportsWhenNoFuelWasAdded() throws Exception
     {
         Driveable driveable = mock(Driveable.class);

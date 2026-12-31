@@ -568,6 +568,12 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
     /** Final normalized or legacy health allocation exposed to UI/debug consumers. */
     protected VehicleHealthScaler.Result resolvedHealth = VehicleHealthScaler.resolve(false, null, Map.of(), ModCommonConfig.DEFAULT_REALISTIC_VEHICLE_HEALTH_SCALE);
 
+    /** @return the units of hyperdrive fuel its hyperdrive holds, or 0 without one */
+    public int getHyperdriveTankSize()
+    {
+        return 0;
+    }
+
     @Override
     protected void read(TypeFile file)
     {

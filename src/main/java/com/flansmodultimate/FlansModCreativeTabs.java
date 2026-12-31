@@ -214,7 +214,7 @@ public final class FlansModCreativeTabs
             return stack;
 
         DriveableData data = DriveableData.fromStack(driveableItem.getConfigType(), stack, parameters.holders());
-        data.setFuelInTank(driveableItem.getConfigType().getFuelTankSize());
+        data.fillUp();
         return data.copyToStack(stack);
     }
 

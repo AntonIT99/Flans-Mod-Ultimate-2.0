@@ -106,6 +106,7 @@ public class PackBlockType extends BlockType
     private static final int MAX_BURN_ODDS = 300;
     private static final float MAX_DOOR_RANGE = 16F;
     private static final int MAX_DOOR_TIME = 200;
+    private static final float MAX_VOLATILE_POWER = 16F;
 
     private Shape shape = Shape.CUBE;
     private Orientation orientation = Orientation.NONE;
@@ -177,6 +178,10 @@ public class PackBlockType extends BlockType
     private int fireSpread;
     private Piston piston = Piston.MOVE;
     private int redstonePower;
+    /** Chance from 0 to 1 that mining the block without Silk Touch sets it off. */
+    private float volatileChance;
+    /** Power of the explosion with which it goes off, always when another explosion destroys it, or 0. */
+    private float volatilePower;
 
     /** Two opposite corners in sixteenths of a block, for a prop placed by a player looking north. */
     private float[] hitbox = {0F, 0F, 0F, 16F, 16F, 16F};
@@ -263,6 +268,14 @@ public class PackBlockType extends BlockType
         fireSpread = Mth.clamp(readValue("FireSpread", fireSpread, file), 0, MAX_BURN_ODDS);
         piston = readValue("Piston", piston, Piston.class, file);
         redstonePower = Mth.clamp(readValue("RedstonePower", redstonePower, file), 0, 15);
+
+        readFloatValues("Volatile", file, 2).ifPresent(values ->
+        {
+            volatileChance = Mth.clamp(values[0], 0F, 1F);
+            volatilePower = Mth.clamp(values[1], 0F, MAX_VOLATILE_POWER);
+            if (shape != Shape.CUBE)
+                logError("Volatile needs a block with Shape Cube", file);
+        });
 
         readFloatValues("Hitbox", file, hitbox.length).ifPresent(values -> readHitbox(values, file));
         contactDamage = Math.max(0F, readValue("ContactDamage", contactDamage, file));

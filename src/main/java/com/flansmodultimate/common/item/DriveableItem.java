@@ -163,6 +163,14 @@ public abstract class DriveableItem<T extends DriveableType, D extends Driveable
         return false;
     }
 
+    private void appendFuel(DriveableData data, List<Component> tooltip)
+    {
+        if (configType.getFuelTankSize() > 0)
+            tooltip.add(Component.translatable(TooltipKeys.FUEL, IFlanItem.formatFloat(data.getFuelInTank()), configType.getFuelTankSize()).withStyle(ChatFormatting.DARK_BLUE));
+        if (configType.getHyperdriveTankSize() > 0)
+            tooltip.add(Component.translatable(TooltipKeys.HYPERDRIVE_FUEL, IFlanItem.formatFloat(data.getHyperdriveFuel()), configType.getHyperdriveTankSize()).withStyle(ChatFormatting.DARK_BLUE));
+    }
+
     @Override
     protected void appendTooltip(@NotNull ItemStack stack, @NotNull HolderLookup.Provider registries, @NotNull List<Component> tooltip, @NotNull TooltipFlag advanced)
     {
@@ -173,8 +181,7 @@ public abstract class DriveableItem<T extends DriveableType, D extends Driveable
 
         if (!ClientHooks.TOOLTIPS.isShiftDown())
         {
-            if (configType.getFuelTankSize() > 0)
-                tooltip.add(Component.translatable(TooltipKeys.FUEL, IFlanItem.formatFloat(data.getFuelInTank()), configType.getFuelTankSize()).withStyle(ChatFormatting.DARK_BLUE));
+            appendFuel(data, tooltip);
             if (data.getEngine() != null)
                 tooltip.add(Component.translatable(TooltipKeys.ENGINE, ModUtils.getDisplayName(data.getEngine())).withStyle(ChatFormatting.DARK_BLUE));
             appendCarrierLines(tooltip);

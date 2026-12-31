@@ -41,6 +41,50 @@ public final class DriveableSupplies
         return true;
     }
 
+    /** Fills the hyperdrive to the top. @return whether any fuel was added */
+    public static boolean fillHyperdrive(Driveable driveable)
+    {
+        OptionalDouble share = driveable.getHyperdriveShare();
+        if (driveable.level().isClientSide || driveable.isWreck() || share.isEmpty() || share.getAsDouble() >= 1D)
+            return false;
+        driveable.setHyperdriveFuel(driveable.initializedType().getHyperdriveTankSize());
+        return true;
+    }
+
+    /** @return whether an item is fuel for the hyperdrive of a ship, which is of no use to its engines */
+    public static boolean isHyperdriveFuel(ItemStack stack)
+    {
+        return hyperdriveUnits(stack) > 0;
+    }
+
+    /** Puts one item of hyperdrive fuel into the hyperdrive, if there is room for all that is in it. @return whether it went in */
+    static boolean fuelHyperdrive(Driveable driveable, ItemStack fuel, boolean consume)
+    {
+        if (driveable.level().isClientSide || !hyperdriveTakes(driveable, fuel))
+            return false;
+        driveable.setHyperdriveFuel(driveable.getHyperdriveFuel() + hyperdriveUnits(fuel));
+        if (consume)
+            fuel.shrink(1);
+        return true;
+    }
+
+    private static boolean hyperdriveTakes(Driveable driveable, ItemStack fuel)
+    {
+        int units = hyperdriveUnits(fuel);
+        return units > 0 && !driveable.isWreck() && driveable.getHyperdriveShare().isPresent() && fitsHyperdrive(units, driveable.getHyperdriveFuel(), driveable.initializedType().getHyperdriveTankSize());
+    }
+
+    /** @return whether a whole item goes in; one that holds more than the hyperdrive does goes into an empty one */
+    static boolean fitsHyperdrive(int units, float stored, int size)
+    {
+        return units > 0 && size > 0 && stored + Math.min(units, size) <= size;
+    }
+
+    private static int hyperdriveUnits(ItemStack fuel)
+    {
+        return fuel.getItem() instanceof PartItem part ? part.getConfigType().getHyperdriveFuel() : 0;
+    }
+
     /** Fills the tank from the first slot of a container with fuel in it, or from its charged items for an electric driveable. */
     public static void refuelFrom(Driveable driveable, Container container)
     {
@@ -53,9 +97,11 @@ public final class DriveableSupplies
         return capacity(stack) > 0 || FluidFuel.isFuelContainer(stack);
     }
 
-    /** Fills the tank from a fuel part, as far as either reaches. @return whether any fuel was added */
+    /** Fills the tank from a fuel part, as far as either reaches, or the hyperdrive from one item of its fuel. @return whether any fuel was added */
     public static boolean refuel(Driveable driveable, ItemStack fuel, boolean consume)
     {
+        if (fuelHyperdrive(driveable, fuel, consume))
+            return true;
         int transfer = driveable.level().isClientSide ? 0 : transfer(driveable, fuel);
         if (transfer <= 0)
             return false;
@@ -128,6 +174,6 @@ public final class DriveableSupplies
     /** @return whether the item is fuel there is room for in the tank, or ammunition an empty slot takes */
     public static boolean accepts(Driveable driveable, ItemStack supply)
     {
-        return transfer(driveable, supply) > 0 || freeSlot(driveable, supply).isPresent();
+        return transfer(driveable, supply) > 0 || hyperdriveTakes(driveable, supply) || freeSlot(driveable, supply).isPresent();
     }
 }
