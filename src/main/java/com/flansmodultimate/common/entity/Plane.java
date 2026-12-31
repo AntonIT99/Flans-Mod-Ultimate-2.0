@@ -118,6 +118,7 @@ public class Plane extends Driveable implements PlaneVisual
     private static final String NBT_FREE_FLIGHT = "FreeFlight";
     private static final String NBT_HOVERING = "hovering";
     private static final String NBT_HOVER_VELOCITY = "hover_velocity";
+    private static final String NBT_FLOWN_BY_PILOT = "flown_by_pilot";
     /** Mouse stick deflection, in flap degrees, from which the pilot of a hovering aircraft is turning it. */
     private static final float HOVER_TURN_THRESHOLD = 0.5F;
     /** Ticks an aircraft may take to start its engine and lift off, which itself takes about fifty. */
@@ -249,6 +250,8 @@ public class Plane extends Driveable implements PlaneVisual
     private boolean hoverLeverManned;
     /** Whether the throttle stays where it is until its keys are let go. Tracked per side. */
     private boolean hoverLeverStopped;
+    /** Whether somebody in the pilot's seat flew the aircraft, which hovers in the air once they left. Server side. */
+    private boolean flownByPilot;
     /** Whether the pilot chose to roll, so that standing still is not taken for having landed. Server side. */
     private boolean taxiing;
     /** Ticks a landed aircraft has had no ground below it. */
@@ -497,6 +500,7 @@ public class Plane extends Driveable implements PlaneVisual
         ListTag velocity = tag.getList(NBT_HOVER_VELOCITY, Tag.TAG_DOUBLE);
         if (hovering && velocity.size() == 3)
             setDeltaMovement(velocity.getDouble(0), velocity.getDouble(1), velocity.getDouble(2));
+        flownByPilot = tag.getBoolean(NBT_FLOWN_BY_PILOT);
         freeFlight = tag.getBoolean(NBT_FREE_FLIGHT);
         remoteOwner = tag.hasUUID(NBT_REMOTE_OWNER) ? tag.getUUID(NBT_REMOTE_OWNER) : null;
         if (tag.contains(NBT_TARGET_FLIGHT, Tag.TAG_COMPOUND))
@@ -518,6 +522,9 @@ public class Plane extends Driveable implements PlaneVisual
                 velocity.add(DoubleTag.valueOf(part));
             tag.put(NBT_HOVER_VELOCITY, velocity);
         }
+        // Whoever leaves the game in flight is gone before the next tick could notice.
+        if (flownByPilot && !isSupportedByGround())
+            tag.putBoolean(NBT_FLOWN_BY_PILOT, true);
         if (freeFlight)
             tag.putBoolean(NBT_FREE_FLIGHT, true);
         if (remoteOwner != null)
@@ -1273,7 +1280,12 @@ public class Plane extends Driveable implements PlaneVisual
     {
         HoverFlight.State state = getHoverState();
         if (state == HoverFlight.State.FLYING)
+        {
+            if (!level().isClientSide && canHover())
+                hoverWithoutPilot();
             return;
+        }
+        flownByPilot = false;
         if (state == HoverFlight.State.LANDED)
         {
             PlaneType type = getPlaneType();
@@ -1295,6 +1307,21 @@ public class Plane extends Driveable implements PlaneVisual
             setHoverState(HoverFlight.State.STARTING);
         else
             handOverHoverLever();
+    }
+
+    /** An aircraft whose pilot leaves in flight brakes and hovers instead of falling, unless the autopilot flies it on. */
+    private void hoverWithoutPilot()
+    {
+        Seat driver = getDriverSeat();
+        if (driver == null)
+            return;
+        if (driver.getRiddenByEntity() != null)
+            flownByPilot = true;
+        else if (flownByPilot && !isAutopilotActive() && !isSupportedByGround())
+        {
+            flownByPilot = false;
+            startHover();
+        }
     }
 
     private void handOverHoverLever()
