@@ -652,6 +652,41 @@ tasks.named('assemble') {
     dependsOn packsManagerJar, fmuModuleJars, apiJarTask, apiSourcesJarTask, apiJavadocJarTask
 }
 
+// Use the assembled filenames, since the version directory also retains older releases.
+def assembledJars = [tasks.named('jar', Jar), packsManagerJar, apiJarTask, apiSourcesJarTask, apiJavadocJarTask] + fmuModuleJars
+def assembledNames = objects.listProperty(String)
+assembledJars.each { assembledNames.add(it.flatMap { jar -> jar.archiveFileName }) }
+def versionLibs = layout.buildDirectory.dir('libs')
+def sharedLibs = rootProject.layout.buildDirectory.dir('libs')
+String gameVersion = minecraft_version
+tasks.named('build') {
+    doLast {
+        File archive = sharedLibs.get().asFile
+        File latest = new File(archive, "latest/$gameVersion")
+        Files.createDirectories(latest.toPath())
+        def current = assembledNames.get().collect { name ->
+            versionLibs.get().file(name).asFile
+        }
+        current.each { file ->
+            if (!file.isFile()) {
+                throw new GradleException("Missing assembled jar: $file")
+            }
+        }
+        latest.listFiles().findAll { it.isFile() && it.name.endsWith('.jar') }.each { previous ->
+            File archived = new File(archive, previous.name)
+            int revision = 1
+            while (archived.exists()) {
+                archived = new File(archive, "${previous.name - '.jar'}-${revision}.jar")
+                revision++
+            }
+            Files.move(previous.toPath(), archived.toPath())
+        }
+        current.each { file ->
+            Files.copy(file.toPath(), new File(latest, file.name).toPath())
+        }
+    }
+}
+
 publishing {
     publications {
         register('mavenJava', MavenPublication) {
