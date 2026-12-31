@@ -1,0 +1,78 @@
+---
+name: add-vehicle
+description: Add or remodel a vehicle, towed gun or plane of Wolff's packs from research to the tested pack (references, model, camouflage, icons, sounds, definition, armour), with a modelling kit and the Tiger Ausf. H1 as example; not for the Star Wars pack, or for single definition, hitbox, category or effect changes.
+---
+
+# Add a vehicle
+
+Takes a vehicle and its exact variant, such as "Tiger Ausf. H1 as built in February 1943". Paths begin at the root of the main repository, those of
+scripts and references at this skill.
+
+The norms are in [docs/vehicle-norms.md](../../../docs/vehicle-norms.md) (scale, boxes, texture, tracks, weapons), [docs/icon-norms.md](../../../docs/icon-norms.md)
+and the `AGENTS.md` of the pack. This skill holds the way of working and does not repeat them. Where they disagree, the norms win: correct the skill.
+
+| Read | For |
+| --- | --- |
+| [references/research.md](references/research.md) | Steps 1 and 2 |
+| [references/model.md](references/model.md) | Steps 3 and 4 |
+| [references/paint-and-icons.md](references/paint-and-icons.md) | Step 5 |
+| [references/definition-and-sounds.md](references/definition-and-sounds.md) | Steps 6 and 7 |
+| [references/game-check.md](references/game-check.md) | Step 8 |
+
+| Script | For |
+| --- | --- |
+| `scripts/vehicle_kit.py` | Boxes of any shape in metres, texture layout, painting, pictures, icons, writing of the model class |
+| `scripts/tiger_ausf_h1/` | The example: `model.py` geometry, `paint.py` six schemes, `build.py` writes class, skins, icons and track points |
+| `scripts/compare_reference.py` | Overlap of the silhouettes with a reference mesh, and cross-sections of both |
+| `scripts/sound_kit.py` | Seamless loops, engine start that runs into the idle, distant shots, levels, Ogg files |
+
+They need Python with numpy and Pillow, and ffmpeg for sounds. Run them in the root of the repository.
+
+## Order of work
+
+1. **Settle the variant**: one Ausführung and one month of production, on which all details agree. A pack item that already exists keeps its
+   `ShortName`, so that saved vehicles and recipes live on. If the request leaves the variant open, choose one and say why.
+2. **Research** dimensions, details, armour, performance and camouflage, and measure the reference games.
+3. **Model** in `scripts/<vehicle>/model.py`, a copy of the nearest finished one. A later variant imports the model of the first one and replaces
+   only the parts that differ.
+4. **Compare** with a reference mesh. Explain every difference: ours is wrong, theirs is wrong, or it is below our level of detail.
+5. **Paint** the schemes the variant really wore, then make the icons from the painted model.
+6. **Sounds**: engine, drive, turret, gun, shot, reload. Check first which files may be published.
+7. **Definition** and category, with the same researched armour in both. Name, description and lang files in step.
+8. **Check in the game**, if the user asked for a test. The compiler and the unit tests do not see a tank in pieces.
+9. **Finish**: changelog, Focused validation on both versions, static analysis once at the end, commits of pack and main repository.
+
+Show the user pictures after steps 4 and 5: changes of the shape are cheap then.
+
+## Files of a vehicle
+
+Below `src/<pack>/`, for the Tiger of `wolffgermanypack`:
+
+| File | Made by |
+| --- | --- |
+| `java/com/flansmod/client/model/wolffgermany/ModelTigerAusfH1.java` | `build.py`. Never edit it by hand |
+| `resources/assets/flansmod/textures/skins/wolffgermany_tiger_ausf_h1*.png` | `build.py`, one per scheme |
+| `resources/assets/flansmod/textures/item/wolffgermany_tigerh1*.png` | `build.py`, one per scheme |
+| `resources/assets/flansmod/models/item/`: item and paintjob models with their overrides | Hand. An icon alone does not make a paintjob icon show |
+| `resources/assets/flansmod/sounds/pzvi_*.ogg` and `sounds.json` | Script with `sound_kit.py` |
+| `resources/flans_content/wolffgermany/definitions/vehicles/Tiger Ausf H1.txt` | Hand, the track points by `build.py` |
+| All `lang` files of the pack | Hand |
+| Main repository: `src/main/resources/config/vehicle_categories.json`, changelog | Hand |
+
+`python .agents/skills/add-vehicle/scripts/tiger_ausf_h1/build.py` writes all of its files again, in under a minute, and with a folder as argument only
+preview pictures into it. The result is the same each time, so a changed file means a changed model.
+
+## Rules that are easy to break
+
+- **Publishing**: the packs are public. Measure meshes and textures of games, never commit them. Sounds of a game go into the repository only when the
+  user has confirmed the permission for that game; until then they stay in a git-ignored folder. Say in the report what stayed local.
+- **Boxes** are limited by the kind of vehicle. Warfare 44 is the ceiling for heavy tanks, everything smaller stays below in proportion.
+- **Tracks rest on the ground.** The game sets a vehicle down on its lowest wheel or hull part and does not see track links. `write_class` therefore
+  writes `groundContactDepth` when it gets the links.
+- **Texture by hand is lost** at the next build. Change `paint.py`.
+- Say in the report which details have no reliable source.
+
+## Afterwards
+
+Correct what turned out wrong here and add lessons that hold for the next vehicle, in the file of their step. No diary, no paths of this computer, and
+no game files. A new vehicle leaves its folder in `scripts/`, so that variants can build on it.

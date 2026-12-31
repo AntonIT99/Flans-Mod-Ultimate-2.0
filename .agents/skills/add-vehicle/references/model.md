@@ -1,0 +1,48 @@
+# Model
+
+## Coordinates
+
+- Write in metres: x forward, y up from the ground, z to the right. `Model(units, ground)` turns them into model units: 16 per metre, ground at
+  y = -10, so that the usual definition values for wheels stay usable.
+- z = 0 is the middle of the hull, x = 0 the axis of the turret if there is one. `turretModel` turns about it.
+- `barrelModel` pitches about the trunnions, `animBarrelModel` recoils, and its origin is the trunnion (`barrelAttach`).
+
+## Geometry with the kit
+
+| Call | For |
+| --- | --- |
+| `section(name)` | All following parts go into this array of the model |
+| `box`, `side`, `plan` | Plain box, plate given by its outline from the side, plate given by its outline from above |
+| `rod`, `cyl` | Rods and cables between points, wheels and tubes with an axis |
+| `links(path, pitch, offset)` | The track as the game places it, for pictures, size and ground |
+| `report()` | Boxes per section and size in metres: run it after every step |
+
+- A **round part is two or three crossed boxes** (`cyl`), which looks like 8 to 12 sides. Holes in wheels are painted.
+- Build plates with their real slope as one box with moved corners. Neighbouring plates share their corners, or gaps shine through.
+- Raise flat details at least 0.01 m above the plate below, or both flicker.
+- Keep parts closed towards the player and leave the inside empty.
+- Wheels go into `leftTrackWheelModels` and `rightTrackWheelModels`, each with its axle as rotation point, or they wobble when they turn.
+- Hatches: `turretDoorCloseModel` and `turretDoorOpenModel`, two poses of the same hatch.
+- A bow gun is `registerGunModel("PassengerGun1", …)`. The ball belongs to the gun, its armoured collar to the hull.
+
+## Tracks
+
+- The path runs from the front over the ground to the rear and back on top. The upper run lies on the wheels and sags between them.
+- **Direction**: on a vehicle in the world, the +x end of a link points to the next point of the path. With this path the ground is at +y of the link
+  and the wheels are at -y. The still picture in menus turns links the other way round, so check guide horns on a placed vehicle.
+- `flipLeftFancyTrack = true` turns the links of the **right** track, despite its name. It is needed when a link is not symmetrical.
+- **Resting height**: the game measures wheels and hull, not links. Without `groundContactDepth` the links sink into the ground by their thickness.
+- Path length divided by the pitch should give the real number of links. Deviations over one link mean a wrong axle or wheel.
+
+## Class file
+
+`write_class` writes the arrays, checks every box by reading its numbers back, and checks that each box gets exactly one shape. The last check exists because a
+writer that always used index 0 compiled, passed all tests, and would have drawn a heap of boxes.
+
+## Compare
+
+`compare_reference.py model.py reference.npz out --cut side=0 --cut top=2.2` prints how much of the silhouettes overlaps, and writes pictures and sections.
+
+- The Tiger reaches 0.97 from above and 0.90 from the front and side, where aerial, tools and the missing links of the reference count as differences.
+- Look at the pictures too. Overlap hides a wrong hatch, and sections show plate angles that silhouettes do not.
+- Then compare with photos: the reference may be another month of production.

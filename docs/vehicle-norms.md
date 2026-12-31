@@ -50,6 +50,8 @@ Tracks are separate links that run along a path, not solid blocks with a moving 
   pitch in model units: 130 mm is 2.08. Every link shows the same piece of the texture, so paint it carefully.
 - **Path**: `LeftLinkPoint` and `RightLinkPoint` follow sprocket, idler and road wheels, with enough points that no link cuts through a
   wheel. The upper run sags between its supports if it does so on the original.
+- **Ground**: the links rest on the ground and do not sink in. The game measures only wheels and hull, so the model states the underside of
+  its links in `groundContactDepth`.
 - **Check**: path length divided by pitch gives about the number of links of the original. The Tiger I has 725 mm wide links with 130 mm
   pitch, and 96 to 98 of them per side.
 - **Wheels** that touch the track go into `leftTrackWheelModels` and `rightTrackWheelModels`, so that they turn while driving.

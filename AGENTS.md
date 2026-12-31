@@ -145,6 +145,8 @@ bots do not replace real-client rendering, GUI or modded-physics checks.
 - For auditing or reshaping driveable part hitboxes and their HP distribution in
   a selected source content pack, read
   `.agents/skills/content-pack-driveable-hitboxes/SKILL.md` before editing.
+- For adding or remodelling a vehicle, towed gun or plane of one of Wolff's packs except the Star Wars pack, read
+  `.agents/skills/add-vehicle/SKILL.md` first.
 - For adding a planet to the Star Wars pack or extending one, read
   `src/wolffstarwarspack/.agents/skills/add-planet/SKILL.md` first.
 - For decompiling reference classes that exist only as bytecode, read

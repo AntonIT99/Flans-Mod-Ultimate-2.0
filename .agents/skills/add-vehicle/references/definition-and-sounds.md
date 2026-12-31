@@ -1,0 +1,44 @@
+# Definition and sounds
+
+`Tiger Ausf H1.txt` of the Germany pack is the example, ordered in blocks with a comment each. Search key names in the parser before using
+one that no finished vehicle uses: unknown keys are ignored without a message.
+
+## Definition
+
+| Block | Notes |
+| --- | --- |
+| Names | `ShortName` stays on a rework. Name, description and all lang files say the same |
+| Movement | Real values (`RealMaxSpeedKmh`, reverse, turn rate). The category fills in mass and power |
+| Wheels | `WheelPosition` at the axle ends, y at the ground of the model |
+| Tracks | `TrackLinkLength` and points from `build.py` |
+| Hitboxes | Each part follows the model. Skill `content-pack-driveable-hitboxes` |
+| Armour | `"<mm> [slope]"` per side. **The same values in the category**, so that both ways of loading agree |
+| Seats | Commander waist-deep in the cupola: the eye is about 18 units above the y of `Driver`. Turret axis, limits and speeds from the research |
+| Weapons | Main gun at the muzzle, coaxial gun with `AddGun … turret`, bow gun as passenger seat with its sight |
+| Smoke dischargers | `AddSmokePoint` with 30 ticks: shells fly ahead and burst into a screen. With 20 the smoke stays at the tube and is gone after 2 s |
+| Effects | Flash and side blast of the muzzle brake, slow `flansmod.shipsmoke` to the sides (0.1-0.2) so that the sight stays clear, exhausts at idle and under load, dust at the tracks, smoke and fire by damage |
+
+- Armour of the category system knows sides and parts, not single plates. If one side has several thicknesses, take the plate that is hit most and note the
+  rest in the report. Do not invent a mean value.
+- Check with Focused validation: reference, language, icon, category and sound length tests of the pack.
+
+## Sounds
+
+| Sound | How |
+| --- | --- |
+| Idle, drive | `loop`, 60-120 ticks, no single click or bark that would repeat audibly |
+| Start | `lead_in`: ends in the last moments of the idle loop |
+| Stop | Fades out, does not cut |
+| Traverse, elevation | Quiet loop. It runs whenever a player looks around |
+| Shot | Near and distant (`muffle`, if there is no recording from afar) |
+| Reload | The shell and the breech must end before the gun can fire. It starts at `VehicleGunReloadTick` |
+
+Loudness that fits the pack: idle 0.15 (RMS), drive 0.20, traverse 0.07, elevation 0.06, shot 0.97 (peak), reload 0.80 (peak). Mono files only, because stereo
+sounds have no position in the world.
+
+- Name the length in ticks in the definition as it is in the file. No test compares them: measure with `ffprobe` (seconds times 20).
+- War Thunder keeps sounds in FMOD banks, Forgotten Hope 2 as plain `.ogg` or `.wav` files in zip archives. War Thunder has no recording for some
+  events, so fill gaps from the other one.
+- **To try sounds that may not be published**: a folder `<name>/assets/flansmod/sounds/` with the same file names, which the user puts into
+  the git-ignored `run/flan/`. Its entry `pack:<name>` must stand first in `soundPackPriority` of the content loading configuration. A resource pack does
+  not work: the sound priority of the mod lies above all resource packs.
