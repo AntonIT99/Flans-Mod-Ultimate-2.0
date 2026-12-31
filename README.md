@@ -89,8 +89,8 @@ Build the separate Packs Manager, content-pack, and NPC Vehicles & Soldiers arti
 
 Build artifacts are written under `versions/<Minecraft version>/build/libs/`.
 Each successful `build` also copies that version's current JARs to `build/libs/latest/<Minecraft version>/`.
-The previous JARs for that version move to `build/libs/`, with a numeric suffix when a filename is already taken.
-The API, sources and Javadoc JARs go in the version's `api/` subfolder and move to `build/libs/api/` on the next build.
+Rebuilding the same artifact version replaces its JAR in place. When an artifact version changes, its previous JAR moves to `build/libs/archive/<Minecraft version>/`.
+The API, sources and Javadoc JARs go in the `api/` subfolder of each version's latest and archive directories.
 
 NPC Vehicles & Soldiers uses `2.X.Y`: `2.X` identifies the main mod's API
 compatibility line, and `Y` is the NPC module's independent revision, starting at

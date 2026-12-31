@@ -661,8 +661,9 @@ def sharedLibs = rootProject.layout.buildDirectory.dir('libs')
 String gameVersion = minecraft_version
 tasks.named('build') {
     doLast {
-        File archive = sharedLibs.get().asFile
-        File latest = new File(archive, "latest/$gameVersion")
+        File libs = sharedLibs.get().asFile
+        File archive = new File(libs, "archive/$gameVersion")
+        File latest = new File(libs, "latest/$gameVersion")
         Files.createDirectories(latest.toPath())
         def current = assembledNames.get().collect { name ->
             versionLibs.get().file(name).asFile
@@ -677,21 +678,40 @@ tasks.named('build') {
         Files.createDirectories(latestApi.toPath())
         Files.createDirectories(archiveApi.toPath())
         String apiPrefix = "$apiArtifactId-$gameVersion-"
-        // Include API jars from the original flat layout when rotating a version.
+        // Include releases from the original flat archive when upgrading the layout.
         def previousJars = (latest.listFiles() + latestApi.listFiles()).findAll { it.isFile() && it.name.endsWith('.jar') }
-        previousJars.each { previous ->
-            File destination = previous.name.startsWith(apiPrefix) ? archiveApi : archive
-            File archived = new File(destination, previous.name)
-            int revision = 1
-            while (archived.exists()) {
-                archived = new File(destination, "${previous.name - '.jar'}-${revision}.jar")
-                revision++
+        [libs, new File(libs, 'api')].each { directory ->
+            if (directory.isDirectory()) {
+                previousJars.addAll(directory.listFiles().findAll { it.isFile() && it.name.contains("-$gameVersion-") && it.name.endsWith('.jar') })
             }
-            Files.move(previous.toPath(), archived.toPath())
+        }
+        Set<String> currentNames = current.collect { it.name } as Set
+        previousJars.each { previous ->
+            if (currentNames.contains(previous.name)) {
+                if (previous.parentFile != latest && previous.parentFile != latestApi) {
+                    Files.deleteIfExists(previous.toPath())
+                }
+                return
+            }
+            File destination = previous.name.startsWith(apiPrefix) ? archiveApi : archive
+            Files.move(previous.toPath(), new File(destination, previous.name).toPath(), StandardCopyOption.REPLACE_EXISTING)
         }
         current.each { file ->
             File destination = file.name.startsWith(apiPrefix) ? latestApi : latest
-            Files.copy(file.toPath(), new File(destination, file.name).toPath())
+            Files.copy(file.toPath(), new File(destination, file.name).toPath(), StandardCopyOption.REPLACE_EXISTING)
+        }
+
+        // Older builds added a numeric suffix to repeated copies of the same release.
+        // Only remove a numbered copy when its original filename is present.
+        [archive, archiveApi].each { directory ->
+            def archived = directory.listFiles().findAll { it.isFile() && it.name.endsWith('.jar') }
+            Set<String> knownNames = currentNames + archived.collect { it.name }
+            archived.each { file ->
+                String original = file.name.replaceFirst(/-[1-9][0-9]*\.jar$/, '.jar')
+                if (currentNames.contains(file.name) || (original != file.name && knownNames.contains(original))) {
+                    Files.deleteIfExists(file.toPath())
+                }
+            }
         }
     }
 }
