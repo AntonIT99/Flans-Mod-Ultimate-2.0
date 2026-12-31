@@ -33,6 +33,10 @@ class SkinCatalogueTest
             assertSame(zabrak, SkinCatalogue.speciesOfFolder("zabrakmale", "one"));
             assertNull(SkinCatalogue.speciesOfFolder("elffemale", "elf"));
             assertNull(SkinCatalogue.speciesOfFolder("monsters", "steve"));
+
+            assertEquals("female", SkinCatalogue.genderOfFolder("humanfemale"));
+            assertEquals("male", SkinCatalogue.genderOfFolder("humanmale"));
+            assertEquals("", SkinCatalogue.genderOfFolder("importantpeople"));
         }
     }
 

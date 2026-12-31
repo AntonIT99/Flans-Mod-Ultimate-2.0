@@ -48,8 +48,8 @@ public final class SpeciesScreen extends Screen
     /** The figure keeps a little room above it, and a body no taller than this is not drawn any larger. */
     private static final float HEADROOM = 1.2F;
     private static final float SMALLEST_FRAME = 1.2F;
-    private static final int UNAVAILABLE = 0x4A5260;
-    private static final int AVAILABLE = 0x6FD08C;
+    static final int UNAVAILABLE = 0x4A5260;
+    static final int AVAILABLE = 0x6FD08C;
 
     private final List<SpeciesType> species = SpeciesType.values().stream().sorted(Comparator.comparing(type -> type.getNameComponent().getString(), String.CASE_INSENSITIVE_ORDER)).toList();
     private PacketSpeciesSelection state;
@@ -60,6 +60,7 @@ public final class SpeciesScreen extends Screen
     /** What else was chosen about its look. */
     private SpeciesLook look;
     private String query = StringUtils.EMPTY;
+    private final SkinMenu skinMenu = new SkinMenu();
     private int speciesScroll;
     private int detailScroll;
     private List<CommandCentreRow> speciesRows = List.of();
@@ -83,7 +84,7 @@ public final class SpeciesScreen extends Screen
         detail = now.armor() == null ? now.skin() : now.armor().getShortName();
         repair();
         speciesScroll = scrollTo(now.isHuman() ? 0 : species.indexOf(now.species()) + 1);
-        detailScroll = scrollTo(details().indexOf(detail));
+        detailScroll = scrollTo(detailRows().stream().map(CommandCentreRow::selected).toList().indexOf(true));
     }
 
     /** Takes over what the server says: opens the screen, or tells the open one what came of the choice made on it. */
@@ -229,6 +230,11 @@ public final class SpeciesScreen extends Screen
         }
         detailRows = detailRows();
         ScreenRectangle area = detailArea();
+        CommandCentreRow back = skinMenu.back();
+        if (back != null)
+            addRenderableWidget(new CentreList(new ScreenRectangle(area.left(), area.top() - CentreList.ROW_HEIGHT, area.width(), CentreList.ROW_HEIGHT - 2), List.of(back), Component.empty(), 0, this::showDetail, value ->
+            {
+            }));
         addRenderableWidget(new CentreList(area, detailRows, tr(hasSearch(type) ? "none_found" : "no_skins"), detailScroll, this::showDetail, value -> detailScroll = value));
 
         int third = Math.min(120, (width - 2 * MARGIN - 8) / 3);
@@ -263,7 +269,7 @@ public final class SpeciesScreen extends Screen
 
     private ScreenRectangle detailArea()
     {
-        int top = hasSearch(shownSpecies()) ? TOP + 20 : TOP;
+        int top = (hasSearch(shownSpecies()) ? TOP + 20 : TOP) + (skinMenu.back() == null ? 0 : CentreList.ROW_HEIGHT);
         return new ScreenRectangle(2 * MARGIN + columnWidth(), top, columnWidth(), height - FOOTER - top);
     }
 
@@ -313,12 +319,9 @@ public final class SpeciesScreen extends Screen
         for (String skin : details())
         {
             Component name = skin.isEmpty() ? tr("own_skin") : SpeciesChoice.skinName(skin);
-            if (SkinChoices.matches(name.getString(), query))
-                rows.add(row(skin, name, Component.empty(), true, skin.equals(detail) && look.texture().isEmpty(), skin.equals(worn)));
+            rows.add(row(skin, name, Component.empty(), true, skin.equals(detail) && look.texture().isEmpty(), skin.equals(worn)));
         }
-        if (SkinChoices.isOffered(type))
-            rows.addAll(SkinChoices.rows(type, look, current ? now.look() : SpeciesLook.DEFAULT, query));
-        return rows;
+        return SkinChoices.rows(skinMenu, type, rows, look, current ? now.look() : SpeciesLook.DEFAULT, query);
     }
 
     private static CommandCentreRow row(String key, Component name, Component line, boolean available, boolean selected, boolean current)
@@ -339,6 +342,7 @@ public final class SpeciesScreen extends Screen
             detail = now.skin();
         query = StringUtils.EMPTY;
         repair();
+        skinMenu.reset();
         detailScroll = 0;
         refusal = null;
         rebuild();
@@ -347,6 +351,12 @@ public final class SpeciesScreen extends Screen
     private void showDetail(String name)
     {
         SpeciesType type = shownSpecies();
+        if (SkinMenu.isSubmenu(name))
+        {
+            detailScroll = skinMenu.click(name, detailScroll);
+            rebuild();
+            return;
+        }
         if (type != null && SkinChoices.isTexture(name))
         {
             if (SkinChoices.obstacleOf(name) != null)

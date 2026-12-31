@@ -2,6 +2,8 @@ package com.flansmodultimate.client.model;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -61,6 +63,20 @@ class SpeciesSkinsTest
         SpeciesSkins.paintGlow(sheet, hood, null, false, true);
         assertEquals(0, sheet.colours()[0] >>> 24, "covered");
         assertEquals(0xFF0000FF, sheet.colours()[2]);
+    }
+
+    @Test
+    void theGlowOfAModelIsAsLargeAsItsTexture()
+    {
+        SpeciesSkins.Pixels model = SpeciesSkins.Pixels.empty(8, 5);
+        List<SpeciesSkins.Pixels> eyes = List.of(SpeciesSkins.Pixels.empty(3, 2));
+        SpeciesSkins.Pixels sheet = SpeciesSkins.emptyGlow(model, eyes, false);
+        assertEquals(8, sheet.width());
+        assertEquals(5, sheet.height());
+
+        SpeciesSkins.Pixels skin = SpeciesSkins.emptyGlow(SpeciesSkins.Pixels.empty(SIDE, SIDE), List.of(SpeciesSkins.Pixels.empty(2 * SIDE, 2 * SIDE)), true);
+        assertEquals(2 * SIDE, skin.width(), "a finer layer keeps its detail");
+        assertEquals(2 * SIDE, skin.height());
     }
 
     @Test

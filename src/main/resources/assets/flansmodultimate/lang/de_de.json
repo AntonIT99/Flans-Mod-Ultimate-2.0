@@ -1121,6 +1121,7 @@
   "gui.flansmodultimate.species.set.implants": "Implantate",
   "gui.flansmodultimate.species.size": "Größe",
   "gui.flansmodultimate.species.skin_address_invalid": "Keine gültige Adresse",
+  "gui.flansmodultimate.species.skin_count": "%s Skins",
   "gui.flansmodultimate.species.skin_failed": "Fehler",
   "gui.flansmodultimate.species.skin_from_address": "Skin von dieser Adresse",
   "gui.flansmodultimate.species.skin_from_web": "Skin aus dem Web",

@@ -213,12 +213,12 @@ public final class SpeciesSkins
         SpeciesType species = key.species;
         boolean parts = key.use.isParts();
         List<PaintedLayer> layers = layers(key.look, species, parts);
+        ResourceLocation base = parts ? species.getModelTexture(key.skin, key.look.female()) : species.getSkinTexture(key.skin, key.look.female());
         if (key.use.isGlow())
         {
-            Pixels glow = layers.stream().anyMatch(PaintedLayer::glow) ? composeGlow(layers, !parts) : null;
-            return glow == null ? null : register(glow, key.slim);
+            Pixels lit = layers.stream().anyMatch(PaintedLayer::glow) ? read(base) : null;
+            return lit == null ? null : register(composeGlow(lit, layers, !parts), key.slim);
         }
-        ResourceLocation base = parts ? species.getModelTexture(key.skin, key.look.female()) : species.getSkinTexture(key.skin, key.look.female());
         if (layers.isEmpty() && !key.slim)
             return parts ? base : unpainted(base, species);
         Pixels sheet = read(base);
@@ -284,20 +284,35 @@ public final class SpeciesSkins
     }
 
     /** A sheet with only what shines and is not covered by a later layer. */
-    private static Pixels composeGlow(List<PaintedLayer> layers, boolean scaled)
+    private static Pixels composeGlow(Pixels base, List<PaintedLayer> layers, boolean scaled)
     {
-        List<Pixels> pictures = layers.stream().map(SpeciesSkins::picture).filter(picture -> picture != null && (!scaled || isSkin(picture))).toList();
-        int width = pictures.stream().mapToInt(Pixels::width).max().orElse(SKIN_WIDTH);
-        int height = pictures.stream().mapToInt(Pixels::height).max().orElse(SKIN_WIDTH);
-        Pixels sheet = Pixels.empty(width, height);
+        List<PaintedLayer> fitting = new ArrayList<>();
+        List<Pixels> pictures = new ArrayList<>();
         for (PaintedLayer layer : layers)
         {
             Pixels picture = picture(layer);
-            if (picture != null && (!scaled || isSkin(picture)))
-                paintGlow(sheet, picture, layer.colour, layer.glow, scaled);
+            if (picture == null || scaled && !isSkin(picture))
+                continue;
+            fitting.add(layer);
+            pictures.add(picture);
         }
         trimLayers();
+        Pixels sheet = emptyGlow(base, pictures, scaled);
+        for (int i = 0; i < pictures.size(); i++)
+            paintGlow(sheet, pictures.get(i), fitting.get(i).colour, fitting.get(i).glow, scaled);
         return sheet;
+    }
+
+    /**
+     * An empty sheet for what shines. One for a model is as large as the texture of the model, since its layers only reach as far as
+     * they have something and the model finds its places by the size of the whole sheet.
+     */
+    static Pixels emptyGlow(Pixels base, List<Pixels> pictures, boolean scaled)
+    {
+        if (!scaled)
+            return Pixels.empty(base.width, base.height);
+        int width = pictures.stream().mapToInt(Pixels::width).max().orElse(SKIN_WIDTH);
+        return Pixels.empty(width, width);
     }
 
     @Nullable

@@ -86,6 +86,7 @@ public final class SpeciesLookScreen extends Screen
     private SpeciesFigure figure;
     private List<Swatch> swatches = List.of();
     private String query = StringUtils.EMPTY;
+    private final SkinMenu skinMenu = new SkinMenu();
     private List<CommandCentreRow> skinRows = List.of();
     /** Whether the skin picked from the web was there when the lists were made. */
     private ChosenSkins.State skinState = ChosenSkins.State.READY;
@@ -254,8 +255,7 @@ public final class SpeciesLookScreen extends Screen
     protected void init()
     {
         List<String> groups = groupNames();
-        if (!groups.contains(shown))
-            shown = groups.isEmpty() ? SKIN_GROUP : groups.get(0);
+        showOneOf(groups);
         int column = columnWidth();
         int bottom = height - FOOTER;
         List<CommandCentreRow> groupRows = groups.stream().map(name -> CommandCentreRow.of(name, groupName(name), chosenName(name)).withColour(chosenColour(name)).selected(name.equals(shown))).toList();
@@ -265,13 +265,14 @@ public final class SpeciesLookScreen extends Screen
         swatches = swatches(middle, column);
         int top = swatches.isEmpty() ? TOP : swatches.get(swatches.size() - 1).y() + SWATCH + GAP;
         boolean searched = shown.equals(SKIN_GROUP) && SkinChoices.isOffered(species);
+        List<CommandCentreRow> rows = entryRows();
+        skinRows = searched ? rows : List.of();
         if (searched)
         {
             addSearch(middle, column);
             top += SEARCH_SPACE;
+            top += addBackRow(middle, top, column);
         }
-        List<CommandCentreRow> rows = entryRows();
-        skinRows = searched ? rows : List.of();
         int listBottom = shown.equals(BODY) ? Math.min(bottom, top + BODY_ROWS * CentreList.ROW_HEIGHT) : bottom;
         if (!shown.equals(BODY) || !rows.isEmpty())
             addRenderableWidget(new CentreList(new ScreenRectangle(middle, top, column, listBottom - top), rows, searched ? tr("none_found") : Component.empty(), entryScroll, this::pick, value -> entryScroll = value));
@@ -294,6 +295,25 @@ public final class SpeciesLookScreen extends Screen
         addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, ignored -> onClose()).bounds(x + 3 * (button + GAP), height - 26, button, BUTTON_HEIGHT).build());
         dressFigure();
         skinState = SkinChoices.state(look);
+    }
+
+    /** Leaves a group that is no longer offered. */
+    private void showOneOf(List<String> groups)
+    {
+        if (!groups.contains(shown))
+            shown = groups.isEmpty() ? SKIN_GROUP : groups.get(0);
+    }
+
+    /** Adds the line that leads out of a submenu of skins, and returns the room it takes. */
+    private int addBackRow(int left, int top, int room)
+    {
+        CommandCentreRow back = skinMenu.back();
+        if (back == null)
+            return 0;
+        addRenderableWidget(new CentreList(new ScreenRectangle(left, top, room, CentreList.ROW_HEIGHT - 2), List.of(back), Component.empty(), 0, this::pick, value ->
+        {
+        }));
+        return CentreList.ROW_HEIGHT;
     }
 
     private void addSearch(int left, int room)
@@ -353,24 +373,21 @@ public final class SpeciesLookScreen extends Screen
         init();
     }
 
-    private void addSkinRows(List<CommandCentreRow> rows)
+    private List<CommandCentreRow> skinRows()
     {
+        List<CommandCentreRow> rows = new ArrayList<>();
         boolean usual = look.texture().isEmpty();
-        if (ownSkin() && SkinChoices.matches(tr(OWN_SKIN).getString(), query))
-            rows.add(row(StringUtils.EMPTY, tr(OWN_SKIN), usual && skin.isEmpty()));
-        species.getSkinNames().stream().filter(name -> SkinChoices.matches(entryName(name).getString(), query)).forEach(name -> rows.add(row(name, entryName(name), usual && name.equals(skin))));
-        if (SkinChoices.isOffered(species))
-            rows.addAll(SkinChoices.rows(species, look, SpeciesLook.DEFAULT, query));
+        if (ownSkin())
+            rows.add(row(StringUtils.EMPTY, tr(OWN_SKIN), usual && skin.isEmpty()).withColour(SpeciesScreen.AVAILABLE));
+        species.getSkinNames().forEach(name -> rows.add(row(name, entryName(name), usual && name.equals(skin)).withColour(SpeciesScreen.AVAILABLE)));
+        return SkinChoices.rows(skinMenu, species, rows, look, SpeciesLook.DEFAULT, query);
     }
 
     private List<CommandCentreRow> entryRows()
     {
         List<CommandCentreRow> rows = new ArrayList<>();
         if (shown.equals(SKIN_GROUP))
-        {
-            addSkinRows(rows);
-            return rows;
-        }
+            return skinRows();
         if (shown.equals(BODY))
         {
             if (species.hasFemaleBody())
@@ -464,7 +481,9 @@ public final class SpeciesLookScreen extends Screen
 
     private void pickSkin(String name)
     {
-        if (!SkinChoices.isTexture(name))
+        if (SkinMenu.isSubmenu(name))
+            entryScroll = skinMenu.click(name, entryScroll);
+        else if (!SkinChoices.isTexture(name))
         {
             skin = name;
             look = look.withTexture(StringUtils.EMPTY);
@@ -561,7 +580,8 @@ public final class SpeciesLookScreen extends Screen
         if (shown.equals(BODY) && species.getSizeRange() > 0)
             renderSize(graphics, 2 * MARGIN + column, column);
         renderSwatches(graphics, mouseX, mouseY);
-        renderSkinTooltip(graphics, new ScreenRectangle(2 * MARGIN + column, TOP + SEARCH_SPACE, column, bottom - TOP - SEARCH_SPACE), mouseX, mouseY);
+        int listTop = TOP + SEARCH_SPACE + (skinMenu.back() == null ? 0 : CentreList.ROW_HEIGHT);
+        renderSkinTooltip(graphics, new ScreenRectangle(2 * MARGIN + column, listTop, column, bottom - listTop), mouseX, mouseY);
     }
 
     /** Tells why the greyed out skin under the mouse cannot be picked. */

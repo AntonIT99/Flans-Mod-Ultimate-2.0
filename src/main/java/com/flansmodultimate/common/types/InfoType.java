@@ -130,7 +130,7 @@ public abstract class InfoType implements IContentType
     @Nullable
     protected ResourceLocation overlay;
     @Getter
-    protected RenderOptions renderOptions;
+    protected RenderOptions renderOptions = RenderOptions.DEFAULT;
     /**
      * If true, entities holding this item are not frustum culled, so oversized parts such as laser beams stay visible
      * when the holder itself is off-screen
@@ -146,7 +146,9 @@ public abstract class InfoType implements IContentType
     protected ServicePeriod servicePeriod;
 
     public record RenderOptions(boolean translucentRendering, boolean additiveBlending, boolean disableCulling)
-    {}
+    {
+        public static final RenderOptions DEFAULT = new RenderOptions(false, false, false);
+    }
 
     /**
      * Reads the optional per-ammunition override keys and reports any malformed line

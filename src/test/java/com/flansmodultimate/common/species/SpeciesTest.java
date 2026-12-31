@@ -89,6 +89,15 @@ class SpeciesTest
     }
 
     @Test
+    void onlyASpeciesWithLessHealthIsFrailer()
+    {
+        assertTrue(SpeciesTraits.isFrailer(null, lizard));
+        assertFalse(SpeciesTraits.isFrailer(lizard, null));
+        assertFalse(SpeciesTraits.isFrailer(lizard, lizard));
+        assertFalse(SpeciesTraits.isFrailer(null, null));
+    }
+
+    @Test
     void humanIsBuiltIn()
     {
         species("Human", "Height 3");

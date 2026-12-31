@@ -182,6 +182,18 @@ public final class FlansSpecies
     }
 
     /**
+     * How much taller the species of an entity is than a human.
+     *
+     * @param entity
+     *            any living entity
+     * @return a factor, 1 for a human
+     */
+    public static float getSizeFactor(LivingEntity entity)
+    {
+        return Species.of(entity).body().bodyScale();
+    }
+
+    /**
      * The species a uniform of a class names.
      *
      * @param uniform

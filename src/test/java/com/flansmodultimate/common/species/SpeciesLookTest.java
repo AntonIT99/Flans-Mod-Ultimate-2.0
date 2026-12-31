@@ -136,6 +136,13 @@ class SpeciesLookTest
         assertEquals(Set.of("tattoos"), zabrak.clean(look("female,tattoos=bands")).options().keySet());
     }
 
+    /** The human is not read from a file of its own, and its model could not be loaded without these. */
+    @Test
+    void theHumanHasRenderOptions()
+    {
+        assertNotNull(SpeciesType.human().getRenderOptions());
+    }
+
     @Test
     void optionsAreBorrowedAndHideOneAnother()
     {

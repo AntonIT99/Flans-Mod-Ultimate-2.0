@@ -56,16 +56,22 @@ public final class SkinCatalogue
      *            what it is called in the lists
      * @param source
      *            the content pack or mod it is from
-     * @param female
-     *            whether it is known to be that of a woman
+     * @param gender
+     *            {@code male} or {@code female}, or empty when it is not known
      */
-    public record Entry(String texture, String name, String source, boolean female)
-    {}
+    public record Entry(String texture, String name, String source, String gender)
+    {
+        /** Whether it is known to be the skin of a woman. */
+        public boolean female()
+        {
+            return gender.equals(FEMALE);
+        }
+    }
 
     @Nullable
     private static Map<SpeciesType, List<Entry>> found;
 
-    /** The skins offered to a species, by source and name. */
+    /** The skins offered to a species, by source, gender and name. */
     @SuppressWarnings("java:S2696") // Only the screens ask, on the render thread.
     public static List<Entry> of(@Nullable SpeciesType species)
     {
@@ -91,7 +97,7 @@ public final class SkinCatalogue
             addCustomNpcs(entries);
         Map<SpeciesType, List<Entry>> sorted = new HashMap<>();
         entries.forEach((species, skins) -> sorted.put(species, skins.values().stream()
-            .sorted(Comparator.comparing(Entry::source, String.CASE_INSENSITIVE_ORDER).thenComparing(Entry::name, String.CASE_INSENSITIVE_ORDER)).toList()));
+            .sorted(Comparator.comparing(Entry::source, String.CASE_INSENSITIVE_ORDER).thenComparing(Entry::gender).thenComparing(Entry::name, String.CASE_INSENSITIVE_ORDER)).toList()));
         return sorted;
     }
 
@@ -106,7 +112,7 @@ public final class SkinCatalogue
                 continue;
             // Named after the class, since the names of the files were never meant to be read.
             String name = owner.getNameComponent().getString() + (skins.size() > 1 ? " " + number : StringUtils.EMPTY);
-            add(entries, species, skin.texture(), new Entry(skin.texture().toString(), name, owner.getContentPack() == null ? StringUtils.EMPTY : owner.getContentPack().getName(), false));
+            add(entries, species, skin.texture(), new Entry(skin.texture().toString(), name, owner.getContentPack() == null ? StringUtils.EMPTY : owner.getContentPack().getName(), StringUtils.EMPTY));
         }
     }
 
@@ -122,7 +128,7 @@ public final class SkinCatalogue
             String file = StringUtils.removeEnd(path[1], ".png");
             SpeciesType species = speciesOfFolder(path[0], file);
             if (species != null)
-                add(entries, species, texture, new Entry(texture.toString(), StringUtils.capitalize(file.replace('_', ' ')), CUSTOM_NPCS_NAME, path[0].endsWith(FEMALE)));
+                add(entries, species, texture, new Entry(texture.toString(), StringUtils.capitalize(file.replace('_', ' ')), CUSTOM_NPCS_NAME, genderOfFolder(path[0])));
         }
     }
 
@@ -142,8 +148,16 @@ public final class SkinCatalogue
         if (HUMAN_FOLDERS.contains(folder))
             return NO_HUMANS.contains(file) ? null : SpeciesType.human();
         // The one word ends with the other.
-        String word = StringUtils.removeEnd(folder, folder.endsWith(FEMALE) ? FEMALE : MALE);
+        String word = StringUtils.removeEnd(folder, genderOfFolder(folder));
         return word.equals(folder) ? null : named(word);
+    }
+
+    /** Whether the folder is one of men or of women, or empty for neither. */
+    static String genderOfFolder(String folder)
+    {
+        if (folder.endsWith(FEMALE))
+            return FEMALE;
+        return folder.endsWith(MALE) ? MALE : StringUtils.EMPTY;
     }
 
     @Nullable

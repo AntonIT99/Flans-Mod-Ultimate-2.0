@@ -5,6 +5,7 @@ import com.flansmodultimate.common.types.SpeciesType;
 import com.flansmodultimate.platform.entity.EntityPlatform;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.world.entity.LivingEntity;
 
@@ -38,6 +39,17 @@ public final class SpeciesTraits
             entity.setHealth(share * entity.getMaxHealth());
     }
 
+    /** Whether someone has less health as the first species than as the second. Null stands for none. */
+    public static boolean isFrailer(@Nullable SpeciesType species, @Nullable SpeciesType than)
+    {
+        return healthModifier(species) < healthModifier(than);
+    }
+
+    private static float healthModifier(@Nullable SpeciesType species)
+    {
+        return species == null ? 1F : species.getHealthModifier();
+    }
+
     /** A maximum health set for everyone in hit points, as it is for this entity with the health of its species. */
     public static float maximumHealth(LivingEntity entity, float maximum)
     {
@@ -47,6 +59,6 @@ public final class SpeciesTraits
             species = Species.of(entity).species();
         else
             species = entity instanceof ISpeciesHolder holder ? holder.flansmodultimateTraitSpecies() : null;
-        return species == null ? maximum : maximum * species.getHealthModifier();
+        return maximum * healthModifier(species);
     }
 }

@@ -201,6 +201,8 @@ public final class SpeciesType extends InfoType
             modelScale = definition.modelScale;
             coveredParts = definition.coveredParts;
             texture = definition.texture;
+            renderOptions = definition.renderOptions;
+            disableFrustumCulling = definition.disableFrustumCulling;
         }
         sizeRange = definition.sizeRange;
         sizedBodies.clear();
