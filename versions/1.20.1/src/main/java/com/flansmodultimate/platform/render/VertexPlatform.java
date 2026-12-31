@@ -33,6 +33,14 @@ public final class VertexPlatform
         consumer.vertex(x, y, z, red, green, blue, alpha, u, v, packedOverlay, packedLight, normalX, normalY, normalZ);
     }
 
+    /** Vertex of a particle on a sheet. */
+    // One argument per vertex attribute, as VertexConsumer#vertex.
+    @SuppressWarnings("java:S107")
+    public static void particle(VertexConsumer consumer, float x, float y, float z, float u, float v, float red, float green, float blue, float alpha, int packedLight)
+    {
+        consumer.vertex(x, y, z).uv(u, v).color(red, green, blue, alpha).uv2(packedLight).endVertex();
+    }
+
     /** Position-only vertex, as used by position render types. */
     public static void position(VertexConsumer consumer, float x, float y, float z)
     {

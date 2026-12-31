@@ -32,7 +32,8 @@
     "SyncRegistriesMixin",
     "TaczEntityUtilMixin",
     "TracksRivetsBlastMixin",
-    "TracksRivetsShellEntityMixin"
+    "TracksRivetsShellEntityMixin",
+    "WeatherCommandMixin"
   ],
   "client": [
     "AbstractClientPlayerMixin",
