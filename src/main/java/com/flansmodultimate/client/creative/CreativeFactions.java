@@ -3,6 +3,7 @@ package com.flansmodultimate.client.creative;
 import com.flansmodultimate.api.teams.ArmourVariant;
 import com.flansmodultimate.common.item.JetpackAttachment;
 import com.flansmodultimate.common.teams.editor.EditorCatalog;
+import com.flansmodultimate.common.types.ArmorType;
 import com.flansmodultimate.common.types.PaintableType;
 import com.flansmodultimate.common.types.PaintedType;
 import com.flansmodultimate.common.types.PlayerClass;
@@ -14,11 +15,13 @@ import org.jetbrains.annotations.Nullable;
 import net.minecraft.locale.Language;
 import net.minecraft.world.entity.EquipmentSlot;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /** Knows what the teams use: what their classes wear and carry, in the paintjobs it is issued in. */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -53,6 +56,20 @@ final class CreativeFactions
             known = current;
         }
         return current.factions();
+    }
+
+    /** @return what each team uses, with everything but armor in its default paintjob */
+    static List<Set<PaintedType>> getUnpainted()
+    {
+        List<Set<PaintedType>> factions = new ArrayList<>();
+        for (Set<PaintedType> faction : get())
+            factions.add(faction.stream().map(CreativeFactions::unpainted).collect(Collectors.toCollection(LinkedHashSet::new)));
+        return factions;
+    }
+
+    private static PaintedType unpainted(PaintedType used)
+    {
+        return used.type() instanceof PaintableType paintable && !(used.type() instanceof ArmorType) ? new PaintedType(used.type(), paintable.getDefaultPaintjob(), used.mergedName()) : used;
     }
 
     /** @return the plain version of something a team uses */

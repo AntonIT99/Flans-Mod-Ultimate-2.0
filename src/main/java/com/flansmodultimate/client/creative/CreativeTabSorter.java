@@ -45,7 +45,11 @@ final class CreativeTabSorter
      * The orders of a tab worked out so far.
      *
      * @param source
-     *            the items they were made from; the game makes a new collection whenever it builds the tab
+     *            the items of the tab; the game makes a new collection whenever it builds the tab
+     * @param paintjobs
+     *            whether painted items are shown
+     * @param shown
+     *            the items the orders are made from, which are those of the tab that are shown
      * @param language
      *            the language the names were read in
      * @param teams
@@ -55,12 +59,12 @@ final class CreativeTabSorter
      * @param rows
      *            the finished rows of an order for each chosen pack
      */
-    private record SortedTab(Collection<ItemStack> source, Language language, EditorCatalog teams, EraState eras, Map<CreativeSortOrder, List<ItemStack>> orders,
+    private record SortedTab(Collection<ItemStack> source, boolean paintjobs, Collection<ItemStack> shown, Language language, EditorCatalog teams, EraState eras, Map<CreativeSortOrder, List<ItemStack>> orders,
         Map<Rows, List<ItemStack>> rows)
     {
         private boolean isCurrent(Collection<ItemStack> items)
         {
-            return source == items && language == Language.getInstance() && teams == EditorCatalog.current() && eras == EraClientState.state();
+            return source == items && paintjobs == CreativeTabContents.isPaintjobsShown() && language == Language.getInstance() && teams == EditorCatalog.current() && eras == EraClientState.state();
         }
     }
 
@@ -103,18 +107,20 @@ final class CreativeTabSorter
         SortedTab sorted = TABS.get(tab);
         if (sorted == null || !sorted.isCurrent(source))
         {
-            sorted = new SortedTab(source, Language.getInstance(), EditorCatalog.current(), EraClientState.state(), new EnumMap<>(CreativeSortOrder.class), new HashMap<>());
+            boolean paintjobs = CreativeTabContents.isPaintjobsShown();
+            Collection<ItemStack> shown = paintjobs ? source : source.stream().filter(CreativeTabContents::isShown).toList();
+            sorted = new SortedTab(source, paintjobs, shown, Language.getInstance(), EditorCatalog.current(), EraClientState.state(), new EnumMap<>(CreativeSortOrder.class), new HashMap<>());
             TABS.put(tab, sorted);
         }
         return sorted;
     }
 
-    /** @return all items of the tab in an order, as a list that must not be changed */
+    /** @return all shown items of the tab in an order, as a list that must not be changed */
     static List<ItemStack> sorted(CreativeModeTab tab, CreativeSortOrder order)
     {
         SortedTab sorted = current(tab);
-        Collection<ItemStack> source = sorted.source();
-        return sorted.orders().computeIfAbsent(order, key -> List.copyOf(sort(source, key)));
+        Collection<ItemStack> shown = sorted.shown();
+        return sorted.orders().computeIfAbsent(order, key -> List.copyOf(sort(shown, key)));
     }
 
     /** @return whether an order shows the items of the tab in another sequence than the tab itself */
@@ -177,7 +183,7 @@ final class CreativeTabSorter
     /** @return the items each team uses in a block, and the others in the last one */
     static List<List<FactionTabLayout.Entry<ItemStack, PaintedType>>> groupByFaction(Collection<ItemStack> items)
     {
-        return FactionTabLayout.group(items, PaintedType::of, CreativeFactions::plainOf, CreativeFactions.get());
+        return FactionTabLayout.group(items, PaintedType::of, CreativeFactions::plainOf, CreativeTabContents.isPaintjobsShown() ? CreativeFactions.get() : CreativeFactions.getUnpainted());
     }
 
     /** @return the month a type entered service, or null when nothing dates it */

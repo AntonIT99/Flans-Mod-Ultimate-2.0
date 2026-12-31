@@ -1,6 +1,7 @@
 package com.flansmodultimate.mixin;
 
 import com.flansmodultimate.client.creative.CreativePackButton;
+import com.flansmodultimate.client.creative.CreativePaintjobButton;
 import com.flansmodultimate.client.creative.CreativeSortButton;
 import com.flansmodultimate.client.creative.CreativeTabContents;
 import com.flansmodultimate.client.creative.CreativeTabScreen;
@@ -20,7 +21,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.CreativeModeTab;
 
-/** Shows the mod's own tabs as {@link CreativeTabContents} arranges them, and adds the buttons that choose a content pack and the sort order. */
+/** Shows the mod's own tabs as {@link CreativeTabContents} arranges them, and adds the buttons that choose a content pack, the sort order and whether paintjobs are shown. */
 @Mixin(CreativeModeInventoryScreen.class)
 public abstract class CreativeModeInventoryScreenMixin extends EffectRenderingInventoryScreen<CreativeModeInventoryScreen.ItemPickerMenu> implements CreativeTabScreen
 {
@@ -35,6 +36,8 @@ public abstract class CreativeModeInventoryScreenMixin extends EffectRenderingIn
     private CreativePackButton flansmodultimatePackButton;
     @Unique @Nullable
     private CreativeSortButton flansmodultimateSortButton;
+    @Unique @Nullable
+    private CreativePaintjobButton flansmodultimatePaintjobButton;
 
     protected CreativeModeInventoryScreenMixin(CreativeModeInventoryScreen.ItemPickerMenu menu, Inventory inventory, Component title)
     {
@@ -50,6 +53,7 @@ public abstract class CreativeModeInventoryScreenMixin extends EffectRenderingIn
     {
         flansmodultimatePackButton = null;
         flansmodultimateSortButton = null;
+        flansmodultimatePaintjobButton = null;
     }
 
     @Inject(method = "init", at = @At("TAIL"))
@@ -60,7 +64,8 @@ public abstract class CreativeModeInventoryScreenMixin extends EffectRenderingIn
         {
             flansmodultimatePackButton = addRenderableWidget(new CreativePackButton(this, leftPos, topPos));
             flansmodultimateSortButton = addRenderableWidget(new CreativeSortButton(this, leftPos, topPos));
-            flansmodultimateMakeRoomForSortButton();
+            flansmodultimatePaintjobButton = addRenderableWidget(new CreativePaintjobButton(this, leftPos, topPos));
+            flansmodultimateMakeRoomForButtons();
         }
     }
 
@@ -77,20 +82,22 @@ public abstract class CreativeModeInventoryScreenMixin extends EffectRenderingIn
         if (flansmodultimatePackButton != null)
             flansmodultimatePackButton.followTab();
         if (flansmodultimateSortButton != null)
-        {
             flansmodultimateSortButton.followTab();
-            flansmodultimateMakeRoomForSortButton();
+        if (flansmodultimatePaintjobButton != null)
+        {
+            flansmodultimatePaintjobButton.followTab();
+            flansmodultimateMakeRoomForButtons();
         }
     }
 
     /** The screen gives the search box its size again with every tab, so only the mod's own tabs need care. */
     @Unique
-    private void flansmodultimateMakeRoomForSortButton()
+    private void flansmodultimateMakeRoomForButtons()
     {
         if (CreativeTabContents.isOwnTab(selectedTab))
         {
             searchBox.setX(leftPos + CreativeSortButton.SEARCH_X);
-            searchBox.setWidth(CreativeSortButton.SEARCH_WIDTH);
+            searchBox.setWidth(CreativeSortButton.SEARCH_WIDTH - (flansmodultimatePaintjobButton != null && flansmodultimatePaintjobButton.visible ? CreativePaintjobButton.ROOM : 0));
         }
     }
 

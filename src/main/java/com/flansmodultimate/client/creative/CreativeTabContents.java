@@ -5,6 +5,7 @@ import com.flansmodultimate.FlansModCreativeTabs;
 import com.flansmodultimate.common.creative.ArmorSets;
 import com.flansmodultimate.common.item.CustomArmorItem;
 import com.flansmodultimate.common.item.IFlanItem;
+import com.flansmodultimate.common.item.IPaintableItem;
 import com.flansmodultimate.common.types.ArmorType;
 import com.flansmodultimate.common.types.GunType;
 import lombok.AccessLevel;
@@ -45,19 +46,44 @@ public final class CreativeTabContents
     @Getter @Setter
     private static CreativeSortOrder sortOrder = CreativeSortOrder.SETS;
 
+    /** Whether all tabs of the mod show the painted versions of items until the game closes. */
+    @Getter @Setter
+    private static boolean paintjobsShown = true;
+
     public static boolean isOwnTab(CreativeModeTab tab)
     {
         ResourceLocation key = BuiltInRegistries.CREATIVE_MODE_TAB.getKey(tab);
         return key != null && key.getNamespace().equals(FlansMod.MOD_ID);
     }
 
-    /** @return the content packs with items in the tab in alphabetical order, each with the number of its items */
+    /** @return the content packs with items in the tab in alphabetical order, each with the number of its items that are shown */
     public static Map<String, Integer> countItems(CreativeModeTab tab)
     {
         Map<String, Integer> packs = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
         for (ItemStack stack : tab.getDisplayItems())
-            packs.merge(packOf(stack), 1, Integer::sum);
+        {
+            if (isShown(stack))
+                packs.merge(packOf(stack), 1, Integer::sum);
+        }
         return packs;
+    }
+
+    /** @return whether the tab has painted items, shown or not */
+    public static boolean hasPaintjobs(CreativeModeTab tab)
+    {
+        return tab.getDisplayItems().stream().anyMatch(CreativeTabContents::isPainted);
+    }
+
+    /** @return whether a stack is not one of the hidden painted versions */
+    static boolean isShown(ItemStack stack)
+    {
+        return paintjobsShown || !isPainted(stack);
+    }
+
+    /** Armor never counts: the tab only has its plain and ready-made pieces, whose colours belong to them. */
+    private static boolean isPainted(ItemStack stack)
+    {
+        return stack.getItem() instanceof IPaintableItem<?> item && !(item instanceof CustomArmorItem) && !item.getPaintjob(stack).isDefault();
     }
 
     /** Changes the items the screen is about to show for one of the mod's tabs, whether all of the tab or what a search found. */
@@ -71,7 +97,7 @@ public final class CreativeTabContents
             List<ItemStack> results = new ArrayList<>(items.size());
             shown.stream().filter(found::remove).forEach(results::add);
             // A search can still know items from before the tab was built anew
-            items.stream().filter(found::contains).forEach(results::add);
+            items.stream().filter(stack -> found.contains(stack) && isShown(stack)).forEach(results::add);
             shown = results;
         }
         // Search results stay close together
