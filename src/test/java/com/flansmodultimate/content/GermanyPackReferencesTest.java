@@ -34,8 +34,6 @@ class GermanyPackReferencesTest
     private static final Set<String> CLASSIC_ITEMS = Set.of(
         // Accepted by the pack's own guns besides its own ammunition
         "mg42ammo50", "mg42ammo250",
-        // Equipment
-        "ww2medkit", "blowtorch", "ww2parachute",
         // Vehicle parts
         "tankbody", "tankturret", "cattrack", "wheel", "vehicleseat");
 
