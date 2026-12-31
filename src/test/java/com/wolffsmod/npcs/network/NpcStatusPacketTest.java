@@ -30,7 +30,7 @@ class NpcStatusPacketTest
     @Test
     void aFightingVehicleRoundTrips()
     {
-        NpcStatus status = new NpcStatus(NpcStatus.Activity.HELD, 812.5F, 1200F, NpcStatus.Behaviour.FLANKING, Component.literal("Zombie"), 42.5F, true, Component.literal("Skeleton"), true, true, 3,
+        NpcStatus status = new NpcStatus(NpcStatus.Activity.HELD, 812.5F, 1200F, NpcStatus.Behaviour.FLANKING, Component.literal("Zombie"), 42.5F, true, Component.literal("Skeleton"), true, false, true, 3,
             4, true, NpcStatus.NEVER, 18.25F, 6.5F);
         assertEquals(status, roundTrip(new NpcStatusPacket(7, status)).status());
     }
@@ -38,7 +38,7 @@ class NpcStatusPacketTest
     @Test
     void anIdleSoldierWithoutTargetSeatsOrThreatRoundTrips()
     {
-        NpcStatus status = new NpcStatus(NpcStatus.Activity.KILLED, 0F, 20F, NpcStatus.Behaviour.IDLE, null, Float.NaN, false, null, false, false, NpcStatus.NO_CREW, NpcStatus.NO_CREW, false, 12, 0F,
+        NpcStatus status = new NpcStatus(NpcStatus.Activity.KILLED, 0F, 20F, NpcStatus.Behaviour.IDLE, null, Float.NaN, false, null, false, false, false, NpcStatus.NO_CREW, NpcStatus.NO_CREW, false, 12, 0F,
             0F);
         assertEquals(status, roundTrip(new NpcStatusPacket(7, status)).status());
     }

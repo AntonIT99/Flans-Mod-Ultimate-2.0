@@ -126,6 +126,19 @@ public final class FlansDriveables
     }
 
     /**
+     * Like {@link #addSparedAmmunitionRule}, and an empty weapon also fires its default round for whoever the rule accepts,
+     * at the weapon's own cadence and reload. That round exists for the shot alone: it never enters the driveable's
+     * inventory, and rounds that are loaded are fired first. Server thread; register once while the mod loads.
+     *
+     * @param rule
+     *            given whoever fires, whether they neither need nor use up ammunition
+     */
+    public static void addIssuedAmmunitionRule(Predicate<LivingEntity> rule)
+    {
+        SparedAmmunition.registerIssue(rule);
+    }
+
+    /**
      * Keeps players from picking placed driveables up as an item where the rule says so, as for one that is only lent to
      * them. Their blow then harms it like any other. Asked on the server thread; register once while the mod loads.
      *

@@ -22,6 +22,7 @@ import com.flansmodultimate.common.entity.geometry.DeckTieDown;
 import com.flansmodultimate.common.driveables.visual.DriveableVisual;
 import com.flansmodultimate.common.driveables.weapons.PilotGun;
 import com.flansmodultimate.common.driveables.weapons.ShootPoint;
+import com.flansmodultimate.common.driveables.weapons.IssuedAmmunition;
 import com.flansmodultimate.common.driveables.weapons.SparedAmmunition;
 import com.flansmodultimate.common.explosions.FlanExplosion;
 import com.flansmodultimate.common.guns.*;
@@ -237,6 +238,8 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     protected static final EntityDataAccessor<Float> DATA_ARTILLERY_RANGE = SynchedEntityData.defineId(Driveable.class, EntityDataSerializers.FLOAT);
     /** Ticks between two estimates of an artillery calculator's range. */
     private static final int ARTILLERY_RANGE_INTERVAL = 5;
+    /** Stands in {@link #loadedOrdnanceSlot} for a default round that lies in no slot; above every real slot number. */
+    private static final int ISSUED_SLOT = 1 << 16;
 
     private static final int INPUT_TIMEOUT_TICKS = 12;
     private static final int CHILD_REPAIR_INTERVAL = 20;
@@ -398,6 +401,8 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
      * feeds from its gun's own slot and has nothing to choose between.
      */
     protected final int[] loadedOrdnanceSlot = {-1, -1};
+    /** The default rounds empty weapons fire for those who need none loaded. */
+    protected final IssuedAmmunition issuedAmmunition = new IssuedAmmunition();
     /** The round type each bank last chambered, so reloading after a shot keeps firing the same type while any is left. */
     private final Item[] chamberedOrdnanceItem = new Item[2];
     /** Rounds each bank has put out since its last full reload, counted whether or not the item was consumed. */
@@ -2581,7 +2586,8 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             if (validAmmo(data.getMissile(slot), EnumWeaponType.MISSILE))
                 return true;
         }
-        return false;
+        DriveableType type = initializedType();
+        return type.weaponType(false) == EnumWeaponType.MISSILE && !issuedOrdnance(false).isEmpty() || type.weaponType(true) == EnumWeaponType.MISSILE && !issuedOrdnance(true).isEmpty();
     }
 
     private void setIT1Angles(float door, float arm, float rail, boolean snapPrevious)
@@ -2841,8 +2847,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             int index = secondary ? 1 : 0;
             if (loadedOrdnanceSlot[index] < 0)
                 return 0;
-            AmmoBank bank = ordnanceBankFor(configType.weaponType(secondary));
-            return magazineSize(getWeaponSlot(bank, loadedOrdnanceSlot[index]), configType.reloadRounds(secondary));
+            return magazineSize(ordnanceIn(secondary, loadedOrdnanceSlot[index]), configType.reloadRounds(secondary));
         }
         if (!isGunBank(secondary))
             return 0;
@@ -2905,9 +2910,46 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     /** Whether the given slot of a bank's magazine holds something that bank could chamber. */
     private boolean canChamber(boolean secondary, int slot)
     {
+        return slot == ISSUED_SLOT ? !issuedOrdnance(secondary).isEmpty() : holdsOrdnance(secondary, slot);
+    }
+
+    /** Whether a round this bank could chamber really lies in the given slot. */
+    private boolean holdsOrdnance(boolean secondary, int slot)
+    {
         EnumWeaponType weapon = initializedType().weaponType(secondary);
         AmmoBank bank = ordnanceBankFor(weapon);
         return slot >= 0 && slot < ordnanceSlotCount(bank) && validAmmo(getWeaponSlot(bank, slot), weapon);
+    }
+
+    /** What the given slot of a bank's magazine holds, or the bank's default round for {@link #ISSUED_SLOT}. */
+    private ItemStack ordnanceIn(boolean secondary, int slot)
+    {
+        return slot == ISSUED_SLOT ? issuedOrdnance(secondary) : getWeaponSlot(ordnanceBankFor(initializedType().weaponType(secondary)), slot);
+    }
+
+    /** The default round of a bank firing the vehicle's own ordnance, or nothing while its operator has to load it. */
+    private ItemStack issuedOrdnance(boolean secondary)
+    {
+        DriveableType type = initializedType();
+        EnumWeaponType weapon = type.weaponType(secondary);
+        if (!isOrdnanceBank(secondary) || ordnanceSlotCount(ordnanceBankFor(weapon)) <= 0 || !issuesAmmunitionTo(getOperator()))
+            return ItemStack.EMPTY;
+        ItemStack round = issuedAmmunition.forBank(type, secondary);
+        return validAmmo(round, weapon) ? round : ItemStack.EMPTY;
+    }
+
+    /** What a mounted gun fires for this user: what its slot holds, or its default round for one who needs none loaded. */
+    private ItemStack gunRound(ItemStack loaded, @Nullable GunType gunType, @Nullable Entity user)
+    {
+        if (gunType == null || validGunAmmo(loaded, gunType) || !issuesAmmunitionTo(user))
+            return loaded;
+        ItemStack round = issuedAmmunition.forGun(initializedType(), gunType);
+        return validGunAmmo(round, gunType) ? round : loaded;
+    }
+
+    protected boolean issuesAmmunitionTo(@Nullable Entity user)
+    {
+        return !level().isClientSide && SparedAmmunition.issues(user);
     }
 
     /**
@@ -2940,17 +2982,18 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     /**
      * The round a bank reloads after a shot or an emptied slot: the round type it was firing, from its current slot while
      * that holds any, otherwise from the slot of that type that went aboard first. Only once that type has run out does it
-     * move on to whatever went aboard first, so firing never changes the round the crew chose.
+     * move on to whatever went aboard first, so firing never changes the round the crew chose. An operator who needs no
+     * ammunition gets the default round once nothing is left aboard.
      */
     private int sameRoundSlot(boolean secondary)
     {
         int index = secondary ? 1 : 0;
         Item round = chamberedOrdnanceItem[index];
         if (round == null)
-            return oldestChamberableSlot(secondary);
+            return oldestOrIssuedSlot(secondary);
         AmmoBank bank = ordnanceBankFor(initializedType().weaponType(secondary));
         int current = loadedOrdnanceSlot[index];
-        if (canChamber(secondary, current) && getWeaponSlot(bank, current).getItem() == round)
+        if (holdsOrdnance(secondary, current) && getWeaponSlot(bank, current).getItem() == round)
             return current;
         int best = -1;
         int bestOrder = Integer.MAX_VALUE;
@@ -2965,7 +3008,13 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
                 bestOrder = order > 0 ? order : bestOrder;
             }
         }
-        return best >= 0 ? best : oldestChamberableSlot(secondary);
+        return best >= 0 ? best : oldestOrIssuedSlot(secondary);
+    }
+
+    private int oldestOrIssuedSlot(boolean secondary)
+    {
+        int slot = oldestChamberableSlot(secondary);
+        return slot < 0 && canChamber(secondary, ISSUED_SLOT) ? ISSUED_SLOT : slot;
     }
 
     /** The round this bank should chamber next: the one that went aboard first. */
@@ -3000,7 +3049,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     {
         AmmoBank bank = ordnanceBankFor(initializedType().weaponType(secondary));
         int count = ordnanceSlotCount(bank);
-        Item loaded = canChamber(secondary, from) ? getWeaponSlot(bank, from).getItem() : null;
+        Item loaded = canChamber(secondary, from) ? ordnanceIn(secondary, from).getItem() : null;
         for (int step = 1; step <= count; step++)
         {
             int slot = Math.floorMod(from + step, count);
@@ -3016,8 +3065,9 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         int index = secondary ? 1 : 0;
         loadedOrdnanceSlot[index] = slot;
         bankRoundsFired[index] = 0;
-        if (slot >= 0)
-            chamberedOrdnanceItem[index] = getWeaponSlot(ordnanceBankFor(initializedType().weaponType(secondary)), slot).getItem();
+        // A default round leaves no trace of itself in what the crew chose to fire.
+        if (slot >= 0 && slot != ISSUED_SLOT)
+            chamberedOrdnanceItem[index] = ordnanceIn(secondary, slot).getItem();
     }
 
     /**
@@ -3045,7 +3095,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         if (slot < 0)
             return;
 
-        float reload = type.reloadTime(secondary, magazineSize(getWeaponSlot(ordnanceBankFor(type.weaponType(secondary)), slot), type.reloadRounds(secondary)));
+        float reload = type.reloadTime(secondary, magazineSize(ordnanceIn(secondary, slot), type.reloadRounds(secondary)));
         if (restart)
         {
             int index = secondary ? 1 : 0;
@@ -3063,12 +3113,13 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     }
 
     /** Keeps a bank's chambered round honest: reloads when what it held is gone. */
-    private void tickOrdnanceLoading(boolean secondary)
+    void tickOrdnanceLoading(boolean secondary)
     {
         if (!isOrdnanceBank(secondary))
             return;
         int index = secondary ? 1 : 0;
-        if (canChamber(secondary, loadedOrdnanceSlot[index]))
+        // A round that is really aboard goes before the default one.
+        if (canChamber(secondary, loadedOrdnanceSlot[index]) && (loadedOrdnanceSlot[index] != ISSUED_SLOT || oldestChamberableSlot(secondary) < 0))
             return;
         int next = sameRoundSlot(secondary);
         if (next < 0)
@@ -3115,8 +3166,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         if (!isOrdnanceBank(secondary))
             return;
         int index = secondary ? 1 : 0;
-        AmmoBank bank = ordnanceBankFor(type.weaponType(secondary));
-        ItemStack chambered = loadedOrdnanceSlot[index] < 0 ? ItemStack.EMPTY : getWeaponSlot(bank, loadedOrdnanceSlot[index]);
+        ItemStack chambered = loadedOrdnanceSlot[index] < 0 ? ItemStack.EMPTY : ordnanceIn(secondary, loadedOrdnanceSlot[index]);
         int size = magazineSize(chambered, type.reloadRounds(secondary));
         if (!magazineSpent(++bankRoundsFired[index], size, chambered))
             return;
@@ -3362,7 +3412,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         Vec3 direction = getShootDirection(point, secondary);
         if (shootableType instanceof BulletType bullet)
             direction = applyFireControl(direction, fireable, bullet, attacker, selection.stack(), weapon);
-        boolean creative = SparedAmmunition.spares(attacker);
+        boolean creative = SparedAmmunition.spares(attacker) || issuedAmmunition.contains(selection.stack());
         ShootingHandler handler = () ->
         {
             if (!creative)
@@ -3518,25 +3568,15 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             int slot = type.getNumPassengerGunners() + pilotIndex;
             if (slot < 0 || slot >= data.getNumAmmoSlots())
                 return null;
-            ItemStack stack = data.getAmmo(slot);
             GunType gunType = pilotGun.getType();
+            ItemStack stack = gunRound(data.getAmmo(slot), gunType, getOperator());
             if (!validGunAmmo(stack, gunType))
                 return null;
             return new AmmoSelection(AmmoBank.AMMO, slot, stack, gunType);
         }
 
         if (weapon == EnumWeaponType.GUN)
-        {
-            int firstPilotSlot = type.getNumPassengerGunners();
-            for (int slot = firstPilotSlot; slot < firstPilotSlot + type.getPilotGuns().size(); slot++)
-            {
-                ItemStack stack = data.getAmmo(slot);
-                GunType gunType = type.getGunTypeForAmmoSlot(slot);
-                if (validGunAmmo(stack, gunType))
-                    return new AmmoSelection(AmmoBank.AMMO, slot, stack, gunType);
-            }
-            return null;
-        }
+            return selectGunBankAmmo(type, data);
 
         // The vehicle's own ordnance fires what the crew has chambered, not simply
         // whatever sits in the lowest slot.
@@ -3544,7 +3584,26 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         int slot = loadedOrdnanceSlot[secondary ? 1 : 0];
         if (!canChamber(secondary, slot))
             return null;
-        return new AmmoSelection(bank, slot, getWeaponSlot(bank, slot), null);
+        return new AmmoSelection(bank, slot, ordnanceIn(secondary, slot), null);
+    }
+
+    /** The first loaded gun of a bank, or its first gun with a default round when none is loaded and the operator needs none loaded. */
+    @Nullable
+    private AmmoSelection selectGunBankAmmo(DriveableType type, DriveableData data)
+    {
+        AmmoSelection issued = null;
+        int firstPilotSlot = type.getNumPassengerGunners();
+        for (int slot = firstPilotSlot; slot < firstPilotSlot + type.getPilotGuns().size(); slot++)
+        {
+            ItemStack loaded = data.getAmmo(slot);
+            GunType gunType = type.getGunTypeForAmmoSlot(slot);
+            if (validGunAmmo(loaded, gunType))
+                return new AmmoSelection(AmmoBank.AMMO, slot, loaded, gunType);
+            ItemStack round = issued == null ? gunRound(ItemStack.EMPTY, gunType, getOperator()) : ItemStack.EMPTY;
+            if (!round.isEmpty())
+                issued = new AmmoSelection(AmmoBank.AMMO, slot, round, gunType);
+        }
+        return issued;
     }
 
     /**
@@ -4035,13 +4094,13 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             SeatInfo info = seat == null ? null : seat.getSeatInfo();
             GunType gun = info == null ? null : info.getGunType();
             if (passengerAmmoTracked)
-                notePassengerRestock(index, gun, passengerGunAmmo(info, gun));
+                notePassengerRestock(index, gun, passengerGunAmmo(seat, info, gun));
             if (seat != null && info != null && gun != null && (isPartIntact(info.getPart()) || ModCommonConfig.gunsInDestroyedPartsWork()))
                 operatePassengerGun(seat, info, gun, index);
 
             // Read back after firing, so the HUD and the next restock check both
             // see what the gun really has left this tick.
-            ItemStack ammo = passengerGunAmmo(info, gun);
+            ItemStack ammo = passengerGunAmmo(seat, info, gun);
             if (seat != null)
                 publishSeatGunState(seat, gun, ammo, index);
             passengerAmmoItem[index] = ammo.isEmpty() ? null : ammo.getItem();
@@ -4050,11 +4109,13 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         passengerAmmoTracked = true;
     }
 
-    /** What sits in the ammunition slot feeding a seat's gun, or nothing when the seat mounts none. */
-    private ItemStack passengerGunAmmo(@Nullable SeatInfo info, @Nullable GunType gun)
+    /** What a seat's gun would fire for its occupant: mostly what sits in its ammunition slot; nothing when the seat mounts none. */
+    private ItemStack passengerGunAmmo(@Nullable Seat seat, @Nullable SeatInfo info, @Nullable GunType gun)
     {
         int ammoSlot = info == null ? -1 : info.getGunnerID();
-        return gun == null || ammoSlot < 0 ? ItemStack.EMPTY : initializedData().getAmmo(ammoSlot);
+        if (gun == null || ammoSlot < 0)
+            return ItemStack.EMPTY;
+        return gunRound(initializedData().getAmmo(ammoSlot), gun, seat == null ? null : seat.getRiddenByEntity());
     }
 
     /**
@@ -4154,7 +4215,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         int ammoSlot = info.getGunnerID();
         if (ammoSlot < 0)
             return false;
-        ItemStack ammo = data.getAmmo(ammoSlot);
+        ItemStack ammo = passengerGunAmmo(seat, info, gun);
         if (!validGunAmmo(ammo, gun) || !(ammo.getItem() instanceof ShootableItem shootable))
             return false;
         if (PlatformEvents.postCancellable(new GunFiredEvent(this)))
@@ -4170,7 +4231,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             passengerBarrelIndices[index] = (barrel + 1) % info.getGunBarrelCount();
         Vec3 origin = getPassengerShootOrigin(seat, info, barrel);
         Vec3 direction = aimedDirection(seat.getHullAimYaw(), seat.getAimPitch());
-        boolean creative = SparedAmmunition.spares(attacker);
+        boolean creative = SparedAmmunition.spares(attacker) || issuedAmmunition.contains(ammo);
         ShootingHelper.fireWeapon(level(), fireable, shootableType, gun.getNumBullets(null, shootableType), origin, direction, this, attacker, ShootableItem.getRoundsFired(ammo), () ->
         {
             if (!creative)
@@ -5385,8 +5446,44 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         GunType gun = info == null ? null : info.getGunType();
         if (gun == null || driveableData == null)
             return Optional.empty();
-        ItemStack ammo = passengerGunAmmo(info, gun);
+        ItemStack ammo = passengerGunAmmo(seat, info, gun);
         return ExternalProjectileSupport.armorPerformance(ammo, ShootableItem.getRoundsFired(ammo), gun, configType);
+    }
+
+    /**
+     * @return whether the seat has weapons to fire and not one of them has a round for whoever sits there; false for a
+     *         seat without weapons. Server side.
+     */
+    public boolean isOutOfAmmunition(Seat seat)
+    {
+        if (configType == null || driveableData == null || isWreck())
+            return false;
+        SeatInfo info = seat.getSeatInfo();
+        GunType gun = info == null ? null : info.getGunType();
+        boolean armed = gun != null && info.getGunnerID() >= 0;
+        if (armed && validGunAmmo(passengerGunAmmo(seat, info, gun), gun))
+            return false;
+        if (!isMovementController(seat))
+            return armed;
+        for (boolean secondary : new boolean[]{false, true})
+        {
+            if (!takesAmmunition(secondary))
+                continue;
+            armed = true;
+            EnumWeaponType weapon = configType.weaponType(secondary);
+            if (configType.shootPoints(secondary).stream().filter(Objects::nonNull).anyMatch(point -> selectAmmo(point, weapon, secondary) != null))
+                return false;
+        }
+        return armed;
+    }
+
+    /** Whether a bank has a weapon and a slot to load it from. */
+    private boolean takesAmmunition(boolean secondary)
+    {
+        DriveableType type = initializedType();
+        if (type.shootPoints(secondary).isEmpty())
+            return false;
+        return isGunBank(secondary) ? !type.getPilotGuns().isEmpty() : isOrdnanceBank(secondary) && ordnanceSlotCount(ordnanceBankFor(type.weaponType(secondary))) > 0;
     }
 
     /**

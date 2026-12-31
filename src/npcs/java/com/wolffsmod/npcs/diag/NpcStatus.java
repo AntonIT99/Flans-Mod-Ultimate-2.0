@@ -1,5 +1,6 @@
 package com.wolffsmod.npcs.diag;
 
+import com.flansmodultimate.api.driveables.ISeat;
 import com.wolffsmod.npcs.crew.NpcCrew;
 import com.wolffsmod.npcs.sim.NpcActivity;
 import com.wolffsmod.npcs.sim.NpcDormancy;
@@ -33,6 +34,8 @@ import net.minecraft.world.entity.LivingEntity;
  *            blocks to the target, or NaN without one
  * @param threat
  *            the name of an enemy shooting at the NPC other than its target, or null
+ * @param vehicleWeaponsEmpty
+ *            the NPC sits at the weapons of a real Flan driveable and has a round for none of them
  * @param crewAboard
  *            riders in a seat of the model; {@link #NO_CREW} for an NPC without seats
  * @param crewSeats
@@ -45,7 +48,7 @@ import net.minecraft.world.entity.LivingEntity;
  *            blocks per second the NPC moved in the last tick
  */
 public record NpcStatus(Activity activity, float health, float maxHealth, Behaviour behaviour, @Nullable Component target, float targetDistance, boolean targetInSight, @Nullable Component threat,
-    boolean reloading, boolean outOfAmmunition, int crewAboard, int crewSeats, boolean repairing, int respawnSeconds, float homeDistance, float speed)
+    boolean reloading, boolean outOfAmmunition, boolean vehicleWeaponsEmpty, int crewAboard, int crewSeats, boolean repairing, int respawnSeconds, float homeDistance, float speed)
 {
     public static final int NO_CREW = -1;
     public static final int NEVER = -1;
@@ -80,8 +83,8 @@ public record NpcStatus(Activity activity, float health, float maxHealth, Behavi
         double dz = npc.getZ() - npc.zo;
         return new NpcStatus(activity(npc), Math.max(0F, npc.getHealth()), npc.getMaxHealth(), behaviour(tactic.getSafety(), target != null, now), target == null ? null : target.getName(),
             target == null ? Float.NaN : (float) Math.sqrt(npc.distanceToSqr(target)), target != null && npc.getSensing().hasLineOfSight(target),
-            threat == null || threat == target ? null : threat.getName(), tactic.isReloading(now), outOfAmmunition(npc), seats > 0 ? NpcCrew.seating(npc).size() : NO_CREW, seats > 0 ? seats : NO_CREW,
-            NpcRepairs.active(npc), respawnSeconds(npc), (float) Math.sqrt(home.distToCenterSqr(npc.position())),
+            threat == null || threat == target ? null : threat.getName(), tactic.isReloading(now), outOfAmmunition(npc), npc.getVehicle() instanceof ISeat seat && seat.isOutOfAmmunition(),
+            seats > 0 ? NpcCrew.seating(npc).size() : NO_CREW, seats > 0 ? seats : NO_CREW, NpcRepairs.active(npc), respawnSeconds(npc), (float) Math.sqrt(home.distToCenterSqr(npc.position())),
             npc.isKilled() ? 0F : (float) Math.sqrt(dx * dx + dy * dy + dz * dz) * TICKS_PER_SECOND);
     }
 

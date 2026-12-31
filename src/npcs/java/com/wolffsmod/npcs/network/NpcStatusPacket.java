@@ -40,6 +40,7 @@ public record NpcStatusPacket(int entityId, @Nullable NpcStatus status)
         writeName(buffer, status.threat());
         buffer.writeBoolean(status.reloading());
         buffer.writeBoolean(status.outOfAmmunition());
+        buffer.writeBoolean(status.vehicleWeaponsEmpty());
         buffer.writeVarInt(status.crewAboard());
         buffer.writeVarInt(status.crewSeats());
         buffer.writeBoolean(status.repairing());
@@ -55,7 +56,7 @@ public record NpcStatusPacket(int entityId, @Nullable NpcStatus status)
             return request(entityId);
         return new NpcStatusPacket(entityId,
             new NpcStatus(buffer.readEnum(NpcStatus.Activity.class), buffer.readFloat(), buffer.readFloat(), buffer.readEnum(NpcStatus.Behaviour.class), readName(buffer), buffer.readFloat(), buffer.readBoolean(),
-                readName(buffer), buffer.readBoolean(), buffer.readBoolean(), buffer.readVarInt(), buffer.readVarInt(), buffer.readBoolean(), buffer.readVarInt(), buffer.readFloat(),
+                readName(buffer), buffer.readBoolean(), buffer.readBoolean(), buffer.readBoolean(), buffer.readVarInt(), buffer.readVarInt(), buffer.readBoolean(), buffer.readVarInt(), buffer.readFloat(),
                 buffer.readFloat()));
     }
 

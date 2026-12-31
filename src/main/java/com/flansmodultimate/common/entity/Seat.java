@@ -1185,6 +1185,13 @@ public class Seat extends FlanEntity implements IControllable, ISeat, SeatVisual
     }
 
     @Override
+    public boolean isOutOfAmmunition()
+    {
+        Driveable parent = driveable;
+        return parent != null && parent.isOutOfAmmunition(this);
+    }
+
+    @Override
     public Optional<AmmunitionArmor> getGunArmor()
     {
         Driveable parent = driveable;

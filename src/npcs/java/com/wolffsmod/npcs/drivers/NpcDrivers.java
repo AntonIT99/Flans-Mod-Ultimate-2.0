@@ -84,12 +84,12 @@ public final class NpcDrivers
 
     /**
      * Lets NPCs following a player board the troop hold of a driveable that player drives with the recall key, and NPCs told
-     * to spare a driveable's ammunition fire its weapons without using it up. While the mod loads.
+     * to spare a driveable's ammunition fire its weapons without using it up, empty ones included. While the mod loads.
      */
     public static void register()
     {
         FlansDriveables.addTroopBoardingRule(DriveableCrew::boardsHold);
-        FlansDriveables.addSparedAmmunitionRule(user -> user instanceof EntityNPCInterface npc && NpcEquipment.enabled(npc, Feature.SPARE_VEHICLE_AMMO));
+        FlansDriveables.addIssuedAmmunitionRule(user -> user instanceof EntityNPCInterface npc && NpcEquipment.enabled(npc, Feature.SPARE_VEHICLE_AMMO));
     }
 
     public static boolean enabled(EntityNPCInterface npc)

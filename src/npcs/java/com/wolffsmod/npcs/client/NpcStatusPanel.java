@@ -289,6 +289,8 @@ final class NpcStatusPanel
             chips.add(chip("reloading", AMBER));
         if (status.outOfAmmunition())
             chips.add(chip("out_of_ammo", RED));
+        if (status.vehicleWeaponsEmpty())
+            chips.add(chip("vehicle_weapons_empty", RED));
         if (status.repairing())
             chips.add(chip("repairing", BLUE));
         if (status.threat() != null)

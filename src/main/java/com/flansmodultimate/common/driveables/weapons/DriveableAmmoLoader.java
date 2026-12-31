@@ -727,6 +727,19 @@ public final class DriveableAmmoLoader
         return new BankReport(label, slots.size(), ammoType.getName(), loaded, toppedUp, replaced, kept, null);
     }
 
+    /** A full item of a gun's default round on this driveable, or nothing for a gun without one. */
+    static ItemStack defaultGunStack(DriveableType type, GunType gunType)
+    {
+        ShootableType round = gunAmmo(type, gunType, null);
+        return round == null ? ItemStack.EMPTY : createAmmoStack(round);
+    }
+
+    /** A full item of the default round of exactly the selected driver bank, or nothing for a bank without one. */
+    static ItemStack defaultBankStack(DriveableType type, boolean secondary)
+    {
+        return defaultBankAmmo(type, secondary).map(DriveableAmmoLoader::createAmmoStack).orElse(ItemStack.EMPTY);
+    }
+
     /** Creates a full ammunition item; the destination supplies its stack limit. */
     private static ItemStack createAmmoStack(ShootableType ammoType)
     {

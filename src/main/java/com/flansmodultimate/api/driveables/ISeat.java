@@ -285,6 +285,15 @@ public interface ISeat
         return Optional.empty();
     }
 
+    /**
+     * @return whether the seat has weapons to fire, the driver's or its own gun, and not one of them has a round for its
+     *         occupant; false for a seat without weapons and for a wreck. Server thread.
+     */
+    default boolean isOutOfAmmunition()
+    {
+        return false;
+    }
+
     /** @return the seat gun's next loaded round's armour performance, or empty when unknown. Server thread. */
     default Optional<AmmunitionArmor> getGunArmor()
     {

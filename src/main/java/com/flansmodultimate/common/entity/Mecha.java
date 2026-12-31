@@ -93,6 +93,9 @@ public class Mecha extends Driveable implements MechaVisual
     private final float[] handGunCooldown = new float[2];
     private final int[] handGunHeldTicks = new int[2];
     private final int[] handGunBurstRemaining = new int[2];
+    /** Default rounds left in the magazine of an empty hand gun whose driver needs none loaded, and the gun they are for. */
+    private final int[] issuedHandRounds = new int[2];
+    private final GunType[] issuedHandGun = new GunType[2];
     @Nullable
     private BlockPos breakingBlock;
     private float breakingProgress;
@@ -647,53 +650,41 @@ public class Mecha extends Driveable implements MechaVisual
         // A gun-sword summons its strike instead of loading ammo, which a mecha hand cannot do, as in the Labjac Edition
         if (loaded == null && gunType.isShootMelee())
             return false;
-        if (loaded == null)
-        {
-            float reloadTime = gunItem.getActualReloadTime(gunStack, level().registryAccess(), oppositeHandStack(left));
-            if (reloadHandGun(slot, gunItem, gunType, gunStack))
-            {
-                handGunCooldown[index] = Math.max(1F, reloadTime);
-                String reloadSound = gunType.getReloadSound(gunStack);
-                if (StringUtils.isNotBlank(reloadSound))
-                    PacketPlaySound.sendSoundPacket(this, gunType.getReloadSoundRange(), reloadSound, false);
-            }
-            else
-            {
-                String clickSound = gunType.getClickSoundOnEmpty(!rising);
-                if (StringUtils.isNotBlank(clickSound))
-                    PacketPlaySound.sendSoundPacket(this, gunType.getReloadSoundRange(), clickSound, true);
-                handGunCooldown[index] = Math.max(4F, gunType.getShootDelay(gunStack));
-            }
+        boolean issued = loaded == null;
+        LoadedHandAmmo round = issued ? reloadOrIssue(slot, left, rising, gunItem, gunType, gunStack) : loaded;
+        if (round == null)
             return false;
-        }
         if (!weaponEnabled(EnumWeaponType.GUN) || PlatformEvents.postCancellable(new GunFiredEvent(this)))
             return false;
 
         LivingEntity attacker = getControllingEntity() instanceof LivingEntity living ? living : null;
         ItemStack otherHand = oppositeHandStack(left);
         FireableGun fireable = new FireableGun(gunType, gunStack, attacker, otherHand, attacker == null ? EnumMovement.NONE : ModUtils.getEnumMovement(attacker), !onGround());
-        fireable.applyAmmunition(loaded.bulletType());
-        FiredShot shot = new FiredShot(fireable, loaded.bulletType(), this, attacker, ShootableItem.getRoundsFired(loaded.stack()));
+        fireable.applyAmmunition(round.bulletType());
+        FiredShot shot = new FiredShot(fireable, round.bulletType(), this, attacker, ShootableItem.getRoundsFired(round.stack()));
         boolean creative = SparedAmmunition.spares(attacker);
-        boolean consumeAmmo = !creative && !infiniteAmmo();
-        boolean lastBullet = countLoadedHandRounds(gunItem, gunType, gunStack) <= 1;
+        boolean consumeAmmo = !issued && !creative && !infiniteAmmo();
+        boolean lastBullet = (issued ? issuedHandRounds[index] : countLoadedHandRounds(gunItem, gunType, gunStack)) <= 1;
         MechaType mechaType = getMechaType();
         if (mechaType == null)
             return false;
         Vec3 origin = handGunOrigin(mechaType, left);
         Vec3 direction = handGunDirection(origin);
-        ShootingHelper.fireGun(level(), shot, Math.max(1, gunType.getNumBullets(gunStack, loaded.bulletType())), origin, direction, () ->
+        ShootingHelper.fireGun(level(), shot, Math.max(1, gunType.getNumBullets(gunStack, round.bulletType())), origin, direction, () ->
         {
             if (consumeAmmo)
             {
-                ShootableItem.consumeRound(loaded.stack());
-                gunItem.setBulletItemStack(gunStack, loaded.stack(), loaded.slot(), level().registryAccess());
-                if (StringUtils.isNotBlank(loaded.bulletType().getDropItemOnShoot()))
-                    ModUtils.dropItem(level(), this, loaded.bulletType().getDropItemOnShoot(), loaded.bulletType().getContentPack());
+                ShootableItem.consumeRound(round.stack());
+                gunItem.setBulletItemStack(gunStack, round.stack(), round.slot(), level().registryAccess());
+                if (StringUtils.isNotBlank(round.bulletType().getDropItemOnShoot()))
+                    ModUtils.dropItem(level(), this, round.bulletType().getDropItemOnShoot(), round.bulletType().getContentPack());
                 initializedData().setMechaAddon(slot, gunStack);
                 acknowledgeInternalWeaponInventoryChange();
             }
         });
+
+        if (issued)
+            --issuedHandRounds[index];
 
         String shootSound = gunType.getShootSound(gunStack, lastBullet);
         if (StringUtils.isNotBlank(shootSound))
@@ -718,6 +709,66 @@ public class Mecha extends Driveable implements MechaVisual
                 return new LoadedHandAmmo(slot, stack, bulletType);
         }
         return null;
+    }
+
+    /**
+     * Reloads an empty hand gun from the cargo, or fills its magazine with default rounds for a driver who needs none loaded.
+     *
+     * @return the default round to fire now, or null while the gun reloads or has nothing to fire
+     */
+    @Nullable
+    private LoadedHandAmmo reloadOrIssue(EnumMechaSlotType slot, boolean left, boolean rising, GunItem gunItem, GunType gunType, ItemStack gunStack)
+    {
+        int index = left ? 0 : 1;
+        float reloadTime = gunItem.getActualReloadTime(gunStack, level().registryAccess(), oppositeHandStack(left));
+        boolean reloaded = reloadHandGun(slot, gunItem, gunType, gunStack);
+        LoadedHandAmmo issued = reloaded ? null : issuedHandAmmo(gunType);
+        if (issued != null)
+        {
+            if (issuedHandGun[index] == gunType && issuedHandRounds[index] > 0)
+                return issued;
+            issuedHandGun[index] = gunType;
+            issuedHandRounds[index] = Math.max(1, gunType.getNumAmmoItemsInGun(gunStack)) * Math.max(1, ShootableItem.getMaxRounds(issued.stack()));
+            reloaded = true;
+        }
+        String sound = reloaded ? gunType.getReloadSound(gunStack) : gunType.getClickSoundOnEmpty(!rising);
+        if (StringUtils.isNotBlank(sound))
+            PacketPlaySound.sendSoundPacket(this, gunType.getReloadSoundRange(), sound, !reloaded);
+        handGunCooldown[index] = reloaded ? Math.max(1F, reloadTime) : Math.max(4F, gunType.getShootDelay(gunStack));
+        return null;
+    }
+
+    /** The default round of a hand gun, for a driver who needs no ammunition; null for any other and for a gun without one a mecha fires. */
+    @Nullable
+    private LoadedHandAmmo issuedHandAmmo(GunType gunType)
+    {
+        if (!issuesAmmunitionTo(getOperator()))
+            return null;
+        ItemStack round = issuedAmmunition.forGun(initializedType(), gunType);
+        return validGunAmmo(round, gunType) && round.getItem() instanceof ShootableItem item && item.getConfigType() instanceof BulletType bulletType ? new LoadedHandAmmo(0, round, bulletType)
+            : null;
+    }
+
+    /** A mecha with something in its hands fights with that; a gun is out once neither it nor the cargo holds a round for it. */
+    @Override
+    public boolean isOutOfAmmunition(Seat seat)
+    {
+        if (driveableData == null || isWreck() || !isMovementController(seat) || !handHasToolOrGun(false) && !handHasToolOrGun(true))
+            return super.isOutOfAmmunition(seat);
+        boolean armed = false;
+        for (boolean secondary : new boolean[]{false, true})
+        {
+            if (getDriverMeleeProperties(secondary).isPresent())
+                return false;
+            ItemStack gunStack = driveableData.getMechaAddon(secondary ? EnumMechaSlotType.RIGHT_TOOL : EnumMechaSlotType.LEFT_TOOL);
+            if (!handHasToolOrGun(secondary) || !(gunStack.getItem() instanceof GunItem gunItem))
+                continue;
+            GunType gunType = gunItem.getConfigType();
+            if (findLoadedHandAmmo(gunItem, gunType, gunStack) != null || findBestReloadSource(gunType, "") >= 0 || issuedHandAmmo(gunType) != null)
+                return false;
+            armed = true;
+        }
+        return armed;
     }
 
     private boolean reloadHandGun(EnumMechaSlotType handSlot, GunItem gunItem, GunType gunType, ItemStack gunStack)
