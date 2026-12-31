@@ -2,6 +2,7 @@ package com.flansmodultimate.platform.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.neoforged.neoforge.client.ClientTooltipFlag;
+import net.neoforged.neoforge.client.CreativeModeTabSearchRegistry;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.RenderNameTagEvent;
@@ -17,7 +18,9 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.multiplayer.SessionSearchTrees;
 import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -30,6 +33,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -56,6 +61,18 @@ public final class ClientPlatform
     public static float realtimeDeltaTicks()
     {
         return Minecraft.getInstance().getTimer().getRealtimeDeltaTicks();
+    }
+
+    /** Lets the creative search find what the rebuilt tabs hold now, the way the creative screen does after rebuilding them itself. */
+    public static void refreshCreativeSearch(LocalPlayer player)
+    {
+        SessionSearchTrees trees = player.connection.searchTrees();
+        CreativeModeTabs.allTabs().stream().filter(CreativeModeTab::hasSearchBar).forEach(tab ->
+        {
+            List<ItemStack> items = List.copyOf(tab.getDisplayItems());
+            trees.updateCreativeTooltips(player.level().registryAccess(), items, CreativeModeTabSearchRegistry.getNameSearchKey(tab));
+            trees.updateCreativeTags(items, CreativeModeTabSearchRegistry.getTagSearchKey(tab));
+        });
     }
 
     /** The tooltip the game searches for an item of the creative tabs, read while in a world. */

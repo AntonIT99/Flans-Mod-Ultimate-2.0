@@ -4,6 +4,7 @@ import com.flansmodultimate.common.eras.EraEnforcement;
 import com.flansmodultimate.common.eras.EraVerdicts;
 import com.flansmodultimate.common.eras.ServicePeriod;
 import com.flansmodultimate.common.types.InfoType;
+import com.flansmodultimate.platform.client.ClientPlatform;
 import com.flansmodultimate.util.FlansLog;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -81,6 +82,7 @@ public final class EraClientViews
         }
         // The search tab lists what the other tabs hold, so it is rebuilt last.
         CreativeModeTabs.searchTab().buildContents(parameters);
+        ClientPlatform.refreshCreativeSearch(minecraft.player);
         if (minecraft.screen instanceof CreativeModeInventoryScreen)
             minecraft.setScreen(new CreativeModeInventoryScreen(minecraft.player, features, operatorItems));
     }

@@ -15,6 +15,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -56,6 +57,11 @@ public final class ClientPlatform
     {
         screen.renderBackground(graphics);
     }
+
+    /** Lets the creative search find what the rebuilt tabs hold now. In this version each tab does so itself when it is rebuilt. */
+    @SuppressWarnings({"java:S1172", "java:S1186"}) // Part of the cross-version platform signature
+    public static void refreshCreativeSearch(LocalPlayer player)
+    {}
 
     /** The tooltip the game searches for an item of the creative tabs, read while in a world. */
     public static List<Component> creativeSearchTooltip(ItemStack stack)
