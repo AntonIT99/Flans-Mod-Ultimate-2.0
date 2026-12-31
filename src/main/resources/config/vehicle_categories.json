@@ -28174,7 +28174,7 @@
             "TurretArmorRearMm": 80,
             "TurretArmorSideMm": 80,
             "TurretArmorTopMm": 25,
-            "PartArmorMm": ["leftTrack 15", "rightTrack 15"],
+            "PartArmorMm": ["leftTrack 20", "rightTrack 20"],
             "UseAmmoGroup": "88mm KwK/Flak 36",
             "AmmoMass": [
                 "44_88apshell 10200",
