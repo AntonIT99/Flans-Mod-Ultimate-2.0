@@ -7,6 +7,7 @@ import java.util.Collections;
 import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.function.Predicate;
 import java.util.regex.Pattern;
 
 /**
@@ -20,18 +21,21 @@ import java.util.regex.Pattern;
  *            how much taller than the species usually is, in percent; negative for shorter
  * @param options
  *            what was picked, by option group
+ * @param texture
+ *            the player skin they picked in place of one of the species, see {@link SkinTexture}, or an empty string for none
  */
-public record SpeciesLook(boolean female, int size, Map<String, Pick> options)
+public record SpeciesLook(boolean female, int size, Map<String, Pick> options, String texture)
 {
     public static final SpeciesLook DEFAULT = new SpeciesLook(false, 0, Map.of());
     /** The entry that leaves a group out. */
     public static final String NONE = "none";
     /** How long the text of a look can be. */
-    public static final int MAX_TEXT = 2048;
+    public static final int MAX_TEXT = 3072;
 
     static final int MAX_OPTIONS = 64;
     private static final String FEMALE_KEY = "female";
     private static final String SIZE_KEY = "size";
+    private static final String TEXTURE_KEY = "texture";
     private static final char ENTRY_SEPARATOR = ',';
     private static final char VALUE_SEPARATOR = '=';
     private static final char COLOUR_SEPARATOR = '@';
@@ -78,6 +82,12 @@ public record SpeciesLook(boolean female, int size, Map<String, Pick> options)
     {
         // Sorted, so that equal looks are written the same way.
         options = options.isEmpty() ? Map.of() : Collections.unmodifiableMap(new TreeMap<>(options));
+        texture = SkinTexture.of(texture);
+    }
+
+    public SpeciesLook(boolean female, int size, Map<String, Pick> options)
+    {
+        this(female, size, options, StringUtils.EMPTY);
     }
 
     /** Whether a name can be written in the text of a look. */
@@ -88,7 +98,7 @@ public record SpeciesLook(boolean female, int size, Map<String, Pick> options)
 
     public boolean isDefault()
     {
-        return !female && size == 0 && options.isEmpty();
+        return !female && size == 0 && options.isEmpty() && texture.isEmpty();
     }
 
     /** The look {@link #text} stands for. What cannot be read is left out. */
@@ -98,15 +108,18 @@ public record SpeciesLook(boolean female, int size, Map<String, Pick> options)
             return DEFAULT;
         boolean female = false;
         int size = 0;
+        String texture = StringUtils.EMPTY;
         Map<String, Pick> options = new TreeMap<>();
-        for (String entry : StringUtils.split(text.toLowerCase(Locale.ROOT), ENTRY_SEPARATOR))
+        for (String entry : StringUtils.split(text, ENTRY_SEPARATOR))
         {
-            String key = StringUtils.substringBefore(entry, VALUE_SEPARATOR).trim();
+            String key = StringUtils.substringBefore(entry, VALUE_SEPARATOR).trim().toLowerCase(Locale.ROOT);
             String value = StringUtils.substringAfter(entry, VALUE_SEPARATOR).trim();
             if (key.equals(FEMALE_KEY))
                 female = true;
             else if (key.equals(SIZE_KEY))
                 size = parseSize(value);
+            else if (key.equals(TEXTURE_KEY))
+                texture = value;
             else if (options.size() < MAX_OPTIONS && isName(key))
             {
                 Pick pick = Pick.parse(value);
@@ -114,7 +127,7 @@ public record SpeciesLook(boolean female, int size, Map<String, Pick> options)
                     options.put(key, pick);
             }
         }
-        return new SpeciesLook(female, size, options);
+        return new SpeciesLook(female, size, options, texture);
     }
 
     private static int parseSize(String value)
@@ -140,6 +153,8 @@ public record SpeciesLook(boolean female, int size, Map<String, Pick> options)
         if (size != 0)
             append(text, SIZE_KEY, String.valueOf(size));
         options.forEach((group, pick) -> append(text, group, pick.text()));
+        if (!texture.isEmpty())
+            append(text, TEXTURE_KEY, SkinTexture.write(texture));
         return text.toString();
     }
 
@@ -150,7 +165,7 @@ public record SpeciesLook(boolean female, int size, Map<String, Pick> options)
         text.append(key).append(VALUE_SEPARATOR).append(value);
     }
 
-    /** What is painted on the skin and the model: everything but the size and the parts of other mods. */
+    /** What is painted on the skin and the model: everything but the size, the parts of other mods and another skin. */
     public SpeciesLook onlyPaint()
     {
         Map<String, Pick> kept = new TreeMap<>(options);
@@ -158,24 +173,35 @@ public record SpeciesLook(boolean female, int size, Map<String, Pick> options)
         return new SpeciesLook(female, 0, kept);
     }
 
-    /** Male or female, the size, and the parts of other mods, which are not painted on the skin. */
-    public SpeciesLook withoutPaint()
+    /**
+     * Male or female, the size, and what is not painted on the skin: the parts of other mods and what is worn.
+     *
+     * @param worn
+     *            tells the groups that have something to wear
+     */
+    public SpeciesLook withoutPaint(Predicate<String> worn)
     {
         if (options.isEmpty())
             return this;
         Map<String, Pick> kept = new TreeMap<>(options);
-        kept.keySet().removeIf(group -> !group.startsWith(SpeciesOptions.FOREIGN_PREFIX));
-        return new SpeciesLook(female, size, kept);
+        kept.keySet().removeIf(group -> !group.startsWith(SpeciesOptions.FOREIGN_PREFIX) && !worn.test(group));
+        return new SpeciesLook(female, size, kept, texture);
     }
 
     public SpeciesLook withFemale(boolean newFemale)
     {
-        return new SpeciesLook(newFemale, size, options);
+        return new SpeciesLook(newFemale, size, options, texture);
     }
 
     public SpeciesLook withSize(int newSize)
     {
-        return new SpeciesLook(female, newSize, options);
+        return new SpeciesLook(female, newSize, options, texture);
+    }
+
+    /** The look with another player skin in place of one of the species, or without one for an empty string. */
+    public SpeciesLook withTexture(String newTexture)
+    {
+        return new SpeciesLook(female, size, options, newTexture);
     }
 
     /**
@@ -191,6 +217,6 @@ public record SpeciesLook(boolean female, int size, Map<String, Pick> options)
             changed.remove(group);
         else
             changed.put(group, pick);
-        return new SpeciesLook(female, size, changed);
+        return new SpeciesLook(female, size, changed, texture);
     }
 }

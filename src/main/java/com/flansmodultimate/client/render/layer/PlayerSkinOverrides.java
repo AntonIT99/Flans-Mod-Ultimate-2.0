@@ -110,7 +110,7 @@ public final class PlayerSkinOverrides
             return null;
         // A species has a look of its own, and so has a human whose skin is made of its options.
         BodyState state = Species.of(player);
-        if (!state.isHuman() || state.hasSkin())
+        if (!state.isHuman() || state.hasSkin() && !state.isInOwnSkin())
             return null;
         return VALIDATED.computeIfAbsent(playerClass, PlayerSkinOverrides::validate).orElse(null);
     }
@@ -232,7 +232,7 @@ public final class PlayerSkinOverrides
      * @param scale
      *            the sheet's width in multiples of the {@value #SKIN_WIDTH} pixel layout
      */
-    static NativeImage toModernLayout(NativeImage legacy, int scale)
+    public static NativeImage toModernLayout(NativeImage legacy, int scale)
     {
         NativeImage modern = new NativeImage(SKIN_WIDTH * scale, SKIN_WIDTH * scale, true);
         modern.copyFrom(legacy);

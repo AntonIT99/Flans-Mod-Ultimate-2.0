@@ -47,6 +47,9 @@ public final class SpeciesChanges
      */
     public static Optional<Component> choose(ServerPlayer player, SpeciesChoice wish, boolean unlimited)
     {
+        String texture = wish.look().texture();
+        if (!SkinTexture.isAllowed(texture, ModCommonConfig.skinHosts()))
+            return Optional.of(blockedSite(texture));
         SpeciesSavedData data = SpeciesSavedData.get(player.server);
         BodyState state = wish.resolve();
         SpeciesType species = state.species();
@@ -63,6 +66,12 @@ public final class SpeciesChanges
         SpeciesChoices.tick(player);
         count(player, unlimited);
         return Optional.empty();
+    }
+
+    /** Tells that the server does not allow skins from the site of a web address. */
+    public static Component blockedSite(String texture)
+    {
+        return Component.translatable("gui.flansmodultimate.species.skin_site_blocked", SkinTexture.host(texture));
     }
 
     /**

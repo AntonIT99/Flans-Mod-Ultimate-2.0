@@ -2,6 +2,7 @@ package com.flansmodultimate.common.species;
 
 import com.flansmodultimate.common.PlayerData;
 import com.flansmodultimate.common.abilities.AbilityRounds;
+import com.flansmodultimate.common.abilities.AbilitySupport;
 import com.flansmodultimate.common.types.ArmourVariants;
 import com.flansmodultimate.common.types.PlayerClass;
 import com.flansmodultimate.common.types.SpeciesType;
@@ -48,8 +49,22 @@ public final class SpeciesChoices
         SpeciesChoice wanted = PlayerData.getInstance(player.getUUID()).getClassSpecies();
         if (wanted == null)
             wanted = AbilityRounds.isPlaying(player) ? SpeciesChoice.HUMAN : SpeciesSavedData.get(player.server).get(player.getUUID());
+        wanted = allowed(player, wanted);
         if (put(SERVER, player.getUUID(), wanted))
             PacketHandler.sendToAll(new PacketSpeciesChoices(Map.of(player.getUUID(), wanted), false));
+    }
+
+    /**
+     * The choice as far as the player's alignment allows it at the moment. What they have chosen stays saved, so that it is there
+     * again once they lean to the side it belongs to.
+     */
+    private static SpeciesChoice allowed(ServerPlayer player, SpeciesChoice choice)
+    {
+        if (choice.look().options().isEmpty())
+            return choice;
+        SpeciesType type = choice.findType();
+        SpeciesLook look = type == null ? choice.look() : type.getOptions().allowed(choice.look(), () -> AbilitySupport.getProgress(player).getAlignment());
+        return look == choice.look() ? choice : choice.withLook(look);
     }
 
     /**

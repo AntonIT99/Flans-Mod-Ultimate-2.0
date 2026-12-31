@@ -1,12 +1,14 @@
 package com.flansmodultimate.common.types;
 
 import com.flansmodultimate.common.species.BodyState;
+import com.flansmodultimate.common.species.SkinTexture;
 import com.flansmodultimate.common.species.SpeciesArmorFit;
 import com.flansmodultimate.common.species.SpeciesBody;
 import com.flansmodultimate.common.species.SpeciesBodyKeys;
 import com.flansmodultimate.common.species.SpeciesLook;
 import com.flansmodultimate.common.species.SpeciesOptions;
 import com.flansmodultimate.common.species.SpeciesProportions;
+import com.flansmodultimate.config.ModCommonConfig;
 import com.flansmodultimate.content.IContentProvider;
 import com.flansmodultimate.util.ResourceUtils;
 import lombok.Getter;
@@ -349,10 +351,19 @@ public final class SpeciesType extends InfoType
     /** What someone of this species with this skin and look is. What the species does not have counts as not chosen. */
     public BodyState withLook(String skin, SpeciesLook look)
     {
-        String own = skins.containsKey(skin) ? skin : StringUtils.EMPTY;
+        SpeciesLook possible = isUsable(look.texture()) ? look : look.withTexture(StringUtils.EMPTY);
+        // A human with a picked skin has that in place of their own one.
+        boolean brought = this == human() && !possible.texture().isEmpty();
+        String own = skins.containsKey(skin) && !brought ? skin : StringUtils.EMPTY;
         // Nothing of the species is painted on a skin the player brings along.
-        SpeciesLook cleaned = clean(this == human() && own.isEmpty() ? look.withoutPaint() : look);
+        SpeciesLook cleaned = clean(this == human() && own.isEmpty() ? possible.withoutPaint(getOptions()::isWorn) : possible);
         return new BodyState(this, own, withSize(cleaned.size()), null, cleaned);
+    }
+
+    /** Whether a picked skin fits the body, from a site the server allows. */
+    private boolean isUsable(String texture)
+    {
+        return texture.isEmpty() || isHumanoidBody() && SkinTexture.isAllowed(texture, ModCommonConfig.skinHosts());
     }
 
     /** The look as far as the species has it. */
@@ -360,7 +371,8 @@ public final class SpeciesType extends InfoType
     {
         if (look.isDefault())
             return look;
-        return getOptions().clean(look, look.female() && hasFemaleBody()).withSize(Math.max(-sizeRange, Math.min(sizeRange, look.size())));
+        SpeciesLook cleaned = getOptions().clean(look, look.female() && hasFemaleBody()).withSize(Math.max(-sizeRange, Math.min(sizeRange, look.size())));
+        return isUsable(look.texture()) ? cleaned : cleaned.withTexture(StringUtils.EMPTY);
     }
 
     /** A look drawn at random, of the usual size. */

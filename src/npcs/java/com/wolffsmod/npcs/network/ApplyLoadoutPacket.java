@@ -24,8 +24,8 @@ import net.minecraft.server.level.ServerPlayer;
  */
 public record ApplyLoadoutPacket(int entityId, String team, String playerClass, boolean loadout, boolean horse)
 {
-    /** Longest short name accepted; content-pack short names are far shorter. */
-    private static final int MAX_NAME_LENGTH = 1024;
+    /** Longest name accepted, which for a class can have a species with its whole look behind it. */
+    private static final int MAX_NAME_LENGTH = 4096;
 
     public static ApplyLoadoutPacket of(int entityId, FlanSoldierSelection selection, boolean loadout, boolean horse)
     {

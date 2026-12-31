@@ -91,6 +91,6 @@ public final class FlansSpeciesRender
      */
     public static Screen createLookScreen(Screen parent, String species, Consumer<String> onDone)
     {
-        return new SpeciesLookScreen(parent, SpeciesChoice.parse(species), made -> onDone.accept(made.text()));
+        return new SpeciesLookScreen(parent, SpeciesChoice.parse(species), null, made -> onDone.accept(made.text()));
     }
 }

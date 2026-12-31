@@ -86,6 +86,7 @@ public final class ModClientConfig
     public final boolean enablePlayerClassSkinOverrides;
     public final boolean wearClassSkin;
     public final boolean loadTeamFlagsFromUrls;
+    public final boolean loadSkinsFromUrls;
     public final double driveableRenderDistanceMultiplier;
     public final double flanNpcRenderDistanceMultiplier;
     public final int bulletRenderDistance;
@@ -277,6 +278,7 @@ public final class ModClientConfig
     private static final Supplier<Boolean> ENABLE_PLAYER_CLASS_SKIN_OVERRIDES;
     public static final BooleanValue WEAR_CLASS_SKIN;
     private static final Supplier<Boolean> LOAD_TEAM_FLAGS_FROM_URLS;
+    private static final Supplier<Boolean> LOAD_SKINS_FROM_URLS;
     public static final DoubleValue DRIVEABLE_RENDER_DISTANCE_MULTIPLIER;
     public static final DoubleValue FLAN_NPC_RENDER_DISTANCE_MULTIPLIER;
     private static final Supplier<Integer> BULLET_RENDER_DISTANCE;
@@ -527,6 +529,10 @@ public final class ModClientConfig
             Download the flag images that the Teams editor of a server sets as a web address. The site
             hosting an image sees your IP address. When off, those teams fly a plain flag in their colour.
             """).define("loadTeamFlagsFromUrls", true);
+        LOAD_SKINS_FROM_URLS = builder.comment("""
+            Download the skins that players and NPCs have from a web address. The server lists the sites this
+            is possible with, and the site hosting a skin sees your IP address. When off, you see their usual skins.
+            """).define("loadSkinsFromUrls", true);
         builder.pop();
 
         builder.push("Ammo HUD Settings");
@@ -914,6 +920,7 @@ public final class ModClientConfig
         enablePlayerClassSkinOverrides = ENABLE_PLAYER_CLASS_SKIN_OVERRIDES.get();
         wearClassSkin = WEAR_CLASS_SKIN.get();
         loadTeamFlagsFromUrls = LOAD_TEAM_FLAGS_FROM_URLS.get();
+        loadSkinsFromUrls = LOAD_SKINS_FROM_URLS.get();
         driveableRenderDistanceMultiplier = DRIVEABLE_RENDER_DISTANCE_MULTIPLIER.get();
         flanNpcRenderDistanceMultiplier = FLAN_NPC_RENDER_DISTANCE_MULTIPLIER.get();
         bulletRenderDistance = BULLET_RENDER_DISTANCE.get();

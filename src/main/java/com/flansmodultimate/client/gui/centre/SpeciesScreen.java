@@ -1,7 +1,9 @@
 package com.flansmodultimate.client.gui.centre;
 
 import com.flansmodultimate.api.client.commandcentre.CommandCentreRow;
+import com.flansmodultimate.client.abilities.AbilityClient;
 import com.flansmodultimate.client.input.KeyInputHandler;
+import com.flansmodultimate.client.model.ChosenSkins;
 import com.flansmodultimate.common.species.*;
 import com.flansmodultimate.common.types.ArmorType;
 import com.flansmodultimate.common.types.InfoType;
@@ -66,6 +68,8 @@ public final class SpeciesScreen extends Screen
     @Nullable
     private Component refusal;
     private boolean waiting;
+    /** Whether the skin picked from the web was there when the lists were made. */
+    private ChosenSkins.State skinState = ChosenSkins.State.READY;
     @Nullable
     private SpeciesFigure figure;
 
@@ -210,11 +214,12 @@ public final class SpeciesScreen extends Screen
         SpeciesType type = shownSpecies();
         int middle = 2 * MARGIN + column;
         boolean armors = type != null && type.isArmorBody();
-        if (armors)
+        if (hasSearch(type))
         {
-            EditBox search = new EditBox(font, middle, TOP, column, 16, tr("search"));
-            search.setHint(tr("search"));
-            search.setMaxLength(64);
+            Component hint = armors ? tr("search") : SkinChoices.hint();
+            EditBox search = new EditBox(font, middle, TOP, column, 16, hint);
+            search.setHint(hint);
+            search.setMaxLength(SkinChoices.maxQuery());
             search.setValue(query);
             search.setResponder(this::search);
             addRenderableWidget(search);
@@ -224,7 +229,7 @@ public final class SpeciesScreen extends Screen
         }
         detailRows = detailRows();
         ScreenRectangle area = detailArea();
-        addRenderableWidget(new CentreList(area, detailRows, tr(armors ? "none_found" : "no_skins"), detailScroll, this::showDetail, value -> detailScroll = value));
+        addRenderableWidget(new CentreList(area, detailRows, tr(hasSearch(type) ? "none_found" : "no_skins"), detailScroll, this::showDetail, value -> detailScroll = value));
 
         int third = Math.min(120, (width - 2 * MARGIN - 8) / 3);
         int left = width / 2 - third * 3 / 2 - 4;
@@ -234,6 +239,21 @@ public final class SpeciesScreen extends Screen
         customize.active = !waiting && SpeciesLookScreen.isOffered(type);
         addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, ignored -> onClose()).bounds(left + 2 * (third + 4), height - 26, third, BUTTON_HEIGHT).build());
         dressFigure();
+        skinState = SkinChoices.state(look);
+    }
+
+    /** Whether the skins or armors of a species can be searched: there are many armors, and any player skin fits the body of a player. */
+    private static boolean hasSearch(@Nullable SpeciesType type)
+    {
+        return type != null && type.isArmorBody() || SkinChoices.isOffered(type);
+    }
+
+    /** Tells when the skin from the web has come, or that it could not be loaded. */
+    @Override
+    public void tick()
+    {
+        if (skinState != SkinChoices.state(look))
+            rebuild();
     }
 
     private int columnWidth()
@@ -243,8 +263,7 @@ public final class SpeciesScreen extends Screen
 
     private ScreenRectangle detailArea()
     {
-        SpeciesType type = shownSpecies();
-        int top = type != null && type.isArmorBody() ? TOP + 20 : TOP;
+        int top = hasSearch(shownSpecies()) ? TOP + 20 : TOP;
         return new ScreenRectangle(2 * MARGIN + columnWidth(), top, columnWidth(), height - FOOTER - top);
     }
 
@@ -264,26 +283,41 @@ public final class SpeciesScreen extends Screen
     private List<CommandCentreRow> detailRows()
     {
         SpeciesType type = shownSpecies();
-        BodyState now = now();
+        if (type == null)
+            return new ArrayList<>();
+        return type.isArmorBody() ? armorRows(type) : skinRows(type);
+    }
+
+    private List<CommandCentreRow> armorRows(SpeciesType type)
+    {
         List<CommandCentreRow> rows = new ArrayList<>();
-        if (type != null && type.isArmorBody())
+        String wanted = query.toLowerCase(Locale.ROOT).trim();
+        ArmorType worn = now().armor();
+        for (ArmorType armor : SpeciesArmors.of(type))
         {
-            String wanted = query.toLowerCase(Locale.ROOT).trim();
-            for (ArmorType armor : SpeciesArmors.of(type))
-            {
-                String name = armor.getShortName();
-                if ((armor.getNameComponent().getString() + ' ' + name).toLowerCase(Locale.ROOT).contains(wanted))
-                    rows.add(row(name, armor.getNameComponent(), Component.empty(), obstacle(armor) == null, name.equals(detail), armor == now.armor()));
-            }
-            // What can be picked comes first, or it would be lost among the droids of a whole pack.
-            rows.sort(Comparator.comparing(line -> line.colour() == UNAVAILABLE));
+            String name = armor.getShortName();
+            if ((armor.getNameComponent().getString() + ' ' + name).toLowerCase(Locale.ROOT).contains(wanted))
+                rows.add(row(name, armor.getNameComponent(), Component.empty(), obstacle(armor) == null, name.equals(detail), armor == worn));
         }
-        else if (type != null)
+        // What can be picked comes first, or it would be lost among the droids of a whole pack.
+        rows.sort(Comparator.comparing(line -> line.colour() == UNAVAILABLE));
+        return rows;
+    }
+
+    private List<CommandCentreRow> skinRows(SpeciesType type)
+    {
+        List<CommandCentreRow> rows = new ArrayList<>();
+        BodyState now = now();
+        boolean current = type == now.species() || type == SpeciesType.human() && now.isHuman();
+        String worn = current && !now.hasTexture() ? now.skin() : null;
+        for (String skin : details())
         {
-            boolean current = type == now.species() || type == SpeciesType.human() && now.isHuman();
-            for (String skin : details())
-                rows.add(row(skin, skin.isEmpty() ? tr("own_skin") : SpeciesChoice.skinName(skin), Component.empty(), true, skin.equals(detail), current && skin.equals(now.skin())));
+            Component name = skin.isEmpty() ? tr("own_skin") : SpeciesChoice.skinName(skin);
+            if (SkinChoices.matches(name.getString(), query))
+                rows.add(row(skin, name, Component.empty(), true, skin.equals(detail) && look.texture().isEmpty(), skin.equals(worn)));
         }
+        if (SkinChoices.isOffered(type))
+            rows.addAll(SkinChoices.rows(type, look, current ? now.look() : SpeciesLook.DEFAULT, query));
         return rows;
     }
 
@@ -312,7 +346,21 @@ public final class SpeciesScreen extends Screen
 
     private void showDetail(String name)
     {
-        detail = name;
+        SpeciesType type = shownSpecies();
+        if (type != null && SkinChoices.isTexture(name))
+        {
+            if (SkinChoices.obstacleOf(name) != null)
+                return;
+            look = SkinChoices.pick(type, look, name);
+            // Under it a human is themselves; others keep the skin that is seen where the picked one is missing.
+            if (type == SpeciesType.human())
+                detail = StringUtils.EMPTY;
+        }
+        else
+        {
+            detail = name;
+            look = look.withTexture(StringUtils.EMPTY);
+        }
         refusal = null;
         rebuild();
     }
@@ -342,7 +390,7 @@ public final class SpeciesScreen extends Screen
     /** Opens the screen that makes the look, which comes back here with it. */
     private void customize()
     {
-        Minecraft.getInstance().setScreen(new SpeciesLookScreen(this, new SpeciesChoice(shown, detail, look), made ->
+        Minecraft.getInstance().setScreen(new SpeciesLookScreen(this, new SpeciesChoice(shown, detail, look), AbilityClient.progress().getAlignment(), made ->
         {
             detail = made.skin();
             look = made.look();
@@ -489,7 +537,9 @@ public final class SpeciesScreen extends Screen
         if (row == null)
         {
             row = rowAt(detailArea(), detailRows, detailScroll, mouseX, mouseY);
-            if (row != null && open != null && open.isArmorBody())
+            if (row != null && SkinChoices.isTexture(row.key()))
+                reason = SkinChoices.obstacleOf(row.key());
+            else if (row != null && open != null && open.isArmorBody())
             {
                 String armor = row.key();
                 reason = SpeciesArmors.of(open).stream().filter(piece -> piece.getShortName().equals(armor)).findFirst().map(this::obstacle).orElse(null);
@@ -504,8 +554,9 @@ public final class SpeciesScreen extends Screen
             graphics.renderTooltip(font, font.split(reason, TOOLTIP_WIDTH), mouseX, mouseY);
     }
 
+    /** The line of a list that is under the mouse, or null. */
     @Nullable
-    private static CommandCentreRow rowAt(ScreenRectangle area, List<CommandCentreRow> rows, int scroll, int mouseX, int mouseY)
+    static CommandCentreRow rowAt(ScreenRectangle area, List<CommandCentreRow> rows, int scroll, int mouseX, int mouseY)
     {
         if (mouseX < area.left() || mouseX >= area.right() || mouseY < area.top() || mouseY >= area.bottom())
             return null;

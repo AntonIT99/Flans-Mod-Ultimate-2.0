@@ -18,6 +18,7 @@ import com.flansmodultimate.client.gui.UpdateNoticeWidget;
 import com.flansmodultimate.client.gui.options.FlansOptionsScreen;
 import com.flansmodultimate.client.gui.options.MenuButtonPlacement;
 import com.flansmodultimate.client.input.*;
+import com.flansmodultimate.client.model.ChosenSkins;
 import com.flansmodultimate.client.model.ModelPreloader;
 import com.flansmodultimate.client.model.SpeciesModels;
 import com.flansmodultimate.client.particle.ParticleHelper;
@@ -690,6 +691,7 @@ public final class ClientEventHandler
         EraClientState.clear();
         com.flansmodultimate.client.teams.EditorClientState.clear();
         PlayerSkinOverrides.clear();
+        ChosenSkins.clear();
         TeamFlagTextures.clear();
         KillMessageFeed.clear();
         CommonConfigMirror.clear();

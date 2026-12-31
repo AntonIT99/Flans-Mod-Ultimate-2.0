@@ -2,7 +2,10 @@ package com.flansmodultimate.client.model;
 
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SpeciesSkinsTest
 {
@@ -42,6 +45,25 @@ class SpeciesSkinsTest
     }
 
     @Test
+    void onlyWholePixelsOfAGlowingLayerShine()
+    {
+        SpeciesSkins.Pixels sheet = SpeciesSkins.Pixels.empty(2, 2);
+        SpeciesSkins.Pixels eyes = SpeciesSkins.Pixels.empty(2, 2);
+        eyes.colours()[0] = 0xFFFFFFFF;
+        eyes.colours()[1] = 0x80FFFFFF;
+        eyes.colours()[2] = 0xFFFFFFFF;
+        SpeciesSkins.paintGlow(sheet, eyes, 0xFF0000, true, true);
+        assertEquals(0xFF0000FF, sheet.colours()[0]);
+        assertEquals(0, sheet.colours()[1] >>> 24);
+
+        SpeciesSkins.Pixels hood = SpeciesSkins.Pixels.empty(2, 2);
+        hood.colours()[0] = 0xFF202020;
+        SpeciesSkins.paintGlow(sheet, hood, null, false, true);
+        assertEquals(0, sheet.colours()[0] >>> 24, "covered");
+        assertEquals(0xFF0000FF, sheet.colours()[2]);
+    }
+
+    @Test
     void narrowArmsLoseOneColumn()
     {
         SpeciesSkins.Pixels skin = SpeciesSkins.Pixels.empty(SIDE, SIDE);
@@ -54,5 +76,35 @@ class SpeciesSkinsTest
         for (int x = 0; x < 16; x++)
             assertEquals(expected[x], skin.colours()[20 * SIDE + 40 + x] & 0xFFFFFF, "column " + x);
         assertEquals(7, skin.colours()[0]);
+    }
+
+    @Test
+    void narrowArmsAreFoundAndCanBeWidened()
+    {
+        SpeciesSkins.Pixels wide = SpeciesSkins.Pixels.empty(64, 64);
+        for (int i = 0; i < wide.colours().length; i++)
+            wide.colours()[i] = 0xFF000000 | i;
+        assertFalse(ChosenSkins.hasNarrowArms(wide));
+        SpeciesSkins.Pixels narrow = new SpeciesSkins.Pixels(64, 64, wide.colours().clone());
+        SpeciesSkins.narrowArms(narrow);
+        assertTrue(ChosenSkins.hasNarrowArms(narrow));
+
+        SpeciesSkins.Pixels widened = new SpeciesSkins.Pixels(64, 64, narrow.colours().clone());
+        SpeciesSkins.widenArms(widened);
+        assertFalse(ChosenSkins.hasNarrowArms(widened));
+        // Nothing is lost on the way to the wide arms and back.
+        SpeciesSkins.narrowArms(widened);
+        assertArrayEquals(narrow.colours(), widened.colours());
+    }
+
+    @Test
+    void picturesOfOtherSizesAreNoSkins()
+    {
+        assertTrue(ChosenSkins.isSkin(64, 64));
+        assertTrue(ChosenSkins.isSkin(64, 32));
+        assertTrue(ChosenSkins.isSkin(128, 128));
+        assertFalse(ChosenSkins.isSkin(64, 48));
+        assertFalse(ChosenSkins.isSkin(32, 32));
+        assertFalse(ChosenSkins.isSkin(100, 100));
     }
 }

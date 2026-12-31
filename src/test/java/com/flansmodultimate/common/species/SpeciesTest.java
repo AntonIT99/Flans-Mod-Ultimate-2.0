@@ -7,6 +7,7 @@ import com.flansmodultimate.api.species.ISpeciesEntity;
 import com.flansmodultimate.common.item.CustomArmorItem;
 import com.flansmodultimate.common.raytracing.EnumHitboxType;
 import com.flansmodultimate.common.raytracing.PlayerSnapshot;
+import com.flansmodultimate.common.types.ArmorSpeciesModel;
 import com.flansmodultimate.common.types.ArmorType;
 import com.flansmodultimate.common.types.EnumType;
 import com.flansmodultimate.common.types.SpeciesType;
@@ -101,6 +102,24 @@ class SpeciesTest
         assertSame(BodyState.HUMAN, new SpeciesChoice("speciesTestNotInstalled", "").resolve());
         assertSame(BodyState.HUMAN, new SpeciesChoice("speciesTestDroid", "").resolve());
         assertSame(lizard, new SpeciesChoice("speciesTestLizard", "green").resolve().species());
+    }
+
+    @Test
+    void anArmorWithAModelForTheSpeciesFitsIt()
+    {
+        SpeciesType slug = species("speciesTestSlug", "HideArmor Chest");
+        LivingEntity mob = humanoid(LivingEntity.class);
+        ItemStack body = stack(mock(CustomArmorItem.class), armor("Species speciesTestSlug"));
+        when(mob.getArmorSlots()).thenReturn(List.of(body));
+        ItemStack plain = stack(mock(CustomArmorItem.class), armor("Bloodless True"));
+        ArmorType fitted = armor("SpeciesModel speciesTestLizard,SpeciesTestSlug test.Slug TextureSuffix=_slug Layout=slug");
+        ItemStack fitting = stack(mock(CustomArmorItem.class), fitted);
+        assertTrue(Species.hidesArmor(mob, EquipmentSlot.CHEST, plain));
+        assertFalse(Species.hidesArmor(mob, EquipmentSlot.CHEST, fitting));
+        assertEquals(new ArmorSpeciesModel("test.Slug", "_slug", List.of("slug")), fitted.getSpeciesModel(slug));
+        assertSame(fitted.getSpeciesModel(slug), fitted.getSpeciesModel(lizard));
+        assertNull(fitted.getSpeciesModel(droid));
+        assertNull(fitted.getSpeciesModel(null));
     }
 
     @Test

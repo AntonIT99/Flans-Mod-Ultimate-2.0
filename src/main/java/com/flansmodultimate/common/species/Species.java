@@ -98,7 +98,13 @@ public final class Species
         boolean own = state.armor() != null && piece.getItem() instanceof CustomArmorItem armor && armor.getConfigType() == state.armor();
         if (own && !state.species().isFreeBody())
             return false;
-        return !own && !state.drawsOtherArmor() || state.species().getArmorFit().hides(slot, piece);
+        return !own && !state.drawsOtherArmor() || state.species().getArmorFit().hides(slot, piece) && !hasModelFor(piece, state.species());
+    }
+
+    /** Whether an armor brings a model for a species, and so fits a body that others do not. */
+    private static boolean hasModelFor(ItemStack piece, SpeciesType species)
+    {
+        return piece.getItem() instanceof CustomArmorItem armor && armor.getConfigType().getSpeciesModel(species) != null;
     }
 
     /** Whether the player can be every species that is a worn armor in every era: in creative mode or with the give command. */

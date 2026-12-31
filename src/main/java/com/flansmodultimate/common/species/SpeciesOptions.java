@@ -1,13 +1,20 @@
 package com.flansmodultimate.common.species;
 
+import com.flansmodultimate.common.abilities.AbilityAlignment;
+import com.flansmodultimate.common.abilities.AbilitySide;
 import com.flansmodultimate.common.types.TypeFile;
+import lombok.Getter;
+import org.apache.commons.lang3.EnumUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.math.NumberUtils;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Vector3f;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
@@ -19,6 +26,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 
 import static com.flansmodultimate.util.TypeReaderUtils.logError;
@@ -67,12 +75,14 @@ public final class SpeciesOptions
      *            the groups that are not drawn while this is worn
      * @param style
      *            what it has to have in common with the other things of its set, or an empty string when it goes with all of them
+     * @param attachment
+     *            short name of an armor attachment whose model is worn on the bare body, or an empty string for none
      * @param skinTexture
      *            the first sheet, known on the client only
      * @param modelTexture
      *            the second sheet, known on the client only
      */
-    public record Entry(String name, String skinLayer, String modelLayer, Sex sex, Set<String> hides, String style, @Nullable ResourceLocation skinTexture, @Nullable ResourceLocation modelTexture)
+    public record Entry(String name, String skinLayer, String modelLayer, Sex sex, Set<String> hides, String style, String attachment, @Nullable ResourceLocation skinTexture, @Nullable ResourceLocation modelTexture)
     {
         public boolean fits(boolean female)
         {
@@ -95,11 +105,25 @@ public final class SpeciesOptions
      *            how likely a look drawn at random has one of them, in percent; for a group of a set, among those who have the set
      * @param set
      *            the set the group belongs to, or an empty string
+     * @param glow
+     *            whether its solid pixels on the body shine in the dark
+     * @param side
+     *            the side of the abilities a player has to lean to for this; neutral for everyone
+     * @param offset
+     *            where the attachments of its entries sit on the faces of the species, in pixels from where they sit on a player's
+     *            own skin, or null for the same place
      * @param colours
      *            the colours by name; the first one is the usual one
      */
-    public record Group(String name, String from, String coloursOf, SpeciesLook.Pick usual, boolean required, int chance, String set, Map<String, Entry> entries, Map<String, Integer> colours)
+    public record Group(String name, String from, String coloursOf, SpeciesLook.Pick usual, boolean required, int chance, String set, boolean glow, AbilitySide side,
+        @Nullable Vector3f offset, Map<String, Entry> entries, Map<String, Integer> colours)
     {
+        /** Whether something of it is worn, so that it goes with the skin a player brings along as well. */
+        public boolean isWorn()
+        {
+            return entries.values().stream().anyMatch(entry -> !entry.attachment().isEmpty());
+        }
+
         /** Whether someone with this body can have picked this. */
         boolean offers(SpeciesLook.Pick pick, boolean female)
         {
@@ -124,9 +148,27 @@ public final class SpeciesOptions
     public record Layer(Group group, Entry entry, @Nullable Integer colour)
     {}
 
+    /**
+     * The model of an armor attachment that is part of a look.
+     *
+     * @param attachment
+     *            short name of the attachment
+     * @param offset
+     *            see {@link Group}
+     */
+    public record Worn(String attachment, @Nullable Vector3f offset)
+    {}
+
     private final Map<String, Group> groups;
     /** How likely a look drawn at random has something of a set, in percent. */
     private final Map<String, Integer> sets;
+    /** Whether something of a look can shine in the dark. */
+    @Getter
+    private final boolean glowing;
+    /** The groups that not everyone can have something of. */
+    private final List<Group> sided;
+    /** The groups that have something to wear. */
+    private final List<Group> wearable;
 
     private SpeciesOptions()
     {
@@ -137,6 +179,9 @@ public final class SpeciesOptions
     {
         this.groups = groups;
         this.sets = sets;
+        glowing = groups.values().stream().anyMatch(Group::glow);
+        sided = groups.values().stream().filter(group -> group.side() != AbilitySide.NEUTRAL).toList();
+        wearable = groups.values().stream().filter(Group::isWorn).toList();
     }
 
     /** Reads the {@code OptionSet}, {@code OptionGroup}, {@code Option} and {@code OptionColor} lines. What cannot be read is reported and left out. */
@@ -207,6 +252,9 @@ public final class SpeciesOptions
         boolean required = false;
         int chance = INHERITED_CHANCE;
         String set = StringUtils.EMPTY;
+        boolean glow = false;
+        AbilitySide side = AbilitySide.NEUTRAL;
+        Vector3f offset = null;
         for (int i = 1; i < values.length; i++)
         {
             String value = StringUtils.substringAfter(values[i], "=");
@@ -218,10 +266,31 @@ public final class SpeciesOptions
                 case "required" -> required = true;
                 case "chance" -> chance = Objects.requireNonNullElse(parseChance(value), chance);
                 case "set" -> set = value.toLowerCase(Locale.ROOT);
+                case "glow" -> glow = true;
+                case "side" -> side = readSide(name, value, file);
+                case "offset" -> offset = readOffset(name, value, file);
                 default -> logError("Unknown entry '" + values[i] + "' of the OptionGroup '" + name + "'", file);
             }
         }
-        return new Group(name, from, coloursOf, usual, required, chance, set, new LinkedHashMap<>(), new LinkedHashMap<>());
+        return new Group(name, from, coloursOf, usual, required, chance, set, glow, side, offset, new LinkedHashMap<>(), new LinkedHashMap<>());
+    }
+
+    private static AbilitySide readSide(String group, String value, TypeFile file)
+    {
+        AbilitySide side = EnumUtils.getEnumIgnoreCase(AbilitySide.class, value);
+        if (side == null)
+            logError("'" + value + "' of the OptionGroup '" + group + "' is no side of the abilities", file);
+        return side == null ? AbilitySide.NEUTRAL : side;
+    }
+
+    @Nullable
+    private static Vector3f readOffset(String group, String value, TypeFile file)
+    {
+        String[] parts = StringUtils.split(value, ',');
+        if (parts.length == 3 && Arrays.stream(parts).allMatch(NumberUtils::isParsable))
+            return new Vector3f(Float.parseFloat(parts[0]), Float.parseFloat(parts[1]), Float.parseFloat(parts[2]));
+        logError("The offset of the OptionGroup '" + group + "' needs three numbers such as 0,-0.5,0", file);
+        return null;
     }
 
     private static Entry readEntry(String name, String[] values, UnaryOperator<String> sanitizer, TypeFile file)
@@ -231,6 +300,7 @@ public final class SpeciesOptions
         Sex sex = Sex.BOTH;
         Set<String> hides = Set.of();
         String style = StringUtils.EMPTY;
+        String attachment = StringUtils.EMPTY;
         for (int i = 3; i < values.length; i++)
         {
             if (values[i].equalsIgnoreCase("Male"))
@@ -241,12 +311,14 @@ public final class SpeciesOptions
                 hides = Set.of(StringUtils.split(StringUtils.substringAfter(values[i], "=").toLowerCase(Locale.ROOT), ','));
             else if (StringUtils.startsWithIgnoreCase(values[i], "Style="))
                 style = StringUtils.substringAfter(values[i], "=").toLowerCase(Locale.ROOT);
+            else if (StringUtils.startsWithIgnoreCase(values[i], "Attachment="))
+                attachment = StringUtils.substringAfter(values[i], "=");
             else if (i == 3)
                 modelLayer = layer(values[i], sanitizer);
             else
                 logError("Unknown entry '" + values[i] + "' of the Option '" + name + "'", file);
         }
-        return new Entry(name, skinLayer, modelLayer, sex, hides, style, null, null);
+        return new Entry(name, skinLayer, modelLayer, sex, hides, style, attachment, null, null);
     }
 
     private static String layer(String name, UnaryOperator<String> sanitizer)
@@ -278,7 +350,7 @@ public final class SpeciesOptions
         groups.forEach((name, group) ->
         {
             Map<String, Entry> entries = new LinkedHashMap<>();
-            group.entries().forEach((entryName, entry) -> entries.put(entryName, new Entry(entryName, entry.skinLayer(), entry.modelLayer(), entry.sex(), entry.hides(), entry.style(),
+            group.entries().forEach((entryName, entry) -> entries.put(entryName, new Entry(entryName, entry.skinLayer(), entry.modelLayer(), entry.sex(), entry.hides(), entry.style(), entry.attachment(),
                 entry.skinLayer().isEmpty() ? null : textures.apply(entry.skinLayer()), entry.modelLayer().isEmpty() ? null : textures.apply(entry.modelLayer()))));
             loaded.put(name, withContent(group, entries, group.colours()));
         });
@@ -287,7 +359,7 @@ public final class SpeciesOptions
 
     private static Group withContent(Group group, Map<String, Entry> entries, Map<String, Integer> colours)
     {
-        return new Group(group.name(), group.from(), group.coloursOf(), group.usual(), group.required(), group.chance(), group.set(), entries, colours);
+        return new Group(group.name(), group.from(), group.coloursOf(), group.usual(), group.required(), group.chance(), group.set(), group.glow(), group.side(), group.offset(), entries, colours);
     }
 
     /** These options and those of another definition of the same species. Of two with the same name the first one counts. */
@@ -369,16 +441,20 @@ public final class SpeciesOptions
 
     private static Group inherit(Group group, @Nullable Group source)
     {
-        SpeciesLook.Pick usual = group.usual() == INHERITED && source != null ? source.usual() : group.usual();
+        Group parent = source == null ? group : source;
+        SpeciesLook.Pick usual = group.usual() == INHERITED ? parent.usual() : group.usual();
         if (usual == INHERITED)
             usual = SpeciesLook.Pick.NOTHING;
-        int chance = group.chance() == INHERITED_CHANCE && source != null ? source.chance() : group.chance();
+        int chance = group.chance() == INHERITED_CHANCE ? parent.chance() : group.chance();
         if (chance == INHERITED_CHANCE)
             chance = DEFAULT_CHANCE;
-        String coloursOf = group.coloursOf().isEmpty() && source != null ? source.coloursOf() : group.coloursOf();
-        boolean required = group.required() || source != null && source.required();
-        String set = group.set().isEmpty() && source != null ? source.set() : group.set();
-        return new Group(group.name(), group.from(), coloursOf, usual, required, chance, set, group.entries(), group.colours());
+        String coloursOf = group.coloursOf().isEmpty() ? parent.coloursOf() : group.coloursOf();
+        boolean required = group.required() || parent.required();
+        String set = group.set().isEmpty() ? parent.set() : group.set();
+        boolean glow = group.glow() || parent.glow();
+        AbilitySide side = group.side() == AbilitySide.NEUTRAL ? parent.side() : group.side();
+        Vector3f offset = group.offset() == null ? parent.offset() : group.offset();
+        return new Group(group.name(), group.from(), coloursOf, usual, required, chance, set, glow, side, offset, group.entries(), group.colours());
     }
 
     /** The sets of the groups, each with how likely a look drawn at random has something of it, in percent. */
@@ -452,12 +528,44 @@ public final class SpeciesOptions
         return layers;
     }
 
+    /** The attachments that are part of a look. */
+    public List<Worn> worn(SpeciesLook look)
+    {
+        // Asked for on every frame, and hardly anyone has one.
+        if (wearable.isEmpty() || look.options().isEmpty())
+            return List.of();
+        List<Worn> worn = new ArrayList<>();
+        for (Group group : wearable)
+        {
+            Entry entry = entry(look, group);
+            if (entry != null && !entry.attachment().isEmpty())
+                worn.add(new Worn(entry.attachment(), group.offset()));
+        }
+        return worn;
+    }
+
+    /** Whether a group has something to wear, see {@link Group#isWorn}. */
+    public boolean isWorn(String group)
+    {
+        return groups.containsKey(group) && groups.get(group).isWorn();
+    }
+
+    /** The look without what belongs to a side the player does not lean to. */
+    public SpeciesLook allowed(SpeciesLook look, Supplier<AbilityAlignment> alignment)
+    {
+        SpeciesLook allowed = look;
+        for (Group group : sided)
+            if (allowed.options().containsKey(group.name()) && !alignment.get().leansTo(group.side()))
+                allowed = allowed.with(group.name(), null);
+        return allowed;
+    }
+
     /** The look without what the species does not have. Options of other mods stay, as only the clients know them. */
     public SpeciesLook clean(SpeciesLook look, boolean female)
     {
         if (look.options().isEmpty())
             return look.withFemale(female);
-        SpeciesLook cleaned = new SpeciesLook(female, look.size(), Map.of());
+        SpeciesLook cleaned = new SpeciesLook(female, look.size(), Map.of(), look.texture());
         int foreign = 0;
         for (Map.Entry<String, SpeciesLook.Pick> option : look.options().entrySet())
         {

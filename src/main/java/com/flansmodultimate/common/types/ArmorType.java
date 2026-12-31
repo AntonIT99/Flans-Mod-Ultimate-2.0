@@ -18,6 +18,7 @@ import net.minecraft.world.item.ArmorItem;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -208,6 +209,13 @@ public class ArmorType extends PaintableType
     @Nullable
     private List<ArmorAttachmentType> paintedAttachments;
 
+    /** The models for species its own one does not fit, by the lower case name of the species. */
+    private Map<String, ArmorSpeciesModel> speciesModels = Map.of();
+    /** The classes of those models. Client only. */
+    private Map<ArmorSpeciesModel, String> speciesModelClassNames = Map.of();
+    /** The textures those models take, by the name of the usual one. Client only. */
+    private final Map<ArmorSpeciesModel, Map<String, ResourceLocation>> speciesTextures = new ConcurrentHashMap<>();
+
     /** The colours of the points that take a colour but have none, by the ID of the paintjob or {@link #EVERY_PAINTJOB}. */
     protected Map<String, Map<Integer, Integer>> bareTints = Map.of();
 
@@ -273,6 +281,7 @@ public class ArmorType extends PaintableType
         bloodless = readValue("Bloodless", bloodless, file);
         speciesName = readValue("Species", speciesName, file);
         bodyKeys = SpeciesBodyKeys.read(file, "BodyHeight", "BodyEyeHeight");
+        speciesModels = ArmorSpeciesModel.read(file);
         drawOtherArmor = readValue("DrawOtherArmor", drawOtherArmor, file);
         onWaterWalking = readValue("OnWaterWalking", onWaterWalking, file);
         hunger = readValue("Hunger", hunger, file);
@@ -494,6 +503,10 @@ public class ArmorType extends PaintableType
     protected void readClient(TypeFile file)
     {
         super.readClient(file);
+        Map<ArmorSpeciesModel, String> classNames = new HashMap<>();
+        for (ArmorSpeciesModel model : speciesModels.values())
+            classNames.computeIfAbsent(model, unused -> findModelClass(model.model(), contentPack));
+        speciesModelClassNames = Map.copyOf(classNames);
         capeTexture = StringUtils.isBlank(capeTextureName) ? null : loadSkinTexture(capeTextureName, this);
     }
 
@@ -501,6 +514,35 @@ public class ArmorType extends PaintableType
     protected String getTexturePath(String textureName)
     {
         return "textures/" + type.getTextureFolderName() + "/" + textureName + (armorItemType != ArmorItem.Type.LEGGINGS ? "_1" : "_2") + FileUtils.PNG_EXTENSION;
+    }
+
+    /** The model for wearers of a species, or null when they get the usual one. */
+    @Nullable
+    public ArmorSpeciesModel getSpeciesModel(@Nullable SpeciesType species)
+    {
+        return species == null || speciesModels.isEmpty() ? null : speciesModels.get(species.getOriginalShortName().toLowerCase(Locale.ROOT));
+    }
+
+    /** The class of the model for a species, or of the usual one for null. Client only. */
+    public String getModelClassName(@Nullable ArmorSpeciesModel model)
+    {
+        return model == null ? getModelClassName() : speciesModelClassNames.getOrDefault(model, StringUtils.EMPTY);
+    }
+
+    /** All models for single species. */
+    public Collection<ArmorSpeciesModel> getSpeciesModels()
+    {
+        return speciesModels.values();
+    }
+
+    /** The texture of a paintjob, or of the armor itself without one, on the model for a species or on the usual one for null. Client only. */
+    public ResourceLocation getTexture(@Nullable Paintjob paintjob, @Nullable ArmorSpeciesModel model)
+    {
+        boolean plain = paintjob == null || paintjob.isDefault();
+        if (model == null || model.textureSuffix().isEmpty())
+            return plain ? getTexture() : paintjob.getTexture();
+        return speciesTextures.computeIfAbsent(model, unused -> new ConcurrentHashMap<>()).computeIfAbsent(plain ? textureName : paintjob.getTextureName(),
+            name -> loadTexture(name + model.textureSuffix(), this));
     }
 
     /** What wearing the armor makes of anyone, or null when it brings no species. */

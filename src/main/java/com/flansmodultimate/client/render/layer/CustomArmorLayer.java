@@ -8,6 +8,7 @@ import com.flansmodultimate.client.model.EquipmentAnimationSupport;
 import com.flansmodultimate.client.model.ModelCache;
 import com.flansmodultimate.client.model.SpeciesModels;
 import com.flansmodultimate.client.model.SpeciesSkins;
+import com.flansmodultimate.client.render.CustomRenderType;
 import com.flansmodultimate.client.render.EnumRenderPass;
 import com.flansmodultimate.client.render.entity.DriveableRenderer;
 import com.flansmodultimate.client.render.gpu.GpuModelCache;
@@ -21,8 +22,10 @@ import com.flansmodultimate.common.paintjob.Paintjob;
 import com.flansmodultimate.common.species.BodyState;
 import com.flansmodultimate.common.species.ISpeciesSource;
 import com.flansmodultimate.common.species.Species;
+import com.flansmodultimate.common.species.SpeciesOptions;
 import com.flansmodultimate.common.types.ArmorAttachmentType;
 import com.flansmodultimate.common.types.ArmorPatch;
+import com.flansmodultimate.common.types.ArmorSpeciesModel;
 import com.flansmodultimate.common.types.ArmorType;
 import com.flansmodultimate.common.types.InfoType;
 import com.flansmodultimate.common.types.SpeciesType;
@@ -38,6 +41,8 @@ import org.jetbrains.annotations.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
@@ -237,16 +242,66 @@ public class CustomArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
         // The parts belong to the player model. Something else that wears an armor of the species keeps its own look.
         if (species.isHumanoidBody() && (getParentModel().getClass() != PlayerModel.class || CustomArmorItem.hidesBody(entity)))
             return;
-        if (state.isFemaleInOwnSkin())
-        {
-            if (!isCovered(entity, EquipmentSlot.CHEST))
-                FemaleShape.render(getParentModel(), getTextureLocation(entity), poseStack, scope.buffer, packedLight, overlay);
+        if (state.isFemaleInOwnSkin() && !isCovered(entity, EquipmentSlot.CHEST))
+            FemaleShape.render(getParentModel(), getTextureLocation(entity), poseStack, scope.buffer, packedLight, overlay);
+        for (SpeciesOptions.Worn worn : species.getOptions().worn(state.look()))
+            renderWornOption(poseStack, scope, entity, state, worn, packedLight, overlay, limbSwing, limbSwingAmount);
+        if (state.isInOwnSkin())
             return;
-        }
+        // Light casts no shadow, and a silhouette has it already.
+        boolean glows = !ShaderPlatform.isRenderingShadowPass() && !VehicleThermalRenderer.isRenderingMask();
+        if (glows && species.isHumanoidBody())
+            renderGlow(poseStack, scope, state, overlay);
         ModelCustomArmour model = SpeciesModels.getModel(species, state.look().female());
         ResourceLocation texture = model == null ? null : SpeciesSkins.getModelTexture(state);
-        if (texture != null)
-            renderModel(poseStack, scope, entity, null, model, species, texture, packedLight, overlay, limbSwing, limbSwingAmount);
+        if (texture == null)
+            return;
+        renderModel(poseStack, scope, entity, null, model, species, texture, packedLight, overlay, limbSwing, limbSwingAmount);
+        if (glows)
+            renderModelGlow(poseStack, scope, state, model, overlay);
+    }
+
+    /** Draws what shines on the parts of a species over them. The model must still have the pose it was just drawn in. */
+    private static void renderModelGlow(PoseStack poseStack, PieceScope scope, BodyState state, ModelCustomArmour model, int overlay)
+    {
+        ResourceLocation glow = SpeciesSkins.getModelGlow(state);
+        if (glow == null)
+            return;
+        scope.end();
+        VertexConsumer consumer = scope.buffer.getBuffer(CustomRenderType.armorEmissiveAlpha(glow, ModClientConfig.get().useCullingRendering(state.species())));
+        model.renderToBuffer(poseStack, consumer, LightTexture.FULL_BRIGHT, overlay, 1F, 1F, 1F, 1F, EnumRenderPass.DEFAULT);
+    }
+
+    /** Draws an armor attachment that is part of the look, unless the worn armor has something in its place. */
+    @SuppressWarnings("java:S107") // The walk cycle comes from the layer's own arguments.
+    private void renderWornOption(PoseStack poseStack, PieceScope scope, T entity, BodyState state, SpeciesOptions.Worn option, int packedLight, int overlay, float limbSwing, float limbSwingAmount)
+    {
+        if (!(InfoType.getInfoType(option.attachment(), state.species().getContentPack()) instanceof ArmorAttachmentType attachment)
+            || !(ModelCache.getOrLoadAttachmentModel(attachment, List.of()) instanceof ModelCustomArmour model) || isWornOnArmor(entity, attachment.getPoint()))
+            return;
+        model.setAttachment(state.isInOwnSkin() ? null : option.offset(), attachment.getModelScale());
+        renderModel(poseStack, scope, entity, null, model, attachment, attachment.getTexture(), packedLight, overlay, limbSwing, limbSwingAmount);
+    }
+
+    private static boolean isWornOnArmor(LivingEntity entity, String point)
+    {
+        for (ItemStack worn : entity.getArmorSlots())
+            if (worn.getItem() instanceof CustomArmorItem && ArmorAttachments.getAttached(worn).stream().anyMatch(attachment -> attachment.getPoint().equals(point)))
+                return true;
+        return false;
+    }
+
+    /** Draws what shines on the skin of a species over it, such as glowing eyes. */
+    private void renderGlow(PoseStack poseStack, PieceScope scope, BodyState state, int overlay)
+    {
+        if (!(getParentModel() instanceof PlayerModel<?> body))
+            return;
+        ResourceLocation texture = SpeciesSkins.getGlow(state, slimArms || state.hasSlimArms());
+        if (texture == null)
+            return;
+        VertexConsumer consumer = scope.buffer.getBuffer(CustomRenderType.entityEmissiveAlphaNoDepthWrite(texture, true));
+        for (ModelPart part : List.of(body.head, body.body, body.rightArm, body.leftArm, body.rightLeg, body.leftLeg, body.hat, body.jacket, body.rightSleeve, body.leftSleeve, body.rightPants, body.leftPants))
+            part.render(poseStack, consumer, LightTexture.FULL_BRIGHT, overlay);
     }
 
     /** Draws the body parts of another mod the wearer picked for their species. */
@@ -316,10 +371,11 @@ public class CustomArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
             return;
         List<ArmorAttachmentType> attached = ArmorAttachments.getAttached(itemStack);
         Paintjob paintjob = armorItem.getPaintjob(itemStack);
-        List<String> layouts = armorType.getAttachmentLayouts(paintjob);
+        ArmorSpeciesModel speciesModel = armorType.getSpeciesModel(Species.of(entity).species());
+        List<String> layouts = speciesModel == null || speciesModel.layouts().isEmpty() ? armorType.getAttachmentLayouts(paintjob) : speciesModel.layouts();
         renderAttachedModels(poseStack, scope, entity, slot, attached, layouts, packedLight, overlay, limbSwing, limbSwingAmount);
         // Colours and images lie flat on the cloth, so they change neither a shadow nor a silhouette.
-        if (attached.isEmpty() && armorType.getBareTintPoints().isEmpty() || ShaderPlatform.isRenderingShadowPass() || VehicleThermalRenderer.isRenderingMask() || !(ModelCache.getOrLoadTypeModel(armorType) instanceof ModelCustomArmour model))
+        if (attached.isEmpty() && armorType.getBareTintPoints().isEmpty() || ShaderPlatform.isRenderingShadowPass() || VehicleThermalRenderer.isRenderingMask() || !(ModelCache.getOrLoadArmorModel(armorType, speciesModel) instanceof ModelCustomArmour model))
             return;
         double distance = scope.world ? Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().distanceTo(entity.position()) : 0D;
         for (String point : armorType.getBareTintPoints())
@@ -384,10 +440,11 @@ public class CustomArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
     @SuppressWarnings("java:S107") // The walk cycle comes from the layer's own arguments.
     private void renderArmorModel(PoseStack poseStack, PieceScope scope, T entity, EquipmentSlot slot, ArmorType armorType, @Nullable Paintjob paintjob, boolean backpackHidden, int packedLight, int overlay, float limbSwing, float limbSwingAmount)
     {
-        if (ModelCache.getOrLoadTypeModel(armorType) instanceof ModelCustomArmour model)
+        ArmorSpeciesModel speciesModel = armorType.getSpeciesModel(Species.of(entity).species());
+        if (ModelCache.getOrLoadArmorModel(armorType, speciesModel) instanceof ModelCustomArmour model)
         {
             model.setBackpackHidden(backpackHidden);
-            renderModel(poseStack, scope, entity, slot, model, armorType, paintjob == null || paintjob.isDefault() ? armorType.getTexture() : paintjob.getTexture(), packedLight, overlay, limbSwing,
+            renderModel(poseStack, scope, entity, slot, model, armorType, armorType.getTexture(paintjob, speciesModel), packedLight, overlay, limbSwing,
                 limbSwingAmount);
         }
     }

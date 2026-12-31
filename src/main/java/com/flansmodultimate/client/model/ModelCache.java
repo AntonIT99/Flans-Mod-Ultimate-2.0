@@ -8,7 +8,9 @@ import com.flansmodultimate.client.render.entity.DriveableImpostorCache;
 import com.flansmodultimate.client.render.gpu.GpuModelCache;
 import com.flansmodultimate.client.render.item.AttachmentItemRenderer;
 import com.flansmodultimate.client.render.item.DeployableGunItemRenderer;
+import com.flansmodultimate.common.species.Species;
 import com.flansmodultimate.common.types.*;
+import com.flansmodultimate.common.types.ArmorSpeciesModel;
 import com.flansmodultimate.config.ModClientConfig;
 import com.flansmodultimate.platform.render.ShaderPlatform;
 import com.flansmodultimate.util.*;
@@ -20,6 +22,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.LivingEntity;
 
 import java.nio.file.NoSuchFileException;
 import java.util.*;
@@ -82,7 +85,10 @@ public final class ModelCache
     static void loadModelsOf(InfoType type)
     {
         if (type instanceof ArmorType armorType)
+        {
             getOrLoadTypeModel(armorType);
+            armorType.getSpeciesModels().forEach(model -> getOrLoadArmorModel(armorType, model));
+        }
         else if (type instanceof SpeciesType species)
         {
             getOrLoadSpeciesModel(species, false);
@@ -182,6 +188,24 @@ public final class ModelCache
         // A type without a model class is cached under the default model's class, which loadModel builds on a miss.
         return getOrLoadModel(new ModelCacheKey(type.getModelClassName(), type.getShortName(), type.getContentPack().getName()), type, ModelDefaultArmor.class,
             () -> new ModelDefaultArmor(type.getArmorItemType()), type.getTexture());
+    }
+
+    /** The model of an armor on someone, which can be another one for their species. */
+    @Nullable
+    public static IModelBase getOrLoadArmorModel(ArmorType type, LivingEntity wearer)
+    {
+        return getOrLoadArmorModel(type, type.getSpeciesModel(Species.of(wearer).species()));
+    }
+
+    /** The model of an armor for a species, or its usual one for null and when the other cannot be loaded. */
+    @Nullable
+    public static IModelBase getOrLoadArmorModel(ArmorType type, @Nullable ArmorSpeciesModel speciesModel)
+    {
+        String modelClassName = type.getModelClassName(speciesModel);
+        if (speciesModel == null || StringUtils.isBlank(modelClassName))
+            return getOrLoadTypeModel(type);
+        IModelBase model = getOrLoadModel(new ModelCacheKey(modelClassName, type.getShortName(), type.getContentPack().getName()), type, null, type.getTexture(null, speciesModel));
+        return model == null ? getOrLoadTypeModel(type) : model;
     }
 
     @Nullable

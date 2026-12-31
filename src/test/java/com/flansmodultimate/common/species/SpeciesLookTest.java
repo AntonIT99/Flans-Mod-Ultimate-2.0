@@ -1,5 +1,6 @@
 package com.flansmodultimate.common.species;
 
+import com.flansmodultimate.common.abilities.AbilityAlignment;
 import com.flansmodultimate.common.types.ArmourVariants;
 import com.flansmodultimate.common.types.EnumType;
 import com.flansmodultimate.common.types.SpeciesType;
@@ -8,6 +9,7 @@ import com.flansmodultimate.config.ContentLoadingConfig;
 import com.flansmodultimate.content.ContentPack;
 import com.flansmodultimate.platform.PlatformPaths;
 import com.flansmodultimate.platform.entity.EntityTestBootstrap;
+import org.joml.Vector3f;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -19,6 +21,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
@@ -51,6 +54,27 @@ class SpeciesLookTest
             "Option tattoos lines tattoo_lines", "Option tattoos bands tattoo_bands Female", "OptionGroup hat", "Option hat hood hood_skin hood_model Hides=hair,tattoos");
         species("Human", "FemaleBody Slim", "Skin ivory human_ivory", "Skin dark human_dark", "OptionGroup hair Default=short@brown", "Option hair short hair_short", "Option hair long hair_long hair_long_model",
             "OptionColor hair black 101010", "OptionColor hair brown 5A3B1C", "OptionGroup beard ColorsOf=hair", "Option beard full beard_full Male");
+    }
+
+    @Test
+    void whatBelongsToASideNeedsAPlayerWhoLeansToIt()
+    {
+        SpeciesType type = species("lookTestSided", "Skin red red", "OptionGroup eyes Required", "Option eyes plain eyes_plain", "OptionGroup dark_eyes Side=Dark Glow Offset=0,-0.5,0 Default=none Chance=0",
+            "Option dark_eyes yellow dark_yellow Attachment=TestYellowEyes Hides=eyes", "OptionGroup hat", "Option hat hood hood");
+        SpeciesOptions options = type.getOptions();
+        SpeciesLook look = look("dark_eyes=yellow,hat=hood");
+        assertSame(look, options.allowed(look, () -> new AbilityAlignment(1, 2)));
+        SpeciesLook light = options.allowed(look, () -> new AbilityAlignment(2, 1));
+        assertEquals(Set.of("hat"), light.options().keySet());
+        assertEquals(light, options.allowed(look, () -> new AbilityAlignment(0, 0)));
+        assertSame(light, options.allowed(light, () -> fail("nothing of it depends on a side")));
+
+        assertTrue(options.isGlowing());
+        assertEquals(List.of(new SpeciesOptions.Worn("TestYellowEyes", new Vector3f(0F, -0.5F, 0F))), options.worn(look));
+        assertEquals(List.of(), options.worn(light));
+        assertFalse(options.isWorn("hat"));
+        assertEquals(Set.of("dark_eyes"), look.withoutPaint(options::isWorn).options().keySet());
+        assertEquals(List.of("dark_yellow", "hood"), options.layers(look).stream().map(layer -> layer.entry().skinLayer()).toList());
     }
 
     private static SpeciesType withImplants(String shortName, String chance)
@@ -229,5 +253,70 @@ class SpeciesLookTest
         SpeciesType borrower = species("lookTestBorrower", "Skin red borrower_red", "OptionGroup right_arm From=lookTestLender", "OptionGroup eye From=lookTestLender Set=eyes");
         assertEquals(Map.of("implants", 40, "eyes", 50), borrower.getOptions().sets());
         assertEquals(Map.of("implants", 5), species("lookTestRarely", "OptionSet implants Chance=5", "OptionSet unused Chance=5", "OptionGroup right_arm From=lookTestLender").getOptions().sets());
+    }
+
+    @Test
+    void aPickedSkinSurvivesBeingWrittenInLowerCase()
+    {
+        String address = "https://i.imgur.com/AbCdZ12.png?a=B,c;d%2F";
+        SpeciesLook look = new SpeciesLook(true, 2, Map.of("hair", new SpeciesLook.Pick("long", "brown"))).withTexture(address + "#part");
+        String text = look.text();
+        assertEquals(text.toLowerCase(Locale.ROOT), text);
+        assertFalse(text.contains(";"));
+        assertEquals(look, SpeciesLook.parse(text));
+        assertEquals("https://i.imgur.com/AbCdZ12.png?a=B%2cc%3bd%2F", look.texture());
+        assertEquals(look, SpeciesChoice.parse(new SpeciesChoice("twilek", "blue", look).text()).look());
+        assertEquals("https://i.imgur.com/AbC.png", SpeciesLook.parse("texture=https://i.imgur.com/AbC.png").texture());
+
+        assertFalse(look.isDefault());
+        assertEquals("", look.onlyPaint().texture());
+        assertEquals(look.texture(), look.withoutPaint(group -> false).withFemale(false).withSize(0).with("hair", null).texture());
+    }
+
+    @Test
+    void onlySkinsHaveANameThatIsKept()
+    {
+        assertEquals("customnpcs:textures/entity/humanmale/steve.png", SkinTexture.of("customnpcs:textures/entity/humanmale/Steve.png"));
+        for (String none : new String[] {"", "steve", "minecraft:textures/steve.jpg", "minecraft:sounds/steve.png", "file:///c:/steve.png", "https://", "https://user@example.com/a.png", "https://example.com/a b.png",
+            "https://example.com/" + "a".repeat(SkinTexture.MAX_LENGTH)})
+            assertEquals("", SkinTexture.of(none), none);
+    }
+
+    @Test
+    void theServerListsTheSitesOfSkins()
+    {
+        List<String> hosts = List.of("imgur.com");
+        assertTrue(SkinTexture.isAllowed("https://i.imgur.com/a.png", hosts));
+        assertTrue(SkinTexture.isAllowed("https://IMGUR.com/a.png", hosts));
+        assertFalse(SkinTexture.isAllowed("https://notimgur.com/a.png", hosts));
+        assertFalse(SkinTexture.isAllowed("https://imgur.com.example.org/a.png", hosts));
+        assertFalse(SkinTexture.isAllowed("https://i.imgur.com/a.png", List.of()));
+        assertTrue(SkinTexture.isAllowed("https://example.org/a.png", List.of(SkinTexture.ANY_HOST)));
+        assertTrue(SkinTexture.isAllowed("flansmod:textures/skins/a.png", List.of()));
+        assertTrue(SkinTexture.isHostEntry("*"));
+        assertTrue(SkinTexture.isHostEntry("i.imgur.com"));
+        assertFalse(SkinTexture.isHostEntry("https://i.imgur.com"));
+    }
+
+    @Test
+    void aPickedSkinTakesThePlaceOfTheOwnOne()
+    {
+        String address = "https://i.imgur.com/a.png";
+        BodyState human = new SpeciesChoice("human", "ivory", look("female,hair=long").withTexture(address)).resolve();
+        assertTrue(human.isHuman());
+        assertEquals("", human.skin(), "a human brings a skin along or has one of the species");
+        assertTrue(human.hasTexture());
+        assertTrue(human.hasSkin());
+        assertTrue(human.look().female());
+        assertTrue(human.look().options().isEmpty());
+
+        BodyState other = zabrak.withLook("red", look("").withTexture(address));
+        assertEquals("red", other.skin(), "what is seen where the picked skin is missing");
+        assertEquals(address, other.look().texture());
+
+        SpeciesLook blocked = look("").withTexture("https://example.org/a.png");
+        assertFalse(zabrak.withLook("red", blocked).hasTexture());
+        assertSame(BodyState.HUMAN, new SpeciesChoice("human", "", blocked).resolve());
+        assertNotNull(SpeciesChanges.blockedSite("https://example.org/a.png"));
     }
 }

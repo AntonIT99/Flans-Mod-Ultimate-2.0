@@ -22,6 +22,12 @@ public record AbilityAlignment(int lightLevels, int darkLevels)
         };
     }
 
+    /** Whether most of the levels belong to a side. Everyone counts for the neutral one. */
+    public boolean leansTo(AbilitySide side)
+    {
+        return side == AbilitySide.NEUTRAL || share(side) > 0.5F;
+    }
+
     /** What the energy cost of an ability of this side is multiplied with. */
     public float costFactor(AbilitySide side)
     {

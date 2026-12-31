@@ -1,6 +1,7 @@
 package com.flansmodultimate.client.teams;
 
 import com.flansmodultimate.FlansMod;
+import com.flansmodultimate.client.WebImages;
 import com.flansmodultimate.common.teams.TeamFlagUrl;
 import com.flansmodultimate.common.types.Team;
 import com.flansmodultimate.config.ModClientConfig;
@@ -9,25 +10,17 @@ import com.google.common.hash.Hashing;
 import com.mojang.blaze3d.platform.NativeImage;
 import org.jetbrains.annotations.Nullable;
 
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
-import java.time.Duration;
 import java.util.*;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CompletionException;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -47,11 +40,9 @@ public final class TeamFlagTextures
         }
     }
 
-    private static final int MAX_BYTES = 2 * 1024 * 1024;
     private static final int MAX_SIZE = 1024;
     /** Downloads per session; a server cannot make a client fetch more images than this. */
     private static final int MAX_DOWNLOADS = 64;
-    private static final Duration TIMEOUT = Duration.ofSeconds(10);
     private static final String TEXTURE_PATH = "team_flags/";
 
     /** Web addresses requested this session, including those still downloading and those that failed. */
@@ -61,7 +52,6 @@ public final class TeamFlagTextures
     private static final Map<ResourceLocation, Optional<FlagTexture>> LOCAL = new HashMap<>();
     /** Session the downloads in flight belong to, so that one finishing after a disconnect is dropped. */
     private static final AtomicInteger SESSION = new AtomicInteger();
-    private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(TIMEOUT).followRedirects(HttpClient.Redirect.NORMAL).build();
 
     private TeamFlagTextures()
     {}
@@ -122,12 +112,11 @@ public final class TeamFlagTextures
     private static void startDownload(String url, URI uri, int session)
     {
         Minecraft minecraft = Minecraft.getInstance();
-        CompletableFuture.supplyAsync(() -> download(uri), Util.backgroundExecutor()).whenCompleteAsync((image, failure) ->
+        WebImages.download(uri, MAX_SIZE, address -> true).whenCompleteAsync((image, failure) ->
         {
             if (failure != null)
             {
-                Throwable cause = failure instanceof CompletionException && failure.getCause() != null ? failure.getCause() : failure;
-                FlansLog.log.warn("Could not load the team flag {}: {}", url, cause.getMessage());
+                FlansLog.log.warn("Could not load the team flag {}: {}", url, WebImages.reason(failure));
                 return;
             }
             if (session != SESSION.get())
@@ -140,47 +129,6 @@ public final class TeamFlagTextures
             minecraft.getTextureManager().register(location, new DynamicTexture(image));
             DOWNLOADED.put(url, texture);
         }, minecraft);
-    }
-
-    private static NativeImage download(URI uri)
-    {
-        HttpRequest request = HttpRequest.newBuilder(uri).timeout(TIMEOUT).header("Accept", "image/png").header("User-Agent", FlansMod.MOD_ID).GET().build();
-        try
-        {
-            HttpResponse<InputStream> response = HTTP.send(request, HttpResponse.BodyHandlers.ofInputStream());
-            try (InputStream body = response.body())
-            {
-                if (response.statusCode() != 200)
-                    throw new IOException("the server answered HTTP " + response.statusCode());
-                byte[] bytes = body.readNBytes(MAX_BYTES + 1);
-                if (bytes.length > MAX_BYTES)
-                    throw new IOException("the image is larger than " + MAX_BYTES / 1024 / 1024 + " MiB");
-                return checkedImage(new ByteArrayInputStream(bytes));
-            }
-        }
-        catch (IOException exception)
-        {
-            throw new CompletionException(exception);
-        }
-        catch (InterruptedException exception)
-        {
-            Thread.currentThread().interrupt();
-            throw new CompletionException(exception);
-        }
-    }
-
-    /** Reads a PNG no larger than {@link #MAX_SIZE} pixels a side. */
-    private static NativeImage checkedImage(InputStream stream) throws IOException
-    {
-        NativeImage image = NativeImage.read(stream);
-        if (image.getWidth() > MAX_SIZE || image.getHeight() > MAX_SIZE)
-        {
-            int width = image.getWidth();
-            int height = image.getHeight();
-            image.close();
-            throw new IOException("the image is " + width + "x" + height + " pixels, more than " + MAX_SIZE + " a side");
-        }
-        return image;
     }
 
     private static Optional<FlagTexture> readLocal(ResourceLocation location)

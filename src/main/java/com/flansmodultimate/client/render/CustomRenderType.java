@@ -11,6 +11,7 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.lwjgl.opengl.GL11C;
 
@@ -110,7 +111,7 @@ public class CustomRenderType
     private static final Function<TexDepthCullKey, RenderType> ENTITY_EMISSIVE_ADDITIVE = Util
         .memoize(key -> createEntityEmissive(key, EMISSIVE_ADDITIVE_TRANSPARENCY, key.depthWrite() ? "entity_emissive_additive" : "entity_emissive_additive_no_depth_write"));
     private static final Function<TexDepthCullKey, RenderType> SMOOTH_GLOW_SEE_THROUGH = Util
-        .memoize(key -> createEntityEmissive(key, EMISSIVE_ADDITIVE_TRANSPARENCY, "smooth_glow_see_through", new RenderStateShard.DepthTestStateShard("always", GL11C.GL_ALWAYS)));
+        .memoize(key -> createEntityEmissive(key, EMISSIVE_ADDITIVE_TRANSPARENCY, "smooth_glow_see_through", new RenderStateShard.DepthTestStateShard("always", GL11C.GL_ALWAYS), null));
     private static final Function<TexCullKey, RenderType> ENTITY_TRANSLUCENT_UNSORTED = Util.memoize(key -> createEntityTranslucentUnsorted(key.texture(), key.cull()));
     private static final Function<ResourceLocation, RenderType> IMPOSTOR_NORMALS = Util.memoize(CustomRenderType::createImpostorNormals);
     /** Texture unit of the page that holds which way an impostor's texels face; the overlay and the lightmap take 1 and 2. */
@@ -118,6 +119,8 @@ public class CustomRenderType
     private static final Function<TexCullKey, RenderType> ARMOR_CUTOUT = Util.memoize(key -> createArmorCutout(key.texture(), key.cull()));
     private static final Function<TexCullKey, RenderType> ARMOR_TRANSLUCENT = Util.memoize(key -> createArmorTranslucent(key.texture(), key.cull(), true));
     private static final Function<TexCullKey, RenderType> ARMOR_TRANSLUCENT_UNSORTED = Util.memoize(key -> createArmorTranslucent(key.texture(), key.cull(), false));
+
+    private static final Function<TexDepthCullKey, RenderType> ARMOR_EMISSIVE = Util.memoize(CustomRenderType::createArmorEmissive);
 
     /** Vanilla view-offset scale, which pulls geometry towards a perspective camera at the origin */
     private static final float ARMOR_VIEW_OFFSET_SCALE = 0.99975586F;
@@ -127,6 +130,19 @@ public class CustomRenderType
     private static final RenderStateShard.LayeringStateShard ARMOR_VIEW_OFFSET_LAYERING = new RenderStateShard.LayeringStateShard("armor_view_offset_layering", () ->
     {
         VertexPlatform.pushModelView();
+        applyArmorViewOffset(RenderSystem.getProjectionMatrix(), VertexPlatform.modelView());
+        RenderSystem.applyModelViewMatrix();
+    }, () ->
+    {
+        VertexPlatform.popModelView();
+        RenderSystem.applyModelViewMatrix();
+    });
+
+    /** Twice as far, for what lies flush with a piece that is offset itself. */
+    private static final RenderStateShard.LayeringStateShard ARMOR_OVERLAY_LAYERING = new RenderStateShard.LayeringStateShard("armor_overlay_layering", () ->
+    {
+        VertexPlatform.pushModelView();
+        applyArmorViewOffset(RenderSystem.getProjectionMatrix(), VertexPlatform.modelView());
         applyArmorViewOffset(RenderSystem.getProjectionMatrix(), VertexPlatform.modelView());
         RenderSystem.applyModelViewMatrix();
     }, () ->
@@ -158,20 +174,29 @@ public class CustomRenderType
      */
     private static RenderType createEntityEmissive(TexDepthCullKey key, RenderStateShard.TransparencyStateShard transparency, String debugName)
     {
-        return createEntityEmissive(key, transparency, debugName, new RenderStateShard.DepthTestStateShard("<=", GL11C.GL_LEQUAL));
+        return createEntityEmissive(key, transparency, debugName, new RenderStateShard.DepthTestStateShard("<=", GL11C.GL_LEQUAL), null);
     }
 
-    private static RenderType createEntityEmissive(TexDepthCullKey key, RenderStateShard.TransparencyStateShard transparency, String debugName, RenderStateShard.DepthTestStateShard depthTest)
+    private static RenderType createEntityEmissive(TexDepthCullKey key, RenderStateShard.TransparencyStateShard transparency, String debugName, RenderStateShard.DepthTestStateShard depthTest,
+        @Nullable RenderStateShard.LayeringStateShard layering)
     {
         RenderStateShard.WriteMaskStateShard writeMask = new RenderStateShard.WriteMaskStateShard(true, key.depthWrite());
-        RenderType.CompositeState state = RenderType.CompositeState.builder()
+        RenderType.CompositeState.CompositeStateBuilder builder = RenderType.CompositeState.builder()
             .setShaderState(new RenderStateShard.ShaderStateShard(key.shaderPack() ? GameRenderer::getRendertypeEntityTranslucentEmissiveShader : GameRenderer::getPositionColorTexLightmapShader))
             .setTextureState(new RenderStateShard.TextureStateShard(key.texture(), key.smooth(), false)).setTransparencyState(transparency).setCullState(new RenderStateShard.CullStateShard(key.cull()))
             .setLightmapState(new RenderStateShard.LightmapStateShard(true)).setOverlayState(new RenderStateShard.OverlayStateShard(true)).setWriteMaskState(writeMask)
-            .setDepthTestState(depthTest).createCompositeState(true);
+            .setDepthTestState(depthTest);
+        if (layering != null)
+            builder.setLayeringState(layering);
+        RenderType.CompositeState state = builder.createCompositeState(true);
 
         String name = (key.cull() ? debugName + "_cull" : debugName) + (key.shaderPack() ? "_shader_pack" : "");
         return RenderType.create(name, key.shaderPack() ? DefaultVertexFormat.NEW_ENTITY : DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP, VertexFormat.Mode.QUADS, 256, true, true, state);
+    }
+
+    private static RenderType createArmorEmissive(TexDepthCullKey key)
+    {
+        return createEntityEmissive(key, EMISSIVE_ALPHA_TRANSPARENCY, "armor_emissive", new RenderStateShard.DepthTestStateShard("<=", GL11C.GL_LEQUAL), ARMOR_OVERLAY_LAYERING);
     }
 
     private static TexDepthCullKey emissiveKey(ResourceLocation texture, boolean depthWrite, boolean cull)
@@ -268,6 +293,12 @@ public class CustomRenderType
     public static RenderType entityEmissiveAlphaNoDepthWrite(ResourceLocation tex, boolean cull)
     {
         return ENTITY_EMISSIVE_ALPHA.apply(emissiveKey(tex, false, cull));
+    }
+
+    /** The same for what shines on a piece of armor, or on a part of a species drawn like one. */
+    public static RenderType armorEmissiveAlpha(ResourceLocation tex, boolean cull)
+    {
+        return ARMOR_EMISSIVE.apply(emissiveKey(tex, false, cull));
     }
 
     /** Emissive additive layer (writes depth) */

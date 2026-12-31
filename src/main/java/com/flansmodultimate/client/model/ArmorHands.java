@@ -65,7 +65,7 @@ public final class ArmorHands
         {
             ItemStack piece = wearer.getItemBySlot(slot);
             if (piece.getItem() instanceof CustomArmorItem item && item.getEquipmentSlot() == slot && !Species.hidesArmor(wearer, slot, piece)
-                && ModelCache.getOrLoadTypeModel(item.getConfigType()) instanceof ModelCustomArmour model && model.hasOwnArms())
+                && ModelCache.getOrLoadArmorModel(item.getConfigType(), wearer) instanceof ModelCustomArmour model && model.hasOwnArms())
                 return model;
         }
         return null;

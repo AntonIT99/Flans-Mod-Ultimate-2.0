@@ -77,7 +77,7 @@ class CommonConfigSnapshotRoundTripTest
         if (type == AbilityConfigSnapshot.class)
             return new AbilityConfigSnapshot(3, 1.25D, 2.25D, 3.25D, true, false, 4.25D);
         if (type == SpeciesConfigSnapshot.class)
-            return new SpeciesConfigSnapshot(EnumSpeciesChanges.AFTER_DEATH, EnumFreeSpeciesArmor.EVERYONE, false);
+            return new SpeciesConfigSnapshot(EnumSpeciesChanges.AFTER_DEATH, EnumFreeSpeciesArmor.EVERYONE, false, List.of("example.com"));
         if (type == FlightConfigSnapshot.class)
             return new FlightConfigSnapshot(1.25D, false, 3);
         if (type.isEnum())

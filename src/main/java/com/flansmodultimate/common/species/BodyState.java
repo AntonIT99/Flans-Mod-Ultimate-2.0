@@ -28,6 +28,12 @@ public record BodyState(@Nullable SpeciesType species, String skin, SpeciesBody 
         this(species, skin, body, armor, SpeciesLook.DEFAULT);
     }
 
+    /** Whether they picked a player skin in place of one of the species. */
+    public boolean hasTexture()
+    {
+        return !look.texture().isEmpty();
+    }
+
     /** Whether the skin of the species is made for the narrow arms of the slim player model. The entity's own skin keeps the arms it was made for. */
     public boolean hasSlimArms()
     {
@@ -37,13 +43,19 @@ public record BodyState(@Nullable SpeciesType species, String skin, SpeciesBody 
     /** Whether the body is that of a woman, drawn with the skin the entity has anyway. */
     public boolean isFemaleInOwnSkin()
     {
-        return look.female() && species == SpeciesType.human() && skin.isEmpty();
+        return look.female() && isInOwnSkin();
+    }
+
+    /** Whether the entity is a human of a look of its own, who is drawn with the skin the entity has anyway or a picked one. */
+    public boolean isInOwnSkin()
+    {
+        return species != null && species == SpeciesType.human() && skin.isEmpty();
     }
 
     /** Whether the species gives the player model a skin, so that the entity's own one is not seen. */
     public boolean hasSkin()
     {
-        return species != null && species.isHumanoidBody() && (species == SpeciesType.human() ? !skin.isEmpty() : !species.getSkinNames().isEmpty());
+        return species != null && species.isHumanoidBody() && (hasTexture() || (species == SpeciesType.human() ? !skin.isEmpty() : !species.getSkinNames().isEmpty()));
     }
 
     /** Whether the entity is a human, whatever they look like. */

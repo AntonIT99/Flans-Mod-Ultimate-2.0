@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.IntBinaryOperator;
 
 /**
  * Paints the sheets someone of a species is drawn with: the skin, and over it the layers of what they chose about their look. A
@@ -43,12 +44,28 @@ public final class SpeciesSkins
     /** Where the arms and their sleeves begin on a skin sheet, and whether the outer side of the arm comes first on its front. */
     private static final int[][] ARMS = {{40, 16, 1}, {40, 32, 1}, {32, 48, 0}, {48, 48, 0}};
 
-    /** What a sheet depends on. The size and the parts of other mods are not painted. */
-    private record Key(SpeciesType species, String skin, SpeciesLook look, boolean slim, boolean model)
+    /** What a sheet is for: the player model, the parts of the species' own model, or what shines on either. */
+    private enum Use
     {
-        private Key(BodyState state, boolean slim, boolean model)
+        BODY, PARTS, BODY_GLOW, PARTS_GLOW;
+
+        boolean isParts()
         {
-            this(Objects.requireNonNull(state.species()), state.skin(), state.look().onlyPaint(), slim, model);
+            return this == PARTS || this == PARTS_GLOW;
+        }
+
+        boolean isGlow()
+        {
+            return this == BODY_GLOW || this == PARTS_GLOW;
+        }
+    }
+
+    /** What a sheet depends on. The size and the parts of other mods are not painted. */
+    private record Key(SpeciesType species, String skin, SpeciesLook look, boolean slim, Use use)
+    {
+        private Key(BodyState state, boolean slim, Use use)
+        {
+            this(Objects.requireNonNull(state.species()), state.skin(), state.look().onlyPaint(), slim, use);
         }
     }
 
@@ -60,9 +77,18 @@ public final class SpeciesSkins
         {
             return new Pixels(width, height, new int[width * height]);
         }
+
+        static Pixels of(NativeImage image)
+        {
+            Pixels pixels = empty(image.getWidth(), image.getHeight());
+            for (int y = 0; y < pixels.height; y++)
+                for (int x = 0; x < pixels.width; x++)
+                    pixels.colours[y * pixels.width + x] = image.getPixelRGBA(x, y);
+            return pixels;
+        }
     }
 
-    private record PaintedLayer(ResourceLocation texture, @Nullable Integer colour)
+    private record PaintedLayer(ResourceLocation texture, @Nullable Integer colour, boolean glow)
     {}
 
     private static final Map<Key, Optional<ResourceLocation>> SHEETS = new LinkedHashMap<>(16, LOAD_FACTOR, true);
@@ -78,13 +104,24 @@ public final class SpeciesSkins
     @Nullable
     public static ResourceLocation getSkin(BodyState state, boolean slim)
     {
+        // One that is still loading, or cannot be loaded here, leaves the usual one.
+        ResourceLocation chosen = chosen(state, slim);
+        if (chosen != null)
+            return chosen;
         SpeciesType species = state.species();
         ResourceLocation base = species == null || !species.isHumanoidBody() ? null : species.getSkinTexture(state.skin(), state.look().female());
         if (base == null)
             return null;
         if (!slim && isPlain(state))
             return unpainted(base, species);
-        return find(new Key(state, slim, false));
+        return find(new Key(state, slim, Use.BODY));
+    }
+
+    /** The player skin someone picked in place of one of the species, or null while there is none to draw. */
+    @Nullable
+    private static ResourceLocation chosen(BodyState state, boolean slim)
+    {
+        return state.hasTexture() && state.hasSkin() ? ChosenSkins.get(state.look().texture(), slim) : null;
     }
 
     /** The sheet the model of someone's species is drawn with, or null when nothing of it shows. */
@@ -93,7 +130,28 @@ public final class SpeciesSkins
     {
         SpeciesType species = state.species();
         ResourceLocation base = species == null ? null : species.getModelTexture(state.skin(), state.look().female());
-        return base == null || isPlain(state) ? base : find(new Key(state, false, true));
+        return base == null || isPlain(state) ? base : find(new Key(state, false, Use.PARTS));
+    }
+
+    /**
+     * What shines in the dark on the skin of someone, transparent everywhere else, or null when nothing does.
+     *
+     * @param slim
+     *            whether it is drawn on the player model with the narrow arms
+     */
+    @Nullable
+    public static ResourceLocation getGlow(BodyState state, boolean slim)
+    {
+        SpeciesType species = state.species();
+        return species == null || !species.isHumanoidBody() || !state.hasSkin() || !species.getOptions().isGlowing() || chosen(state, slim) != null ? null : find(new Key(state, slim, Use.BODY_GLOW));
+    }
+
+    /** The same for the species' own parts, or for its whole body when it has another shape. */
+    @Nullable
+    public static ResourceLocation getModelGlow(BodyState state)
+    {
+        SpeciesType species = state.species();
+        return species == null || !species.getOptions().isGlowing() || state.isInOwnSkin() ? null : find(new Key(state, false, Use.PARTS_GLOW));
     }
 
     /** The sheet of the content pack as an entity is drawn with it. */
@@ -115,6 +173,8 @@ public final class SpeciesSkins
             SHEETS.values().forEach(sheet -> sheet.ifPresent(SpeciesSkins::release));
             SHEETS.clear();
             LAYERS.clear();
+            ChosenSkins.clearResources();
+            SkinCatalogue.clear();
         };
         if (RenderSystem.isOnRenderThread())
             forget.run();
@@ -147,25 +207,40 @@ public final class SpeciesSkins
         return known.orElse(null);
     }
 
-    // The counter only names the sheets, all of which are painted on the render thread.
-    @SuppressWarnings("java:S2696")
     @Nullable
     private static ResourceLocation paint(Key key)
     {
         SpeciesType species = key.species;
-        ResourceLocation base = key.model ? species.getModelTexture(key.skin, key.look.female()) : species.getSkinTexture(key.skin, key.look.female());
-        List<PaintedLayer> layers = layers(key.look, species, key.model);
+        boolean parts = key.use.isParts();
+        List<PaintedLayer> layers = layers(key.look, species, parts);
+        if (key.use.isGlow())
+        {
+            Pixels glow = layers.stream().anyMatch(PaintedLayer::glow) ? composeGlow(layers, !parts) : null;
+            return glow == null ? null : register(glow, key.slim);
+        }
+        ResourceLocation base = parts ? species.getModelTexture(key.skin, key.look.female()) : species.getSkinTexture(key.skin, key.look.female());
         if (layers.isEmpty() && !key.slim)
-            return key.model ? base : unpainted(base, species);
+            return parts ? base : unpainted(base, species);
         Pixels sheet = read(base);
-        if (sheet == null || !key.model && (sheet.width != sheet.height || sheet.width % SKIN_WIDTH != 0))
-            return key.model ? base : unpainted(base, species);
-        sheet = compose(sheet, layers, !key.model);
-        if (key.slim)
+        if (sheet == null || !parts && !isSkin(sheet))
+            return parts ? base : unpainted(base, species);
+        return register(compose(sheet, layers, !parts), key.slim);
+    }
+
+    // The counter only names the sheets, all of which are painted on the render thread.
+    @SuppressWarnings("java:S2696")
+    private static ResourceLocation register(Pixels sheet, boolean slim)
+    {
+        if (slim)
             narrowArms(sheet);
         ResourceLocation painted = ResourceLocation.fromNamespaceAndPath(FlansMod.MOD_ID, FOLDER + registered++);
         Minecraft.getInstance().getTextureManager().register(painted, new DynamicTexture(toImage(sheet)));
         return painted;
+    }
+
+    private static boolean isSkin(Pixels sheet)
+    {
+        return sheet.width == sheet.height && sheet.width % SKIN_WIDTH == 0;
     }
 
     private static List<PaintedLayer> layers(SpeciesLook look, SpeciesType species, boolean model)
@@ -174,15 +249,15 @@ public final class SpeciesSkins
         boolean female = look.female();
         ResourceLocation body = model ? species.getFemaleModelLayer() : species.getFemaleSkinLayer();
         if (female && body != null)
-            layers.add(new PaintedLayer(body, null));
+            layers.add(new PaintedLayer(body, null, false));
         for (SpeciesOptions.Layer layer : species.getOptions().layers(look))
         {
             ResourceLocation texture = model ? layer.entry().modelTexture() : layer.entry().skinTexture();
             if (texture != null)
-                layers.add(new PaintedLayer(texture, layer.colour()));
+                layers.add(new PaintedLayer(texture, layer.colour(), layer.group().glow()));
         }
         if (female && !model && species.getFemaleOverlay() != null)
-            layers.add(new PaintedLayer(species.getFemaleOverlay(), null));
+            layers.add(new PaintedLayer(species.getFemaleOverlay(), null, false));
         return layers;
     }
 
@@ -193,20 +268,64 @@ public final class SpeciesSkins
         int width = base.width;
         for (PaintedLayer layer : layers)
         {
-            Pixels picture = LAYERS.computeIfAbsent(layer.texture, texture -> Optional.ofNullable(read(texture))).orElse(null);
-            if (picture == null || scaled && (picture.width != picture.height || picture.width % SKIN_WIDTH != 0))
+            Pixels picture = picture(layer);
+            if (picture == null || scaled && !isSkin(picture))
                 continue;
             pictures.add(picture);
             colours.add(layer.colour);
             width = scaled ? Math.max(width, picture.width) : width;
         }
-        if (LAYERS.size() > MAX_LAYERS)
-            LAYERS.keySet().removeAll(List.copyOf(LAYERS.keySet()).subList(0, LAYERS.size() - MAX_LAYERS));
+        trimLayers();
         Pixels sheet = Pixels.empty(width, scaled ? width : base.height);
         paintOver(sheet, base, null, scaled);
         for (int i = 0; i < pictures.size(); i++)
             paintOver(sheet, pictures.get(i), colours.get(i), scaled);
         return sheet;
+    }
+
+    /** A sheet with only what shines and is not covered by a later layer. */
+    private static Pixels composeGlow(List<PaintedLayer> layers, boolean scaled)
+    {
+        List<Pixels> pictures = layers.stream().map(SpeciesSkins::picture).filter(picture -> picture != null && (!scaled || isSkin(picture))).toList();
+        int width = pictures.stream().mapToInt(Pixels::width).max().orElse(SKIN_WIDTH);
+        int height = pictures.stream().mapToInt(Pixels::height).max().orElse(SKIN_WIDTH);
+        Pixels sheet = Pixels.empty(width, height);
+        for (PaintedLayer layer : layers)
+        {
+            Pixels picture = picture(layer);
+            if (picture != null && (!scaled || isSkin(picture)))
+                paintGlow(sheet, picture, layer.colour, layer.glow, scaled);
+        }
+        trimLayers();
+        return sheet;
+    }
+
+    @Nullable
+    private static Pixels picture(PaintedLayer layer)
+    {
+        return LAYERS.computeIfAbsent(layer.texture, texture -> Optional.ofNullable(read(texture))).orElse(null);
+    }
+
+    private static void trimLayers()
+    {
+        if (LAYERS.size() > MAX_LAYERS)
+            LAYERS.keySet().removeAll(List.copyOf(LAYERS.keySet()).subList(0, LAYERS.size() - MAX_LAYERS));
+    }
+
+    /**
+     * Paints the solid pixels of a layer that shines on the sheet of what shines. Every other pixel, such as the shade around an eye
+     * or the hair in front of it, covers what is there already.
+     */
+    static void paintGlow(Pixels sheet, Pixels layer, @Nullable Integer tint, boolean glow, boolean scaled)
+    {
+        paint(sheet, layer, scaled, (below, above) ->
+        {
+            int alpha = above >>> 24;
+            if (glow && alpha == 255)
+                return tint == null ? above : tint(above, tint);
+            int left = (below >>> 24) * (255 - alpha) / 255;
+            return left == 0 ? 0 : left << 24 | below & 0xFFFFFF;
+        });
     }
 
     /**
@@ -219,6 +338,12 @@ public final class SpeciesSkins
      */
     static void paintOver(Pixels sheet, Pixels layer, @Nullable Integer tint, boolean scaled)
     {
+        paint(sheet, layer, scaled, (below, above) -> blend(below, tint == null ? above : tint(above, tint)));
+    }
+
+    /** Changes each pixel of a sheet that a layer has something for. */
+    private static void paint(Pixels sheet, Pixels layer, boolean scaled, IntBinaryOperator change)
+    {
         int fullWidth = scaled ? layer.width : sheet.width;
         int fullHeight = scaled ? layer.height : sheet.height;
         int width = scaled ? sheet.width : Math.min(sheet.width, layer.width);
@@ -230,7 +355,7 @@ public final class SpeciesSkins
             {
                 int colour = layer.colours[row + x * fullWidth / sheet.width];
                 if (colour >>> 24 != 0)
-                    sheet.colours[y * sheet.width + x] = blend(sheet.colours[y * sheet.width + x], tint == null ? colour : tint(colour, tint));
+                    sheet.colours[y * sheet.width + x] = change.applyAsInt(sheet.colours[y * sheet.width + x], colour);
             }
         }
     }
@@ -266,6 +391,17 @@ public final class SpeciesSkins
     /** Rearranges the arms of a skin for the model with the narrow ones. The column next to the outer side is left out. */
     static void narrowArms(Pixels sheet)
     {
+        rearrangeArms(sheet, true);
+    }
+
+    /** The other way around: the column that is missing next to the outer side is one of its neighbours again. */
+    static void widenArms(Pixels sheet)
+    {
+        rearrangeArms(sheet, false);
+    }
+
+    private static void rearrangeArms(Pixels sheet, boolean narrow)
+    {
         int scale = sheet.width / SKIN_WIDTH;
         for (int[] arm : ARMS)
         {
@@ -281,20 +417,33 @@ public final class SpeciesSkins
                 for (int x = 0; x < 16 * scale; x++)
                     sheet.colours[(arm[1] * scale + y) * sheet.width + arm[0] * scale + x] = 0;
             for (int face = 0; face < source.length; face++)
-                copyFace(before, sheet, arm, face < 2, source[face], target[face], skipped[face]);
+                copyFace(before, sheet, arm, face < 2, narrow, source[face], target[face], skipped[face]);
         }
     }
 
-    /** Copies one side of an arm without the skipped column of its four. */
-    private static void copyFace(Pixels from, Pixels to, int[] arm, boolean end, int source, int target, int skipped)
+    /**
+     * Copies one side of an arm.
+     *
+     * @param narrow
+     *            whether the skipped column of the four is left out, or put back in by drawing the next one twice
+     * @param wide
+     *            where the side begins on the wide arm
+     * @param slim
+     *            where it begins on the narrow one
+     */
+    @SuppressWarnings("java:S107") // Two places on the sheet, which only this loop needs.
+    private static void copyFace(Pixels from, Pixels to, int[] arm, boolean end, boolean narrow, int wide, int slim, int skipped)
     {
-        int column = target;
+        int column = arm[0] + slim;
+        int top = arm[1] + (end ? 0 : 4);
+        int height = end ? 4 : 12;
         for (int i = 0; i < 4; i++)
         {
-            if (i == skipped)
-                continue;
-            copy(from, to, to.width / SKIN_WIDTH, arm[0] + source + i, arm[0] + column, arm[1] + (end ? 0 : 4), end ? 4 : 12);
-            column++;
+            int wideColumn = arm[0] + wide + i;
+            if (!narrow || i != skipped)
+                copy(from, to, to.width / SKIN_WIDTH, narrow ? wideColumn : column, narrow ? column : wideColumn, top, height);
+            if (i != skipped)
+                column++;
         }
     }
 
@@ -315,11 +464,7 @@ public final class SpeciesSkins
         }
         try (InputStream stream = resource.get().open(); NativeImage image = NativeImage.read(stream))
         {
-            Pixels pixels = Pixels.empty(image.getWidth(), image.getHeight());
-            for (int y = 0; y < pixels.height; y++)
-                for (int x = 0; x < pixels.width; x++)
-                    pixels.colours[y * pixels.width + x] = image.getPixelRGBA(x, y);
-            return pixels;
+            return Pixels.of(image);
         }
         catch (IOException exception)
         {
@@ -328,7 +473,7 @@ public final class SpeciesSkins
         }
     }
 
-    private static NativeImage toImage(Pixels pixels)
+    static NativeImage toImage(Pixels pixels)
     {
         NativeImage image = new NativeImage(pixels.width, pixels.height, false);
         for (int y = 0; y < pixels.height; y++)

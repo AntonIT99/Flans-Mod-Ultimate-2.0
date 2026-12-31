@@ -1,6 +1,8 @@
 package com.flansmodultimate.client.gui.centre;
 
 import com.flansmodultimate.api.client.commandcentre.CommandCentreRow;
+import com.flansmodultimate.client.model.ChosenSkins;
+import com.flansmodultimate.common.abilities.AbilityAlignment;
 import com.flansmodultimate.common.species.Species;
 import com.flansmodultimate.common.species.SpeciesChoice;
 import com.flansmodultimate.common.species.SpeciesLook;
@@ -15,6 +17,7 @@ import org.jetbrains.annotations.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
@@ -44,7 +47,11 @@ public final class SpeciesLookScreen extends Screen
     private static final int SWATCH = 14;
     private static final int GAP = 4;
     private static final int LINE_SPACE = 12;
+    private static final int SEARCH_HEIGHT = 16;
+    private static final int SEARCH_SPACE = 20;
+    private static final int TOOLTIP_WIDTH = 180;
     private static final String SKIN_GROUP = "skin";
+    private static final String OWN_SKIN = "own_skin";
     private static final String NOTHING = "nothing";
     private static final String BODY = "body";
     private static final String MALE = "male";
@@ -66,6 +73,9 @@ public final class SpeciesLookScreen extends Screen
     private final RandomSource random = RandomSource.create();
     private String skin;
     private SpeciesLook look;
+    /** The side of the one who gets the look, or null when that does not matter, as for an NPC. */
+    @Nullable
+    private final AbilityAlignment alignment;
     /** The group whose entries are listed. */
     private String shown;
     private int groupScroll;
@@ -75,6 +85,10 @@ public final class SpeciesLookScreen extends Screen
     @Nullable
     private SpeciesFigure figure;
     private List<Swatch> swatches = List.of();
+    private String query = StringUtils.EMPTY;
+    private List<CommandCentreRow> skinRows = List.of();
+    /** Whether the skin picked from the web was there when the lists were made. */
+    private ChosenSkins.State skinState = ChosenSkins.State.READY;
 
     /**
      * A colour to click on.
@@ -95,17 +109,22 @@ public final class SpeciesLookScreen extends Screen
      *            the screen to go back to
      * @param choice
      *            what is shown at first, of a species that {@link #isOffered} has something for
+     * @param alignment
+     *            the side of the player who gets the look, which some options need, or null for someone who can have all of them
      * @param onDone
      *            takes the look that was made; not called when the player goes back without one
      */
-    public SpeciesLookScreen(Screen parent, SpeciesChoice choice, Consumer<SpeciesChoice> onDone)
+    public SpeciesLookScreen(Screen parent, SpeciesChoice choice, @Nullable AbilityAlignment alignment, Consumer<SpeciesChoice> onDone)
     {
         super(Component.translatable(KEY + "customize.title"));
         this.parent = parent;
         this.onDone = onDone;
+        this.alignment = alignment;
         species = choice.findType() == null ? SpeciesType.human() : choice.findType();
         skin = species.getSkinNames().contains(choice.skin()) || ownSkin() ? choice.skin() : species.getSkinNames().stream().findFirst().orElse(StringUtils.EMPTY);
         look = species.clean(choice.look());
+        if (alignment != null)
+            look = species.getOptions().allowed(look, () -> alignment);
         parts = species.isHumanoidBody() ? CustomNpcsParts.groups() : List.of();
         shown = groupNames().stream().findFirst().orElse(SKIN_GROUP);
     }
@@ -114,7 +133,7 @@ public final class SpeciesLookScreen extends Screen
     public static boolean isOffered(@Nullable SpeciesType species)
     {
         return species != null && !species.isArmorBody()
-            && (species.hasFemaleBody() || species.getSizeRange() > 0 || !species.getOptions().groups().isEmpty() || species.isHumanoidBody() && CustomNpcsParts.isAvailable());
+            && (species.hasFemaleBody() || species.getSizeRange() > 0 || !species.getOptions().groups().isEmpty() || SkinChoices.isOffered(species));
     }
 
     private static Map<String, Integer> plainColours()
@@ -136,21 +155,26 @@ public final class SpeciesLookScreen extends Screen
         return species == SpeciesType.human();
     }
 
-    /** Whether the options of the species are painted on the skin; the player's own one stays as it is. */
+    /** Whether the options of the species are painted on the skin; one the player brings along or picked stays as it is. */
     private boolean isPainted()
     {
-        return !ownSkin() || !skin.isEmpty();
+        return look.texture().isEmpty() && (!ownSkin() || !skin.isEmpty());
+    }
+
+    /** Whether anything of a group is seen: painted on the skin, worn, or painted on the parts the species adds. */
+    private boolean isSeen(SpeciesOptions.Group group)
+    {
+        return isPainted() || group.isWorn() || !ownSkin() && group.entries().values().stream().anyMatch(entry -> entry.modelTexture() != null);
     }
 
     private List<String> groupNames()
     {
         List<String> names = new ArrayList<>();
-        if (species.getSkinNames().size() + (ownSkin() ? 1 : 0) > 1)
+        if (SkinChoices.isOffered(species) || species.getSkinNames().size() > 1)
             names.add(SKIN_GROUP);
         if (species.getSizeRange() > 0 || species.hasFemaleBody())
             names.add(BODY);
-        if (isPainted())
-            species.getOptions().groups().stream().filter(group -> !group.entries(look.female()).isEmpty()).map(SpeciesOptions.Group::name).forEach(names::add);
+        species.getOptions().groups().stream().filter(group -> isSeen(group) && (alignment == null || alignment.leansTo(group.side())) && !group.entries(look.female()).isEmpty()).map(SpeciesOptions.Group::name).forEach(names::add);
         parts.stream().map(CustomNpcsParts.PartGroup::option).forEach(names::add);
         return names;
     }
@@ -183,7 +207,11 @@ public final class SpeciesLookScreen extends Screen
     private Component chosenName(String name)
     {
         if (name.equals(SKIN_GROUP))
-            return skin.isEmpty() ? tr("own_skin") : entryName(skin);
+        {
+            if (!look.texture().isEmpty())
+                return SkinChoices.name(species, look.texture());
+            return skin.isEmpty() ? tr(OWN_SKIN) : entryName(skin);
+        }
         if (name.equals(BODY))
         {
             if (!species.hasFemaleBody())
@@ -236,10 +264,17 @@ public final class SpeciesLookScreen extends Screen
         int middle = 2 * MARGIN + column;
         swatches = swatches(middle, column);
         int top = swatches.isEmpty() ? TOP : swatches.get(swatches.size() - 1).y() + SWATCH + GAP;
+        boolean searched = shown.equals(SKIN_GROUP) && SkinChoices.isOffered(species);
+        if (searched)
+        {
+            addSearch(middle, column);
+            top += SEARCH_SPACE;
+        }
         List<CommandCentreRow> rows = entryRows();
+        skinRows = searched ? rows : List.of();
         int listBottom = shown.equals(BODY) ? Math.min(bottom, top + BODY_ROWS * CentreList.ROW_HEIGHT) : bottom;
         if (!shown.equals(BODY) || !rows.isEmpty())
-            addRenderableWidget(new CentreList(new ScreenRectangle(middle, top, column, listBottom - top), rows, Component.empty(), entryScroll, this::pick, value -> entryScroll = value));
+            addRenderableWidget(new CentreList(new ScreenRectangle(middle, top, column, listBottom - top), rows, searched ? tr("none_found") : Component.empty(), entryScroll, this::pick, value -> entryScroll = value));
         if (shown.equals(BODY) && species.getSizeRange() > 0)
         {
             int y = rows.isEmpty() ? top : listBottom + GAP;
@@ -258,6 +293,35 @@ public final class SpeciesLookScreen extends Screen
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, ignored -> finish()).bounds(x + 2 * (button + GAP), height - 26, button, BUTTON_HEIGHT).build());
         addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, ignored -> onClose()).bounds(x + 3 * (button + GAP), height - 26, button, BUTTON_HEIGHT).build());
         dressFigure();
+        skinState = SkinChoices.state(look);
+    }
+
+    private void addSearch(int left, int room)
+    {
+        EditBox search = new EditBox(font, left, TOP, room, SEARCH_HEIGHT, SkinChoices.hint());
+        search.setHint(SkinChoices.hint());
+        search.setMaxLength(SkinChoices.maxQuery());
+        search.setValue(query);
+        search.setResponder(text ->
+        {
+            if (text.equals(query))
+                return;
+            query = text;
+            entryScroll = 0;
+            rebuild();
+        });
+        addRenderableWidget(search);
+        // Typing rebuilds the screen, and must be able to go on.
+        if (!query.isEmpty())
+            setInitialFocus(search);
+    }
+
+    /** Tells when the skin from the web has come, or that it could not be loaded. */
+    @Override
+    public void tick()
+    {
+        if (skinState != SkinChoices.state(look))
+            rebuild();
     }
 
     private Button addSmallButton(String text, int x, int y, Runnable action)
@@ -289,14 +353,22 @@ public final class SpeciesLookScreen extends Screen
         init();
     }
 
+    private void addSkinRows(List<CommandCentreRow> rows)
+    {
+        boolean usual = look.texture().isEmpty();
+        if (ownSkin() && SkinChoices.matches(tr(OWN_SKIN).getString(), query))
+            rows.add(row(StringUtils.EMPTY, tr(OWN_SKIN), usual && skin.isEmpty()));
+        species.getSkinNames().stream().filter(name -> SkinChoices.matches(entryName(name).getString(), query)).forEach(name -> rows.add(row(name, entryName(name), usual && name.equals(skin))));
+        if (SkinChoices.isOffered(species))
+            rows.addAll(SkinChoices.rows(species, look, SpeciesLook.DEFAULT, query));
+    }
+
     private List<CommandCentreRow> entryRows()
     {
         List<CommandCentreRow> rows = new ArrayList<>();
         if (shown.equals(SKIN_GROUP))
         {
-            if (ownSkin())
-                rows.add(row(StringUtils.EMPTY, tr("own_skin"), skin.isEmpty()));
-            species.getSkinNames().forEach(name -> rows.add(row(name, entryName(name), name.equals(skin))));
+            addSkinRows(rows);
             return rows;
         }
         if (shown.equals(BODY))
@@ -379,7 +451,7 @@ public final class SpeciesLookScreen extends Screen
     private void pick(String name)
     {
         if (shown.equals(SKIN_GROUP))
-            skin = name;
+            pickSkin(name);
         else if (shown.equals(BODY))
             look = species.clean(look.withFemale(name.equals(FEMALE)));
         else
@@ -388,6 +460,22 @@ public final class SpeciesLookScreen extends Screen
             setPick(new SpeciesLook.Pick(name, before == null || name.equals(SpeciesLook.NONE) ? StringUtils.EMPTY : before.colour()));
         }
         rebuild();
+    }
+
+    private void pickSkin(String name)
+    {
+        if (!SkinChoices.isTexture(name))
+        {
+            skin = name;
+            look = look.withTexture(StringUtils.EMPTY);
+        }
+        else if (SkinChoices.obstacleOf(name) == null)
+        {
+            look = SkinChoices.pick(species, look, name);
+            // Under it a human is themselves; others keep the skin that is seen where the picked one is missing.
+            if (ownSkin())
+                skin = StringUtils.EMPTY;
+        }
     }
 
     private void pickColour(String colour)
@@ -411,17 +499,18 @@ public final class SpeciesLookScreen extends Screen
         look = look.withSize(Mth.clamp(look.size() + step, -species.getSizeRange(), species.getSizeRange()));
     }
 
-    /** Draws a new look. The size and the parts of other mods stay, and so does the player's own skin. */
+    /** Draws a new look. The size and the parts of other mods stay, and so does the skin of a human who brings one along. */
     private void randomize()
     {
         List<String> skins = List.copyOf(species.getSkinNames());
-        if (isPainted() && !skins.isEmpty())
+        boolean brought = ownSkin() && skin.isEmpty();
+        if (!brought && !skins.isEmpty())
             skin = skins.get(random.nextInt(skins.size()));
         SpeciesLook drawn = species.randomLook(random).withSize(look.size());
         for (Map.Entry<String, SpeciesLook.Pick> option : look.options().entrySet())
             if (option.getKey().startsWith(SpeciesOptions.FOREIGN_PREFIX))
                 drawn = drawn.with(option.getKey(), option.getValue());
-        look = drawn;
+        look = brought ? drawn.withTexture(look.texture()) : drawn;
     }
 
     private void reset()
@@ -472,6 +561,16 @@ public final class SpeciesLookScreen extends Screen
         if (shown.equals(BODY) && species.getSizeRange() > 0)
             renderSize(graphics, 2 * MARGIN + column, column);
         renderSwatches(graphics, mouseX, mouseY);
+        renderSkinTooltip(graphics, new ScreenRectangle(2 * MARGIN + column, TOP + SEARCH_SPACE, column, bottom - TOP - SEARCH_SPACE), mouseX, mouseY);
+    }
+
+    /** Tells why the greyed out skin under the mouse cannot be picked. */
+    private void renderSkinTooltip(GuiGraphics graphics, ScreenRectangle area, int mouseX, int mouseY)
+    {
+        CommandCentreRow row = SpeciesScreen.rowAt(area, skinRows, entryScroll, mouseX, mouseY);
+        Component reason = row == null || !SkinChoices.isTexture(row.key()) ? null : SkinChoices.obstacleOf(row.key());
+        if (reason != null)
+            graphics.renderTooltip(font, font.split(reason, TOOLTIP_WIDTH), mouseX, mouseY);
     }
 
     private void renderSize(GuiGraphics graphics, int left, int column)

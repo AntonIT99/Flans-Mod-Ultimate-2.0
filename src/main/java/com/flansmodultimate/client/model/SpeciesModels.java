@@ -58,7 +58,7 @@ public final class SpeciesModels
     public static ResourceLocation getSkin(LivingEntity entity)
     {
         BodyState state = Species.of(entity);
-        return SpeciesSkins.getSkin(state, state.hasSlimArms());
+        return SpeciesSkins.getSkin(state, hasSlimArms(state));
     }
 
     /** The skin an entity has with its species on a player model with the given arms, whichever its body would have. */
@@ -71,7 +71,13 @@ public final class SpeciesModels
     /** Whether the species of an entity gives it a skin for the player model with the narrow arms. */
     public static boolean hasSlimArms(LivingEntity entity)
     {
-        return Species.of(entity).hasSlimArms();
+        return hasSlimArms(Species.of(entity));
+    }
+
+    /** Whether someone is drawn with the narrow arms. Humans have those that the skin they picked was made for. */
+    private static boolean hasSlimArms(BodyState state)
+    {
+        return state.isHuman() && state.hasTexture() ? ChosenSkins.isSlim(state.look().texture()) : state.hasSlimArms();
     }
 
     /** The skin whose face stands for a species, or null when it has none of a player's layout. */

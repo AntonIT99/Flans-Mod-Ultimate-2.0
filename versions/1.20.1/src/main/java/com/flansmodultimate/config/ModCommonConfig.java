@@ -11,6 +11,7 @@ import com.flansmodultimate.common.driveables.physics.EnumVehicleCategory;
 import com.flansmodultimate.common.explosions.ExplosionScaling;
 import com.flansmodultimate.common.guns.penetration.PenetrableBlock;
 import com.flansmodultimate.common.physics.DimensionPhysics;
+import com.flansmodultimate.common.species.SkinTexture;
 import com.flansmodultimate.common.types.EnumType;
 import com.flansmodultimate.platform.PlatformEnvironment;
 import com.flansmodultimate.platform.PlatformPaths;
@@ -192,6 +193,7 @@ public final class ModCommonConfig
 
     private static final Supplier<EnumSpeciesChanges> SPECIES_CHANGES;
     private static final Supplier<EnumFreeSpeciesArmor> FREE_SPECIES_ARMOR;
+    private static final ConfigValue<List<? extends String>> SKIN_HOSTS;
 
     private static final Supplier<EnumBreakableArmor> BREAKABLE_ARMOR;
     private static final Supplier<Integer> DEFAULT_ARMOR_DURABILITY;
@@ -558,6 +560,10 @@ public final class ModCommonConfig
         FREE_SPECIES_ARMOR = builder.comment("Who gets the armor of a species that is a worn armor, such as a droid, when choosing it. Everyone else has to carry the armor.",
             "CREATIVE_AND_OPERATORS = Players in creative mode or with the give command, EVERYONE = Every player, NOBODY = Everyone needs the item.")
             .defineEnum("freeSpeciesArmor", EnumFreeSpeciesArmor.CREATIVE_AND_OPERATORS);
+        builder.comment("Sites players may use a skin from by its web address, for themselves and for NPCs, such as i.imgur.com. A site stands for those below it as well.",
+            "Every player who sees such a skin downloads it, and the site then sees their IP address. So only list sites that no player runs themselves.",
+            "\"*\" = Every site. An empty list = No skins from web addresses.");
+        SKIN_HOSTS = ConfigSpecValues.defineList(builder, "skinHosts", SpeciesConfigSnapshot.DEFAULT_SKIN_HOSTS, () -> "i.imgur.com", SkinTexture::isHostEntry);
         builder.pop();
 
         builder.push("Gun Settings");
@@ -998,7 +1004,8 @@ public final class ModCommonConfig
             BREAKABLE_ARMOR.get(), DEFAULT_ARMOR_DURABILITY.get(), DEFAULT_ARMOR_ENCHANTABILITY.get(), FORCE_DEFENSE_AS_MODERN_ARMOR.get(), AMBIENT_MOB_ARMOR_SPAWN_RATE.get(),
             AMBIENT_MOB_ARMOR_DROP_RATE.get(), AMBIENT_MOB_ARMOR_DROP_DURABILITY_MIN.get(), AMBIENT_MOB_ARMOR_DROP_DURABILITY_MAX.get(), ADD_CHEST_LOOT.get(),
 
-            new SpeciesConfigSnapshot(SPECIES_CHANGES.get(), FREE_SPECIES_ARMOR.get(), CLASS_SPECIES_CHOICE.get()),
+            new SpeciesConfigSnapshot(SPECIES_CHANGES.get(), FREE_SPECIES_ARMOR.get(), CLASS_SPECIES_CHOICE.get(),
+                SKIN_HOSTS.get().stream().map(host -> host.trim().toLowerCase(Locale.ROOT)).toList()),
 
             GUNS_ALWAYS_USABLE_BY_PLAYERS_IN_CREATIVE_MODE.get(), FORCE_ALLOW_ALL_ATTACHMENTS.get(), DISABLE_DUAL_WIELDING.get(), RELOAD_ON_EMPTY_FIRE.get(), GUN_DEV_MODE.get(),
             GUN_DAMAGE_MODIFIER.get().floatValue(), GUN_RECOIL_MODIFIER.get().floatValue(), GUN_HIT_KNOCKBACK_MODIFIER.get().floatValue(),
@@ -1550,6 +1557,12 @@ public final class ModCommonConfig
     public static EnumFreeSpeciesArmor freeSpeciesArmor()
     {
         return species().freeArmor();
+    }
+
+    /** @return the sites players may use a skin from by its web address */
+    public static List<String> skinHosts()
+    {
+        return species().skinHosts();
     }
 
     public static boolean autoRefillVehicleAmmo()

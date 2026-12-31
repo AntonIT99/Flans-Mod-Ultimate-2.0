@@ -51,8 +51,12 @@ class BundledSpeciesTest
             for (Path file : files(definitions, EnumType.SPECIES))
                 species.add(BundledPackShortNamesTest.shortName(file).toLowerCase(Locale.ROOT));
             for (Path file : files(definitions, EnumType.ARMOR))
+            {
                 for (String[] line : BundledPackShortNamesTest.values(file, "Species"))
                     check(file, line[1], species, mistakes);
+                for (String[] line : BundledPackShortNamesTest.values(file, "SpeciesModel"))
+                    checkSpeciesModel(file, line, species, definitions.getParent().getParent().getParent().resolveSibling("java"), mistakes);
+            }
         }
         assertTrue(mistakes.isEmpty(), String.join("\n", mistakes));
     }
@@ -111,6 +115,14 @@ class BundledSpeciesTest
         checkHitboxes(file, SpeciesBodyKeys.read(type, "BodyHeight", "BodyEyeHeight").applyTo(SpeciesBody.STANDARD), mistakes);
     }
 
+    private static void checkSpeciesModel(Path file, String[] line, Set<String> species, Path sources, List<String> mistakes)
+    {
+        for (String name : line[1].split(","))
+            if (!species.contains(name.toLowerCase(Locale.ROOT)))
+                mistakes.add(file + " has a model for the species " + name + ", which its pack does not have");
+        checkModel(file, line[2], sources, mistakes);
+    }
+
     private static void checkHitboxes(Path file, SpeciesBody body, List<String> mistakes) throws IOException
     {
         int boxes = BundledPackShortNamesTest.values(file, SpeciesHitbox.KEY).size();
@@ -129,6 +141,9 @@ class BundledSpeciesTest
         for (Path definitions : BundledPackShortNamesTest.definitionFolders())
         {
             Path skins = definitions.getParent().getParent().getParent().resolve(SKINS);
+            Set<String> attachments = new HashSet<>();
+            for (Path file : files(definitions, EnumType.ARMOR_ATTACHMENT))
+                attachments.add(BundledPackShortNamesTest.shortName(file).toLowerCase(Locale.ROOT));
             for (Path file : files(definitions, EnumType.SPECIES))
             {
                 TypeFile type = new TypeFile(file.getFileName().toString(), EnumType.SPECIES, new ContentPack("test", Path.of("build", "test-packs", "bundled-species")),
@@ -136,7 +151,7 @@ class BundledSpeciesTest
                 SpeciesOptions options = SpeciesOptions.read(type, ResourceUtils::sanitize);
                 checkRead(file, options, mistakes);
                 checkHitboxes(file, SpeciesBodyKeys.read(type, "Height", "EyeHeight").applyTo(SpeciesBody.STANDARD), mistakes);
-                checkTextures(file, options, skins, mistakes);
+                checkTextures(file, options, skins, attachments, mistakes);
                 checkModels(file, definitions.getParent().getParent().getParent().resolveSibling("java"), mistakes);
                 String name = BundledPackShortNamesTest.shortName(file).toLowerCase(Locale.ROOT);
                 read.put(name, options);
@@ -158,7 +173,7 @@ class BundledSpeciesTest
             mistakes.add(file + " has option lines that cannot be read or are there twice");
     }
 
-    private static void checkTextures(Path file, SpeciesOptions options, Path skins, List<String> mistakes) throws IOException
+    private static void checkTextures(Path file, SpeciesOptions options, Path skins, Set<String> attachments, List<String> mistakes) throws IOException
     {
         for (SpeciesOptions.Group group : options.groups())
         {
@@ -166,6 +181,8 @@ class BundledSpeciesTest
             {
                 checkTexture(file, skins, entry.skinLayer(), true, mistakes);
                 checkTexture(file, skins, entry.modelLayer(), false, mistakes);
+                if (!entry.attachment().isEmpty() && !attachments.contains(entry.attachment().toLowerCase(Locale.ROOT)))
+                    mistakes.add(file + " wears the attachment " + entry.attachment() + ", which its pack does not have");
             }
         }
         Set<String> names = new HashSet<>();
@@ -195,12 +212,15 @@ class BundledSpeciesTest
         for (String key : List.of("Model", "FemaleModel"))
         {
             for (String[] model : BundledPackShortNamesTest.values(file, key))
-            {
-                Path source = sources.resolve(Path.of("com", "flansmod", "client", "model", StringUtils.replaceOnce(model[1], ".", "/Model") + ".java"));
-                if (!Files.isRegularFile(source))
-                    mistakes.add(file + " has no model " + source);
-            }
+                checkModel(file, model[1], sources, mistakes);
         }
+    }
+
+    private static void checkModel(Path file, String model, Path sources, List<String> mistakes)
+    {
+        Path source = sources.resolve(Path.of("com", "flansmod", "client", "model", StringUtils.replaceOnce(model, ".", "/Model") + ".java"));
+        if (!Files.isRegularFile(source))
+            mistakes.add(file + " has no model " + source);
     }
 
     private static void checkTexture(Path file, Path skins, String name, boolean skin, List<String> mistakes) throws IOException
