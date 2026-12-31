@@ -9234,6 +9234,7 @@
         "properties": {
             "RealMassKg": 19700,
             "RealEngineThrustKn": 163,
+            "RealHoverThrustKn": 222.2,
             "RealMaxSpeedKmh": 2370,
             "RealTurnRateDegPerSec": 22.1,
             "RealClimbRateMs": 210,
