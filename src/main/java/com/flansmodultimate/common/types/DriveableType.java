@@ -478,7 +478,7 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
     }
 
     /** Aircraft are heard further than ground vehicles, so they can be heard coming; a plane-type ship sounds like a vehicle. */
-    private float configEngineSoundRange()
+    protected float configEngineSoundRange()
     {
         return this instanceof PlaneType && !isShip() ? ModCommonConfig.get().planeSoundRange() : ModCommonConfig.get().vehicleSoundRange();
     }

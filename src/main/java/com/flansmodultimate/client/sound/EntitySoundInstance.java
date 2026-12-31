@@ -22,6 +22,9 @@ import net.minecraft.world.entity.Entity;
  */
 public class EntitySoundInstance extends AbstractTickableSoundInstance
 {
+    /** Ticks a sound takes to fade out. */
+    private static final int FADE_TICKS = 15;
+
     private final Entity emitter;
     private final float basePitch;
     @Setter
@@ -29,6 +32,9 @@ public class EntitySoundInstance extends AbstractTickableSoundInstance
     private boolean stopRequested;
     @Setter
     private boolean externalEnginePitch;
+    /** Ticks left of the fade, or -1 while the sound plays on. */
+    private int fadeTicks = -1;
+    private float fadeStep;
 
     public EntitySoundInstance(SoundEvent soundEvent, Entity source, float range, boolean looping, boolean varyPitch)
     {
@@ -56,6 +62,17 @@ public class EntitySoundInstance extends AbstractTickableSoundInstance
         stopRequested = true;
     }
 
+    /** Lets the sound die away instead of cutting it off. */
+    public void fadeOut()
+    {
+        if (fadeTicks >= 0)
+            return;
+        fadeTicks = FADE_TICKS;
+        // More than full volume only sets how far the sound carries, which was decided when it began.
+        volume = Math.min(1F, volume);
+        fadeStep = volume / FADE_TICKS;
+    }
+
     /** True once the sound has nothing left to follow, so it can be forgotten. */
     public boolean isSourceGone()
     {
@@ -74,6 +91,16 @@ public class EntitySoundInstance extends AbstractTickableSoundInstance
         {
             stop();
             return;
+        }
+
+        if (fadeTicks >= 0)
+        {
+            if (--fadeTicks < 0)
+            {
+                stop();
+                return;
+            }
+            volume = fadeStep * fadeTicks;
         }
 
         followSource();

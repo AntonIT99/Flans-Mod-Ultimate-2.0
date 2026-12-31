@@ -44,6 +44,12 @@ public class ClientSoundHooksImpl implements IClientSoundHooks
         SoundHelper.playEntitySound(source, sound, range);
     }
 
+    @Override
+    public void crossfadeEntitySound(Entity source, String channel, String sound, float range)
+    {
+        SoundHelper.crossfadeEntitySound(source, channel, sound, range);
+    }
+
     public void cancelSound(UUID instanceUUID)
     {
         SoundHelper.cancelSound(instanceUUID);

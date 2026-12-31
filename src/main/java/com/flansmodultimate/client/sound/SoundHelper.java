@@ -40,6 +40,9 @@ public final class SoundHelper
     /** Looping sounds attached to an entity, keyed by entity id and channel name. */
     private static final Map<String, EntitySoundInstance> loopingEntitySounds = new HashMap<>();
 
+    /** Sounds played once of which only one at a time belongs to an entity, keyed like {@link #loopingEntitySounds}. */
+    private static final Map<String, EntitySoundInstance> singleEntitySounds = new HashMap<>();
+
     /** Ticks left before a leased looping sound stops, keyed like {@link #loopingEntitySounds}. */
     private static final Map<String, Integer> loopLeases = new HashMap<>();
 
@@ -82,6 +85,8 @@ public final class SoundHelper
         // already out of range. Forgetting those lets the owner start the loop again as it comes back
         // into earshot, instead of staying silent for good after driving away once.
         loopingEntitySounds.values().removeIf(soundInstance -> soundInstance.isStopped() || soundInstance.isSourceGone() || !Minecraft.getInstance().getSoundManager().isActive(soundInstance));
+
+        singleEntitySounds.values().removeIf(soundInstance -> !Minecraft.getInstance().getSoundManager().isActive(soundInstance));
 
         Iterator<Map.Entry<String, Integer>> leases = loopLeases.entrySet().iterator();
         while (leases.hasNext())
@@ -182,6 +187,16 @@ public final class SoundHelper
     public static void playEntitySound(Entity source, @Nullable String sound, float range)
     {
         playEntitySound(source, sound, range, false, false);
+    }
+
+    /** Plays a sound once on an entity, while the one last played this way on that channel fades out. */
+    public static void crossfadeEntitySound(Entity source, String channel, @Nullable String sound, float range)
+    {
+        String key = loopingSoundKey(source, channel);
+        EntitySoundInstance playing = singleEntitySounds.remove(key);
+        if (playing != null)
+            playing.fadeOut();
+        playEntitySound(source, sound, range, false, false).ifPresent(soundInstance -> singleEntitySounds.put(key, soundInstance));
     }
 
     private static Optional<EntitySoundInstance> playEntitySound(Entity source, @Nullable String sound, float range, boolean looping, boolean varyPitch)

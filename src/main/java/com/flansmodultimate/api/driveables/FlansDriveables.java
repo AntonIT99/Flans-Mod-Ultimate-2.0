@@ -16,6 +16,7 @@ import com.flansmodultimate.common.entity.DriveablePickupRules;
 import com.flansmodultimate.common.entity.DriveableSeatSupport;
 import com.flansmodultimate.common.entity.DriveableSupplies;
 import com.flansmodultimate.common.entity.DriveableUseRules;
+import com.flansmodultimate.common.entity.HoverManoeuvreSounds;
 import com.flansmodultimate.common.entity.Plane;
 import com.flansmodultimate.common.physics.DimensionPhysics;
 import com.flansmodultimate.config.ModCommonConfig;
@@ -185,6 +186,18 @@ public final class FlansDriveables
     public static void addPickupListener(BiConsumer<Entity, Player> listener)
     {
         DriveableUseRules.onPickedUp(listener);
+    }
+
+    /**
+     * Tells an addon when an aircraft that can hover begins a manoeuvre: taking off, flying away, approaching or landing. It is told
+     * once for each, also for aircraft without a sound for it. Called on the server thread; register once while the mod loads.
+     *
+     * @param listener
+     *            given the aircraft and what it begins
+     */
+    public static void addManoeuvreListener(BiConsumer<Entity, HoverManoeuvre> listener)
+    {
+        HoverManoeuvreSounds.addListener(listener);
     }
 
     /**

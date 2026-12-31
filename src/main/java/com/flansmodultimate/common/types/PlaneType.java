@@ -2,13 +2,16 @@ package com.flansmodultimate.common.types;
 
 import com.flansmod.common.vector.Vector3f;
 import com.flansmodultimate.api.driveables.DriveableKind;
+import com.flansmodultimate.api.driveables.HoverManoeuvre;
 import com.flansmodultimate.common.driveables.*;
 import com.flansmodultimate.common.driveables.damage.DriveableExplosion;
 import com.flansmodultimate.common.driveables.physics.*;
 import com.flansmodultimate.common.eras.IssueDates;
 import com.flansmodultimate.common.recipe.RecipeIngredient;
+import com.flansmodultimate.config.ModCommonConfig;
 import com.flansmodultimate.util.FlansLog;
 import com.flansmodultimate.util.ModUtils;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
@@ -18,7 +21,9 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 
 import static com.flansmodultimate.util.TypeReaderUtils.*;
 
@@ -28,6 +33,8 @@ public class PlaneType extends DriveableType
 {
     /** The fork's quadcopter defaults: 80 km/h, 8 m/s climb, 35 degrees of tilt and 4 degrees of yaw a tick. */
     public static final QuadcopterPhysics.Profile DEFAULT_QUADCOPTER = new QuadcopterPhysics.Profile(80F, 8F, 35F, 4F);
+    /** Greatest height in blocks at which a landing may begin to be heard. */
+    public static final int MAX_LANDING_SOUND_HEIGHT = 64;
     protected String stukaSound = "";
     protected int stukaSoundLength = 1;
     protected int stukaSoundRange = 50;
@@ -239,6 +246,13 @@ public class PlaneType extends DriveableType
     protected float airBrakeStrengthMultiplier = 1F;
     /** Whether the aircraft stops in the air and hovers there on its pilot's key. */
     protected boolean hasHover;
+    /** What it is heard doing between the ground, its hover and free flight, besides its engine. */
+    @Getter(AccessLevel.NONE)
+    protected final Map<HoverManoeuvre, String> manoeuvreSounds = new EnumMap<>(HoverManoeuvre.class);
+    @Getter(AccessLevel.NONE)
+    protected final Map<HoverManoeuvre, Integer> manoeuvreSoundRanges = new EnumMap<>(HoverManoeuvre.class);
+    /** Blocks above the ground at which the landing begins to be heard. */
+    protected int landingSoundHeight = 15;
     /** Whether it flies to a goal and lands by itself on its pilot's key, for which it has to hover. */
     protected boolean hasAutopilot;
     /** Whether it can leave the atmosphere. Nothing here uses this and the two values below; mods with a space of their own do. */
@@ -256,6 +270,37 @@ public class PlaneType extends DriveableType
     protected boolean autoDeployLandingGearNearGround = true;
     protected boolean valkyrie;
     protected boolean invInflight = true;
+
+    /** The sounds of an aircraft that can hover, each with its range. */
+    private void readManoeuvreSounds(TypeFile file)
+    {
+        for (HoverManoeuvre manoeuvre : HoverManoeuvre.values())
+        {
+            String key = switch (manoeuvre)
+            {
+                case TAKEOFF -> "TakeoffSound";
+                case FLY_AWAY -> "FlyAwaySound";
+                case APPROACH -> "ApproachSound";
+                case LANDING -> "LandingSound";
+            };
+            manoeuvreSounds.put(manoeuvre, readSound(key, getManoeuvreSound(manoeuvre), file));
+            manoeuvreSoundRanges.put(manoeuvre, readValue(key + "Range", manoeuvreSoundRanges.getOrDefault(manoeuvre, -1), file));
+        }
+        landingSoundHeight = Mth.clamp(readValue("LandingSoundHeight", landingSoundHeight, file), 1, MAX_LANDING_SOUND_HEIGHT);
+    }
+
+    /** @return the sound of the manoeuvre, or an empty text for none */
+    public String getManoeuvreSound(HoverManoeuvre manoeuvre)
+    {
+        return manoeuvreSounds.getOrDefault(manoeuvre, StringUtils.EMPTY);
+    }
+
+    /** @return how far the manoeuvre is heard in blocks, as far as the engine unless the definition says otherwise */
+    public float getManoeuvreSoundRange(HoverManoeuvre manoeuvre)
+    {
+        int range = manoeuvreSoundRanges.getOrDefault(manoeuvre, -1);
+        return range > 0 ? ModCommonConfig.packSoundRange(range, configEngineSoundRange()) : getEngineSoundRange();
+    }
 
     /** The Labjac remote drone keys; a drone's flight mode forces its {@link #mode}. */
     private void readRemoteDroneKeys(TypeFile file)
@@ -397,6 +442,7 @@ public class PlaneType extends DriveableType
         }
         mode = EnumPlaneMode.parse(readValue("Mode", mode.name(), file));
         readRemoteDroneKeys(file);
+        readManoeuvreSounds(file);
         kamikaze = readKamikaze(file);
         ramBonusDamage = readNonNegative("kamikazeBonus", ramBonusDamage, file);
         newFlightControl = readValue("NewFlightControl", newFlightControl, file);

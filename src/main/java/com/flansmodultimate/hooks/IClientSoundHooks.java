@@ -33,6 +33,13 @@ public interface IClientSoundHooks
     /** Plays a sound once, following the entity that emits it rather than staying where it started. */
     void playEntitySound(Entity source, @Nullable String sound, float range);
 
+    /**
+     * Plays a sound once like {@link #playEntitySound}, while the one last played this way on the entity and channel fades
+     * out. Client only; the server keeps the no-op.
+     */
+    default void crossfadeEntitySound(Entity source, String channel, String sound, float range)
+    {}
+
     void cancelSound(UUID instanceUUID);
 
     /**

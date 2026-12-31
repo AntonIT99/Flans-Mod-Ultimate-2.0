@@ -8753,7 +8753,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     protected boolean isNearGround(int distance)
     {
         BlockPos.MutableBlockPos cursor = blockPosition().mutable();
-        int depth = Math.max(1, Math.min(16, distance));
+        int depth = Math.max(1, Math.min(PlaneType.MAX_LANDING_SOUND_HEIGHT, distance));
         for (int offset = 0; offset <= depth; offset++)
         {
             cursor.set(getBlockX(), Mth.floor(getBoundingBox().minY) - offset, getBlockZ());

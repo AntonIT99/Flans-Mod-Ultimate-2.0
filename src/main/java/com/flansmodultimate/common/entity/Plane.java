@@ -246,6 +246,8 @@ public class Plane extends Driveable implements PlaneVisual
     @Nullable
     private HoverFlight.State predictedHover;
     private int predictedHoverTicks;
+    /** Server side. */
+    private final HoverManoeuvreSounds manoeuvreSounds = new HoverManoeuvreSounds();
     /** Whether a player's throttle decides on the climb of the hover, which it does from its middle on. Tracked per side. */
     private boolean hoverLeverManned;
     /** Whether the throttle stays where it is until its keys are let go. Tracked per side. */
@@ -1000,6 +1002,9 @@ public class Plane extends Driveable implements PlaneVisual
         if (level().isClientSide)
             return;
         tickRemoteFlight();
+        PlaneType type = getPlaneType();
+        if (type != null && canHover())
+            manoeuvreSounds.tick(this, type);
         if (autopilot != null && (!isAlive() || isWreck()))
             endAutopilot(AutopilotEnd.CANNOT_FLY);
     }
