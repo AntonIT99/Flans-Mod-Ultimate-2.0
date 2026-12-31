@@ -9890,7 +9890,7 @@
             "Mass": 7300,
             "MuzzleVelocity": 930,
             "FallSpeed": 1.0,
-            "PenetrationAt100m": 198,
+            "PenetrationAt100m": 219,
             "HasSubmunitions": "false"
         },
         "items": [
