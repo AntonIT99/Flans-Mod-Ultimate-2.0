@@ -492,6 +492,24 @@
         ]
     },
 
+    "Eierhandgranate 39": {
+        "properties": {
+            "IssueDate": "1939",
+            "RetirementDate": "1945-05",
+            "ThrowSpeedMs": 27,
+            "HoldToThrow": "true",
+            "OverhandThrowSpeedMultiplier": 1.0,
+            "UnderhandThrowSpeedMultiplier": 0.4,
+            "Mass": 230,
+            "ExplosiveMassTNTg": 112,
+            "FragType": "LOW_FRAG",
+            "Fuse": 90
+        },
+        "items": [
+            "eihandgranate39"
+        ]
+    },
+
     "F1 Fragmentation Grenade": {
         "properties": {
             "ThrowSpeedMs": 23,
