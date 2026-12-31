@@ -1869,6 +1869,7 @@
         "items": [
             "skorpionammo",
             "44_ppkammo",
+            "sauer38hammo",
             "pistoleppkammo",
             "pistoleppammo",
             "rubyammo2",
@@ -2128,6 +2129,8 @@
             "testermultis_kar98kammo",
             "redemption_mg42ammo50",
             "worldwar3_fg42ammo",
+            "fallschirmjaegergewehr42iammo",
+            "fallschirmjaegergewehr42iiammo",
             "gewehr43ammo",
             "gewehr43waltherammo",
             "mg42ammo",
