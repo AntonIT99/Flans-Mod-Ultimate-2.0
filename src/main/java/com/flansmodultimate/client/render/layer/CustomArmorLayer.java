@@ -37,6 +37,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Vector3f;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
@@ -86,6 +87,8 @@ public class CustomArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
 
     /** Whether the parent is the slim-armed player model, whose arms hang lower than the ones the sleeves are shaped for. */
     private final boolean slimArms;
+    /** Whether the parent model already has the final pose, which nothing about the wearer may change any more. */
+    private final boolean fixedPose;
 
     /**
      * The model scope the pieces of one wearer draw through. A uniform's pieces usually share a texture, and then their
@@ -98,6 +101,8 @@ public class CustomArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
     {
         private final MultiBufferSource buffer;
         private final boolean world;
+        /** Blocks from the camera to the wearer, or 0 where there is no camera to measure from. */
+        private final double distance;
         @Nullable
         private VertexConsumer consumer;
         @Nullable
@@ -105,10 +110,11 @@ public class CustomArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
         private boolean translucent;
         private boolean cull;
 
-        private PieceScope(MultiBufferSource buffer, boolean world)
+        private PieceScope(MultiBufferSource buffer, boolean world, double distance)
         {
             this.buffer = buffer;
             this.world = world;
+            this.distance = distance;
         }
 
         private VertexConsumer begin(EnumRenderPass pass, ResourceLocation pieceTexture, boolean pieceTranslucent, boolean pieceCull)
@@ -145,8 +151,20 @@ public class CustomArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
 
     public CustomArmorLayer(RenderLayerParent<T, M> parent, boolean slimArms)
     {
+        this(parent, slimArms, false);
+    }
+
+    private CustomArmorLayer(RenderLayerParent<T, M> parent, boolean slimArms, boolean fixedPose)
+    {
         super(parent);
         this.slimArms = slimArms;
+        this.fixedPose = fixedPose;
+    }
+
+    /** A layer for {@link #renderPosed}, which draws single pieces in exactly the pose the parent model has. */
+    static <T extends LivingEntity, M extends HumanoidModel<T>> CustomArmorLayer<T, M> withFixedPose(RenderLayerParent<T, M> parent)
+    {
+        return new CustomArmorLayer<>(parent, false, true);
     }
 
     @Override
@@ -155,8 +173,9 @@ public class CustomArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
     {
         int overlay = LivingEntityRenderer.getOverlayCoords(entity, 0F);
         boolean world = isWorldPass(buffer, entity);
-        float minimumPartPixels = beginCulling(entity, partialTicks, world);
-        PieceScope scope = new PieceScope(buffer, world);
+        double distance = world ? Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().distanceTo(entity.getPosition(partialTicks)) : 0D;
+        float minimumPartPixels = beginCulling(distance, world);
+        PieceScope scope = new PieceScope(buffer, world, distance);
         try
         {
             try
@@ -181,6 +200,28 @@ public class CustomArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
     }
 
     /**
+     * Draws one piece in the pose of the parent model, for a body that is not drawn by its own renderer any more. The wearer may only
+     * stand in for the one who wore it, so its position means nothing; the pose stack tells how far away the body is.
+     */
+    void renderPosed(PoseStack poseStack, MultiBufferSource buffer, T wearer, EquipmentSlot slot, ItemStack piece, int packedLight, int overlay)
+    {
+        boolean world = isWorldPass(buffer, wearer);
+        double distance = world ? poseStack.last().pose().getTranslation(new Vector3f()).length() : 0D;
+        float minimumPartPixels = beginCulling(distance, world);
+        PieceScope scope = new PieceScope(buffer, world, distance);
+        try
+        {
+            renderPiece(poseStack, scope, wearer, slot, piece, packedLight, overlay, 0F, 0F);
+        }
+        finally
+        {
+            scope.end();
+            if (minimumPartPixels > 0F)
+                ModelRendererTurbo.endScreenSpaceCulling();
+        }
+    }
+
+    /**
      * Whether this is an ordinary world pass, which the level-of-detail measurements and the batch both need: a menu
      * preview supplies no world camera, and a heat silhouette or an outline draws through a buffer of its own. The source a
      * render mod or a shader pack puts in the world source's place still counts; the batch itself checks whether it can draw.
@@ -198,7 +239,7 @@ public class CustomArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
      */
     // The projection scale of the world pass is shared by every armour layer.
     @SuppressWarnings("java:S2696")
-    private static float beginCulling(LivingEntity entity, float partialTicks, boolean world)
+    private static float beginCulling(double cameraDistance, boolean world)
     {
         if (!world)
             return 0F;
@@ -213,7 +254,6 @@ public class CustomArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
         if (config == null || projectionPixels <= 0F)
             return 0F;
         float minimumPartPixels = (float) config.minimumArmorPartPixelSize;
-        double cameraDistance = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().distanceTo(entity.getPosition(partialTicks));
         if (config.enableArmorLod)
         {
             minimumPartPixels = ArmorLodPolicy.partThreshold(minimumPartPixels, (float) config.maximumArmorLodPartPixelSize, (float) config.armorLodDetailMultiplier, cameraDistance);
@@ -351,7 +391,12 @@ public class CustomArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
     @SuppressWarnings("java:S107") // The walk cycle comes from the layer's own arguments.
     private void renderArmorPiece(PoseStack poseStack, PieceScope scope, T entity, EquipmentSlot slot, int packedLight, int overlay, float limbSwing, float limbSwingAmount)
     {
-        ItemStack itemStack = entity.getItemBySlot(slot);
+        renderPiece(poseStack, scope, entity, slot, entity.getItemBySlot(slot), packedLight, overlay, limbSwing, limbSwingAmount);
+    }
+
+    @SuppressWarnings("java:S107") // The walk cycle comes from the layer's own arguments.
+    private void renderPiece(PoseStack poseStack, PieceScope scope, T entity, EquipmentSlot slot, ItemStack itemStack, int packedLight, int overlay, float limbSwing, float limbSwingAmount)
+    {
         if (!(itemStack.getItem() instanceof CustomArmorItem armorItem) || armorItem.getEquipmentSlot() != slot || CustomArmorItem.isSwitchedOff(itemStack, entity) || Species.hidesArmor(entity, slot, itemStack))
             return;
         ArmorType jetpack = JetpackAttachment.getAttached(itemStack);
@@ -377,7 +422,7 @@ public class CustomArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
         // Colours and images lie flat on the cloth, so they change neither a shadow nor a silhouette.
         if (attached.isEmpty() && armorType.getBareTintPoints().isEmpty() || ShaderPlatform.isRenderingShadowPass() || VehicleThermalRenderer.isRenderingMask() || !(ModelCache.getOrLoadArmorModel(armorType, speciesModel) instanceof ModelCustomArmour model))
             return;
-        double distance = scope.world ? Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().distanceTo(entity.position()) : 0D;
+        double distance = scope.distance;
         for (String point : armorType.getBareTintPoints())
         {
             Integer bare = armorType.getBareTint(point, paintjob);
@@ -469,16 +514,10 @@ public class CustomArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
         float limbSwing, float limbSwingAmount)
     {
         getParentModel().copyPropertiesTo((HumanoidModel<T>) model);
-        if (slimArms || entity instanceof ISpeciesSource && SpeciesModels.hasSlimArms(entity))
-        {
-            model.rightArm.y -= SLIM_ARM_DROP;
-            model.leftArm.y -= SLIM_ARM_DROP;
-        }
-        if (slot != null && entity instanceof IEquipmentPolicy policy && !policy.flansArmorAnimations())
-            EquipmentAnimationSupport.restArmor(model);
-        EquipmentAnimationSupport.armorPoseSteps(model, entity);
-        model.applyUpperBodyPose(entity);
-        model.applyLegPose(entity, limbSwing, limbSwingAmount);
+        if (fixedPose)
+            model.resetOwnPose();
+        else
+            applyWearerPose(entity, slot, model, limbSwing, limbSwingAmount);
 
         if (slot == null)
         {
@@ -492,7 +531,7 @@ public class CustomArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
         boolean cull = ModClientConfig.get().useCullingRendering(type);
         for (EnumRenderPass renderPass : ModelCache.getRenderPasses(model))
         {
-            MultiBufferSource late = renderPass == EnumRenderPass.GLOW_ALPHA_NO_DEPTH_WRITE && scope.world ? LateArmorGlow.collect(entity) : null;
+            MultiBufferSource late = renderPass == EnumRenderPass.GLOW_ALPHA_NO_DEPTH_WRITE && scope.world && !fixedPose ? LateArmorGlow.collect(entity) : null;
             if (late != null)
             {
                 scope.end();
@@ -505,6 +544,21 @@ public class CustomArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
             if (renderPass != EnumRenderPass.DEFAULT)
                 scope.end();
         }
+    }
+
+    /** Poses a model as its wearer moves, on top of the pose copied from the wearer's own model. */
+    private void applyWearerPose(T entity, @Nullable EquipmentSlot slot, ModelCustomArmour model, float limbSwing, float limbSwingAmount)
+    {
+        if (slimArms || entity instanceof ISpeciesSource && SpeciesModels.hasSlimArms(entity))
+        {
+            model.rightArm.y -= SLIM_ARM_DROP;
+            model.leftArm.y -= SLIM_ARM_DROP;
+        }
+        if (slot != null && entity instanceof IEquipmentPolicy policy && !policy.flansArmorAnimations())
+            EquipmentAnimationSupport.restArmor(model);
+        EquipmentAnimationSupport.armorPoseSteps(model, entity);
+        model.applyUpperBodyPose(entity);
+        model.applyLegPose(entity, limbSwing, limbSwingAmount);
     }
 
     private void setModelPartVisibility(ModelCustomArmour model, EquipmentSlot slot, LivingEntity entity)

@@ -34,6 +34,7 @@ import com.flansmodultimate.client.render.hud.*;
 import com.flansmodultimate.client.render.layer.ArmorLayers;
 import com.flansmodultimate.client.render.layer.LateArmorGlow;
 import com.flansmodultimate.client.render.layer.PlayerSkinOverrides;
+import com.flansmodultimate.client.render.layer.PosedArmorModel;
 import com.flansmodultimate.client.render.thermal.ThermalHotParticles;
 import com.flansmodultimate.client.render.thermal.VehicleThermalRenderer;
 import com.flansmodultimate.client.teams.TeamFlagTextures;
@@ -707,6 +708,7 @@ public final class ClientEventHandler
         EraClientState.clear();
         com.flansmodultimate.client.teams.EditorClientState.clear();
         PlayerSkinOverrides.clear();
+        PosedArmorModel.clear();
         ChosenSkins.clear();
         TeamFlagTextures.clear();
         KillMessageFeed.clear();

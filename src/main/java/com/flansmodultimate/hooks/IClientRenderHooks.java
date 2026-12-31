@@ -25,6 +25,9 @@ public interface IClientRenderHooks
 {
     FlanItemExtensions customItemExtensions();
 
+    /** Lets mods that draw a worn piece of armour themselves ask for its model. */
+    FlanItemExtensions armorItemExtensions();
+
     default void lockMarker(int target, InteractionHand hand)
     {}
 

@@ -16,6 +16,7 @@ import com.flansmodultimate.common.types.ShootableType;
 import com.flansmodultimate.config.EnumBreakableArmor;
 import com.flansmodultimate.config.ModCommonConfig;
 import com.flansmodultimate.platform.damage.MutableDamageContext;
+import com.flansmodultimate.platform.item.FlanArmorItem;
 import com.flansmodultimate.platform.item.ItemAttributes;
 import com.flansmodultimate.platform.item.ItemStackData;
 import com.flansmodultimate.common.eras.EraEnforcement;
@@ -50,7 +51,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.*;
 import java.util.function.Consumer;
 
-public class CustomArmorItem extends ArmorItem implements IPaintableItem<ArmorType>
+public class CustomArmorItem extends FlanArmorItem implements IPaintableItem<ArmorType>
 {
     /** Modifier that takes back what switched-off pieces give, see {@link #handleSwitchedOffArmor} */
     private static final UUID SWITCHED_OFF = UUID.fromString("5a0c6e0b-3d0f-4c0e-9d5b-7e0d1f3a92c4");

@@ -7,6 +7,7 @@ import com.flansmodultimate.client.gui.options.FlansSettingsHubScreen;
 import com.flansmodultimate.client.model.ItemIconAtlas;
 import com.flansmodultimate.client.render.gpu.GpuModelCache;
 import com.flansmodultimate.client.render.hud.ClientHudOverlays;
+import com.flansmodultimate.common.item.CustomArmorItem;
 import com.flansmodultimate.common.item.ICustomRendereredItem;
 import com.flansmodultimate.hooks.ClientHooks;
 import com.flansmodultimate.platform.client.HudOverlayPlatform;
@@ -67,6 +68,9 @@ public final class ClientModEvents
         Item[] customRenderedItems = BuiltInRegistries.ITEM.stream().filter(ICustomRendereredItem.class::isInstance).toArray(Item[]::new);
         if (customRenderedItems.length > 0)
             event.registerItem(ClientHooks.RENDER.customItemExtensions(), customRenderedItems);
+        Item[] armor = BuiltInRegistries.ITEM.stream().filter(CustomArmorItem.class::isInstance).toArray(Item[]::new);
+        if (armor.length > 0)
+            event.registerItem(ClientHooks.RENDER.armorItemExtensions(), armor);
     }
 
     @SubscribeEvent

@@ -30,6 +30,12 @@ public final class ClientRenderHooksNoop implements IClientRenderHooks
     }
 
     @Override
+    public FlanItemExtensions armorItemExtensions()
+    {
+        return FlanItemExtensions.NONE;
+    }
+
+    @Override
     public void spawnParticle(String s, double x, double y, double z, float scale)
     {
         /* no-op */

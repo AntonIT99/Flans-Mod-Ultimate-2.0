@@ -16,6 +16,7 @@ import com.flansmodultimate.client.render.hud.KillMessageData;
 import com.flansmodultimate.client.render.hud.KillMessageFeed;
 import com.flansmodultimate.client.render.item.CustomBewlr;
 import com.flansmodultimate.client.render.layer.PlayerSkinOverrides;
+import com.flansmodultimate.client.render.layer.PosedArmorModel;
 import com.flansmodultimate.common.driveables.EnumDriveablePart;
 import com.flansmodultimate.common.driveables.SeatInfo;
 import com.flansmodultimate.common.driveables.weapons.DerivedMuzzle;
@@ -25,22 +26,26 @@ import com.flansmodultimate.common.item.GunItem;
 import com.flansmodultimate.common.raytracing.RotatedAxes;
 import com.flansmodultimate.common.teams.PlayerClassSkin;
 import com.flansmodultimate.common.types.*;
+import com.flansmodultimate.compat.ragdollified.RagdollifiedCompat;
 import com.flansmodultimate.config.ModClientConfig;
 import com.flansmodultimate.config.ModCommonConfig;
 import com.flansmodultimate.hooks.IClientRenderHooks;
 import com.flansmodultimate.platform.client.FlanItemExtensions;
 import com.flansmodultimate.util.FileUtils;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.Util;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -62,6 +67,20 @@ public final class ClientRenderHooksImpl implements IClientRenderHooks
             {
                 Minecraft mc = Minecraft.getInstance();
                 return new CustomBewlr(mc.getBlockEntityRenderDispatcher(), mc.getEntityModels());
+            }
+        };
+    }
+
+    @Override
+    public FlanItemExtensions armorItemExtensions()
+    {
+        return new FlanItemExtensions()
+        {
+            @Override
+            @NotNull
+            public HumanoidModel<?> getHumanoidArmorModel(@Nullable LivingEntity wearer, @NotNull ItemStack piece, @NotNull EquipmentSlot slot, @NotNull HumanoidModel<?> original)
+            {
+                return wearer != null && RagdollifiedCompat.isLoaded() ? PosedArmorModel.of(wearer, piece, slot) : original;
             }
         };
     }
