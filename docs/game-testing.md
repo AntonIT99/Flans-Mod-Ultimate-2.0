@@ -71,6 +71,10 @@ For scenes with Custom NPCs built by commands or a datapack:
   `FactionID:2` makes an NPC attack players, outside Peaceful and in survival mode.
   Without a player, as on a dedicated server, force-load the chunks and merge
   `WolffsModWeapons:{STAY_ACTIVE:1b}` and `AttackOtherFactions:1b` instead.
+- For a vehicle fight, set `StartPosNew` of driver and gunners to the scene: far from home they stay idle, as the live status in their editor
+  shows. A summoned driveable faces west (-x). Its crew gets out without fuel or without an allied NPC at the wheel; to park it, seat a driver with `NoAI:1b`.
+- Several lanes can run at once in force-loaded chunks, but rounds that fly on into chunks that are not loaded do no damage. Force-load the ground
+  behind the targets too, or judge that lane with the player beside it.
 - For a melee duel, give two NPCs `WolffsModTuning:{DUTY:7}`, `AttackOtherFactions:1b`, `FactionID` 0 and 2 and a weapon in
   `Weapons` (slot 0 main hand, 2 off hand), then let each damage the other once.
 - Check damage rules on a player and on a mob: players have their own damage code, so a hook can work for one only.
