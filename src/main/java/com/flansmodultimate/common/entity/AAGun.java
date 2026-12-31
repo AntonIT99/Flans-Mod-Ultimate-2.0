@@ -1,5 +1,6 @@
 package com.flansmodultimate.common.entity;
 
+import com.flansmodultimate.common.immersivevehicles.ImmersiveVehicles;
 import com.flansmodultimate.FlansMod;
 import com.flansmodultimate.FlansModEntities;
 import com.flansmodultimate.api.content.IContentType;
@@ -990,7 +991,7 @@ public class AAGun extends FlanSpawnEntity implements SpawnDataEntity, IFlanEnti
     private void aimAtTarget(Entity targetEntity)
     {
         Vec3 origin = mountFrame().worldPosition(position().add(0D, 1.5D, 0D));
-        Vec3 targetPos = targetEntity instanceof LivingEntity living ? living.getEyePosition() : targetEntity.position().add(0D, targetEntity.getBbHeight() * 0.5D, 0D);
+        Vec3 targetPos = targetEntity instanceof LivingEntity living ? living.getEyePosition() : ImmersiveVehicles.targetPoint(targetEntity, targetEntity.position().add(0D, targetEntity.getBbHeight() * 0.5D, 0D));
         Vec3 direction = mountFrame().localDirection(targetPos.subtract(origin));
         float targetYaw = ModUtils.getYawFromDirection(direction);
         float targetPitch = ModUtils.getPitchFromDirection(direction);
@@ -1010,7 +1011,7 @@ public class AAGun extends FlanSpawnEntity implements SpawnDataEntity, IFlanEnti
     private boolean canSeeTarget(Entity candidate)
     {
         Vec3 start = mountFrame().worldPosition(position().add(0D, 1.5D, 0D));
-        Vec3 end = candidate instanceof LivingEntity living ? living.getEyePosition() : candidate.position().add(0D, candidate.getBbHeight() * 0.5D, 0D);
+        Vec3 end = candidate instanceof LivingEntity living ? living.getEyePosition() : ImmersiveVehicles.targetPoint(candidate, candidate.position().add(0D, candidate.getBbHeight() * 0.5D, 0D));
         return level().clip(new ClipContext(start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() == HitResult.Type.MISS;
     }
 

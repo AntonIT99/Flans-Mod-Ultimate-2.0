@@ -1,5 +1,6 @@
 package com.flansmodultimate.common.guns;
 
+import com.flansmodultimate.common.immersivevehicles.ImmersiveVehicles;
 import com.flansmodultimate.common.driveables.EnumWeaponType;
 import com.flansmodultimate.common.entity.Driveable;
 import com.flansmodultimate.common.types.BulletType;
@@ -42,7 +43,7 @@ public final class MissileFlightProfile
      */
     public static double aimHeight(Entity target)
     {
-        return target instanceof Driveable || target instanceof LivingEntity ? target.getY() : target.getBoundingBox().getCenter().y;
+        return target instanceof Driveable || target instanceof LivingEntity ? target.getY() : ImmersiveVehicles.targetPoint(target, target.getBoundingBox().getCenter()).y;
     }
 
     public static boolean shouldTwirl(@Nullable BulletType type, boolean lockedOn)

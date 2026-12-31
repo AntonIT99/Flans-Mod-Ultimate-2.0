@@ -52,6 +52,57 @@ public final class ImmersiveVehicles
         return entity != null && !ImmersiveHooks.isDisabled() && IS_VEHICLE.get(entity.getClass());
     }
 
+    /** Only loaded, functioning vehicles can be targeted. Builders also carry loose parts. */
+    public static ForeignVehicles.Kind kind(Entity builder)
+    {
+        if (!isVehicle(builder))
+            return ForeignVehicles.Kind.UNKNOWN;
+        try
+        {
+            Object body = ImmersiveHooks.get(builder, "entity");
+            if (body == null || !ForeignVehicles.inherits(body.getClass(), "minecrafttransportsimulator.entities.instances.EntityVehicleF_Physics"))
+                return ForeignVehicles.Kind.UNKNOWN;
+            return vehicleKind(body);
+        }
+        catch (ImmersiveHooks.HookException e)
+        {
+            ImmersiveHooks.disable(e);
+            return ForeignVehicles.Kind.UNKNOWN;
+        }
+    }
+
+    static ForeignVehicles.Kind vehicleKind(Object body)
+    {
+        if (ImmersiveHooks.flag(body, "outOfHealth"))
+            return ForeignVehicles.Kind.UNKNOWN;
+        Object motor = ImmersiveHooks.get(ImmersiveHooks.get(body, "definition"), "motorized");
+        return ImmersiveHooks.flag(motor, "isAircraft") || ImmersiveHooks.flag(motor, "isBlimp") ? ForeignVehicles.Kind.AIRCRAFT : ForeignVehicles.Kind.GROUND;
+    }
+
+    /** The builder itself is moved by setPos, so use the body's displacement over the last tick. */
+    public static Vec3 targetVelocity(Entity target)
+    {
+        if (isVehicle(target))
+        {
+            try
+            {
+                Object body = ImmersiveHooks.get(target, "entity");
+                if (body != null)
+                    return ImmersiveHooks.vector(ImmersiveHooks.get(body, "position")).subtract(ImmersiveHooks.vector(ImmersiveHooks.get(body, "prevPosition")));
+            }
+            catch (ImmersiveHooks.HookException e)
+            {
+                ImmersiveHooks.disable(e);
+            }
+        }
+        return target.getDeltaMovement();
+    }
+
+    public static Vec3 targetPoint(Entity target, Vec3 fallback)
+    {
+        return isVehicle(target) ? boxes(target).getCenter() : fallback;
+    }
+
     /** @return where the segment first meets one of the vehicle's boxes */
     public static Optional<Vec3> trace(Entity vehicle, Vec3 from, Vec3 to)
     {
@@ -62,7 +113,7 @@ public final class ImmersiveVehicles
     public static boolean isAboard(@Nullable Entity rider, Entity vehicle)
     {
         Entity mount = rider == null ? null : rider.getVehicle();
-        return mount != null && IS_SEAT.get(mount.getClass()) && seatBelongsTo(mount, vehicle);
+        return isVehicle(vehicle) && mount != null && IS_SEAT.get(mount.getClass()) && seatBelongsTo(mount, vehicle);
     }
 
     static boolean seatBelongsTo(Object seat, Object vehicle)

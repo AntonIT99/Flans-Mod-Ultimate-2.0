@@ -1,5 +1,6 @@
 package com.flansmodultimate.common;
 
+import com.flansmodultimate.common.immersivevehicles.ImmersiveVehicles;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.jetbrains.annotations.Nullable;
@@ -59,7 +60,7 @@ public final class ForeignVehicles
     /** @return whether a vehicle flies, by the type it reports itself */
     public static Kind kind(Entity entity)
     {
-        return SUPERB_WARFARE_VEHICLES.get(entity.getClass()) ? reportedKind(entity) : Kind.UNKNOWN;
+        return SUPERB_WARFARE_VEHICLES.get(entity.getClass()) ? reportedKind(entity) : ImmersiveVehicles.kind(entity);
     }
 
     static Kind reportedKind(Object vehicle)

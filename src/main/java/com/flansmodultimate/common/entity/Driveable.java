@@ -1,5 +1,6 @@
 package com.flansmodultimate.common.entity;
 
+import com.flansmodultimate.common.immersivevehicles.ImmersiveVehicles;
 import com.flansmodultimate.FlansMod;
 import com.flansmodultimate.FlansModSounds;
 import com.flansmodultimate.api.driveables.*;
@@ -4623,7 +4624,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             if (distanceSquared < 1.0E-6D || distanceSquared > range * range)
                 continue;
             double dot = look.dot(toTarget.normalize());
-            if (dot < minimumDot || earlyInfrared && !InfraredSeeker.seesExhaust(look, candidate.getDeltaMovement()))
+            if (dot < minimumDot || earlyInfrared && !InfraredSeeker.seesExhaust(look, ImmersiveVehicles.targetVelocity(candidate)))
                 continue;
             double score = dot * 4D - Math.sqrt(distanceSquared) / range;
             if (score > bestScore)
@@ -4699,7 +4700,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
 
     protected static Vec3 targetCentre(Entity target)
     {
-        return target.position().add(0D, target.getBbHeight() * 0.5D, 0D);
+        return ImmersiveVehicles.targetPoint(target, target.position().add(0D, target.getBbHeight() * 0.5D, 0D));
     }
 
     protected void clearLockOnTarget()

@@ -1,5 +1,7 @@
 package com.flansmodultimate.common.entity;
 
+import com.flansmodultimate.common.ForeignVehicles;
+import com.flansmodultimate.common.immersivevehicles.ImmersiveVehicles;
 import com.flansmodultimate.FlansMod;
 import com.flansmodultimate.FlansModEntities;
 import com.flansmodultimate.api.content.IContentType;
@@ -307,9 +309,9 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
 
         for (Entity entity : ModUtils.queryEntitiesInRange(level, this, ModCommonConfig.lockOnRange(), null))
         {
-            if (canLockOnEntity(entity) && isUsableLockOnTarget(entity) && (!configType.isEarlyInfrared() || InfraredSeeker.seesExhaust(motionDir, entity.getDeltaMovement())))
+            if (canLockOnEntity(entity) && isUsableLockOnTarget(entity) && (!configType.isEarlyInfrared() || InfraredSeeker.seesExhaust(motionDir, ImmersiveVehicles.targetVelocity(entity))))
             {
-                Vec3 relDir = entity.position().subtract(position()).normalize();
+                Vec3 relDir = ImmersiveVehicles.targetPoint(entity, entity.position()).subtract(position()).normalize();
                 double cos = motionDir.dot(relDir);
 
                 if (cos >= minCosAllowed && cos > bestCos)
@@ -572,6 +574,9 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
     private boolean isUsableLockOnTarget(Entity entity)
     {
         if (!entity.isAlive() || entity == this || firedShot != null && (entity == firedShot.getCausingEntity().orElse(null) || entity == firedShot.getAttacker().orElse(null)))
+            return false;
+        if (ImmersiveVehicles.isVehicle(entity) && (ImmersiveVehicles.kind(entity) == ForeignVehicles.Kind.UNKNOWN
+            || firedShot != null && (ImmersiveVehicles.isAboard(firedShot.getCausingEntity().orElse(null), entity) || ImmersiveVehicles.isAboard(firedShot.getAttacker().orElse(null), entity))))
             return false;
         if (entity instanceof Player player && player.isSpectator())
             return false;
@@ -1408,12 +1413,13 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
         if (tickCount > configType.getTickStartHoming())
         {
             // Geometry: missile → target vector
-            double dX = lockedOnTo.getX() - getX();
-            double dZ = lockedOnTo.getZ() - getZ();
+            Vec3 aim = ImmersiveVehicles.targetPoint(lockedOnTo, lockedOnTo.position());
+            double dX = aim.x - getX();
+            double dZ = aim.z - getZ();
             double targetY = MissileFlightProfile.aimHeight(lockedOnTo);
             double dY;
 
-            if (configType.isDoTopAttack() && Math.abs(lockedOnTo.getX() - getX()) > 2.0 && Math.abs(lockedOnTo.getZ() - getZ()) > 2.0)
+            if (configType.isDoTopAttack() && Math.abs(aim.x - getX()) > 2.0 && Math.abs(aim.z - getZ()) > 2.0)
                 dY = targetY + 30.0 - getY();
             else
                 dY = targetY - getY();
@@ -1424,9 +1430,9 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
             if (owner != null && configType.isEnableSACLOS())
             {
                 Vec3 origin = guidanceOrigin(owner);
-                double dXp = lockedOnTo.getX() - origin.x;
-                double dYp = lockedOnTo.getY() - origin.y;
-                double dZp = lockedOnTo.getZ() - origin.z;
+                double dXp = aim.x - origin.x;
+                double dYp = aim.y - origin.y;
+                double dZp = aim.z - origin.z;
 
                 Vec3 playerLook = guidanceLook(owner);
                 Vec3 playerToTarget = new Vec3(dXp, dYp, dZp);
@@ -1513,7 +1519,7 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
         {
             if (!level().isClientSide)
             {
-                Vec3 targetVelocity = lockedOnTo == null ? Vec3.ZERO : lockedOnTo.getDeltaMovement();
+                Vec3 targetVelocity = lockedOnTo == null ? Vec3.ZERO : ImmersiveVehicles.targetVelocity(lockedOnTo);
                 Vec3 relativePosition = new Vec3(dX, dY, dZ);
                 double gain = ProportionalNavigation.gainAtRange(relativePosition.length(), configType.getProNavGain(), configType.getProNavTerminalRange(),
                     configType.getProNavTerminalGain());

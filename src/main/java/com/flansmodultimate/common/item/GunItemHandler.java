@@ -1,5 +1,6 @@
 package com.flansmodultimate.common.item;
 
+import com.flansmodultimate.common.immersivevehicles.ImmersiveVehicles;
 import com.flansmodultimate.common.abilities.AbilitySaberThrow;
 import com.flansmodultimate.common.abilities.AbilityVictims;
 import com.flansmodultimate.FlansMod;
@@ -665,10 +666,10 @@ public class GunItemHandler
 
         for (Entity e : candidates)
         {
-            if (!isValidLockOnType(e))
+            if (!isValidLockOnType(e) || ImmersiveVehicles.isAboard(player, e))
                 continue;
 
-            Vec3 to = e.position().subtract(origin);
+            Vec3 to = ImmersiveVehicles.targetPoint(e, e.position()).subtract(origin);
             double distSqr = to.lengthSqr();
             if (distSqr > range * range)
                 continue;
