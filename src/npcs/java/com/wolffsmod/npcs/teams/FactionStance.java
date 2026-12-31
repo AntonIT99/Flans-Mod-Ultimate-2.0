@@ -72,6 +72,7 @@ final class FactionStance
     }
 
     /** Whether either of two factions attacks the other. */
+    @SuppressWarnings("java:S2234") // Asked both ways round on purpose: one declaration is a war.
     static boolean atWar(Relations relations, int faction, int other)
     {
         return relations.attacks(faction, other) || relations.attacks(other, faction);

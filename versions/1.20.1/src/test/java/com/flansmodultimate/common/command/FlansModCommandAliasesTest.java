@@ -148,6 +148,7 @@ class FlansModCommandAliasesTest
     void everyServerAliasUsesTheOriginalCommandAndPermission()
     {
         CommandDispatcher<CommandSourceStack> dispatcher = new CommandDispatcher<>();
+        AllegianceCommand.register(dispatcher);
         CraftingPartsCommand.register(dispatcher);
         DefaultAmmoCommand.register(dispatcher);
         DigitalAmmoCommand.register(dispatcher);
@@ -163,7 +164,7 @@ class FlansModCommandAliasesTest
         ArmorBreakingCommand.register(dispatcher);
         FlansModCommandAliases.register(dispatcher);
 
-        for (String name : List.of("craftingparts", "defaultammo", "digitalammo", "rearm", "refuel", "species", "tryclass", "tryteam", "teams", "ranks", "vehiclephysics", "armorBreaking", "particle", "physics"))
+        for (String name : List.of("allegiance", "craftingparts", "defaultammo", "digitalammo", "rearm", "refuel", "species", "tryclass", "tryteam", "teams", "ranks", "vehiclephysics", "armorBreaking", "particle", "physics"))
         {
             String original = switch (name)
             {

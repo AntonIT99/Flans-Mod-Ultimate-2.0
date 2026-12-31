@@ -206,7 +206,7 @@ public final class AllegianceCommand
         if (!text.matches("[0-9a-fA-F]{6}"))
             throw BAD_COLOUR.create();
         Factions.setColour(context.getSource().getServer(), faction.getId(), Integer.parseInt(text, 16));
-        context.getSource().sendSuccess(() -> text("colour", faction(faction.getId())), true);
+        context.getSource().sendSuccess(() -> text(COLOUR, faction(faction.getId())), true);
         return 1;
     }
 

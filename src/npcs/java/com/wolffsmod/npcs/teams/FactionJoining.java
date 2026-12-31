@@ -73,6 +73,7 @@ public interface FactionJoining
      * @param enemy
      *            whether the player belongs to a faction at war with it, which they have to leave first
      */
+    @SuppressWarnings("java:S107") // Every rule needs its own fact about the player.
     static Optional<Refusal> refusal(Rule rule, boolean hidden, int points, int neutralPoints, int friendlyPoints, int cooldownMinutes, long ticksSinceLeft, boolean enemy)
     {
         if (rule == Rule.INVITE || hidden)
