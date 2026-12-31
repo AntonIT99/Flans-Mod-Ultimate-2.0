@@ -140,6 +140,9 @@ the client with that worktree's `scripts/run-on.ps1`. Downloading the JAR needs 
 - The health of another mod's vehicle is often neither in its NBT nor on screen. Log it before and after the hit in the temporary
   worktree, and fire the same shots at Flan's own vehicle of the same category for comparison. Shoot at the front, side and rear:
   category plates may have a slope, and the direction decides which one is struck.
+- Immersive Vehicles brings no vehicle of its own. Write a content pack of a few JSON files (`assets/<pack id>/packdefinition.json` and `jsondefs/`)
+  into a copy of its JAR: a vehicle of plain collision boxes, a hand-held gun with a `preloadedBullet`, and its bullets. Enum values are lower
+  case, and `modelType` `none` keeps it invisible. The vehicle's NBT has its `damage` once it was hit.
 - For lock-on, aim beside the target but within the weapon's `CanLockOnAngle` (5 degrees unless set), from at least 50 blocks away:
   rounds only steer after `TickStartHoming`, which a fast rocket spends on its first 30 blocks. Leave time for `RoundsPerMin`
   between shots: a Javelin fires twice a minute.
