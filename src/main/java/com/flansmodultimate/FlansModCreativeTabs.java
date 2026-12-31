@@ -1,5 +1,6 @@
 package com.flansmodultimate;
 
+import com.flansmodultimate.api.content.IContentType;
 import com.flansmodultimate.apocalyse.ApocalypseContent;
 import com.flansmodultimate.common.creative.ArmorSets;
 import com.flansmodultimate.common.driveables.DriveableData;
@@ -14,6 +15,7 @@ import com.flansmodultimate.hooks.ClientHooks;
 import com.google.common.base.Suppliers;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -23,8 +25,10 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.*;
 
 import java.util.*;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.BiConsumer;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -46,6 +50,65 @@ public final class FlansModCreativeTabs
     public static final String TAB_PARTS = "parts";
     public static final String TAB_BLOCKS = "blocks";
     public static final String TAB_ABILITIES = "abilities";
+
+    /** The tabs other mods added, in the order they were registered. */
+    private static final List<AddedTab> ADDED_TABS = new CopyOnWriteArrayList<>();
+
+    /** A tab of another mod, which takes its items away from the standard tabs. */
+    record AddedTab(String name, List<Predicate<IContentType>> sections)
+    {
+        /** @return the number of the first section that accepts a definition, or -1 */
+        int sectionOf(IContentType type)
+        {
+            for (int i = 0; i < sections.size(); i++)
+            {
+                if (sections.get(i).test(type))
+                    return i;
+            }
+            return -1;
+        }
+    }
+
+    /** Mods are constructed in parallel and some before this one, so it only relies on the registry, which takes tabs until it is filled. */
+    public static synchronized void registerAddedTab(String name, Component title, Supplier<ItemStack> icon, List<Predicate<IContentType>> sections)
+    {
+        if (sections.isEmpty())
+            throw new IllegalArgumentException("Creative tab without sections: " + name);
+        if (ADDED_TABS.stream().anyMatch(tab -> tab.name().equals(name)))
+            throw new IllegalArgumentException("Creative tab registered twice: " + name);
+
+        AddedTab tab = new AddedTab(name, List.copyOf(sections));
+        // The items are only known once the content packs are read, which may be after this call.
+        Supplier<List<Supplier<? extends Item>>> items = Suppliers.memoize(() -> sortBySection(tab, FlansMod.getItems()));
+        FlansModRegistries.creativeModeTabRegistry.register(name, () -> CreativeModeTab.builder().title(title).icon(icon).withSearchBar().withTabsBefore(tabKey(TAB_PARTS))
+            .displayItems(displayItemsWithPaintjobsGenerator(name, items)).build());
+        ADDED_TABS.add(tab);
+    }
+
+    private static List<Supplier<? extends Item>> sortBySection(AddedTab tab, List<? extends Supplier<? extends Item>> items)
+    {
+        List<Supplier<? extends Item>> sorted = sortForCreativeTab(items.stream().filter(ro -> getAddedTab(ro.get(), ADDED_TABS) == tab).toList());
+        sorted.sort(Comparator.comparingInt(ro -> tab.sectionOf(((IFlanItem<?>) ro.get()).getConfigType())));
+        return sorted;
+    }
+
+    @Nullable
+    private static AddedTab getAddedTab(Item item, List<AddedTab> tabs)
+    {
+        return item instanceof IFlanItem<?> flanItem ? findAddedTab(flanItem.getConfigType(), tabs) : null;
+    }
+
+    /** @return the first of the tabs that asks for a definition, or null when it stays in the standard tabs */
+    @Nullable
+    static AddedTab findAddedTab(IContentType type, List<AddedTab> tabs)
+    {
+        return tabs.stream().filter(tab -> tab.sectionOf(type) >= 0).findFirst().orElse(null);
+    }
+
+    private static ResourceKey<CreativeModeTab> tabKey(String name)
+    {
+        return ResourceKey.create(Registries.CREATIVE_MODE_TAB, ResourceLocation.fromNamespaceAndPath(FlansMod.MOD_ID, name));
+    }
 
     @SuppressWarnings("unchecked")
     static void registerCreativeModeTabs()
@@ -125,7 +188,9 @@ public final class FlansModCreativeTabs
     {
         tabRegistrar.accept(tabName,
             () -> CreativeModeTab.builder().title(Component.translatable("creativetab." + FlansMod.MOD_ID + "." + tabName)).icon(createIcon(tabName, itemsForTab, typesForIcon)).withSearchBar()
-                .withTabsBefore(beforeTab).withTabsAfter(afterTab).displayItems(displayItemsWithPaintjobsGenerator(tabName, itemsForTab)).build());
+                .withTabsBefore(beforeTab).withTabsAfter(afterTab).displayItems(displayItemsWithPaintjobsGenerator(tabName,
+                    // The tab's items are fixed once registration ends; the tab is rebuilt on every world join.
+                    Suppliers.memoize(() -> sortForCreativeTab(itemsForTab.stream().filter(ro -> belongsInTab(tabName, ro.get())).toList())))).build());
     }
 
     private static Supplier<ItemStack> createIcon(String tabName, List<? extends Supplier<? extends Item>> itemsForTab, List<EnumType> typesForIcons)
@@ -155,12 +220,10 @@ public final class FlansModCreativeTabs
         };
     }
 
-    private static CreativeModeTab.DisplayItemsGenerator displayItemsWithPaintjobsGenerator(String tabName, List<? extends Supplier<? extends Item>> itemsForTab)
+    private static CreativeModeTab.DisplayItemsGenerator displayItemsWithPaintjobsGenerator(String tabName, Supplier<List<Supplier<? extends Item>>> sortedItems)
     {
         boolean onlyGunAmmo = tabName.equals(TAB_GUNS);
         boolean onlyVehicleAmmo = tabName.equals(TAB_BOMBS_AND_SHELLS);
-        // The tab's items are fixed once registration ends; the tab is rebuilt on every world join.
-        Supplier<List<Supplier<? extends Item>>> sortedItems = Suppliers.memoize(() -> sortForCreativeTab(itemsForTab.stream().filter(ro -> belongsInTab(tabName, ro.get())).toList()));
 
         return (parameters, output) ->
         {
@@ -199,6 +262,8 @@ public final class FlansModCreativeTabs
 
     private static boolean belongsInTab(String tabName, Item item)
     {
+        if (getAddedTab(item, ADDED_TABS) != null)
+            return false;
         boolean ship = item instanceof DriveableItem<?, ?> driveable && driveable.getConfigType().isShip();
         return switch (tabName)
         {
