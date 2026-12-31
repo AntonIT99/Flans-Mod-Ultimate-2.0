@@ -26,12 +26,15 @@ import com.flansmodultimate.common.types.PlaneType;
 import com.flansmodultimate.config.ModCommonConfig;
 import com.flansmodultimate.network.PacketHandler;
 import com.flansmodultimate.network.client.driveable.PacketRemoteDroneFeedLost;
+import com.flansmodultimate.hooks.ClientHooks;
+import com.flansmodultimate.network.client.effects.PacketManoeuvreSound;
 import com.flansmodultimate.network.client.effects.PacketParticle;
 import com.flansmodultimate.network.client.effects.PacketPlaySound;
 import com.flansmodultimate.platform.entity.SynchedDataDefinition;
 import com.flansmodultimate.util.ModUtils;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
+import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -248,6 +251,8 @@ public class Plane extends Driveable implements PlaneVisual
     private int predictedHoverTicks;
     /** Server side. */
     private final HoverManoeuvreSounds manoeuvreSounds = new HoverManoeuvreSounds();
+    /** Client side. */
+    private final FlybyWatch flybyWatch = new FlybyWatch();
     /** Whether a player's throttle decides on the climb of the hover, which it does from its middle on. Tracked per side. */
     private boolean hoverLeverManned;
     /** Whether the throttle stays where it is until its keys are let go. Tracked per side. */
@@ -1000,13 +1005,28 @@ public class Plane extends Driveable implements PlaneVisual
         super.tick();
         // Here rather than in tickDriveable, which a destroyed aircraft no longer runs.
         if (level().isClientSide)
+        {
+            tickFlybySound();
             return;
+        }
         tickRemoteFlight();
         PlaneType type = getPlaneType();
         if (type != null && canHover())
             manoeuvreSounds.tick(this, type);
         if (autopilot != null && (!isAlive() || isWreck()))
             endAutopilot(AutopilotEnd.CANNOT_FLY);
+    }
+
+    /** Lets whoever it passes closely at speed hear it, which each client decides for itself. */
+    private void tickFlybySound()
+    {
+        PlaneType type = getPlaneType();
+        if (type == null || StringUtils.isBlank(type.getFlybySound()))
+            return;
+        if (isAlive() && !isWreck() && !isHeld() && isEngineHeard())
+            ClientHooks.SOUND.tickFlyby(this, flybyWatch, PacketManoeuvreSound.CHANNEL, type.getFlybySound(), type.getFlybySoundRange(), VehiclePhysicsUnits.kmhToBlocksPerTick(type.getFlybySoundMinSpeed()));
+        else
+            flybyWatch.reset();
     }
 
     @Override

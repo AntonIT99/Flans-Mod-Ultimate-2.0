@@ -1,6 +1,8 @@
 package com.flansmodultimate.hooks.client;
 
 import com.flansmodultimate.client.sound.SoundHelper;
+import com.flansmodultimate.common.driveables.physics.FlybyWatch;
+import com.flansmodultimate.common.entity.Driveable;
 import com.flansmodultimate.hooks.IClientSoundHooks;
 import org.jetbrains.annotations.Nullable;
 
@@ -50,6 +52,13 @@ public class ClientSoundHooksImpl implements IClientSoundHooks
         SoundHelper.crossfadeEntitySound(source, channel, sound, range);
     }
 
+    @Override
+    public void tickFlyby(Driveable aircraft, FlybyWatch watch, String channel, String sound, float range, double minSpeed)
+    {
+        SoundHelper.tickFlyby(aircraft, watch, channel, sound, range, minSpeed);
+    }
+
+    @Override
     public void cancelSound(UUID instanceUUID)
     {
         SoundHelper.cancelSound(instanceUUID);

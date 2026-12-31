@@ -1,6 +1,8 @@
 package com.flansmodultimate.client.sound;
 
 import com.flansmodultimate.FlansMod;
+import com.flansmodultimate.common.driveables.physics.FlybyWatch;
+import com.flansmodultimate.common.entity.Driveable;
 import com.flansmodultimate.common.entity.EntityDistancePolicy;
 import com.flansmodultimate.common.guns.GunSoundPermissions.Kind;
 import com.flansmodultimate.network.PacketHandler;
@@ -50,6 +52,8 @@ public final class SoundHelper
     private static final double SOUND_BLOCKS_PER_TICK = 17D;
     /** Least distance in blocks a blast carries, however small. */
     private static final float MIN_BLAST_RANGE = 64F;
+    /** Share of the range of its sound within which an aircraft passes closely enough to be heard doing so. */
+    private static final float FLYBY_RANGE_SHARE = 0.5F;
 
     private static final class PendingSound
     {
@@ -193,10 +197,34 @@ public final class SoundHelper
     public static void crossfadeEntitySound(Entity source, String channel, @Nullable String sound, float range)
     {
         String key = loopingSoundKey(source, channel);
+        fadeOutSingleEntitySound(key);
+        playEntitySound(source, sound, range, false, false).ifPresent(soundInstance -> singleEntitySounds.put(key, soundInstance));
+    }
+
+    private static void fadeOutSingleEntitySound(String key)
+    {
         EntitySoundInstance playing = singleEntitySounds.remove(key);
         if (playing != null)
             playing.fadeOut();
-        playEntitySound(source, sound, range, false, false).ifPresent(soundInstance -> singleEntitySounds.put(key, soundInstance));
+    }
+
+    /** Plays the sound of an aircraft that is about to pass the camera, unless that is aboard. Called every tick. */
+    public static void tickFlyby(Driveable aircraft, FlybyWatch watch, String channel, String sound, float range, double minSpeed)
+    {
+        Entity listener = Minecraft.getInstance().getCameraEntity();
+        if (listener == null || listener == aircraft || aircraft.isAboard(listener))
+        {
+            watch.reset();
+            return;
+        }
+        watch.tick(aircraft.position(), listener.getEyePosition(), minSpeed, range * FLYBY_RANGE_SHARE).ifPresent(distance -> getSoundEvent(sound).ifPresent(soundEvent ->
+        {
+            String key = loopingSoundKey(aircraft, channel);
+            fadeOutSingleEntitySound(key);
+            FlybySoundInstance soundInstance = new FlybySoundInstance(soundEvent, aircraft, range, distance);
+            Minecraft.getInstance().getSoundManager().play(soundInstance);
+            singleEntitySounds.put(key, soundInstance);
+        }));
     }
 
     private static Optional<EntitySoundInstance> playEntitySound(Entity source, @Nullable String sound, float range, boolean looping, boolean varyPitch)

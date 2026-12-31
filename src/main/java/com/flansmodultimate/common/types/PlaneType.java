@@ -253,6 +253,11 @@ public class PlaneType extends DriveableType
     protected final Map<HoverManoeuvre, Integer> manoeuvreSoundRanges = new EnumMap<>(HoverManoeuvre.class);
     /** Blocks above the ground at which the landing begins to be heard. */
     protected int landingSoundHeight = 15;
+    /** What is heard of it once when it passes somebody closely at speed. */
+    protected String flybySound = "";
+    protected int flybySoundRange = -1;
+    /** Least speed in km/h at which it is heard passing. */
+    protected float flybySoundMinSpeed = 150F;
     /** Whether it flies to a goal and lands by itself on its pilot's key, for which it has to hover. */
     protected boolean hasAutopilot;
     /** Whether it can leave the atmosphere. Nothing here uses this and the two values below; mods with a space of their own do. */
@@ -271,7 +276,7 @@ public class PlaneType extends DriveableType
     protected boolean valkyrie;
     protected boolean invInflight = true;
 
-    /** The sounds of an aircraft that can hover, each with its range. */
+    /** What an aircraft is heard doing besides its engine, each with its range. */
     private void readManoeuvreSounds(TypeFile file)
     {
         for (HoverManoeuvre manoeuvre : HoverManoeuvre.values())
@@ -286,6 +291,9 @@ public class PlaneType extends DriveableType
             manoeuvreSounds.put(manoeuvre, readSound(key, getManoeuvreSound(manoeuvre), file));
             manoeuvreSoundRanges.put(manoeuvre, readValue(key + "Range", manoeuvreSoundRanges.getOrDefault(manoeuvre, -1), file));
         }
+        flybySound = readSound("FlybySound", flybySound, file);
+        flybySoundRange = readValue("FlybySoundRange", flybySoundRange, file);
+        flybySoundMinSpeed = readNonNegative("FlybySoundMinSpeed", flybySoundMinSpeed, file);
         landingSoundHeight = Mth.clamp(readValue("LandingSoundHeight", landingSoundHeight, file), 1, MAX_LANDING_SOUND_HEIGHT);
     }
 
@@ -298,7 +306,17 @@ public class PlaneType extends DriveableType
     /** @return how far the manoeuvre is heard in blocks, as far as the engine unless the definition says otherwise */
     public float getManoeuvreSoundRange(HoverManoeuvre manoeuvre)
     {
-        int range = manoeuvreSoundRanges.getOrDefault(manoeuvre, -1);
+        return rangeOrEngine(manoeuvreSoundRanges.getOrDefault(manoeuvre, -1));
+    }
+
+    /** @return how far a pass is heard in blocks, as far as the engine unless the definition says otherwise */
+    public float getFlybySoundRange()
+    {
+        return rangeOrEngine(flybySoundRange);
+    }
+
+    private float rangeOrEngine(int range)
+    {
         return range > 0 ? ModCommonConfig.packSoundRange(range, configEngineSoundRange()) : getEngineSoundRange();
     }
 

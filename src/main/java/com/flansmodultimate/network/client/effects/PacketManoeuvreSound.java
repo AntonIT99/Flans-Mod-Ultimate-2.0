@@ -15,7 +15,8 @@ import net.minecraft.world.level.Level;
 @NoArgsConstructor
 public class PacketManoeuvreSound implements IClientPacket
 {
-    private static final String CHANNEL = "manoeuvre";
+    /** Shared by everything an aircraft is heard doing, of which only one plays at a time. */
+    public static final String CHANNEL = "manoeuvre";
 
     private int entityId;
     private String sound;

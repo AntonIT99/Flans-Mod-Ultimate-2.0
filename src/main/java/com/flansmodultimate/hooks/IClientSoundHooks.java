@@ -1,5 +1,7 @@
 package com.flansmodultimate.hooks;
 
+import com.flansmodultimate.common.driveables.physics.FlybyWatch;
+import com.flansmodultimate.common.entity.Driveable;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.world.entity.Entity;
@@ -38,6 +40,16 @@ public interface IClientSoundHooks
      * out. Client only; the server keeps the no-op.
      */
     default void crossfadeEntitySound(Entity source, String channel, String sound, float range)
+    {}
+
+    /**
+     * Watches an aircraft every tick and plays its sound once when it is about to pass the camera closely at speed. It fades
+     * out what was last played with {@link #crossfadeEntitySound} on that channel. Client only; the server keeps the no-op.
+     *
+     * @param minSpeed
+     *            least speed of a pass in blocks per tick
+     */
+    default void tickFlyby(Driveable aircraft, FlybyWatch watch, String channel, String sound, float range, double minSpeed)
     {}
 
     void cancelSound(UUID instanceUUID);

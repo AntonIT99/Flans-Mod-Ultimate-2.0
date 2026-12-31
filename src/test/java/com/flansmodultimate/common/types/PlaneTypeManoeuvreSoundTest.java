@@ -68,6 +68,19 @@ class PlaneTypeManoeuvreSoundTest
         assertEquals(PlaneType.MAX_LANDING_SOUND_HEIGHT, plane.getLandingSoundHeight());
     }
 
+    @Test
+    void anAircraftIsHeardPassingWithoutHovering()
+    {
+        assertEquals("", read().getFlybySound());
+        PlaneType plane = read("HasHover False", "FlybySound past", "FlybySoundRange 120", "FlybySoundMinSpeed 300");
+        assertEquals("past", plane.getFlybySound());
+        assertEquals(120F, plane.getFlybySoundRange());
+        assertEquals(300F, plane.getFlybySoundMinSpeed());
+        PlaneType plain = read("FlybySound past", "FlybySoundMinSpeed -5");
+        assertEquals(plain.getEngineSoundRange(), plain.getFlybySoundRange());
+        assertEquals(150F, plain.getFlybySoundMinSpeed());
+    }
+
     private static PlaneType read(String... lines)
     {
         List<String> definition = new ArrayList<>(List.of("ShortName ship", "Driver 0 0 0", "HasHover True"));

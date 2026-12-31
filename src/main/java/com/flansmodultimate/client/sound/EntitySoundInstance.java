@@ -118,7 +118,8 @@ public class EntitySoundInstance extends AbstractTickableSoundInstance
             pitch = basePitch;
     }
 
-    private void followSource()
+    /** Puts the sound where it is heard from now. */
+    protected void followSource()
     {
         x = emitter.getX();
         y = emitter.getY();
