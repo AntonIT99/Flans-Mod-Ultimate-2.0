@@ -65,8 +65,8 @@ class LegacyEffectParticleTest
         verify(vertices, times(4)).vertex(x.capture(), y.capture(), anyDouble());
         double height = Math.hypot(x.getAllValues().get(1) - x.getAllValues().get(0), y.getAllValues().get(1) - y.getAllValues().get(0));
         double width = Math.hypot(x.getAllValues().get(2) - x.getAllValues().get(1), y.getAllValues().get(2) - y.getAllValues().get(1));
-        assertEquals(0.24D, height, 0.00001D);
-        assertEquals(0.35D, width / height, 0.00001D);
+        assertEquals(0.09D, height, 0.00001D);
+        assertEquals(0.018D, width, 0.00001D);
     }
 
     @Test

@@ -7,6 +7,8 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * The generic cartridges of the mod, one per caliber in its ordinary service load. Ammunition names the one it is
@@ -66,6 +68,8 @@ public enum EnumCartridge
     /** How many are made at the ammo bench from one set of materials; larger cartridges need more of them. */
     private final int batchSize;
     private final String itemId;
+    /** Length of the empty case in blocks, which are metres: the second number of the caliber, in millimetres. */
+    private final float caseLength;
 
     EnumCartridge(String key, String displayName, int batchSize)
     {
@@ -73,6 +77,16 @@ public enum EnumCartridge
         this.displayName = displayName;
         this.batchSize = batchSize;
         this.itemId = "cartridge_" + key.toLowerCase(Locale.ROOT).replace('.', '_').replace('-', '_');
+        this.caseLength = readCaseLength(key);
+    }
+
+    private static float readCaseLength(String key)
+    {
+        // Enum constants are built before the static fields of their class, so the pattern cannot be one of them.
+        Matcher matcher = Pattern.compile("x(\\d+)").matcher(key);
+        if (!matcher.find())
+            throw new IllegalArgumentException("No case length in " + key);
+        return Integer.parseInt(matcher.group(1)) / 1000F;
     }
 
     public static Optional<EnumCartridge> byKey(String key)

@@ -36,7 +36,7 @@ public final class LegacyEffectParticle extends ParticleBase
             true), NUKE(400, 1.4F, 0.5F, -0.001F, false, true), SMOKE_SHELL(500, 0.8F, 5F, -0.0002F, true, false), MUSTARD(500, 0.8F, 5F, 0F, true, false), CHLORINE(500, 0.8F, 5F, 0F, true,
                 false), WATER(55, 0.7F, 2F, 0.025F, false, false), WATER_MINI(28, 0.2F, 1F, 0.025F, false, false), SHIP_SMOKE(150, 0.7F, 3F, -0.001F, true, false), GUN_SMOKE(12, 0.045F, 2F, -0.0004F,
                     true, false), LOCKED(10, 0.35F, 0F, 0F, false, false), FLASHER(5, 0.08F, 0F, 0.04F, false, false), NU_FLASH(3, 0.75F, 0.5F, 0F, false, true), NU_MUZZLE(3, 0.3F, 0.2F, 0F, false,
-                        true), NU_SPARK(7, 0.12F, -0.5F, 0.02F, false, true), CASING(45, 0.06F, 0F, 0.04F, false, false), TURRET_TEST(40, 0.4F, 0F, 0F, false, false);
+                        true), NU_SPARK(7, 0.12F, -0.5F, 0.02F, false, true), CASING(45, WeaponShotEffects.DEFAULT_CASE_LENGTH / 2F, 0F, 0.04F, false, false), TURRET_TEST(40, 0.4F, 0F, 0F, false, false);
 
         private final int lifetime;
         private final float size;
@@ -232,7 +232,9 @@ public final class LegacyEffectParticle extends ParticleBase
         float py = (float) (Mth.lerp(partialTick, yo, y) - eye.y);
         float pz = (float) (Mth.lerp(partialTick, zo, z) - eye.z);
         Quaternionf rotation = new Quaternionf(camera.rotation()).rotateZ(Mth.lerp(partialTick, oRoll, roll));
-        Vector3f[] corners = {new Vector3f(-0.35F, -1F, 0F), new Vector3f(-0.35F, 1F, 0F), new Vector3f(0.35F, 1F, 0F), new Vector3f(0.35F, -1F, 0F)};
+        // Pistol cases are about as wide as those of small rifles, and only longer ones grow in width.
+        float width = Math.max(0.2F, 0.005F / quadSize);
+        Vector3f[] corners = {new Vector3f(-width, -1F, 0F), new Vector3f(-width, 1F, 0F), new Vector3f(width, 1F, 0F), new Vector3f(width, -1F, 0F)};
         float[] u = {getU1(), getU1(), getU0(), getU0()};
         float[] v = {getV1(), getV0(), getV0(), getV1()};
         for (int i = 0; i < corners.length; i++)

@@ -2,6 +2,7 @@ package com.flansmodultimate.client.particle;
 
 import com.flansmodultimate.client.render.effects.RenderedMuzzles;
 import com.flansmodultimate.common.FlanParticles;
+import com.flansmodultimate.common.cartridge.EnumCartridge;
 import com.flansmodultimate.common.driveables.EnumWeaponType;
 import com.flansmodultimate.common.item.GunItem;
 import com.flansmodultimate.common.types.BulletType;
@@ -26,11 +27,17 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.Objects;
 
 /** Successful-shot smoke and ejection, independent of whether a weapon draws a flash model. Client thread only. */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class WeaponShotEffects
 {
+    /** In blocks, which are metres: the case of an intermediate rifle round, for ammunition that names no cartridge. */
+    static final float DEFAULT_CASE_LENGTH = 0.045F;
+    /** About the case of a 20 mm cannon round. */
+    static final float CANNON_CASE_LENGTH = 0.12F;
+
     private static final Map<InteractionHand, PendingSmoke> FIRST_PERSON_SMOKE = new EnumMap<>(InteractionHand.class);
     private static final Matrix4f WORLD_FROM_VIEW = new Matrix4f();
     private static final Matrix4f WORLD_PROJECTION_INVERSE = new Matrix4f();
@@ -125,7 +132,7 @@ public final class WeaponShotEffects
         if (casing && firearm && (config == null || config.showCasingEjections))
         {
             Vec3 eject = right.scale(0.12D).add(0D, 0.09D, 0D);
-            ParticleHelper.spawnFromString(FlanParticles.FM_CASING, breech.x, breech.y, breech.z, eject.x, eject.y, eject.z, scale);
+            ParticleHelper.spawnFromString(FlanParticles.FM_CASING, breech.x, breech.y, breech.z, eject.x, eject.y, eject.z, scale * caseLength(gun, heavy) / DEFAULT_CASE_LENGTH);
         }
         if (heavy)
         {
@@ -133,6 +140,17 @@ public final class WeaponShotEffects
             ParticleHelper.spawnFromString(FlanParticles.FM_NU_MUZZLE, origin.x, origin.y, origin.z, drift.x, drift.y, drift.z, scale);
             ParticleHelper.spawnFromString(FlanParticles.FM_NU_SPARK, origin.x, origin.y, origin.z, forward.x * 0.2D, forward.y * 0.2D, forward.z * 0.2D, scale);
         }
+    }
+
+    /** How long the spent case of a weapon is, by the first of its rounds that names a cartridge. */
+    static float caseLength(@Nullable GunType gun, boolean heavy)
+    {
+        if (heavy)
+            return CANNON_CASE_LENGTH;
+        if (gun == null)
+            return DEFAULT_CASE_LENGTH;
+        return gun.getAmmoTypes().stream().map(ammo -> ammo instanceof BulletType bullet ? bullet.getCartridge() : null).filter(Objects::nonNull).findFirst().map(EnumCartridge::getCaseLength)
+            .orElse(DEFAULT_CASE_LENGTH);
     }
 
     private static Vec3 right(Vec3 forward)
