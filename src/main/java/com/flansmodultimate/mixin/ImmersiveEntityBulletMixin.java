@@ -23,7 +23,7 @@ public abstract class ImmersiveEntityBulletMixin
     private static void flansmodultimateLand(@Coerce Object gun, int bulletNumber, @Coerce Object position, @Coerce Object orientation, @Coerce Object hitSide, @Coerce Object hitType,
         CallbackInfo callback)
     {
-        ImmersiveBullets.land(gun, position, orientation);
+        ImmersiveBullets.land(gun, bulletNumber, position, orientation);
     }
 
     /** Releases before August 2026 do not tell the orientation. */
@@ -32,6 +32,6 @@ public abstract class ImmersiveEntityBulletMixin
     private static void flansmodultimateLandWithoutOrientation(@Coerce Object gun, int bulletNumber, @Coerce Object position, @Coerce Object hitSide, @Coerce Object hitType,
         CallbackInfo callback)
     {
-        ImmersiveBullets.land(gun, position, null);
+        ImmersiveBullets.land(gun, bulletNumber, position, null);
     }
 }

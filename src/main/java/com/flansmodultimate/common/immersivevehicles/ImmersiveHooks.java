@@ -154,6 +154,31 @@ final class ImmersiveHooks
         }
     }
 
+    @Nullable
+    static Object invoke(Object owner, String name, Class<?>[] parameters, Object... arguments)
+    {
+        try
+        {
+            return owner.getClass().getMethod(name, parameters).invoke(owner, arguments);
+        }
+        catch (ReflectiveOperationException | LinkageError e)
+        {
+            throw new HookException(e);
+        }
+    }
+
+    static Object copyDamage(Object damage, Object box, double factor)
+    {
+        try
+        {
+            return damage.getClass().getConstructor(damage.getClass(), double.class, box.getClass()).newInstance(damage, factor, box);
+        }
+        catch (ReflectiveOperationException | LinkageError e)
+        {
+            throw new HookException(e);
+        }
+    }
+
     private static Field required(Object owner, String field)
     {
         return field(owner, field).orElseThrow(() -> new HookException(new NoSuchFieldException(owner.getClass().getName() + "." + field)));

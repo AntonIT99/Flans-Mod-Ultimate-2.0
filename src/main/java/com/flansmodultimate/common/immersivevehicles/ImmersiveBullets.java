@@ -5,6 +5,7 @@ import com.flansmodultimate.common.ForeignHullHits;
 import com.flansmodultimate.common.ForeignWeapons;
 import com.flansmodultimate.common.entity.Driveable;
 import com.flansmodultimate.common.types.DriveableType;
+import com.flansmodultimate.config.ForeignMappings.WeaponProfile;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.jetbrains.annotations.Nullable;
@@ -143,7 +144,7 @@ public final class ImmersiveBullets
      *
      * @param orientation the orientation of the bullet, or null when the other mod does not tell; it then came straight from the gun
      */
-    public static void land(@Nullable Object gun, Object position, @Nullable Object orientation)
+    public static void land(@Nullable Object gun, int bulletNumber, Object position, @Nullable Object orientation)
     {
         Strike strike = gun == null ? null : STRIKES.remove(gun);
         if (strike == null || strike.driveable().isRemoved())
@@ -154,11 +155,37 @@ public final class ImmersiveBullets
             Vec3 direction = orientation == null ? at.subtract(ImmersiveHooks.vector(ImmersiveHooks.get(gun, "position"))).normalize()
                 : ImmersiveHooks.forward(orientation, position.getClass());
             DamageSource source = FlanDamageSources.createDamageSource(strike.driveable().level(), null, strike.shooter(), DamageTypes.MOB_PROJECTILE);
-            strike.driveable().hurtByForeignShot(new ForeignWeapons.Shot(at, direction, strike.piercing()), source, strike.damage());
+            strike.driveable().hurtByForeignShot(new ForeignWeapons.Shot(at, direction, strike.piercing()), source, strike.damage(), profile(gun, bulletNumber));
         }
         catch (ImmersiveHooks.HookException e)
         {
             ImmersiveHooks.disable(e);
         }
+    }
+
+    /** Resolve the projectile by number since the gun may already have loaded another type. */
+    @Nullable
+    private static WeaponProfile profile(Object gun, int bulletNumber)
+    {
+        Object world = ImmersiveHooks.get(gun, "world");
+        Object bullet = ImmersiveHooks.invoke(world, "getBullet", new Class<?>[]{UUID.class, int.class}, ImmersiveHooks.get(gun, "uniqueUUID"), bulletNumber);
+        if (bullet == null)
+            return null;
+        Object round = ImmersiveHooks.get(ImmersiveHooks.get(bullet, "definition"), "bullet");
+        if (!ImmersiveHooks.has(round, "armorPenetration"))
+            return null;
+        double rated = ImmersiveHooks.number(round, "armorPenetration");
+        boolean heat = ImmersiveHooks.flag(round, "isHeat");
+        return profile(rated, heat, ImmersiveHooks.number(bullet, "velocity"), ImmersiveHooks.number(bullet, "initialVelocity"));
+    }
+
+    @Nullable
+    static WeaponProfile profile(double rated, boolean heat, double velocity, double initialVelocity)
+    {
+        if (rated <= 0D || !heat && initialVelocity <= 0D)
+            return null;
+        float penetration = (float) (heat ? rated : rated * velocity / initialVelocity);
+        // IV has already calculated the damage. Only supply the armor rating.
+        return new WeaponProfile(0F, 0F, penetration, 0F, heat);
     }
 }

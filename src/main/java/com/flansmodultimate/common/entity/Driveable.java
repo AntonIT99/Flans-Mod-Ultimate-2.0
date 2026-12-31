@@ -6071,13 +6071,19 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
      */
     public boolean hurtByForeignShot(@NotNull ForeignWeapons.Shot shot, @NotNull DamageSource source, float amount)
     {
+        return hurtByForeignShot(shot, source, amount, null);
+    }
+
+    /** The firing vehicle can supply the actual round independently of the shooter's held item. */
+    public boolean hurtByForeignShot(@NotNull ForeignWeapons.Shot shot, @NotNull DamageSource source, float amount, @Nullable ForeignMappings.WeaponProfile round)
+    {
         if (level().isClientSide || isHeld() || isInvulnerableTo(source) || sparesForeignShooter(source.getEntity()))
             return false;
         EnumDriveablePart nearest = findNearestPart(shot.origin()).orElse(EnumDriveablePart.CORE);
         if (destroyed || configType == null || driveableData == null || !ModCommonConfig.foreignWeaponsMeetVehicleArmor())
             return damagePart(destroyed ? EnumDriveablePart.CORE : nearest, amount, source);
         // The shooter may hold any gun while firing one of a vehicle, so the round is not looked up by it.
-        return foreignShot(nearest, source, shot, null, amount);
+        return foreignShot(nearest, source, shot, round, amount);
     }
 
     /** Whether another mod's shot does nothing because of who fired it: someone aboard, out of sight in a seat or on the crew's side. */

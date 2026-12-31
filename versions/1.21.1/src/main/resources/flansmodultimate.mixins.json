@@ -15,6 +15,7 @@
     "EntityTrackingDistanceMixin",
     "FoodDataMixin",
     "ImmersiveEntityBulletMixin",
+    "AEntityFMultipartMixin",
     "ImmersiveExplosionMixin",
     "ImmersiveWrapperEntityMixin",
     "ImmersiveWrapperWorldMixin",

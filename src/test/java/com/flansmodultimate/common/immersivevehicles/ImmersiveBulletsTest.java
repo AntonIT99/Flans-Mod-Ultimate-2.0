@@ -73,8 +73,18 @@ class ImmersiveBulletsTest
     record World(Level world)
     {}
 
+    public static final class BulletWorld
+    {
+        public Object getBullet(java.util.UUID gun, int number)
+        {
+            return null;
+        }
+    }
+
     static final class Gun
     {
+        final BulletWorld world = new BulletWorld();
+        final java.util.UUID uniqueUUID = java.util.UUID.randomUUID();
         final Point position = new Point(0D, 1D, 0D);
     }
 
@@ -171,7 +181,7 @@ class ImmersiveBulletsTest
     private ForeignWeapons.Shot delivered(Driveable driveable)
     {
         ArgumentCaptor<ForeignWeapons.Shot> shot = ArgumentCaptor.forClass(ForeignWeapons.Shot.class);
-        verify(driveable).hurtByForeignShot(shot.capture(), same(source), eq(40F));
+        verify(driveable).hurtByForeignShot(shot.capture(), same(source), eq(40F), isNull());
         return shot.getValue();
     }
 
@@ -204,13 +214,13 @@ class ImmersiveBulletsTest
     {
         Driveable driveable = driveable(10D);
         assertTrue(ImmersiveBullets.hold(WrapperEntity.getWrapperFor(driveable), damage));
-        verify(driveable, never()).hurtByForeignShot(any(), any(), anyFloat());
+        verify(driveable, never()).hurtByForeignShot(any(), any(), anyFloat(), any());
 
-        ImmersiveBullets.land(new Gun(), new Point(0D, 1D, 10D), new Downwards());
-        verify(driveable, never()).hurtByForeignShot(any(), any(), anyFloat());
+        ImmersiveBullets.land(new Gun(), 1, new Point(0D, 1D, 10D), new Downwards());
+        verify(driveable, never()).hurtByForeignShot(any(), any(), anyFloat(), any());
 
-        ImmersiveBullets.land(gun, new Point(0D, 1D, 10D), new Downwards());
-        ImmersiveBullets.land(gun, new Point(0D, 1D, 10D), new Downwards());
+        ImmersiveBullets.land(gun, 1, new Point(0D, 1D, 10D), new Downwards());
+        ImmersiveBullets.land(gun, 1, new Point(0D, 1D, 10D), new Downwards());
         assertEquals(new ForeignWeapons.Shot(new Vec3(0D, 1D, 10D), new Vec3(0D, -1D, 0D), true), delivered(driveable));
     }
 
@@ -219,7 +229,7 @@ class ImmersiveBulletsTest
     {
         Driveable driveable = driveable(10D);
         ImmersiveBullets.hold(WrapperEntity.getWrapperFor(driveable), damage);
-        ImmersiveBullets.land(gun, new Point(0D, 1D, 10D), null);
+        ImmersiveBullets.land(gun, 1, new Point(0D, 1D, 10D), null);
         assertEquals(new Vec3(0D, 0D, 1D), delivered(driveable).direction());
     }
 
@@ -229,8 +239,8 @@ class ImmersiveBulletsTest
         Driveable driveable = driveable(10D);
         damage.isWater = true;
         assertTrue(ImmersiveBullets.hold(WrapperEntity.getWrapperFor(driveable), damage));
-        ImmersiveBullets.land(gun, new Point(0D, 1D, 10D), null);
-        verify(driveable, never()).hurtByForeignShot(any(), any(), anyFloat());
+        ImmersiveBullets.land(gun, 1, new Point(0D, 1D, 10D), null);
+        verify(driveable, never()).hurtByForeignShot(any(), any(), anyFloat(), any());
     }
 
     @Test

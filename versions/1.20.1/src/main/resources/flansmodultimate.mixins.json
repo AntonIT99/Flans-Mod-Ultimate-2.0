@@ -17,6 +17,7 @@
       "FoodDataMixin",
       "HandshakeHandlerMixin",
       "ImmersiveEntityBulletMixin",
+      "AEntityFMultipartMixin",
       "ImmersiveExplosionMixin",
       "ImmersiveWrapperEntityMixin",
       "ImmersiveWrapperWorldMixin",
