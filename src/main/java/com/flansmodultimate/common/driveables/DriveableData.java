@@ -205,11 +205,22 @@ public final class DriveableData implements Container
         hyperdriveFuel = Float.isFinite(fuel) ? Mth.clamp(fuel, 0F, driveableType.getHyperdriveTankSize()) : 0F;
     }
 
-    /** Fills the tank, and the hyperdrive of a ship that has one. */
-    public void fillUp()
+    /**
+     * Fills up a factory-new driveable item. Only the fuel is written, because loading gives everything that is not there its
+     * factory state. The creative tabs hash and read the data of thousands of these items while the player waits.
+     */
+    public static ItemStack fillUpNew(DriveableType type, ItemStack stack)
     {
-        setFuelInTank(driveableType.getFuelTankSize());
-        setHyperdriveFuel(driveableType.getHyperdriveTankSize());
+        ItemStackData.update(stack, tag ->
+        {
+            CompoundTag data = new CompoundTag();
+            data.putString(NBT_TYPE, type.getShortName());
+            data.putFloat(NBT_FUEL, type.getFuelTankSize());
+            if (type.getHyperdriveTankSize() > 0)
+                data.putFloat(NBT_HYPERDRIVE_FUEL, type.getHyperdriveTankSize());
+            tag.put(NBT_DATA, data);
+        });
+        return stack;
     }
 
     private void saveFuel(CompoundTag data)

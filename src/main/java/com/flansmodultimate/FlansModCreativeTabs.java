@@ -238,12 +238,12 @@ public final class FlansModCreativeTabs
                 if (item instanceof IFlanItem<?> flanItem && ClientHooks.ERA.isHidden(flanItem.getConfigType()))
                     continue;
 
-                output.accept(createCreativeStack(new ItemStack(item), parameters));
+                output.accept(createCreativeStack(new ItemStack(item)));
 
                 // The other combinations of a weapon that is put together from parts; the item without data is the first one.
                 if (item instanceof GunItem gunItem)
                     gunItem.getConfigType().getWeaponParts().getPresets().stream().skip(1)
-                        .forEach(preset -> output.accept(createCreativeStack(PaintedType.of(gunItem.getConfigType(), preset).createStack(), parameters)));
+                        .forEach(preset -> output.accept(createCreativeStack(PaintedType.of(gunItem.getConfigType(), preset).createStack())));
 
                 // Pieces that were items of their own before they became this one with attachments, such as the helmets of foreign volunteers.
                 if (item instanceof CustomArmorItem armorItem)
@@ -254,7 +254,7 @@ public final class FlansModCreativeTabs
                 {
                     for (Paintjob pj : paintableItem.getPaintableType().getPaintjobs().values())
                         if (!pj.isDefault())
-                            output.accept(createCreativeStack(paintableItem.makePaintjobStack(pj), parameters));
+                            output.accept(createCreativeStack(paintableItem.makePaintjobStack(pj)));
                 }
             }
         };
@@ -273,14 +273,9 @@ public final class FlansModCreativeTabs
         };
     }
 
-    private static ItemStack createCreativeStack(ItemStack stack, CreativeModeTab.ItemDisplayParameters parameters)
+    private static ItemStack createCreativeStack(ItemStack stack)
     {
-        if (!(stack.getItem() instanceof DriveableItem<?, ?> driveableItem))
-            return stack;
-
-        DriveableData data = DriveableData.fromStack(driveableItem.getConfigType(), stack, parameters.holders());
-        data.fillUp();
-        return data.copyToStack(stack);
+        return stack.getItem() instanceof DriveableItem<?, ?> driveableItem ? DriveableData.fillUpNew(driveableItem.getConfigType(), stack) : stack;
     }
 
     private static List<Supplier<? extends Item>> sortForCreativeTab(List<? extends Supplier<? extends Item>> itemsForTab)

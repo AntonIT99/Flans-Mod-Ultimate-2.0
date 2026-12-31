@@ -7102,9 +7102,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         if (result.isEmpty())
             return result;
         // Match the creative-tab stack so vanilla Pick Item finds the painted variant.
-        DriveableData creativeData = DriveableData.fromStack(configType, result, level().registryAccess());
-        creativeData.fillUp();
-        return creativeData.copyToStack(result);
+        return DriveableData.fillUpNew(configType, result);
     }
 
     public ItemStack createDropStack()
