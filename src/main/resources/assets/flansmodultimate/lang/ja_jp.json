@@ -2085,7 +2085,7 @@
   "options.flansmodultimate.showBotKillsInKillFeed": "ボット同士のキルを表示",
   "options.flansmodultimate.showCasingEjections": "薬莢の排出を表示",
   "options.flansmodultimate.showCockpitDisplay": "コックピット表示を使用",
-  "options.flansmodultimate.showCockpitDisplay.tooltip": "一人称視点で戦闘機の緑色の表示を出します。オフにすると高度と傾きは右上に表示されます。",
+  "options.flansmodultimate.showCockpitDisplay.tooltip": "一人称視点で戦闘機の緑色の表示を出します。オフにするとピッチとロールは右上に表示されます。",
   "options.flansmodultimate.showCrosshairWhileScoped": "照準中にクロスヘアを表示",
   "options.flansmodultimate.showDetailedItemDescriptions": "アイテムの詳細説明を表示",
   "options.flansmodultimate.showDistanceInKillMessage": "キルメッセージに距離を表示",

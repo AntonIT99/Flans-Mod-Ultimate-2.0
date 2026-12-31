@@ -2083,7 +2083,7 @@
   "options.flansmodultimate.showBotKillsInKillFeed": "Show Bot Kills In Kill Feed",
   "options.flansmodultimate.showCasingEjections": "Show Casing Ejections",
   "options.flansmodultimate.showCockpitDisplay": "Show Cockpit Display",
-  "options.flansmodultimate.showCockpitDisplay.tooltip": "Shows the green display of fighters in first person. Without it, height and bank stand at the upper right.",
+  "options.flansmodultimate.showCockpitDisplay.tooltip": "Shows the green display of fighters in first person. Without it, pitch and bank stand at the upper right.",
   "options.flansmodultimate.showCrosshairWhileScoped": "Show Crosshair While Scoped",
   "options.flansmodultimate.showDetailedItemDescriptions": "Show Detailed Item Descriptions",
   "options.flansmodultimate.showDistanceInKillMessage": "Show Distance In Kill Message",

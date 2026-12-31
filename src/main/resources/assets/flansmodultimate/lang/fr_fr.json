@@ -2085,7 +2085,7 @@
   "options.flansmodultimate.showBotKillsInKillFeed": "Afficher les éliminations entre bots",
   "options.flansmodultimate.showCasingEjections": "Afficher l’éjection des douilles",
   "options.flansmodultimate.showCockpitDisplay": "Afficher le collimateur",
-  "options.flansmodultimate.showCockpitDisplay.tooltip": "Affiche à la première personne l'affichage vert des chasseurs. Sans lui, l'altitude et l'inclinaison sont en haut à droite.",
+  "options.flansmodultimate.showCockpitDisplay.tooltip": "Affiche à la première personne l'affichage vert des chasseurs. Sans lui, le tangage et le roulis sont en haut à droite.",
   "options.flansmodultimate.showCrosshairWhileScoped": "Afficher le réticule en visant",
   "options.flansmodultimate.showDetailedItemDescriptions": "Afficher les descriptions détaillées des objets",
   "options.flansmodultimate.showDistanceInKillMessage": "Afficher la distance dans les messages d'élimination",

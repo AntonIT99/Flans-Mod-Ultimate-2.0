@@ -2085,7 +2085,7 @@
   "options.flansmodultimate.showBotKillsInKillFeed": "Bot-Abschüsse im Kampfprotokoll anzeigen",
   "options.flansmodultimate.showCasingEjections": "Hülsenauswurf zeigen",
   "options.flansmodultimate.showCockpitDisplay": "Cockpitanzeige anzeigen",
-  "options.flansmodultimate.showCockpitDisplay.tooltip": "Zeigt in der Ich-Perspektive die grüne Anzeige von Kampfflugzeugen. Ohne sie stehen Höhe und Neigung rechts oben.",
+  "options.flansmodultimate.showCockpitDisplay.tooltip": "Zeigt in der Ich-Perspektive die grüne Anzeige von Kampfflugzeugen. Ohne sie stehen Längs- und Querneigung rechts oben.",
   "options.flansmodultimate.showCrosshairWhileScoped": "Fadenkreuz beim Zielen anzeigen",
   "options.flansmodultimate.showDetailedItemDescriptions": "Detaillierte Gegenstandsbeschreibungen anzeigen",
   "options.flansmodultimate.showDistanceInKillMessage": "Entfernung in Abschussmeldung anzeigen",

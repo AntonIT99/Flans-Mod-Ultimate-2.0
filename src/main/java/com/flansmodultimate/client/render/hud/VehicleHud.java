@@ -61,8 +61,6 @@ public final class VehicleHud
     private static final int RED = 0xFF5555;
     /** Below this the short readout puts the figure behind the fuel bar. */
     private static final int LOW_FUEL_PERCENT = 50;
-    /** Share of the ceiling from which on the altitude shows beside the cockpit display, which does not know the ceiling. */
-    private static final float NEAR_CEILING = 0.8F;
     private static final int DEBUG_LINE_HEIGHT = 10;
 
     /** Entity id of the seat, AA gun or deployed gun the player works, or -1. */
@@ -360,8 +358,7 @@ public final class VehicleHud
             addAim(panel, List.of(yaw, pitch), false);
         if (cockpit)
         {
-            if (ceiling > 0F && altitude >= ceiling * NEAR_CEILING)
-                panel.line(height, WHITE);
+            panel.line(height, WHITE);
             return;
         }
         addAim(panel, gunner ? List.of(roll) : List.of(pitch, roll), false);

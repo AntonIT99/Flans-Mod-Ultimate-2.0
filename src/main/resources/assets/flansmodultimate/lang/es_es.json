@@ -2085,7 +2085,7 @@
   "options.flansmodultimate.showBotKillsInKillFeed": "Mostrar bajas entre bots",
   "options.flansmodultimate.showCasingEjections": "Mostrar expulsión de casquillos",
   "options.flansmodultimate.showCockpitDisplay": "Mostrar visor de cabina",
-  "options.flansmodultimate.showCockpitDisplay.tooltip": "Muestra en primera persona el visor verde de los cazas. Sin él, la altura y la inclinación aparecen arriba a la derecha.",
+  "options.flansmodultimate.showCockpitDisplay.tooltip": "Muestra en primera persona el visor verde de los cazas. Sin él, el cabeceo y el alabeo aparecen arriba a la derecha.",
   "options.flansmodultimate.showCrosshairWhileScoped": "Mostrar mira al apuntar",
   "options.flansmodultimate.showDetailedItemDescriptions": "Mostrar descripciones detalladas de objetos",
   "options.flansmodultimate.showDistanceInKillMessage": "Mostrar distancia en mensajes de bajas",

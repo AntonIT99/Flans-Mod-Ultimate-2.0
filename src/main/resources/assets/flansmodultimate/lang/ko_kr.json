@@ -2085,7 +2085,7 @@
   "options.flansmodultimate.showBotKillsInKillFeed": "봇 간 처치 표시",
   "options.flansmodultimate.showCasingEjections": "탄피 배출 표시",
   "options.flansmodultimate.showCockpitDisplay": "조종석 표시 장치",
-  "options.flansmodultimate.showCockpitDisplay.tooltip": "1인칭 시점에서 전투기의 녹색 표시 장치를 보여 줍니다. 끄면 고도와 기울기가 오른쪽 위에 표시됩니다.",
+  "options.flansmodultimate.showCockpitDisplay.tooltip": "1인칭 시점에서 전투기의 녹색 표시 장치를 보여 줍니다. 끄면 피치와 롤이 오른쪽 위에 표시됩니다.",
   "options.flansmodultimate.showCrosshairWhileScoped": "조준 중 십자선 표시",
   "options.flansmodultimate.showDetailedItemDescriptions": "아이템 상세 설명 표시",
   "options.flansmodultimate.showDistanceInKillMessage": "처치 메시지에 거리 표시",

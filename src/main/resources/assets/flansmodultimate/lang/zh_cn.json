@@ -2085,7 +2085,7 @@
   "options.flansmodultimate.showBotKillsInKillFeed": "在击杀消息中显示机器人互杀",
   "options.flansmodultimate.showCasingEjections": "显示抛壳",
   "options.flansmodultimate.showCockpitDisplay": "显示座舱平显",
-  "options.flansmodultimate.showCockpitDisplay.tooltip": "在第一人称视角下显示战斗机的绿色平显。关闭后，高度和倾斜显示在右上方。",
+  "options.flansmodultimate.showCockpitDisplay.tooltip": "在第一人称视角下显示战斗机的绿色平显。关闭后，俯仰和横滚显示在右上方。",
   "options.flansmodultimate.showCrosshairWhileScoped": "瞄准时显示准星",
   "options.flansmodultimate.showDetailedItemDescriptions": "显示详细物品说明",
   "options.flansmodultimate.showDistanceInKillMessage": "在击杀消息中显示距离",

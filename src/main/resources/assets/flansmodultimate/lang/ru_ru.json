@@ -2085,7 +2085,7 @@
   "options.flansmodultimate.showBotKillsInKillFeed": "Показывать убийства между ботами",
   "options.flansmodultimate.showCasingEjections": "Показывать выброс гильз",
   "options.flansmodultimate.showCockpitDisplay": "Показывать индикатор в кабине",
-  "options.flansmodultimate.showCockpitDisplay.tooltip": "Показывает от первого лица зелёный индикатор истребителей. Без него высота и крен указаны справа вверху.",
+  "options.flansmodultimate.showCockpitDisplay.tooltip": "Показывает от первого лица зелёный индикатор истребителей. Без него тангаж и крен указаны справа вверху.",
   "options.flansmodultimate.showCrosshairWhileScoped": "Показывать перекрестие при прицеливании",
   "options.flansmodultimate.showDetailedItemDescriptions": "Подробные описания предметов",
   "options.flansmodultimate.showDistanceInKillMessage": "Показывать дистанцию в сообщениях об убийствах",

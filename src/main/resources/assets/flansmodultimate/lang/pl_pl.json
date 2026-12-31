@@ -2083,7 +2083,7 @@
   "options.flansmodultimate.showBotKillsInKillFeed": "Pokaż zabójstwa botów na liście",
   "options.flansmodultimate.showCasingEjections": "Pokaż wyrzucanie łusek",
   "options.flansmodultimate.showCockpitDisplay": "Pokazuj wyświetlacz w kabinie",
-  "options.flansmodultimate.showCockpitDisplay.tooltip": "Pokazuje w widoku pierwszoosobowym zielony wyświetlacz myśliwców. Bez niego wysokość i przechył są w prawym górnym rogu.",
+  "options.flansmodultimate.showCockpitDisplay.tooltip": "Pokazuje w widoku pierwszoosobowym zielony wyświetlacz myśliwców. Bez niego pochylenie i przechył są w prawym górnym rogu.",
   "options.flansmodultimate.showCrosshairWhileScoped": "Pokaż celownik podczas celowania przez lunetę",
   "options.flansmodultimate.showDetailedItemDescriptions": "Pokaż szczegółowe opisy przedmiotów",
   "options.flansmodultimate.showDistanceInKillMessage": "Pokaż odległość w komunikacie o zabójstwie",

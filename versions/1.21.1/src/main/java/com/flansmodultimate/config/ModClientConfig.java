@@ -546,7 +546,7 @@ public final class ModClientConfig
         SHOW_VEHICLE_STATUS = builder.comment("Show the vehicle HUD's left block below the name: health, fuel, crew, throttle, speed and warnings.").define("showVehicleStatus", true);
         SHOW_VEHICLE_WEAPONS = builder.comment("Show the vehicle HUD's right block: aim, weapons and ammunition.").define("showVehicleWeapons", true);
         SHOW_VEHICLE_SIDE_LINES = builder.comment("Show the lines right of the hotbar in a vehicle: stabilizer, fire control, diving, hover hold, troops and artillery range.").define("showVehicleSideLines", true);
-        SHOW_COCKPIT_DISPLAY = builder.comment("Show the green cockpit display of fighters in first person. Without it, height and bank stand in the vehicle HUD's right block.").define("showCockpitDisplay", true);
+        SHOW_COCKPIT_DISPLAY = builder.comment("Show the green cockpit display of fighters in first person. Without it, pitch and bank stand in the vehicle HUD's right block.").define("showCockpitDisplay", true);
         VEHICLE_HUD_LEFT_X = builder
             .comment("Distance in GUI pixels from the left screen edge to the vehicle HUD's left block (name, health, fuel, speed). Also used by AA gun and deployed gun readouts.")
             .defineInRange("vehicleHudLeftX", DEFAULT_VEHICLE_HUD_LEFT_X, 0, MAX_VEHICLE_HUD_OFFSET);

@@ -2085,7 +2085,7 @@
   "options.flansmodultimate.showBotKillsInKillFeed": "Mostrar abates entre bots",
   "options.flansmodultimate.showCasingEjections": "Mostrar ejeção de estojos",
   "options.flansmodultimate.showCockpitDisplay": "Mostrar visor da cabine",
-  "options.flansmodultimate.showCockpitDisplay.tooltip": "Mostra em primeira pessoa o visor verde dos caças. Sem ele, a altitude e a inclinação ficam no canto superior direito.",
+  "options.flansmodultimate.showCockpitDisplay.tooltip": "Mostra em primeira pessoa o visor verde dos caças. Sem ele, a arfagem e a rolagem ficam no canto superior direito.",
   "options.flansmodultimate.showCrosshairWhileScoped": "Mostrar mira ao mirar",
   "options.flansmodultimate.showDetailedItemDescriptions": "Mostrar descrições detalhadas dos itens",
   "options.flansmodultimate.showDistanceInKillMessage": "Mostrar distância nas mensagens de abate",
