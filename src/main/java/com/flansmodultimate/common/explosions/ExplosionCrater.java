@@ -1,5 +1,6 @@
 package com.flansmodultimate.common.explosions;
 
+import com.flansmodultimate.common.world.ProtectedBlocks;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
@@ -27,6 +28,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 /**
  * The block-breaking half of a {@link FlanExplosion}, in two passes.
@@ -74,6 +76,7 @@ public final class ExplosionCrater
     /** First block each ray broke; a representative sample of the crater. */
     private final List<BlockPos> firstHits;
     private final List<CraterStructure> structures;
+    private final Predicate<BlockPos> protectedBlocks;
     /** Blocks {@link #collectStructures} found, in their structures' grids. */
     private final Set<BlockPos> structureBlocks = new HashSet<>();
     /** Structure blocks a ray reached before anything else solid, with the share of its energy it still had. */
@@ -93,6 +96,8 @@ public final class ExplosionCrater
         this.firstHits = firstHits;
         this.structures = structures;
         this.exposed = exposed;
+        protectedBlocks = ProtectedBlocks.in(level);
+        firstHits.removeIf(protectedBlocks);
     }
 
     /** The moving structures a blast of this reach may bear on. */
@@ -304,12 +309,12 @@ public final class ExplosionCrater
         return 4096;
     }
 
-    /** A block too tough for even a fresh ray to break survives inside the crater, the way obsidian or bedrock always did. */
+    /** A block too tough for even a fresh ray to break survives inside the crater, the way obsidian or bedrock always did. So does a protected one. */
     private boolean breaks(BlockPos pos, BlockState state, FluidState fluid)
     {
         float resistance = damageCalculator.getBlockExplosionResistance(explosion, level, pos, state, fluid).orElse(0F);
         float toughness = (resistance + 0.3F) * MATERIAL_ATTENUATION * BASE_STEP + FREE_SPACE_ATTENUATION * BASE_STEP;
-        return toughness < rayStartBudget && damageCalculator.shouldBlockExplode(explosion, level, pos, state, rayStartBudget - toughness);
+        return toughness < rayStartBudget && !protectedBlocks.test(pos) && damageCalculator.shouldBlockExplode(explosion, level, pos, state, rayStartBudget - toughness);
     }
 
     /** Finds every block of the moving structures that the crater destroys, addressed in its structure's grid. */

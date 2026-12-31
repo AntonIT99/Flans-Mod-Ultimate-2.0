@@ -1,6 +1,7 @@
 package com.flansmodultimate.common.explosions;
 
 import com.flansmodultimate.common.entity.geometry.EmplacementFrame;
+import com.flansmodultimate.common.world.ProtectedBlocks;
 import com.flansmodultimate.platform.entity.EntityTestBootstrap;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -85,9 +86,28 @@ class ExplosionCraterStructureTest
         assertTrue(pushed.entrySet().stream().allMatch(entry -> WALL.isInside(entry.getKey()) && entry.getValue() > 0D && entry.getValue() <= 1D));
     }
 
+    @Test
+    void protectedBlocksAreLeftAlone()
+    {
+        BlockPos kept = trace(Blocks.AIR, false).firstHits().get(0);
+        ServerLevel guarded = mock(ServerLevel.class);
+        ProtectedBlocks.add((level, chunk) -> level == guarded ? kept::equals : null);
+
+        assertTrue(ProtectedBlocks.contains(guarded, kept));
+        assertFalse(ProtectedBlocks.contains(guarded, kept.above()));
+        assertFalse(ProtectedBlocks.contains(mock(ServerLevel.class), kept));
+        List<BlockPos> hits = trace(guarded, Blocks.AIR, false).firstHits();
+        assertFalse(hits.isEmpty());
+        assertFalse(hits.contains(kept));
+    }
+
     private ExplosionCrater trace(Block wall, boolean present)
     {
-        ServerLevel level = mock(ServerLevel.class);
+        return trace(mock(ServerLevel.class), wall, present);
+    }
+
+    private ExplosionCrater trace(ServerLevel level, Block wall, boolean present)
+    {
         doAnswer(call ->
         {
             BlockPos pos = call.getArgument(0);

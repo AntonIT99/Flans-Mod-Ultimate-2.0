@@ -7,6 +7,7 @@ import com.flansmodultimate.common.entity.*;
 import com.flansmodultimate.common.item.GunItem;
 import com.flansmodultimate.common.types.EnumMovement;
 import com.flansmodultimate.common.types.InfoType;
+import com.flansmodultimate.common.world.ProtectedBlocks;
 import com.flansmodultimate.config.ModCommonConfig;
 import com.flansmodultimate.content.IContentProvider;
 import com.flansmodultimate.platform.PlatformEvents;
@@ -307,7 +308,7 @@ public final class ModUtils
     }
 
     /**
-     * Destroys a block through Forge's cancellable break-event path.
+     * Destroys a block through Forge's cancellable break-event path, unless it is one of the {@link ProtectedBlocks}.
      *
      * @return {@code true} only when the event was accepted and the block was removed
      */
@@ -328,7 +329,7 @@ public final class ModUtils
         }
 
         BlockState state = level.getBlockState(pos);
-        if (state.isAir())
+        if (state.isAir() || ProtectedBlocks.contains(level, pos))
             return false;
 
         if (PlatformEvents.isBlockBreakCancelled(level, pos, state, player))

@@ -14,6 +14,7 @@ import com.flansmodultimate.common.driveables.parts.PartBody;
 import com.flansmodultimate.common.entity.*;
 import com.flansmodultimate.common.tracksrivets.TankHits;
 import com.flansmodultimate.common.types.*;
+import com.flansmodultimate.common.world.ProtectedBlocks;
 import com.flansmodultimate.config.ModCommonConfig;
 import com.flansmodultimate.network.PacketHandler;
 import com.flansmodultimate.network.client.effects.PacketFlanExplosionBlockParticles;
@@ -356,7 +357,8 @@ public class FlanExplosion extends Explosion
 
     protected void maybeIgnite(BlockPos pos)
     {
-        if (causesFire && level.isEmptyBlock(pos) && level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP) && level.random.nextInt(3) == 0)
+        if (causesFire && level.isEmptyBlock(pos) && level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP) && level.random.nextInt(3) == 0
+            && !(level instanceof ServerLevel serverLevel && ProtectedBlocks.contains(serverLevel, pos)))
         {
             level.setBlockAndUpdate(pos, Blocks.FIRE.defaultBlockState());
         }

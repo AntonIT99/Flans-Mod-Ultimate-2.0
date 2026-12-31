@@ -29,6 +29,7 @@ import com.flansmodultimate.common.raytracing.Raytracer;
 import com.flansmodultimate.common.raytracing.hits.*;
 import com.flansmodultimate.common.tracksrivets.TankHits;
 import com.flansmodultimate.common.types.*;
+import com.flansmodultimate.common.world.ProtectedBlocks;
 import com.flansmodultimate.config.ModCommonConfig;
 import com.flansmodultimate.content.IContentProvider;
 import com.flansmodultimate.hooks.ClientHooks;
@@ -965,6 +966,12 @@ public final class ShootingHelper
         // stationary smoke sources after their explosive payload has been processed.
     }
 
+    private static void setOnFire(Level level, BlockPos pos)
+    {
+        if (level.isEmptyBlock(pos) && !(level instanceof ServerLevel serverLevel && ProtectedBlocks.contains(serverLevel, pos)))
+            level.setBlockAndUpdate(pos, Blocks.FIRE.defaultBlockState());
+    }
+
     private static void spreadFire(Level level, ShootableType type, Vec3 position, boolean volumetric)
     {
         if (type.getFireRadius() <= 0.1F)
@@ -983,8 +990,8 @@ public final class ShootingHelper
                             continue;
 
                         BlockPos pos = BlockPos.containing(position.x + i, position.y + j, position.z + k);
-                        if (level.isEmptyBlock(pos) && level.random.nextBoolean())
-                            level.setBlockAndUpdate(pos, Blocks.FIRE.defaultBlockState());
+                        if (level.random.nextBoolean())
+                            setOnFire(level, pos);
                     }
                 }
                 else
@@ -992,8 +999,7 @@ public final class ShootingHelper
                     for (int j = -1; j < 1; j++)
                     {
                         BlockPos pos = BlockPos.containing(position.x + i, position.y + j, position.z + k);
-                        if (level.isEmptyBlock(pos))
-                            level.setBlockAndUpdate(pos, Blocks.FIRE.defaultBlockState());
+                        setOnFire(level, pos);
                     }
                 }
             }
