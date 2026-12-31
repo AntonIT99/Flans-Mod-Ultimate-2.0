@@ -145,6 +145,8 @@ bots do not replace real-client rendering, GUI or modded-physics checks.
 - For auditing or reshaping driveable part hitboxes and their HP distribution in
   a selected source content pack, read
   `.agents/skills/content-pack-driveable-hitboxes/SKILL.md` before editing.
+- For adding a planet to the Star Wars pack or extending one, read
+  `src/wolffstarwarspack/.agents/skills/add-planet/SKILL.md` first.
 - For decompiling reference classes that exist only as bytecode, read
   `.agents/skills/mod-class-decompilation/SKILL.md`; output goes to the gitignored
   `decompiled/` cache.
