@@ -20,23 +20,25 @@ script and, below its `src/`, the files only that version uses, in the same modu
   part small, and never keep the same file in `src/` and a version folder. Shared code uses Java 17 features only.
 - Prefix Gradle tasks with the project. Output is in `versions/<version>/build`.
 
-## Main and dev worktree
+## Main and dev worktrees
 
-The main checkout only holds `master` in a compiling state, because the user tests there. `../Flans-Mod-Ultimate-2.0-dev` is a
-permanent second worktree for all other work, with a linked worktree of every nested pack repository.
+The main checkout only holds `master` in a compiling state, because the user tests there. All other work
+happens in three permanent worktrees next to it, `../Flans-Mod-Ultimate-2.0-dev`, `-dev2` and `-dev3`, each with a linked worktree of every nested
+pack repository.
 
 - Never edit in the main checkout or its nested packs, however small the change: also no fixes during a game test, no temporary
-  test files and no documentation. Go to the dev worktree before the first edit, and start validation and games from there.
+  test files and no documentation. Go to a free dev worktree before the first edit, and start validation and games from there.
 - Only commits that compile reach the main checkout, by the fast-forward below. The feature need not be finished for players: bring
   over compiling steps of it, but never partial code edits.
-- Before using the dev worktree, check `git status` and the branch there and in the packs you need. If another task's work is in it, leave
-  it alone and make a temporary worktree instead.
+- A dev worktree is free when it and all its packs are on a detached `HEAD` without changes. Take the first free one, and run
+  `git switch --detach master` in it and in each pack to bring them up to date. Leave one with another task's work alone. Make a temporary worktree only when none is free.
 - A branch can be checked out in only one worktree, so start with `git switch -c <feature> master` there, also in each pack you change.
+  Do so before anything else: the branch shows other sessions that the worktree is taken.
 - When a commit compiles on both versions, together with the packs it needs, rebase it on `master` and run `git merge --ff-only <feature>` in the main
   checkout, also in each changed pack. If uncommitted edits there block the merge, do not stash or overwrite them: say so. Afterwards run
-  `git switch --detach master` in the dev worktree and delete the branch.
-- It has its own builds, validation queue and game directories. Start only one local game across both.
-- Never remove it, or run `git clean -x` in it: its game directories and the packs would be lost.
+  `git switch --detach master` in the dev worktree and its changed packs and delete the branch.
+- Each has its own builds, validation queue and game directories. Start only one local game across all checkouts.
+- Never remove them, or run `git clean -x` in them: their game directories and the packs would be lost.
 
 ## On-demand game testing
 
