@@ -127,7 +127,7 @@ public class AAGun extends FlanSpawnEntity implements SpawnDataEntity, IFlanEnti
     protected UUID placerId;
     @Nullable
     protected Entity target;
-    /** Tells the gun's own motion apart from outside pushes, which are weighed against its mass. Server only. */
+    /** Tells the gun's own motion, such as falling, apart from outside pushes, which do not move it. Server only. */
     private final ExternalImpulseTracker externalImpulses = new ExternalImpulseTracker();
 
     public AAGun(EntityType<?> entityType, Level level)
@@ -907,7 +907,7 @@ public class AAGun extends FlanSpawnEntity implements SpawnDataEntity, IFlanEnti
         externalImpulses.settle(getDeltaMovement());
     }
 
-    /** Weighs every velocity change the gun did not make itself since its last tick against its mass. */
+    /** Drops every velocity change the gun did not make itself since its last tick: it stays where it was placed. */
     private void absorbExternalImpulses()
     {
         Vec3 current = getDeltaMovement();
@@ -916,9 +916,7 @@ public class AAGun extends FlanSpawnEntity implements SpawnDataEntity, IFlanEnti
             externalImpulses.settle(current);
             return;
         }
-        Vec3 absorbed = externalImpulses.absorb(current, getImpulseMassKg(), ModCommonConfig.vehicleKnockbackReferenceMassKg());
-        if (absorbed != current)
-            setDeltaMovement(absorbed);
+        setDeltaMovement(externalImpulses.reject(current));
     }
 
     @Override
@@ -931,8 +929,7 @@ public class AAGun extends FlanSpawnEntity implements SpawnDataEntity, IFlanEnti
     @Override
     public void applyResolvedImpulse(@NotNull Vec3 impulse)
     {
-        setDeltaMovement(getDeltaMovement().add(impulse));
-        externalImpulses.addResolvedImpulse(impulse);
+        // An emplaced gun does not give way to what drives into it.
     }
 
     private void updateAimFromPassenger(LivingEntity passenger)
