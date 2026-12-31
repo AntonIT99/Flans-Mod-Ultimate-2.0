@@ -209,6 +209,45 @@ class HoverFlightTest
     }
 
     @ParameterizedTest
+    @CsvSource({"0, -1", "0.25, -0.5", "0.45, 0", "0.5, 0", "0.55, 0", "0.75, 0.5", "1, 1"})
+    void theThrottleClimbsAboveItsMiddleAndSinksBelow(float throttle, double share)
+    {
+        assertEquals(share, HoverFlight.lever(throttle), 1.0E-6D);
+        Vec3 velocity = Vec3.ZERO;
+        for (int tick = 0; tick < 100; tick++)
+            velocity = HoverFlight.climb(velocity, HoverFlight.lever(throttle));
+        assertEquals(share * HoverFlight.LIFT_SPEED, velocity.y, 1.0E-6D);
+    }
+
+    @Test
+    void aSlowerClimbIsReachedFromAFasterOne()
+    {
+        Vec3 velocity = new Vec3(0D, HoverFlight.LIFT_SPEED, 0D);
+        for (int tick = 0; tick < 100; tick++)
+            velocity = HoverFlight.climb(velocity, 0.2D);
+        assertEquals(0.2D * HoverFlight.LIFT_SPEED, velocity.y, 1.0E-9D);
+    }
+
+    @Test
+    void theLeverStopsInItsMiddle()
+    {
+        assertTrue(HoverFlight.passesHold(0.49F, 0.51F));
+        assertTrue(HoverFlight.passesHold(0.51F, 0.47F));
+        assertFalse(HoverFlight.passesHold(HoverFlight.HOLD_THROTTLE, 0.51F));
+        assertFalse(HoverFlight.passesHold(0.6F, 0.7F));
+    }
+
+    @Test
+    void anAircraftHasLandedOnceItStandsWithItsThrottleClosed()
+    {
+        assertTrue(HoverFlight.hasSettled(0F, 0D));
+        assertFalse(HoverFlight.hasSettled(0F, 0.5D));
+        assertFalse(HoverFlight.hasSettled(0.3F, 0D));
+        assertFalse(State.LANDED.isHovering());
+        assertEquals(State.LANDED, HoverFlight.afterLeaving(State.LANDED));
+    }
+
+    @ParameterizedTest
     @EnumSource(State.class)
     void statesSurviveBeingSynchronized(State state)
     {

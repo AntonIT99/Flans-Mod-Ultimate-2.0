@@ -13,7 +13,7 @@ import net.minecraft.world.phys.Vec3;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class HoverFlight
 {
-    /** Climb and descent the throttle keys command: three blocks per second. */
+    /** Fastest climb and descent in hover: three blocks per second. */
     public static final double LIFT_SPEED = 0.15D;
     /** Change of the climb or descent in a tick, which reaches {@link #LIFT_SPEED} within a second and a half. */
     public static final double LIFT_STEP = LIFT_SPEED / 30D;
@@ -25,8 +25,16 @@ public final class HoverFlight
     public static final int LANDING_CLEARANCE = 10;
     /** Air below the hull at which it stops sinking until it is level. What is left of its descent takes it down another block. */
     public static final int WAITING_CLEARANCE = 3;
-    /** Height the hover key lifts an aircraft off the ground to, in blocks. */
+    /** Height the autopilot lifts an aircraft off the ground to, in blocks. */
     public static final double LIFT_OFF_HEIGHT = 5D;
+    /** Throttle at which a hovering aircraft keeps its height. It climbs above and sinks below that. */
+    public static final float HOLD_THROTTLE = 0.5F;
+    /** How far the throttle may be off that without an effect. */
+    public static final float HOLD_TOLERANCE = 0.05F;
+    /** Keeps a throttle right at that limit on its inner side, whatever the subtraction rounds to. */
+    private static final float ROUNDING = 1.0E-4F;
+    private static final float SETTLED_THROTTLE = 0.05F;
+    private static final double SETTLED_SPEED = 0.05D;
     private static final float LEVEL_SHARE = 0.1F;
     private static final float MIN_LEVEL_STEP = 0.5F;
     private static final float MAX_LEVEL_STEP = 3F;
@@ -41,7 +49,9 @@ public final class HoverFlight
         /** Held without weight until it can fly by itself again. */
         STARTING,
         /** Rising from the ground to the height it then hovers at. */
-        LIFTING_OFF;
+        LIFTING_OFF,
+        /** Standing on the ground, ready to hover: the throttle lifts it straight up and does not push it forward. */
+        LANDED;
 
         private static final State[] STATES = values();
 
@@ -88,19 +98,47 @@ public final class HoverFlight
      */
     public static Vec3 velocity(Vec3 velocity, int lift)
     {
+        return climb(velocity, lift);
+    }
+
+    /**
+     * @param share share of {@link #LIFT_SPEED} to climb with, negative to sink. It has no effect until the aircraft stands still sideways.
+     * @return the speed after one tick of hovering
+     */
+    public static Vec3 climb(Vec3 velocity, double share)
+    {
         Vec3 braked = brake(velocity);
-        if (lift == 0 || velocity.x != 0D || velocity.z != 0D)
+        if (share == 0D || velocity.x != 0D || velocity.z != 0D)
             return braked;
-        double before = velocity.y * lift;
-        double slowed = braked.y * lift;
-        double after = before > LIFT_SPEED ? Math.max(LIFT_SPEED, slowed) : Math.min(LIFT_SPEED, (before < 0D ? slowed : before) + LIFT_STEP);
-        return new Vec3(0D, after * lift, 0D);
+        double direction = Math.signum(share);
+        double wanted = Math.abs(share) * LIFT_SPEED;
+        double before = velocity.y * direction;
+        double slowed = braked.y * direction;
+        if (before > wanted)
+            return new Vec3(0D, Math.max(wanted, slowed) * direction, 0D);
+        double from = before < 0D ? slowed : before;
+        return new Vec3(0D, Math.min(wanted, from + LIFT_STEP) * direction, 0D);
+    }
+
+    /** @return the share of {@link #LIFT_SPEED} a throttle asks for: 1 for wide open, 0 around the middle, -1 for closed */
+    public static double lever(float throttle)
+    {
+        float off = throttle - HOLD_THROTTLE;
+        if (Math.abs(off) <= HOLD_TOLERANCE + ROUNDING)
+            return 0D;
+        return Mth.clamp(off / HOLD_THROTTLE, -1F, 1F);
+    }
+
+    /** @return whether a change of the throttle goes past the place where the aircraft keeps its height, at which the lever stops */
+    public static boolean passesHold(float before, float now)
+    {
+        return before < HOLD_THROTTLE && now > HOLD_THROTTLE || before > HOLD_THROTTLE && now < HOLD_THROTTLE;
     }
 
     /**
      * @param canClimb whether there is an engine and fuel to climb with
      * @param level whether the aircraft is level, as it has to be to touch the ground
-     * @return the direction the throttle keys move the aircraft in, for {@link #velocity}
+     * @return the direction the throttle moves the aircraft in, for {@link #velocity}
      */
     public static int lift(boolean up, boolean down, boolean canClimb, Clearance clearance, boolean level)
     {
@@ -142,7 +180,7 @@ public final class HoverFlight
     /** @return what the state is once nobody flies the aircraft any more */
     public static State afterLeaving(State state)
     {
-        return state == State.FLYING ? State.FLYING : State.LEVELLING;
+        return state == State.FLYING || state == State.LANDED ? state : State.LEVELLING;
     }
 
     /**
@@ -165,6 +203,15 @@ public final class HoverFlight
     public static State afterThrottle(State state, float before, float now)
     {
         return state == State.STARTING && before > 0F && now <= 0F ? State.LEVELLING : state;
+    }
+
+    /**
+     * @param speed speed over the ground, in blocks per tick
+     * @return whether an aircraft on its wheels has landed, and is not still rolling out or under way to its take-off
+     */
+    public static boolean hasSettled(float throttle, double speed)
+    {
+        return Math.abs(throttle) <= SETTLED_THROTTLE && speed <= SETTLED_SPEED;
     }
 
     private static State hoveringFrom(State state)

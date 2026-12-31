@@ -265,6 +265,13 @@ public final class ClientHudOverlays
         sideLine(g, label, sw, sh, 44, engaged ? 0x55FF55 : 0xFFFFFF);
     };
 
+    private static String hoverDirection(double lever)
+    {
+        if (lever == 0D)
+            return "holding";
+        return lever > 0D ? "rising" : "sinking";
+    }
+
     /** Whether an aircraft that can hover does so, for its pilot: white with the key that starts it, green while it stands still. */
     public static final HudOverlayPlatform.HudLayer HOVER = (g, partialTick, sw, sh) ->
     {
@@ -289,7 +296,8 @@ public final class ClientHudOverlays
             case FLYING -> "off";
             case STARTING -> "throttle";
             case LIFTING_OFF -> "rising";
-            default -> braking ? "braking" : "holding";
+            case LANDED -> "landed";
+            default -> braking ? "braking" : hoverDirection(plane.hoverLever());
         };
         int color = switch (state)
         {

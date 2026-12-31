@@ -66,7 +66,6 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -123,8 +122,8 @@ public class Plane extends Driveable implements PlaneVisual
     private static final float HOVER_TURN_THRESHOLD = 0.5F;
     /** Ticks an aircraft may take to start its engine and lift off, which itself takes about fifty. */
     private static final int LIFT_OFF_TICKS = 200;
-    /** Distance between the points of the hull that need a free way up, in blocks. */
-    private static final double LIFT_OFF_PROBE = 0.75D;
+    /** Ticks a landed aircraft may be without ground, as over a bump, before it catches itself in hover. */
+    private static final int GROUNDLESS_TICKS = 10;
     /** Ticks a predicting client trusts its own hover state before it takes over the server's. */
     private static final int HOVER_PREDICTION_TICKS = 20;
     /** Lever position a climb out of the hover burns fuel for. */
@@ -246,6 +245,14 @@ public class Plane extends Driveable implements PlaneVisual
     @Nullable
     private HoverFlight.State predictedHover;
     private int predictedHoverTicks;
+    /** Whether a player's throttle decides on the climb of the hover, which it does from its middle on. Tracked per side. */
+    private boolean hoverLeverManned;
+    /** Whether the throttle stays where it is until its keys are let go. Tracked per side. */
+    private boolean hoverLeverStopped;
+    /** Whether the pilot chose to roll, so that standing still is not taken for having landed. Server side. */
+    private boolean taxiing;
+    /** Ticks a landed aircraft has had no ground below it. */
+    private int groundlessTicks;
     /** Height the aircraft stood at when it began to lift off. */
     private double liftOffFrom;
     /** Ticks since then, after which it gives up rising. */
@@ -502,7 +509,7 @@ public class Plane extends Driveable implements PlaneVisual
         super.addAdditionalSaveData(tag);
         if (isHoverHoldEngaged())
             tag.putFloat(NBT_HOVER_ALTITUDE, entityData.get(DATA_HOVER_ALTITUDE));
-        if (getHoverState() != HoverFlight.State.FLYING)
+        if (getHoverState() != HoverFlight.State.FLYING && !hasLanded())
         {
             tag.putBoolean(NBT_HOVERING, true);
             // Minecraft saves the speed too, but drops whatever is above ten blocks per tick when it loads an entity.
@@ -1034,6 +1041,12 @@ public class Plane extends Driveable implements PlaneVisual
         return getHoverState().isHovering();
     }
 
+    /** @return whether the aircraft stands on the ground, ready to rise from it */
+    public boolean hasLanded()
+    {
+        return getHoverState() == HoverFlight.State.LANDED;
+    }
+
     private void setHoverState(HoverFlight.State state)
     {
         if (!level().isClientSide)
@@ -1048,18 +1061,42 @@ public class Plane extends Driveable implements PlaneVisual
     /** Lets this aircraft brake and stay in the air where it stops, with or without anybody aboard. Without an effect where it cannot. */
     public void startHover()
     {
-        if (!canHover() || hoverRefusal() != null)
+        PlaneType type = getPlaneType();
+        if (type == null || !canHover() || hoverRefusal() != null)
             return;
-        beginHover();
+        if (isSupportedByGround())
+            settle(type);
+        else
+            beginHover();
     }
 
     void beginHover()
     {
         setHoverState(HoverFlight.State.LEVELLING);
-        setThrottle(0F);
+        hoverLeverManned = isPlayerAtLever();
+        hoverLeverStopped = true;
+        setThrottle(hoverLeverManned ? HoverFlight.HOLD_THROTTLE : 0F);
         setFlightControls(0F, 0F, isMouseControlEnabled());
         if (!level().isClientSide && isAfterburnerArmed())
             setAfterburnerArmed(false);
+    }
+
+    /** @return whether a player at the controls moves the throttle, and not the autopilot or somebody who knows nothing of hovering */
+    private boolean isPlayerAtLever()
+    {
+        return !isAutopilotActive() && getControllingEntity() instanceof Player;
+    }
+
+    /** @return the share of the full climb the pilot's throttle asks for, negative to sink */
+    public double hoverLever()
+    {
+        return hoverLeverManned && isPlayerAtLever() ? HoverFlight.lever(getThrottle()) : 0D;
+    }
+
+    /** @return whether the pilot's throttle lifts the aircraft */
+    private boolean isClimbingInHover()
+    {
+        return isHovering() && isEngineActive() && hoverLever() > 0D;
     }
 
     /** @return whether an engine and fuel could carry the aircraft away from its hover */
@@ -1091,38 +1128,7 @@ public class Plane extends Driveable implements PlaneVisual
         PlaneType type = getPlaneType();
         if (type == null || !isUnbound(type))
             return "refused";
-        if (isWet())
-            return "take_off";
-        if (!isSupportedByGround())
-            return null;
-        if (!canFlyOn())
-            return "no_lift_off";
-        return hasRoomToLiftOff() ? null : "blocked";
-    }
-
-    /** @return whether no block is in the way of any part of the hull while it rises to where it would hover */
-    private boolean hasRoomToLiftOff()
-    {
-        for (DriveablePart part : initializedData().getParts().values())
-        {
-            if (part.getBox() == null || part.isDestroyed())
-                continue;
-            AABB box = partBoxModelLocal(part.getBox());
-            int along = Mth.ceil(box.getXsize() / LIFT_OFF_PROBE);
-            int across = Mth.ceil(box.getZsize() / LIFT_OFF_PROBE);
-            for (int x = 0; x <= along; x++)
-            {
-                for (int z = 0; z <= across; z++)
-                {
-                    Vec3 from = modelLocalToWorld(new Vec3(Mth.lerp((double) x / Math.max(1, along), box.minX, box.maxX), box.maxY,
-                        Mth.lerp((double) z / Math.max(1, across), box.minZ, box.maxZ)));
-                    BlockHitResult hit = level().clip(new ClipContext(from, from.add(0D, HoverFlight.LIFT_OFF_HEIGHT, 0D), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
-                    if (hit.getType() == HitResult.Type.BLOCK && !hit.isInside())
-                        return false;
-                }
-            }
-        }
-        return true;
+        return isWet() ? "take_off" : null;
     }
 
     /** Begins to rise from the ground to the height of {@link HoverFlight#LIFT_OFF_HEIGHT}. */
@@ -1142,6 +1148,15 @@ public class Plane extends Driveable implements PlaneVisual
         if (!canHover())
             return null;
         HoverFlight.State state = getHoverState();
+        if (state == HoverFlight.State.LANDED)
+        {
+            // Opening the throttle rolls it to its take-off from now on.
+            setHoverState(HoverFlight.State.FLYING);
+            setThrottle(0F);
+            taxiing = true;
+            engineRequested = true;
+            return "roll";
+        }
         String refusal = state == HoverFlight.State.FLYING ? hoverRefusal() : null;
         if (refusal != null)
             return refusal;
@@ -1156,8 +1171,9 @@ public class Plane extends Driveable implements PlaneVisual
             return "no_engine";
         if (isSupportedByGround())
         {
-            beginLiftOff();
-            return "lift_off";
+            setHoverState(HoverFlight.State.LANDED);
+            setThrottle(0F);
+            return "landed";
         }
         beginHover();
         return "on";
@@ -1191,12 +1207,82 @@ public class Plane extends Driveable implements PlaneVisual
             setHoverState(HoverFlight.State.FLYING);
     }
 
-    /** Keeps the throttle closed while hovering, and hovers again when it is closed or the pilot leaves before the aircraft flies. */
+    /** Follows what the ground does to an aircraft: one that has come to a rest is ready to hover. */
+    private void touchGround(PlaneType type)
+    {
+        HoverFlight.State state = getHoverState();
+        if (state == HoverFlight.State.LIFTING_OFF || state == HoverFlight.State.LANDED || isClimbingInHover())
+            return;
+        if (state.isHovering())
+        {
+            settle(type);
+            return;
+        }
+        endHover();
+        // Only the server knows whether the pilot is about to roll.
+        if (level().isClientSide || !canHover())
+            return;
+        if (getThrottle() > PARKED_THROTTLE || getControllingEntity() == null)
+            taxiing = false;
+        if (!taxiing && HoverFlight.hasSettled(getThrottle(), getDeltaMovement().horizontalDistance()))
+            settle(type);
+    }
+
+    /** Has the aircraft stand on the ground ready to hover, unless something else than a player or nobody has it. */
+    private void settle(PlaneType type)
+    {
+        if (mayStandReady(type))
+            setHoverState(HoverFlight.State.LANDED);
+        else
+            endHover();
+    }
+
+    private boolean mayStandReady(PlaneType type)
+    {
+        return isUnbound(type) && !isAutopilotActive() && (getControllingEntity() == null || getControllingEntity() instanceof Player);
+    }
+
+    /** One tick on the ground, or falling to it, in which the throttle does nothing until it lifts the aircraft. */
+    private Vec3 landedVelocity(PlaneType type)
+    {
+        groundlessTicks = isSupportedByGround() ? 0 : groundlessTicks + 1;
+        if (isPlayerAtLever() && (isEngineActive() && HoverFlight.lever(getThrottle()) > 0D || groundlessTicks > GROUNDLESS_TICKS))
+        {
+            groundlessTicks = 0;
+            hoverLeverManned = true;
+            hoverLeverStopped = false;
+            setHoverState(HoverFlight.State.LEVELLING);
+            return hoverVelocity(type);
+        }
+        gLoad = 1F;
+        overspeed = false;
+        angularYaw = 0F;
+        angularPitch = 0F;
+        angularRoll = 0F;
+        Vec3 velocity = getDeltaMovement();
+        Vec3 braked = HoverFlight.brake(velocity);
+        double gravity = usesDerivedAircraftPhysics(type) ? VehiclePhysicsConstants.DERIVED_FLIGHT_GRAVITY_BLOCKS_PER_TICK2 : LegacyPlanePhysics.GRAVITY;
+        return new Vec3(braked.x, velocity.y - weight(ModPhysics.gravity(gravity, level())), braked.z);
+    }
+
+    /**
+     * Hands the throttle over between those who fly a hovering aircraft: a player's begins in its middle, everybody else's stays closed.
+     * An aircraft whose throttle is closed or whose pilot leaves before it flies hovers again.
+     */
     private void updateHoverThrottle(float before)
     {
         HoverFlight.State state = getHoverState();
         if (state == HoverFlight.State.FLYING)
             return;
+        if (state == HoverFlight.State.LANDED)
+        {
+            PlaneType type = getPlaneType();
+            if (type == null || !mayStandReady(type))
+                endHover();
+            else if (getControllingEntity() == null)
+                setThrottle(0F);
+            return;
+        }
         if (state == HoverFlight.State.STARTING && (HoverFlight.afterThrottle(state, before, getThrottle()) != state || isPilotSeatFree() && !isAutopilotActive()))
         {
             beginHover();
@@ -1208,7 +1294,35 @@ public class Plane extends Driveable implements PlaneVisual
         if (!isAutopilotActive() && getControllingEntity() != null && !(getControllingEntity() instanceof Player) && canFlyOn())
             setHoverState(HoverFlight.State.STARTING);
         else
+            handOverHoverLever();
+    }
+
+    private void handOverHoverLever()
+    {
+        if (!isPlayerAtLever())
+        {
+            hoverLeverManned = false;
             setThrottle(0F);
+        }
+        else if (!hoverLeverManned)
+        {
+            hoverLeverManned = true;
+            hoverLeverStopped = true;
+            // It is closed while nobody has it. Any other setting is one the pilot already made.
+            if (getThrottle() <= 0F)
+                setThrottle(HoverFlight.HOLD_THROTTLE);
+        }
+    }
+
+    /** Moves the throttle of a hovering aircraft, which stops in its middle until the keys are let go. */
+    private float moveHoverLever(float before, float wanted, int direction)
+    {
+        if (direction == 0)
+            hoverLeverStopped = false;
+        if (hoverLeverStopped)
+            return before;
+        hoverLeverStopped = HoverFlight.passesHold(before, wanted);
+        return hoverLeverStopped ? HoverFlight.HOLD_THROTTLE : Mth.clamp(wanted, 0F, 1F);
     }
 
     // Autopilot
@@ -1393,8 +1507,9 @@ public class Plane extends Driveable implements PlaneVisual
         boolean turning = (input & TURNING_MASK) != 0
             || controlled && isMouseControlEnabled() && (Math.abs(getFlightPitchControl()) > HOVER_TURN_THRESHOLD || Math.abs(getFlightRollControl()) > HOVER_TURN_THRESHOLD);
         HoverFlight.State before = getHoverState();
-        boolean up = DriveableInput.isDown(input, DriveableInput.FORWARD);
-        boolean down = DriveableInput.isDown(input, DriveableInput.BACKWARD);
+        double climb = wantedClimb(input);
+        boolean up = climb > 0D;
+        boolean down = climb < 0D;
         HoverFlight.State state = controlled ? before : HoverFlight.afterLeaving(before);
         if (state == HoverFlight.State.LIFTING_OFF)
             state = HoverFlight.afterRising(state, getY() - liftOffFrom, down || ++liftOffTicks > LIFT_OFF_TICKS);
@@ -1410,7 +1525,17 @@ public class Plane extends Driveable implements PlaneVisual
         int lift = HoverFlight.lift(up, down, isEngineActive(), clearance, HoverFlight.isLevel(getPitch(), getRoll()));
         if (lift > 0)
             consumeFuel(DriveableControlPhysics.aircraftFuelLoad(HOVER_CLIMB_LEVER, configuredThrottlePower(type), getEngineSpeed()));
-        return HoverFlight.velocity(getDeltaMovement(), lift);
+        double share = state == HoverFlight.State.LIFTING_OFF ? 1D : Math.abs(climb);
+        return HoverFlight.climb(getDeltaMovement(), lift * share);
+    }
+
+    /** @return the share of the full climb that is asked for, negative to sink: by the keys of the autopilot, or by the throttle of a player */
+    private double wantedClimb(int input)
+    {
+        if (!isAutopilotActive())
+            return hoverLever();
+        double up = DriveableInput.isDown(input, DriveableInput.FORWARD) ? 1D : 0D;
+        return DriveableInput.isDown(input, DriveableInput.BACKWARD) ? up - 1D : up;
     }
 
     private HoverFlight.Clearance measureHoverClearance()
@@ -1883,7 +2008,7 @@ public class Plane extends Driveable implements PlaneVisual
         if (getPlaneMode() == EnumPlaneMode.HELI || getPlaneMode() == EnumPlaneMode.VTOL || isHovering())
         {
             // The first ticks of a lift-off are slower than that, and the wheels would hold it down for good.
-            liftingOff = velocity.y > (getHoverState() == HoverFlight.State.LIFTING_OFF ? 0D : 0.01D);
+            liftingOff = velocity.y > (getHoverState() == HoverFlight.State.LIFTING_OFF || isClimbingInHover() ? 0D : 0.01D);
         }
         if (!ModCommonConfig.forceLegacyPlanePhysics())
             velocity = enforceSpeedCap(velocity, ModCommonConfig.maxPlaneSpeedKmh());
@@ -1895,7 +2020,7 @@ public class Plane extends Driveable implements PlaneVisual
             // carries itself, so it leaves the ground without a jolt.
             double restingWeight = afloat ? 0D : Math.max(0D, verticalSpeedBefore - velocity.y);
             velocity = applyWheelContactPhysics(velocity, !afloat, restingWeight);
-            if (isSupportedByGround() && getThrottle() <= 0.4F && !type.isEpicShip())
+            if (isSupportedByGround() && (getThrottle() <= 0.4F || hasLanded()) && !type.isEpicShip())
                 recoverLandingAttitude();
         }
         else
@@ -1917,7 +2042,7 @@ public class Plane extends Driveable implements PlaneVisual
         slideOnBelly(type);
         checkRotorStrike(type);
         if (isEngineActive() && hasWorkingPropeller(type))
-            consumeFuel(DriveableControlPhysics.aircraftFuelLoad(getThrottle(), configuredThrottlePower(type), getEngineSpeed()));
+            consumeFuel(DriveableControlPhysics.aircraftFuelLoad(isHovering() || hasLanded() ? 0F : getThrottle(), configuredThrottlePower(type), getEngineSpeed()));
         leakFuel(type);
         tickCarrierOperations(type, catapult);
     }
@@ -2336,10 +2461,14 @@ public class Plane extends Driveable implements PlaneVisual
             return crashFlight(type, crash);
         }
         crashRotation = Vec3.ZERO;
-        if (isSupportedByGround() && getHoverState() != HoverFlight.State.LIFTING_OFF || isInWater() || isFloatingOnWater())
+        if (isInWater() || isFloatingOnWater())
             endHover();
+        else if (isSupportedByGround())
+            touchGround(type);
         if (isHovering())
             return hoverVelocity(type);
+        if (hasLanded())
+            return landedVelocity(type);
         if (!environment().air())
         {
             endHover();
@@ -2928,7 +3057,9 @@ public class Plane extends Driveable implements PlaneVisual
     private void updateThrottle(PlaneType type)
     {
         // In autorotation the collective still works: it is blade pitch, and the windmilling rotor gives it something to bite on.
-        boolean powered = hasFlightController() && (isEngineActive() && hasWorkingPropeller(type) || autorotating(type));
+        // In hover the lever sets the climb, and keeps doing so without an engine to sink with.
+        boolean hoverLever = isHovering() && hoverLeverManned && isPlayerAtLever();
+        boolean powered = hoverLever || hasFlightController() && (isEngineActive() && hasWorkingPropeller(type) || autorotating(type));
         float throttle = getThrottle();
         // Holding the lever moves it progressively faster; a tap is still the
         // authored fine step. Released or reversed, the ramp starts over.
@@ -2944,6 +3075,8 @@ public class Plane extends Driveable implements PlaneVisual
         if (isUnderWater() && !type.isWorksUnderWater())
             throttle = 0F;
         float before = getThrottle();
+        if (hoverLever)
+            throttle = moveHoverLever(before, throttle, direction);
         setThrottle(throttle);
         updateHoverThrottle(before);
     }
