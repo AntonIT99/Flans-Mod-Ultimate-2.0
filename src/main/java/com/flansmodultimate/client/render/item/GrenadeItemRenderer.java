@@ -29,7 +29,7 @@ public class GrenadeItemRenderer
                 float blue = (color & 255) / 255F;
                 poseStack.pushPose();
                 applyHandAdjustments(context, poseStack);
-                LegacyTransformApplier.renderModel(model, grenadeItem.getConfigType(), grenadeItem.getConfigType().getTexture(), poseStack, buffer, packedLight, packedOverlay, red, green, blue, 1F);
+                LegacyTransformApplier.renderModel(model, grenadeItem.getConfigType(), grenadeItem.getPaintjob(stack).getTexture(), poseStack, buffer, packedLight, packedOverlay, red, green, blue, 1F);
                 poseStack.popPose();
                 return;
             }

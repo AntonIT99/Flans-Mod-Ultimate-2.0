@@ -271,7 +271,8 @@ public final class ExternalProjectileSupport
         FireableGun fireable = resolveWeapon(definition, heldWeapon, shooter, platformType, secondary, parameters);
         int count = projectileCount(definition, heldWeapon, ammo, parameters.weaponStats());
         fireable.applyAmmunition(ammo);
-        return Optional.of(new Prepared(shooter, ammo, fireable, platformType, Math.max(0, parameters.round()), Math.max(1, Math.min(128, count))));
+        return Optional.of(new Prepared(shooter, ammo, fireable, platformType, Math.max(0, parameters.round()), Math.max(1, Math.min(128, count)),
+            ammo instanceof GrenadeType grenade ? grenade.getPaintjobId(ammunition) : 0));
     }
 
     private static InfoType weaponDefinition(@Nullable IContentType weapon, @Nullable IContentType platform, ItemStack heldWeapon, ShootableType ammo)
@@ -609,7 +610,7 @@ public final class ExternalProjectileSupport
         return Double.isFinite(vector.x) && Double.isFinite(vector.y) && Double.isFinite(vector.z);
     }
 
-    private record Prepared(LivingEntity shooter, ShootableType ammo, FireableGun gun, @Nullable InfoType platform, int round, int count) implements ProjectileShot
+    private record Prepared(LivingEntity shooter, ShootableType ammo, FireableGun gun, @Nullable InfoType platform, int round, int count, int paintjobId) implements ProjectileShot
     {
         @Override
         public float speed()
@@ -661,7 +662,9 @@ public final class ExternalProjectileSupport
                 if (ammo instanceof GrenadeType grenade)
                 {
                     Vec3 velocity = ShootingHelper.calculateShootingMotionVector(shooter.getRandom(), aim, gun.getSpread(), speed(), gun.getSpreadPattern());
-                    projectile = new Grenade(shooter.level(), grenade, origin, velocity.normalize(), shooter, throwSound && i == 0);
+                    Grenade thrown = new Grenade(shooter.level(), grenade, origin, velocity.normalize(), shooter, throwSound && i == 0);
+                    thrown.setPaintjobId(paintjobId);
+                    projectile = thrown;
                     projectile.setDeltaMovement(velocity);
                 }
                 else

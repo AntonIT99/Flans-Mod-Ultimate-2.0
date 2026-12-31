@@ -53,7 +53,7 @@ public record PaintedType(InfoType type, @Nullable Paintjob paintjob, @Nullable 
         InfoType type = paintjobName.indexOf('+') >= 0 ? null : InfoType.getInfoType(name, provider);
         if (type == null)
             return null;
-        if (!(type instanceof PaintableType paintable))
+        if (!(type instanceof PaintableType paintable) || !paintable.isPaintable())
             return new PaintedType(type, null);
 
         if (StringUtils.isBlank(paintjobName))

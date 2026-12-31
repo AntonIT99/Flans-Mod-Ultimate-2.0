@@ -20,7 +20,7 @@ import java.util.*;
 import static com.flansmodultimate.util.TypeReaderUtils.*;
 
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public abstract class ShootableType extends InfoType
+public abstract class ShootableType extends PaintableType
 {
     public static final int EXPLODE_PARTICLES_RANGE = 256;
     /** Conversion factor between the gram and kilogram scales the mass parameters are authored at. */
@@ -322,6 +322,13 @@ public abstract class ShootableType extends InfoType
     {
         float value = readValue(key, current, file);
         return Float.isFinite(value) && value > 0F ? value : current;
+    }
+
+    /** Ammunition takes no paintjobs, only grenades do. */
+    @Override
+    public boolean isPaintable()
+    {
+        return false;
     }
 
     @Override

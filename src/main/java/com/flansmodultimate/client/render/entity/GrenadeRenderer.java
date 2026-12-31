@@ -2,6 +2,7 @@ package com.flansmodultimate.client.render.entity;
 
 import com.flansmodultimate.common.entity.Grenade;
 import com.flansmodultimate.common.entity.geometry.EmplacementFrame;
+import com.flansmodultimate.common.types.GrenadeType;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import org.jetbrains.annotations.NotNull;
@@ -12,6 +13,7 @@ import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
@@ -27,6 +29,14 @@ public class GrenadeRenderer extends FlanEntityRenderer<Grenade>
     public boolean shouldRender(@NotNull Grenade grenade, @NotNull Frustum frustum, double cameraX, double cameraY, double cameraZ)
     {
         return outsideShadowPass() && super.shouldRender(grenade, frustum, cameraX, cameraY, cameraZ);
+    }
+
+    @Override
+    @NotNull
+    public ResourceLocation getTextureLocation(@NotNull Grenade grenade)
+    {
+        GrenadeType type = grenade.getConfigType();
+        return type == null ? super.getTextureLocation(grenade) : type.getPaintjob(grenade.getPaintjobId()).getTexture();
     }
 
     @Override

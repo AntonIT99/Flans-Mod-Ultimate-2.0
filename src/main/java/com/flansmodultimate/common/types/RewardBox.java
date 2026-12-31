@@ -65,7 +65,7 @@ public final class RewardBox extends InfoType
         {
             Paintjob.EnumPaintjobRarity rarity = parseRarity(values[0]);
             InfoType rawType = InfoType.getInfoType(values[1], contentPack);
-            if (!(rawType instanceof PaintableType paintable))
+            if (!(rawType instanceof PaintableType paintable) || !paintable.isPaintable())
             {
                 FlansLog.log.warn("Unknown paintable type '{}' in reward box {}", values[1], originalShortName);
                 continue;

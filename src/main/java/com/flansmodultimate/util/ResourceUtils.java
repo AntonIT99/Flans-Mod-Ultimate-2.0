@@ -246,7 +246,7 @@ public final class ResourceUtils
                 textures = Map.of(KEY_LAYER0, FlansMod.FLANSMOD_ID + ITEM_INFIX + config.getIcon());
 
             List<Override> overrides = null;
-            if (config instanceof PaintableType paintableType)
+            if (config instanceof PaintableType paintableType && paintableType.isPaintable())
             {
                 overrides = paintableType.getPaintjobs().values().stream().filter(p -> !p.equals(paintableType.getDefaultPaintjob()))
                     .map(p -> new Override(FlansMod.PAINTJOB.toString(), p.getId(), FlansMod.FLANSMOD_ID + ITEM_INFIX + p.getIcon())).toList();

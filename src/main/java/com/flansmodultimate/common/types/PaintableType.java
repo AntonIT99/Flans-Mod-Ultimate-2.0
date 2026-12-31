@@ -57,6 +57,8 @@ public abstract class PaintableType extends InfoType
     protected void read(TypeFile file)
     {
         super.read(file);
+        if (!isPaintable())
+            return;
         readTexture(file);
 
         readValuesInLines("Paintjob", file).ifPresent(lines -> lines.forEach(split ->
@@ -129,6 +131,19 @@ public abstract class PaintableType extends InfoType
         InfoType.setTotalDungeonChance(InfoType.getTotalDungeonChance() + dungeonChance * (nonLegendaryPaintjobs.size() - 1));
     }
 
+    /** Whether this type takes paintjobs. One that does not has none at all, not even a default one. */
+    public boolean isPaintable()
+    {
+        return true;
+    }
+
+    /** Whether an item notes that it wears this paintjob. An item without a note wears the default one. */
+    @SuppressWarnings("java:S1172") // Overriding types tell the paintjobs apart.
+    protected boolean isNotedOnItem(Paintjob paintjob)
+    {
+        return true;
+    }
+
     /** Reads what the texture path of a paintjob depends on, for types with keys of their own for that. Runs before any paintjob is made. */
     @SuppressWarnings("java:S1172") // Overriding types read from the file.
     protected void readTexture(TypeFile file)
@@ -175,7 +190,13 @@ public abstract class PaintableType extends InfoType
 
     public void applyPaintjobToStack(ItemStack stack, Paintjob paintjob)
     {
-        ItemStackData.update(stack, tag -> tag.putInt(IPaintableItem.NBT_PAINTJOB_ID, paintjob.getId()));
+        ItemStackData.update(stack, tag ->
+        {
+            if (isNotedOnItem(paintjob))
+                tag.putInt(IPaintableItem.NBT_PAINTJOB_ID, paintjob.getId());
+            else
+                tag.remove(IPaintableItem.NBT_PAINTJOB_ID);
+        });
     }
 
     public int getPaintjobId(ItemStack stack)
@@ -204,6 +225,11 @@ public abstract class PaintableType extends InfoType
     @Override
     public void addLoot(LootTable table)
     {
+        if (!isPaintable())
+        {
+            super.addLoot(table);
+            return;
+        }
         if (dungeonChance <= 0 || !type.isHasItem() || nonLegendaryPaintjobs.isEmpty())
             return;
 
@@ -217,6 +243,8 @@ public abstract class PaintableType extends InfoType
 
     private LootPoolEntryContainer createPaintjobLootEntry(Item item, int weight, Paintjob paintjob)
     {
+        if (!isNotedOnItem(paintjob))
+            return createDungeonLootEntry(item, weight);
         CompoundTag tag = new CompoundTag();
         tag.putInt(IPaintableItem.NBT_PAINTJOB_ID, paintjob.getId());
         return LootItem.lootTableItem(item).setWeight(weight).setQuality(1).apply(LootTablePlatform.setCustomData(tag)).build();

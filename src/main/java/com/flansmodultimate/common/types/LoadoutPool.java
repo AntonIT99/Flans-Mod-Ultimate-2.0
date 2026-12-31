@@ -4,6 +4,7 @@ import com.flansmodultimate.common.guns.parts.WeaponParts;
 import com.flansmodultimate.common.guns.parts.WeaponPreset;
 import com.flansmodultimate.common.item.GunItem;
 import com.flansmodultimate.common.item.IFlanItem;
+import com.flansmodultimate.common.item.IPaintableItem;
 import com.flansmodultimate.common.teams.LoadoutSlot;
 import com.flansmodultimate.common.teams.PlayerLoadout;
 import com.flansmodultimate.platform.item.ItemStackData;
@@ -234,8 +235,9 @@ public final class LoadoutPool extends InfoType
                 return false;
             if (item.getConfigType() instanceof GunType gun && !areAttachmentsUnlocked(slot, gun, stack, rank))
                 return false;
-            if (item.getConfigType() instanceof PaintableType paintable)
+            if (stack.getItem() instanceof IPaintableItem<?> paintableItem)
             {
+                PaintableType paintable = paintableItem.getPaintableType();
                 var paintjob = paintable.getPaintjob(stack);
                 String key = RewardBox.rewardKey(paintable, paintjob);
                 if (!paintjob.isDefault() && !isEntryUnlocked(slot, new PaintedType(paintable, paintjob), rank) && !ownsPaint.test(key))

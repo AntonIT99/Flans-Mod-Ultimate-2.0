@@ -103,6 +103,7 @@ public final class GrenadeDeviceSupport
         if (operator.position().distanceToSqr(point) > PLACEMENT_REACH * PLACEMENT_REACH || !level.noCollision(new AABB(point.add(-size / 2D, 0D, -size / 2D), point.add(size / 2D, size, size / 2D))))
             return Optional.empty();
         Grenade grenade = new Grenade(level, type.get(), point, frame.localDirection(facing), operator, sound);
+        grenade.setPaintjobId(type.get().getPaintjobId(stack));
         grenade.setDeltaMovement(Vec3.ZERO);
         grenade.angularVelocity = Vec3.ZERO;
         grenade.stuck = true;

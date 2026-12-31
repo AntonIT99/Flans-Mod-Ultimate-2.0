@@ -8,6 +8,7 @@ import com.flansmodultimate.common.item.tooltip.TooltipKeys;
 import com.flansmodultimate.common.teams.TeamsSpawnProtection;
 import com.flansmodultimate.common.types.GrenadeType;
 import com.flansmodultimate.common.types.InfoType;
+import com.flansmodultimate.common.types.PaintableType;
 import com.flansmodultimate.config.ModClientConfig;
 import com.flansmodultimate.hooks.ClientHooks;
 import com.flansmodultimate.platform.item.ItemAttributes;
@@ -31,7 +32,7 @@ import net.minecraft.world.level.Level;
 
 import java.util.List;
 
-public class GrenadeItem extends ShootableItem implements ICustomRendereredItem<GrenadeType>
+public class GrenadeItem extends ShootableItem implements IPaintableItem<GrenadeType>, ICustomRendereredItem<GrenadeType>
 {
     public static final String NBT_ATTACK_DAMAGE_UUID = "attack_damage_uuid";
 
@@ -42,6 +43,12 @@ public class GrenadeItem extends ShootableItem implements ICustomRendereredItem<
     {
         super(configType);
         this.configType = configType;
+    }
+
+    @Override
+    public PaintableType getPaintableType()
+    {
+        return configType;
     }
 
     @Override
@@ -160,7 +167,9 @@ public class GrenadeItem extends ShootableItem implements ICustomRendereredItem<
             // Spawn the entity server side
             if (!level.isClientSide)
             {
-                level.addFreshEntity(byHand ? Grenade.thrownByHand(level, configType, player, underhand, charge) : new Grenade(level, configType, player));
+                Grenade grenade = byHand ? Grenade.thrownByHand(level, configType, player, underhand, charge) : new Grenade(level, configType, player);
+                grenade.setPaintjobId(configType.getPaintjobId(stack));
+                level.addFreshEntity(grenade);
                 TeamsSpawnProtection.end(player);
             }
 

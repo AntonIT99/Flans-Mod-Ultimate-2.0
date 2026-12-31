@@ -1,5 +1,6 @@
 package com.flansmodultimate.common.types;
 
+import com.flansmodultimate.common.paintjob.Paintjob;
 import com.flansmodultimate.config.ModCommonConfig;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -169,6 +170,19 @@ public class GrenadeType extends ShootableType
     public float getFlashSoundRange()
     {
         return ModCommonConfig.packSoundRange(flashSoundRange, ModCommonConfig.get().grenadeFlashSoundRange());
+    }
+
+    @Override
+    public boolean isPaintable()
+    {
+        return true;
+    }
+
+    /** Grenades stack, so one painted back must be the same item as one that was never painted. */
+    @Override
+    protected boolean isNotedOnItem(Paintjob paintjob)
+    {
+        return !paintjob.isDefault();
     }
 
     @Override

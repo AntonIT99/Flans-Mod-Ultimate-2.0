@@ -10,6 +10,7 @@ import com.flansmodultimate.common.entity.geometry.DeckAttachment;
 import com.flansmodultimate.common.entity.geometry.EmplacementFrame;
 import com.flansmodultimate.common.guns.ShootingHelper;
 import com.flansmodultimate.common.item.GunItem;
+import com.flansmodultimate.common.item.IPaintableItem;
 import com.flansmodultimate.common.raytracing.RotatedAxes;
 import com.flansmodultimate.common.types.*;
 import com.flansmodultimate.config.ModClientConfig;
@@ -60,6 +61,7 @@ public class Grenade extends Shootable implements IFlanEntity<GrenadeType>
     private static final int SMOKE_BURST_PUFFS = 5;
     private static final EntityDataAccessor<Boolean> DATA_STATIONARY_PLACEMENT = SynchedEntityData.defineId(Grenade.class, EntityDataSerializers.BOOLEAN);
 
+    private static final EntityDataAccessor<Integer> DATA_PAINTJOB_ID = SynchedEntityData.defineId(Grenade.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<CompoundTag> DATA_DECK_ATTACHMENT = SynchedEntityData.defineId(Grenade.class, EntityDataSerializers.COMPOUND_TAG);
     private static final String NBT_DECK_ATTACHMENT = "deck_attachment";
 
@@ -117,6 +119,7 @@ public class Grenade extends Shootable implements IFlanEntity<GrenadeType>
         super.defineEntityData(data);
         data.define(DATA_STATIONARY_PLACEMENT, false);
         data.define(DATA_DECK_ATTACHMENT, new CompoundTag());
+        data.define(DATA_PAINTJOB_ID, 0);
     }
 
     @Override
@@ -146,6 +149,17 @@ public class Grenade extends Shootable implements IFlanEntity<GrenadeType>
                 setDeltaMovement(Vec3.ZERO);
             }
         }
+    }
+
+    /** @return the paintjob of the item this grenade was, 0 for the default one */
+    public int getPaintjobId()
+    {
+        return entityData.get(DATA_PAINTJOB_ID);
+    }
+
+    public void setPaintjobId(int paintjobId)
+    {
+        entityData.set(DATA_PAINTJOB_ID, paintjobId);
     }
 
     void setStationaryPlacement(boolean placed)
@@ -358,6 +372,7 @@ public class Grenade extends Shootable implements IFlanEntity<GrenadeType>
         if (InfoType.getInfoType(shortname) instanceof GrenadeType gType)
         {
             configType = gType;
+            setPaintjobId(tag.getInt(IPaintableItem.NBT_PAINTJOB_ID));
             numUsesRemaining = tag.contains(NBT_USES) ? Math.max(0, Math.min(gType.getNumUses(), tag.getInt(NBT_USES))) : gType.getNumUses();
             if (tag.contains(NBT_DECK_ATTACHMENT))
                 entityData.set(DATA_DECK_ATTACHMENT, tag.getCompound(NBT_DECK_ATTACHMENT));
@@ -401,6 +416,8 @@ public class Grenade extends Shootable implements IFlanEntity<GrenadeType>
             tag.putUUID(NBT_THROWER, throwerUUID);
 
         tag.putInt(NBT_USES, numUsesRemaining);
+        if (getPaintjobId() != 0)
+            tag.putInt(IPaintableItem.NBT_PAINTJOB_ID, getPaintjobId());
         if (deckAttachment != null)
             tag.put(NBT_DECK_ATTACHMENT, entityData.get(DATA_DECK_ATTACHMENT).copy());
         else if (stuck && stuckPos != null)
