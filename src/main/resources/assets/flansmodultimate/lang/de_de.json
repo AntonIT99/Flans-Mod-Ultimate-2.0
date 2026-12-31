@@ -1502,6 +1502,7 @@
   "message.flansmodultimate.ability.no_shield": "%s: Du trägst keinen Deflektorschild",
   "message.flansmodultimate.ability.nobody_to_rescue": "%s: Kein Verbündeter in Sicht, den du holen kannst",
   "message.flansmodultimate.ability.not_in_round": "Nicht während einer Runde",
+  "message.flansmodultimate.ability.not_while_trying": "Nicht, während du eine Klasse ausprobierst (/tryclass clear beendet das)",
   "message.flansmodultimate.ability_book.nothing_new": "Du kennst bereits alles, was es lehrt",
   "message.flansmodultimate.ability_book.spare": "Du kennst alles, was es lehrt, und erhältst %1$s Punkte (%2$s)",
   "message.flansmodultimate.aim_pose": "Zielhaltung: %s",

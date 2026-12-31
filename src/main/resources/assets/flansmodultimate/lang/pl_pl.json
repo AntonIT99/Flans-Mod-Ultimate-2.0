@@ -1500,6 +1500,7 @@
   "message.flansmodultimate.ability.no_shield": "%s: nie nosisz tarczy deflektorowej",
   "message.flansmodultimate.ability.nobody_to_rescue": "%s: nie widać sojusznika, którego można sprowadzić",
   "message.flansmodultimate.ability.not_in_round": "Nie w trakcie rundy",
+  "message.flansmodultimate.ability.not_while_trying": "Nie podczas wypróbowywania klasy (/tryclass clear to kończy)",
   "message.flansmodultimate.ability_book.nothing_new": "Znasz już wszystko, czego uczy",
   "message.flansmodultimate.ability_book.spare": "Znasz wszystko, czego uczy, i zyskujesz punkty: %1$s (%2$s)",
   "message.flansmodultimate.aim_pose": "Postawa celowania: %s",

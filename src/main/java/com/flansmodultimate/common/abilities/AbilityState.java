@@ -1,5 +1,6 @@
 package com.flansmodultimate.common.abilities;
 
+import com.flansmodultimate.common.types.PlayerClass;
 import lombok.Getter;
 import lombok.Setter;
 import org.jetbrains.annotations.Nullable;
@@ -10,6 +11,9 @@ public final class AbilityState
     /** Server side: what the player's class granted for the round, which stands in for their own abilities; null outside of one. */
     @Getter @Setter @Nullable
     private AbilityProgress round;
+    /** Server side: the class that granted them if the player only tries it, outside of a round; null otherwise. */
+    @Getter @Setter @Nullable
+    private PlayerClass triedClass;
     /** Server side: whether the player earned points their client was not told about yet. */
     @Getter @Setter
     private boolean pointsChanged;

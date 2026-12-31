@@ -1502,6 +1502,7 @@
   "message.flansmodultimate.ability.no_shield": "%s：你没有佩戴偏导护盾",
   "message.flansmodultimate.ability.nobody_to_rescue": "%s：视野内没有可以带来的盟友",
   "message.flansmodultimate.ability.not_in_round": "回合中无法进行",
+  "message.flansmodultimate.ability.not_while_trying": "试用职业时无法进行(/tryclass clear 可结束试用)",
   "message.flansmodultimate.ability_book.nothing_new": "你已掌握它传授的一切",
   "message.flansmodultimate.ability_book.spare": "你已掌握它传授的一切，获得%1$s点（%2$s）",
   "message.flansmodultimate.aim_pose": "瞄准姿势：%s",

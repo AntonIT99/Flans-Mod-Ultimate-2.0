@@ -1502,6 +1502,7 @@
   "message.flansmodultimate.ability.no_shield": "%s：偏向シールドを装備していない",
   "message.flansmodultimate.ability.nobody_to_rescue": "%s：引き寄せられる味方が見えない",
   "message.flansmodultimate.ability.not_in_round": "ラウンド中は使えません",
+  "message.flansmodultimate.ability.not_while_trying": "クラスを試している間は使えません(/tryclass clear で終了)",
   "message.flansmodultimate.ability_book.nothing_new": "すでにすべて習得しています",
   "message.flansmodultimate.ability_book.spare": "すべて習得済みのため%1$sポイント（%2$s）を獲得",
   "message.flansmodultimate.aim_pose": "エイム姿勢: %s",

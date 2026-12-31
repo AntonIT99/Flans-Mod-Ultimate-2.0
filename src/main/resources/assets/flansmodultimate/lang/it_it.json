@@ -1502,6 +1502,7 @@
   "message.flansmodultimate.ability.no_shield": "%s: non indossi uno scudo deflettore",
   "message.flansmodultimate.ability.nobody_to_rescue": "%s: nessun alleato in vista da portare da te",
   "message.flansmodultimate.ability.not_in_round": "Non durante un round",
+  "message.flansmodultimate.ability.not_while_trying": "Non mentre provi una classe (/tryclass clear per terminare)",
   "message.flansmodultimate.ability_book.nothing_new": "Conosci già tutto ciò che insegna",
   "message.flansmodultimate.ability_book.spare": "Conosci già tutto ciò che insegna e ottieni %1$s punti (%2$s)",
   "message.flansmodultimate.aim_pose": "Postura di mira: %s",

@@ -1502,6 +1502,7 @@
   "message.flansmodultimate.ability.no_shield": "%s: você não usa um escudo defletor",
   "message.flansmodultimate.ability.nobody_to_rescue": "%s: nenhum aliado à vista para trazer",
   "message.flansmodultimate.ability.not_in_round": "Não durante uma rodada",
+  "message.flansmodultimate.ability.not_while_trying": "Não enquanto você testa uma classe (/tryclass clear encerra isso)",
   "message.flansmodultimate.ability_book.nothing_new": "Você já conhece tudo o que ele ensina",
   "message.flansmodultimate.ability_book.spare": "Você já conhece tudo o que ele ensina e ganha %1$s pontos (%2$s)",
   "message.flansmodultimate.aim_pose": "Postura de mira: %s",

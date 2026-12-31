@@ -1502,6 +1502,7 @@
   "message.flansmodultimate.ability.no_shield": "%s: no llevas ningún escudo deflector",
   "message.flansmodultimate.ability.nobody_to_rescue": "%s: no hay ningún aliado a la vista que traer",
   "message.flansmodultimate.ability.not_in_round": "No durante una ronda",
+  "message.flansmodultimate.ability.not_while_trying": "No mientras pruebas una clase (/tryclass clear lo termina)",
   "message.flansmodultimate.ability_book.nothing_new": "Ya conoces todo lo que enseña",
   "message.flansmodultimate.ability_book.spare": "Ya conoces todo lo que enseña y ganas %1$s puntos (%2$s)",
   "message.flansmodultimate.aim_pose": "Postura de apuntado: %s",

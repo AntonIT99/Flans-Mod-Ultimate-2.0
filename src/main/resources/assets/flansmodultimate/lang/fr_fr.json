@@ -1502,6 +1502,7 @@
   "message.flansmodultimate.ability.no_shield": "%s : vous ne portez pas de bouclier déflecteur",
   "message.flansmodultimate.ability.nobody_to_rescue": "%s : aucun allié en vue à ramener",
   "message.flansmodultimate.ability.not_in_round": "Pas pendant une manche",
+  "message.flansmodultimate.ability.not_while_trying": "Pas pendant que vous essayez une classe (/tryclass clear y met fin)",
   "message.flansmodultimate.ability_book.nothing_new": "Vous connaissez déjà tout ce qu'il enseigne",
   "message.flansmodultimate.ability_book.spare": "Vous connaissez tout ce qu'il enseigne et gagnez %1$s points (%2$s)",
   "message.flansmodultimate.aim_pose": "Posture de visée : %s",

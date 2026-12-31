@@ -50,7 +50,7 @@ public final class AbilityBooks
     {
         if (AbilitySupport.isInRound(player))
         {
-            player.displayClientMessage(Component.translatable("message.flansmodultimate.ability.not_in_round"), true);
+            AbilityRounds.refuseLearning(player);
             return;
         }
         AbilityProgress progress = AbilitySupport.getProgress(player);

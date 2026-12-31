@@ -84,7 +84,7 @@ public final class AbilitySupport
     {
         if (isInRound(player))
         {
-            player.displayClientMessage(Component.translatable("message.flansmodultimate.ability.not_in_round"), true);
+            AbilityRounds.refuseLearning(player);
             return false;
         }
         AbilityProgress progress = getProgress(player);

@@ -298,8 +298,8 @@ and `pressed=false` lets go of a held one. `flansmodultimate.abilities_screen` o
 `flansmodultimate.use_item` right-clicks with the held item into the air, for items that open a screen.
 `flansmodultimate.turn_seat` turns the aim of the seat the player sits in by `yaw` and `pitch` degrees.
 Teleport old mobs away before you kill them, or their death smoke is in the picture.
-`/tryclass` hands out the items of a class but not its abilities, which a player only gets in a round: add them with
-`/flansmodultimate ability give @p <ability>`. Set `flansmodultimate.camera` to 1 or 2 before a picture of the player's own ability:
+`/tryclass` also gives the abilities of a class; `/flansmodultimate ability give @p <ability>` adds single ones.
+Set `flansmodultimate.camera` to 1 or 2 before a picture of the player's own ability:
 in first person `take_picture` shows the veil meant for the player's own eyes, such as a bubble around a cloaked one.
 Whether a soldier is cloaked is not in its entity data, so judge it by pictures.
 

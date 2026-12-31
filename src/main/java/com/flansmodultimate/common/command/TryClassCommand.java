@@ -1,6 +1,7 @@
 package com.flansmodultimate.common.command;
 
 import com.flansmodultimate.common.PlayerData;
+import com.flansmodultimate.common.abilities.AbilityRounds;
 import com.flansmodultimate.common.species.SpeciesArmors;
 import com.flansmodultimate.common.species.SpeciesChoice;
 import com.flansmodultimate.common.species.SpeciesChoices;
@@ -40,17 +41,16 @@ import static com.flansmodultimate.common.command.TryCommandSupport.*;
  * <p>
  * It does what the respawn loadout does for a spawning player, minus the parts only a round
  * can supply: the carried items are emptied, the class armour is worn, the starting items are
- * handed over, the class is recorded on the player so its SkinOverride is broadcast, and a mounted
- * class gets its horse. No team
- * is joined, so ranked loadout pools are deliberately left out of it.
+ * handed over, the class is recorded on the player so its SkinOverride is broadcast, its abilities
+ * stand in for the player's own, and a mounted class gets its horse. No team is joined, so ranked loadout pools are deliberately left out of it.
  * </p>
  *
  * <p>
  * The armour slots are treated the way a real spawn treats them: a class only writes the
  * pieces it actually defines, and whatever is worn in the other slots stays. That is what makes
  * {@code /tryteam} useful next to this command, since team armour set up there survives trying
- * one class after another. {@code clear} empties the carried items and drops the skin override,
- * again leaving the armour alone.
+ * one class after another. {@code clear} empties the carried items, drops the skin override and
+ * gives the player their own abilities back, again leaving the armour alone.
  * </p>
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -124,21 +124,34 @@ public final class TryClassCommand
         player.getInventory().setChanged();
         player.containerMenu.broadcastChanges();
 
-        applyClass(player, playerClass);
+        int abilities = applyClass(player, playerClass);
         PlayerData.getInstance(player).setClassSpecies(species);
         ClassHorses.remove(player);
         if (!player.isPassenger())
             playerClass.getHorse().ifPresent(horse -> ClassHorses.give(player, horse));
 
-        int items = given;
-        int pieces = worn;
-        context.getSource().sendSuccess(() -> Component.literal("Equipped class ").append(playerClass.getNameComponent())
-            .append(" (" + items + (items == 1 ? " item" : " items") + ", " + pieces + (pieces == 1 ? " armour piece" : " armour pieces") + ")").withStyle(ChatFormatting.GREEN), true);
+        Component equipped = describeEquipped(playerClass, given, worn, abilities);
+        context.getSource().sendSuccess(() -> equipped, true);
+        if (abilities > 0 && !AbilityRounds.isPlaying(player))
+            send(context, ChatFormatting.GRAY, "Its abilities stand in for your own until /tryclass clear");
         if (hasSpecies)
             context.getSource().sendSuccess(() -> Component.literal("Species: ").append(species.displayName()).withStyle(ChatFormatting.GRAY), false);
         if (playerClass.getSkinOverride().isBlank())
             send(context, ChatFormatting.DARK_GRAY, "This class defines no SkinOverride");
         return 1;
+    }
+
+    private static Component describeEquipped(PlayerClass playerClass, int items, int pieces, int abilities)
+    {
+        String equipment = counted(items, "item", "items") + ", " + counted(pieces, "armour piece", "armour pieces");
+        if (abilities > 0)
+            equipment += ", " + counted(abilities, "ability", "abilities");
+        return Component.literal("Equipped class ").append(playerClass.getNameComponent()).append(" (" + equipment + ")").withStyle(ChatFormatting.GREEN);
+    }
+
+    private static String counted(int amount, String one, String several)
+    {
+        return amount + " " + (amount == 1 ? one : several);
     }
 
     /** Takes off an armor that is a body, which would count more than the species of a class. */
@@ -162,13 +175,16 @@ public final class TryClassCommand
     /**
      * Records the class on the player and pushes the assignment out at once. Both the current and
      * the pending class are set, so a respawn does not silently undo the choice.
+     *
+     * @return how many abilities the class gave them
      */
-    private static void applyClass(ServerPlayer player, @Nullable PlayerClass playerClass)
+    private static int applyClass(ServerPlayer player, @Nullable PlayerClass playerClass)
     {
         PlayerData data = PlayerData.getInstance(player);
         data.setPlayerClass(playerClass);
         data.setNewPlayerClass(playerClass);
         TeamsManager.getInstance().syncPlayerClassSkins(true);
+        return AbilityRounds.tryOut(player, playerClass);
     }
 
     private static int list(CommandContext<CommandSourceStack> context, @Nullable String filter)

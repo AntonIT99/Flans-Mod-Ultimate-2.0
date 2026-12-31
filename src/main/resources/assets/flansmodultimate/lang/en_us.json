@@ -1500,6 +1500,7 @@
   "message.flansmodultimate.ability.no_shield": "%s: you wear no deflector shield",
   "message.flansmodultimate.ability.nobody_to_rescue": "%s: no ally in sight to bring to you",
   "message.flansmodultimate.ability.not_in_round": "Not during a round",
+  "message.flansmodultimate.ability.not_while_trying": "Not while you try a class (/tryclass clear ends that)",
   "message.flansmodultimate.ability_book.nothing_new": "You already know everything it teaches",
   "message.flansmodultimate.ability_book.spare": "You know everything it teaches and gain %1$s points (%2$s)",
   "message.flansmodultimate.aim_pose": "Aim Pose: %s",

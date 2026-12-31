@@ -1502,6 +1502,7 @@
   "message.flansmodultimate.ability.no_shield": "%s: 편향 방어막을 착용하고 있지 않습니다",
   "message.flansmodultimate.ability.nobody_to_rescue": "%s: 데려올 아군이 보이지 않습니다",
   "message.flansmodultimate.ability.not_in_round": "라운드 중에는 할 수 없습니다",
+  "message.flansmodultimate.ability.not_while_trying": "병과를 시험하는 동안에는 할 수 없습니다 (/tryclass clear로 종료)",
   "message.flansmodultimate.ability_book.nothing_new": "가르치는 것을 이미 모두 알고 있습니다",
   "message.flansmodultimate.ability_book.spare": "가르치는 것을 모두 알고 있어 %1$s포인트(%2$s)를 얻었습니다",
   "message.flansmodultimate.aim_pose": "조준 자세: %s",
