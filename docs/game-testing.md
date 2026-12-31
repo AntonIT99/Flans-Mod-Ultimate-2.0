@@ -61,6 +61,10 @@ For scenes with Custom NPCs built by commands or a datapack:
   a target that drops into the crater is out of sight.
 - NPCs respawn after `/kill`. Merge `SpawnCycle:4` into all of them before clearing a scene,
   with the player near it: commands miss NPCs in chunks that are not loaded.
+- To look at the wreck or body of an NPC, keep `SpawnCycle:0`, set `RespawnTime:900` and `HideBodyWhenKilled:0b`. `@e` and `data get` do not find a
+  dead NPC, so judge it from a picture. An NPC with `SpawnCycle:4` is gone once the player has been far away.
+- An ammunition fire is lit without a lucky hit with `data merge entity <vehicle> {ammo_fire:"core",ammo_fire_warning:100}`, for an NPC with the same
+  values merged into its `WolffsModPartState`. Whether a wreck throws its turret depends on its UUID and load, so summon several with chosen UUIDs.
 - `/noppes` is refused inside functions; send it as the player. `/noppes clone add` also
   saves the NPC's scoreboard tags, so select the source by position.
 - Fighters must belong to hostile factions, and the player must stay within about 25 blocks.
