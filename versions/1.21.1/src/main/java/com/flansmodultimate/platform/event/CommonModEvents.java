@@ -3,20 +3,19 @@ package com.flansmodultimate.platform.event;
 import com.flansmodultimate.FlansMod;
 import com.flansmodultimate.FlansModBlocks;
 import com.flansmodultimate.FlansModEntities;
-import com.flansmodultimate.apocalyse.ApocalypseDatapackSource;
 import com.flansmodultimate.common.entity.bot.FlanBot;
 import com.flansmodultimate.common.entity.EvilCrew;
 import com.flansmodultimate.common.entity.ProjectedImage;
 import com.flansmodultimate.common.integration.AgentHooks;
 import com.flansmodultimate.compat.adastra.AdAstraCompat;
 import com.flansmodultimate.config.ConfigBaking;
-import com.flansmodultimate.config.ModApocalypseConfig;
 import com.flansmodultimate.content.ContentManager;
 import com.flansmodultimate.content.EnchantmentItemRepositorySource;
 import com.flansmodultimate.content.ModRepositorySource;
 import com.flansmodultimate.content.PackBlockTagSource;
 import com.flansmodultimate.content.PackagedContentRepositorySource;
 import com.flansmodultimate.content.SoundPriority;
+import com.flansmodultimate.platform.world.WorldAdditionPacks;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -77,10 +76,8 @@ public final class CommonModEvents
         {
             event.addRepositorySource(EnchantmentItemRepositorySource.create());
             event.addRepositorySource(PackBlockTagSource.create());
+            event.addRepositorySource(WorldAdditionPacks.create());
         }
-
-        if (event.getPackType() == PackType.SERVER_DATA && ModApocalypseConfig.apocalypseDimensionDatapackEnabled())
-            event.addRepositorySource(ApocalypseDatapackSource.create());
 
         if (ContentManager.getFlanFolder() != null && Files.exists(ContentManager.getFlanFolder()))
             event.addRepositorySource(new ModRepositorySource(ContentManager.getFlanFolder(), event.getPackType()));

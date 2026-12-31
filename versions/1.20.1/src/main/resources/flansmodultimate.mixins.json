@@ -39,7 +39,7 @@
       "BufferSourceAccessor",
       "CapeLayerMixin",
       "ChannelAccessor",
-      "CreateWorldScreenApocalypseMixin",
+      "CreateWorldScreenMixin",
       "CreativeModeInventoryScreenMixin",
       "CustomHeadLayerMixin",
       "DeathScreenAccessor",
@@ -70,7 +70,7 @@
       "SuffixArrayMixin",
       "ToastComponentAccessor",
       "VehicleOpticsLightMixin",
-      "WorldOpenFlowsApocalypseMixin"
+      "WorldOpenFlowsMixin"
   ],
   "server": [
   ],

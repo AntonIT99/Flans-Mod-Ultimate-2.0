@@ -1,19 +1,20 @@
 package com.flansmodultimate.mixin;
 
-import com.flansmodultimate.apocalyse.ApocalypseDatapackSource;
-import com.flansmodultimate.apocalyse.client.ApocalypseWorldChoice;
-import com.flansmodultimate.apocalyse.client.ApocalypseWorldChoiceScreen;
+import com.flansmodultimate.api.world.WorldAddition;
+import com.flansmodultimate.client.world.WorldAdditionChoices;
+import com.flansmodultimate.client.world.WorldSetupScreen;
 import com.flansmodultimate.util.FlansLog;
 import com.mojang.datafixers.util.Pair;
-import org.apache.commons.lang3.BooleanUtils;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
+import net.minecraft.client.gui.screens.worldselection.WorldCreationContext;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.repository.PackRepository;
@@ -24,20 +25,20 @@ import java.util.*;
 import java.util.function.Consumer;
 
 /**
- * Makes the player decide whether a new world gets the Apocalypse dimension before it is created.
+ * Makes the player decide which additional dimensions a new world gets before it is created.
  *
  * <p>
  * Creating the world is held back until the player answers. The answer is applied through the
  * same data pack reload the Data Packs screen uses, so the world is validated and created exactly
- * as if the player had moved the Apocalypse pack there by hand.
+ * as if the player had moved the packs there by hand.
  * </p>
  */
 @SuppressWarnings("AddedMixinMembersNamePattern")
 @Mixin(CreateWorldScreen.class)
-public abstract class CreateWorldScreenApocalypseMixin extends Screen
+public abstract class CreateWorldScreenMixin extends Screen
 {
-    @Shadow @Final
-    WorldCreationUiState uiState;
+    @Shadow
+    public abstract WorldCreationUiState getUiState();
 
     /** Set while re-entering {@code onCreate} after the player has answered. */
     @Unique
@@ -45,9 +46,9 @@ public abstract class CreateWorldScreenApocalypseMixin extends Screen
 
     /** The answer waiting for its data pack reload to finish, or null. */
     @Unique @Nullable
-    private Boolean flansmodultimatePendingApocalypse;
+    private Map<WorldAddition, Boolean> flansmodultimatePendingChoices;
 
-    protected CreateWorldScreenApocalypseMixin(Component title)
+    protected CreateWorldScreenMixin(Component title)
     {
         super(title);
     }
@@ -68,48 +69,50 @@ public abstract class CreateWorldScreenApocalypseMixin extends Screen
     {}
 
     @Inject(method = "onCreate", at = @At("HEAD"), cancellable = true)
-    private void flansmodultimateAskAboutApocalypse(CallbackInfo callback)
+    private void flansmodultimateAskAboutAdditions(CallbackInfo callback)
     {
         if (flansmodultimateAnswered)
         {
             flansmodultimateAnswered = false;
             return;
         }
-        if (!ApocalypseWorldChoice.isOffered(uiState.getSettings().dataConfiguration()))
+        WorldCreationContext settings = getUiState().getSettings();
+        Map<WorldAddition, Boolean> offered = WorldAdditionChoices.offered(settings.dataConfiguration().dataPacks(), settings.selectedDimensions().levels());
+        if (offered.isEmpty())
             return;
         callback.cancel();
         Screen createScreen = this;
         if (minecraft != null)
-            minecraft.setScreen(ApocalypseWorldChoiceScreen.forNewWorld(this::flansmodultimateApplyChoice, () -> Optional.ofNullable(minecraft).ifPresent(m -> m.setScreen(createScreen))));
+            minecraft.setScreen(WorldSetupScreen.forNewWorld(offered, this::flansmodultimateApplyChoices, () -> Optional.ofNullable(minecraft).ifPresent(m -> m.setScreen(createScreen))));
     }
 
     /**
      * Once the data packs have reloaded with the player's answer, carries on creating the world.
      * The reload returns to this screen without initialising it again, so this waits for the
-     * screen's first tick after it is shown once more.
+     * screen's first render after it is shown once more.
      */
-    @Inject(method = "tick", at = @At("HEAD"))
-    private void flansmodultimateResumeAfterReload(CallbackInfo callback)
+    @Inject(method = "render", at = @At("HEAD"))
+    private void flansmodultimateResumeAfterReload(GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo callback)
     {
-        Boolean pending = flansmodultimatePendingApocalypse;
+        Map<WorldAddition, Boolean> pending = flansmodultimatePendingChoices;
         if (pending == null)
             return;
-        flansmodultimatePendingApocalypse = null;
+        flansmodultimatePendingChoices = null;
         // A failed reload returns here with the old packs: the player is back on this screen
         // to try again, and nothing is created with a configuration they did not choose.
         // Created outside the screen tick, as a click on Create would be.
-        if (BooleanUtils.isTrue(ApocalypseWorldChoice.isEnabled(uiState.getSettings().dataConfiguration()) == pending) && minecraft != null)
+        if (WorldAdditionChoices.isApplied(getUiState().getSettings().dataConfiguration().dataPacks(), pending) && minecraft != null)
             minecraft.tell(this::flansmodultimateCreateAnswered);
     }
 
     // The shadowed vanilla method returns null when the data packs cannot be prepared.
     @SuppressWarnings("java:S2589")
     @Unique
-    private void flansmodultimateApplyChoice(boolean withApocalypse)
+    private void flansmodultimateApplyChoices(Map<WorldAddition, Boolean> choices)
     {
         Screen createScreen = this;
-        WorldDataConfiguration configuration = uiState.getSettings().dataConfiguration();
-        if (ApocalypseWorldChoice.isEnabled(configuration) == withApocalypse)
+        WorldDataConfiguration configuration = getUiState().getSettings().dataConfiguration();
+        if (WorldAdditionChoices.isApplied(configuration.dataPacks(), choices))
         {
             if (minecraft != null)
                 minecraft.setScreen(createScreen);
@@ -120,18 +123,14 @@ public abstract class CreateWorldScreenApocalypseMixin extends Screen
         Pair<Path, PackRepository> selection = getDataPackSelectionSettings(configuration);
         if (selection == null)
         {
-            FlansLog.log.warn("Could not prepare the data packs to {} the Apocalypse dimension", withApocalypse ? "add" : "remove");
+            FlansLog.log.warn("Could not prepare the data packs for the dimensions chosen for the new world");
             if (minecraft != null)
                 minecraft.setScreen(createScreen);
             return;
         }
         PackRepository repository = selection.getSecond();
-        List<String> selected = new ArrayList<>(repository.getSelectedIds());
-        selected.remove(ApocalypseDatapackSource.PACK_ID);
-        if (withApocalypse)
-            selected.add(ApocalypseDatapackSource.PACK_ID);
-        repository.setSelected(selected);
-        flansmodultimatePendingApocalypse = withApocalypse;
+        repository.setSelected(WorldAdditionChoices.select(repository.getSelectedIds(), choices));
+        flansmodultimatePendingChoices = choices;
         tryApplyNewDataPacks(repository, false, ignored -> Optional.ofNullable(minecraft).ifPresent(m -> m.setScreen(createScreen)));
     }
 

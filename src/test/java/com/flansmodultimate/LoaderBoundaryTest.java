@@ -45,7 +45,6 @@ class LoaderBoundaryTest
         entry("src/npcs/java/com/wolffsmod/npcs/client/NpcsClientEvents.java", "event subscriber"),
         // Loader services not yet behind a platform class.
         entry("src/main/java/com/flansmodultimate/PackagedContentPackApi.java", "mod list and file locator"),
-        entry("src/main/java/com/flansmodultimate/apocalyse/ApocalypseDatapackSource.java", "pack resources"),
         entry("src/main/java/com/flansmodultimate/client/model/BewlrRoutingModel.java", "baked model data"),
         entry("src/main/java/com/flansmodultimate/client/render/gpu/GpuModelCache.java", "shader registration event"),
         entry("src/main/java/com/flansmodultimate/client/render/thermal/VehicleThermalRenderer.java", "render events"),

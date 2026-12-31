@@ -1,6 +1,7 @@
 package com.flansmodultimate;
 
 import com.flansmodultimate.apocalyse.ApocalypseContent;
+import com.flansmodultimate.apocalyse.ApocalypseWorldAddition;
 import com.flansmodultimate.common.entity.FriendlyFireRules;
 import com.flansmodultimate.common.entity.bot.FlanBot;
 import com.flansmodultimate.common.eras.EraRestrictions;
@@ -62,6 +63,7 @@ public class FlansMod
         IEventBus modEventBus = ModBootstrap.initialize(eventBus, modContainer);
 
         ApocalypseContent.register(modEventBus);
+        ApocalypseWorldAddition.register();
 
         // Init Registries
         FlansModRegistries.register(modEventBus);
