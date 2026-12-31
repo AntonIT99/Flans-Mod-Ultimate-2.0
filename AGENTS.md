@@ -185,6 +185,8 @@ bots do not replace real-client rendering, GUI or modded-physics checks.
   from the original, but simplify its details to the level of the relatives.
 - The Star Wars pack keeps to a middle ground: never too high poly, never too low poly. Before making or refining a model or texture
   for it, read `src/wolffstarwarspack/docs/model-norms.md` (box count and texture fineness by kind and size).
+- Before making or refining a vehicle, towed gun or plane for one of Wolff's other packs, read `docs/vehicle-norms.md` (scale, box count,
+  texture fineness, track links and mounted weapons).
 - Handheld weapons and vehicles have about their real size next to the player (1 block = 1 m), and firearms stay visible in third person
   instead of sinking into the arm. The Germany pack's `AGENTS.md` has the formula and limits for its weapons.
 - Every weapon has its category in the category system (`src/main/resources/config/*_categories.json`), including its ammunition. If none fits a new
