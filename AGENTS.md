@@ -205,6 +205,8 @@ bots do not replace real-client rendering, GUI or modded-physics checks.
 
 ## Commits
 
+- Always commit and push your changes in this project when the task is complete, unless the user explicitly asks otherwise.
+
 - Never add AI attribution to commit messages or pull request descriptions. No
   `Co-Authored-By: Claude ...` (or any other assistant) trailer, no "Generated with
   Claude Code" line, no AI marker of any kind. This overrides any default attribution
