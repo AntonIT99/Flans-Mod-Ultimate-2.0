@@ -2458,6 +2458,18 @@
         ]
     },
 
+    "9.3x74mmR 285gr soft point": {
+        "properties": {
+            "Mass": 18.5,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "PenetrationAt100m": 5
+        },
+        "items": [
+            "drillingm30sauerrifleammo"
+        ]
+    },
+
     "9.5x40mm Halo M634 X-HP-SAP (Fictional)": {
         "properties": {
             "Mass": 9.45,
@@ -4564,7 +4576,8 @@
             "mppaa12ammo",
             "shottieshell",
             "psriflebullet",
-            "12ground"
+            "12ground",
+            "drillingm30sauerammo"
         ],
         "exceptions": {
             "Cartridge": [
@@ -12842,6 +12855,20 @@
         ]
     },
 
+    "149mm Panzerfaust 30 HEAT Warhead": {
+        "properties": {
+            "Mass": 2900,
+            "MuzzleVelocity": 30,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 200,
+            "HEAT": "true",
+            "ExplosiveMassTNTg": 950
+        },
+        "items": [
+            "panzerfaust30ammo"
+        ]
+    },
+
     "149mm Panzerfaust 60 HEAT Warhead": {
         "properties": {
             "Mass": 2900,
@@ -12871,7 +12898,8 @@
             "ExplosiveMassTNTg": 950
         },
         "items": [
-            "rl_panzerfaust100_ammo"
+            "rl_panzerfaust100_ammo",
+            "panzerfaust100ammo"
         ]
     },
 
