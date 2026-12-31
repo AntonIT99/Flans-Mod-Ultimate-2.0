@@ -31,10 +31,12 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
 import java.util.List;
+import java.util.UUID;
 
 public class GrenadeItem extends ShootableItem implements IPaintableItem<GrenadeType>, ICustomRendereredItem<GrenadeType>
 {
-    public static final String NBT_ATTACK_DAMAGE_UUID = "attack_damage_uuid";
+    /** The same for every grenade: an id of its own, kept in the stack, would stop held grenades from stacking with others. */
+    private static final UUID ATTACK_DAMAGE_UUID = UUID.fromString("6f0c1d52-3b7e-4c1f-9a55-2d8e4b7a9c31");
 
     @Getter
     protected final GrenadeType configType;
@@ -104,7 +106,7 @@ public class GrenadeItem extends ShootableItem implements IPaintableItem<Grenade
     @Override
     protected void addMainHandModifiers(ItemStack stack, ItemAttributes.Modifiers modifiers)
     {
-        modifiers.add(Attributes.ATTACK_DAMAGE, "grenade_attack_damage", () -> IFlanItem.getOrCreateStackUUID(stack, NBT_ATTACK_DAMAGE_UUID), "Weapon modifier", configType.getMeleeDamage(),
+        modifiers.add(Attributes.ATTACK_DAMAGE, "grenade_attack_damage", () -> ATTACK_DAMAGE_UUID, "Weapon modifier", configType.getMeleeDamage(),
             ItemAttributes.Operation.ADD_VALUE);
     }
 

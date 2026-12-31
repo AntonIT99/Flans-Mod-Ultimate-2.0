@@ -152,7 +152,8 @@ by the only running build does not hit it. Drive a running client over HTTP; whe
 change needs compiling, quit it first with `POST /quit`.
 
 **Hold a mouse button about 200 ms, not a moment.** A quick press and release fires or aims only sometimes. Aiming toggles by
-default, so a short press switches it, and takes a second to settle before the picture. A grenade leaves the hand when
+default, so a short press switches it, and takes a second to settle before the picture. With a grenade in
+hand, a right click on a block such as the Paintjob Table throws it: open the block from an empty slot. A grenade leaves the hand when
 the button is released, and a scope with variable zoom starts at its highest zoom, so test the zoom-out key.
 
 **Let the player stand still for about 60 ticks before a third-person picture.** A teleport swings the legs
