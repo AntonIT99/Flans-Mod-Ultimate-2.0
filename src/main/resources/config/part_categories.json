@@ -17,6 +17,7 @@
     "TPR fuel cans": {
         "properties": {},
         "items": [
+            "einheitskanister",
             "fuelcan"
         ]
     },

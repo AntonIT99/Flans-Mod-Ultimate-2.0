@@ -78,7 +78,8 @@ none, send the same calls to `http://127.0.0.1:<port>/mcp`, with the header `MCP
 - **Pictures:** `ui_capture` shows the frame with its screen and HUD and saves it in the `screenshots` folder of the game directory;
   `shift` draws a tooltip as with Shift held. `take_picture` is for the world alone, from any camera.
 - **Playing:** `mouse_button` holds a button to aim, fire or guard, and `hold_key` a key binding such as `key.sneak`, `key.forward` or
-  `key.attack`. `press_key` only taps. `turn_view` turns the player like the mouse.
+  `key.attack`. `press_key` only taps. Vehicles do not answer to `key.forward`: hold `key.flansmodultimate.vehicle.forward`.
+  Their tank and inventory are in `driveable_data` (`fuel_in_tank`, `items` with a lower-case `slot`); fuel is the last slot. `turn_view` turns the player like the mouse.
 - **This mod's own:** `flansmodultimate_explode` detonates a shootable type at a point. `run_action` runs the actions described
   [below](#reporting-this-mods-own-state), such as `flansmodultimate.turn_seat` for the aim of a driveable's seat, which `turn_view` does not reach.
 - **NPC editor:** summon `customnpcs:customnpc` with `{NoAI:1b,Tags:["fixture"]}`, put `customnpcs:npcwand` into the main hand and use

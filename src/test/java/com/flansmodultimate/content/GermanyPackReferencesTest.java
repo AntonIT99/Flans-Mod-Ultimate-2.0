@@ -23,8 +23,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
- * Wolff's Germany Pack is on its way to work without the Classic Packs. These are the names it still takes from them. When
- * the pack gets its own item or sound for one, remove it here; do not add new ones.
+ * Wolff's Germany Pack works without the Classic Packs, which are only an optional dependency. These are the names it still
+ * takes from them, as extra ammunition that may be missing. Do not add new ones.
  */
 class GermanyPackReferencesTest
 {
