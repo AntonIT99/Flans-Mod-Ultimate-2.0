@@ -475,14 +475,13 @@ final class Skirmishes
     /** Tells the players near the skirmish and the members of its factions. */
     private static void announce(MinecraftServer server, ServerLevel level, Skirmish skirmish, Component message)
     {
-        FactionMembers factions = FactionMembers.get(server);
         List<Vec3> places = new ArrayList<>(skirmish.getSides().stream().map(Skirmish.Side::anchor).toList());
         if (skirmish.getFront() != null)
             places.add(skirmish.getFront());
         for (ServerPlayer player : server.getPlayerList().getPlayers())
         {
             boolean near = player.level() == level && places.stream().anyMatch(place -> place.distanceTo(player.position()) <= ANNOUNCE_RANGE);
-            boolean member = factions.factionOf(player.getUUID()).map(faction -> skirmish.sideOf(faction) >= 0).orElse(false);
+            boolean member = FactionMembers.factionsOf(server, player.getUUID()).stream().anyMatch(faction -> skirmish.sideOf(faction) >= 0);
             if (near || member)
                 player.sendSystemMessage(message);
         }

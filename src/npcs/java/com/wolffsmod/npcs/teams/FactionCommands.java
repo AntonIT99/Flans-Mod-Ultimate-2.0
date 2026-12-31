@@ -62,6 +62,7 @@ public final class FactionCommands
     private static final SimpleCommandExceptionType ROUND_FACTION = new SimpleCommandExceptionType(text("round_faction"));
     private static final SimpleCommandExceptionType SAME_FACTION = new SimpleCommandExceptionType(text("same"));
     private static final SimpleCommandExceptionType NOT_MEMBER = new SimpleCommandExceptionType(text("not_member"));
+    private static final SimpleCommandExceptionType SEVERAL = new SimpleCommandExceptionType(text("leave_which"));
     private static final SimpleCommandExceptionType BAD_COLOUR = new SimpleCommandExceptionType(text("bad_colour"));
     private static final SimpleCommandExceptionType NO_TEAM = new SimpleCommandExceptionType(text("no_team"));
     private static final SimpleCommandExceptionType NO_BRANCH = new SimpleCommandExceptionType(text("no_branch"));
@@ -79,6 +80,9 @@ public final class FactionCommands
         builder) -> SharedSuggestionProvider.suggest(FactionController.instance.factions.values().stream()
             .filter(faction -> !BotFactions.isRoundFaction(faction.name) && !faction.hideFaction && FactionJoining.of(faction).wolffsmodnpcsJoinRule() != FactionJoining.Rule.INVITE)
             .map(faction -> quoted(faction.name)).toList(), builder);
+    /** The factions the player belongs to. */
+    private static final SuggestionProvider<CommandSourceStack> OWN = (context, builder) -> SharedSuggestionProvider
+        .suggest(own(context.getSource()).stream().map(FactionCommands::nameOf).filter(Objects::nonNull).map(FactionCommands::quoted).toList(), builder);
     private static final SuggestionProvider<CommandSourceStack> TEAMS = (context, builder) -> SharedSuggestionProvider.suggest(FlansModApi.getTeams().stream()
         .flatMap(team -> Stream.concat(Stream.of(team.getShortName()), team.getUniforms().stream().map(team::withUniform).flatMap(Optional::stream).map(ITeam::getShortName)))
         .map(StringArgumentType::escapeIfRequired).toList(),
@@ -116,7 +120,7 @@ public final class FactionCommands
         root.then(Commands.literal("list").executes(FactionCommands::list));
         root.then(Commands.literal("info").then(anyArgument().executes(FactionCommands::info)));
         root.then(Commands.literal("join").then(Commands.argument(FACTION, StringArgumentType.string()).suggests(JOINABLE).executes(FactionCommands::join)));
-        root.then(Commands.literal("leave").executes(FactionCommands::leave));
+        root.then(Commands.literal("leave").executes(FactionCommands::leaveOnly).then(Commands.argument(FACTION, StringArgumentType.string()).suggests(OWN).executes(FactionCommands::leave)));
         root.then(Commands.literal("create").requires(source -> source.hasPermission(2))
             .then(Commands.argument(NAME, StringArgumentType.string()).suggests(ANY_FACTION).executes(context -> create(context, null))
                 .then(Commands.literal("from").then(Commands.argument(TEAM, StringArgumentType.string()).suggests(TEAMS).executes(FactionCommands::createFromTeam)))
@@ -136,7 +140,7 @@ public final class FactionCommands
             outsidersOf.then(Commands.literal(BotCommands.lower(rule)).executes(context -> outsiders(context, rule)));
         root.then(outsiders.then(outsidersOf));
         root.then(Commands.literal("member").requires(source -> source.hasPermission(2)).then(Commands.argument(PLAYER, EntityArgument.player())
-            .then(Commands.literal(BotCommands.NONE).executes(context -> member(context, false))).then(anyArgument().executes(context -> member(context, true)))));
+            .then(Commands.literal(BotCommands.NONE).executes(FactionCommands::dismissAll).then(anyArgument().executes(FactionCommands::dismiss))).then(anyArgument().executes(FactionCommands::enlist))));
         root.then(Commands.literal("branch").requires(source -> source.hasPermission(2)).then(branches()));
         dispatcher.register(Commands.literal("teams").then(root));
     }
@@ -197,6 +201,9 @@ public final class FactionCommands
             String branches = String.join(", ", faction.getBranches().stream().map(BattleFactions.Branch::getTeam).toList());
             context.getSource().sendSuccess(() -> text("list_entry", nameOf(faction.getId()), branches.isEmpty() ? "-" : branches), false);
         }
+        Set<Integer> own = own(context.getSource());
+        if (!own.isEmpty())
+            context.getSource().sendSuccess(() -> text("own", names(own)), false);
         return managed.size();
     }
 
@@ -207,7 +214,7 @@ public final class FactionCommands
         Faction faction = anyFaction(context);
         Optional<BattleFactions.Managed> found = BattleFactions.get(context.getSource().getServer()).managed(faction.id);
         BattleFactions.Outsiders outsiders = found.map(BattleFactions.Managed::getOutsiders).orElse(BattleFactions.Outsiders.POINTS);
-        long members = FactionMembers.get(context.getSource().getServer()).memberCount(faction.id);
+        int members = FactionMembers.memberCount(context.getSource().getServer(), faction.id);
         String enemies = names(faction.attackFactions);
         context.getSource().sendSuccess(() -> text("info", faction.name, String.format(Locale.ROOT, "%06X", faction.color & 0xFFFFFF), BotCommands.lower(outsiders), members, enemies), false);
         FactionJoining joining = FactionJoining.of(faction);
@@ -298,6 +305,8 @@ public final class FactionCommands
         }
         FactionController.instance.saveFaction(faction);
         FactionController.instance.saveFaction(other);
+        if (hostile)
+            FactionMembers.warnOfWar(context.getSource().getServer(), faction, other);
         context.getSource().sendSuccess(() -> text(hostile ? "hostile" : "peace", faction.name, other.name), true);
         return 1;
     }
@@ -343,55 +352,103 @@ public final class FactionCommands
     {
         ServerPlayer player = context.getSource().getPlayerOrException();
         Faction faction = anyFaction(context);
-        FactionMembers members = FactionMembers.get(context.getSource().getServer());
-        if (members.factionOf(player.getUUID()).filter(id -> id == faction.id).isPresent())
+        if (FactionMembers.isMember(player.server, player.getUUID(), faction.id))
         {
             context.getSource().sendFailure(text("already", faction.name));
             return 0;
         }
-        Optional<FactionJoining.Refusal> refusal = FactionMembers.refusal(player, faction);
+        Optional<Component> refusal = FactionMembers.refusal(player, faction).map(reason -> refused(reason, player, faction)).or(() -> FactionMembers.join(player, faction));
         if (refusal.isPresent())
         {
-            context.getSource().sendFailure(refused(refusal.get(), player, faction));
+            context.getSource().sendFailure(refusal.get());
             return 0;
         }
-        FactionMembers.Joined joined = FactionMembers.join(player, faction);
-        Component message = joined.left().map(left -> text(joined.penalty() > 0 ? "switched_penalty" : "switched", left.name, faction.name, joined.penalty()))
-            .orElseGet(() -> text("joined", faction.name));
-        context.getSource().sendSuccess(() -> message, false);
+        context.getSource().sendSuccess(() -> text("joined", faction.name), false);
         return 1;
     }
 
-    // A command reports how many players it moved, which is always one here.
-    @SuppressWarnings("SameReturnValue")
-    private static int leave(CommandContext<CommandSourceStack> context) throws CommandSyntaxException
+    /** Leaves the one faction the player belongs to; with several, the player has to name one. */
+    private static int leaveOnly(CommandContext<CommandSourceStack> context) throws CommandSyntaxException
     {
         ServerPlayer player = context.getSource().getPlayerOrException();
-        Faction left = FactionMembers.leave(player).orElseThrow(NOT_MEMBER::create);
-        int penalty = FactionMembers.leavePenalty(left);
-        context.getSource().sendSuccess(() -> penalty > 0 ? text("left_penalty", left.name, penalty) : text("left", left.name), false);
+        Set<Integer> own = own(context.getSource());
+        if (own.isEmpty())
+            throw NOT_MEMBER.create();
+        if (own.size() > 1)
+            throw SEVERAL.create();
+        return leave(context, player, FactionController.instance.getFaction(own.iterator().next()));
+    }
+
+    private static int leave(CommandContext<CommandSourceStack> context) throws CommandSyntaxException
+    {
+        return leave(context, context.getSource().getPlayerOrException(), anyFaction(context));
+    }
+
+    private static int leave(CommandContext<CommandSourceStack> context, ServerPlayer player, Faction faction)
+    {
+        if (!FactionMembers.leave(player, faction))
+        {
+            context.getSource().sendFailure(text("not_member_of", faction.name));
+            return 0;
+        }
+        context.getSource().sendSuccess(() -> text("left", faction.name), false);
         return 1;
     }
 
-    private static Component refused(FactionJoining.Refusal refusal, ServerPlayer player, Faction faction)
+    /** The factions the player running a command belongs to, none for a server console. */
+    private static Set<Integer> own(CommandSourceStack source)
     {
+        ServerPlayer player = source.getPlayer();
+        return player == null ? Set.of() : FactionMembers.factionsOf(player.server, player.getUUID());
+    }
+
+    /** What to tell a player whom a faction does not take. */
+    static Component refused(FactionJoining.Refusal refusal, ServerPlayer player, Faction faction)
+    {
+        if (refusal == FactionJoining.Refusal.ENEMY)
+            return text("refused.enemy", faction.name, String.join(", ", FactionMembers.enemiesOf(player, faction)));
         if (refusal != FactionJoining.Refusal.COOLDOWN)
             return text("refused." + BotCommands.lower(refusal), faction.name);
-        long since = FactionMembers.get(player.server).ticksSinceLeft(player.getUUID(), faction.id, player.server.overworld().getGameTime()).orElse(0);
+        long since = FactionMembers.ticksSinceLeft(player, faction.id).orElse(0);
         long left = FactionJoining.of(faction).wolffsmodnpcsRejoinCooldown() * FactionJoining.TICKS_PER_MINUTE - since;
         return text("refused.cooldown", faction.name, Math.max(1, (left + FactionJoining.TICKS_PER_MINUTE - 1) / FactionJoining.TICKS_PER_MINUTE));
     }
 
-    /** Makes a player a member of a faction, or of none, whatever its joining rules and without a leave penalty: for operators and recruiters' dialogs. */
+    /**
+     * Makes a player a member of a faction, whatever its joining rules, and takes them out of those at war with it, without a
+     * leave penalty: for operators and recruiters' dialogs.
+     */
     // A command reports how many players it moved, which is always one here.
     @SuppressWarnings("SameReturnValue")
-    private static int member(CommandContext<CommandSourceStack> context, boolean joins) throws CommandSyntaxException
+    private static int enlist(CommandContext<CommandSourceStack> context) throws CommandSyntaxException
     {
         ServerPlayer player = EntityArgument.getPlayer(context, PLAYER);
-        Integer faction = joins ? anyFaction(context).id : null;
-        FactionMembers.get(context.getSource().getServer()).setMember(player.getUUID(), faction);
-        Component message = faction == null ? text("member_none", player.getDisplayName()) : text("member", player.getDisplayName(), nameOf(faction));
-        context.getSource().sendSuccess(() -> message, true);
+        Faction faction = anyFaction(context);
+        List<Faction> left = FactionMembers.enlist(player.server, player.getUUID(), faction);
+        for (Faction enemy : left)
+            context.getSource().sendSuccess(() -> text("member_none_of", player.getDisplayName(), enemy.name), true);
+        context.getSource().sendSuccess(() -> text("member", player.getDisplayName(), faction.name), true);
+        return 1;
+    }
+
+    // A command reports how many players it moved, which is always one here.
+    @SuppressWarnings("SameReturnValue")
+    private static int dismiss(CommandContext<CommandSourceStack> context) throws CommandSyntaxException
+    {
+        ServerPlayer player = EntityArgument.getPlayer(context, PLAYER);
+        Faction faction = anyFaction(context);
+        FactionMembers.dismiss(player.server, player.getUUID(), faction.id);
+        context.getSource().sendSuccess(() -> text("member_none_of", player.getDisplayName(), faction.name), true);
+        return 1;
+    }
+
+    // A command reports how many players it moved, which is always one here.
+    @SuppressWarnings("SameReturnValue")
+    private static int dismissAll(CommandContext<CommandSourceStack> context) throws CommandSyntaxException
+    {
+        ServerPlayer player = EntityArgument.getPlayer(context, PLAYER);
+        FactionMembers.factionsOf(player.server, player.getUUID()).forEach(faction -> FactionMembers.dismiss(player.server, player.getUUID(), faction));
+        context.getSource().sendSuccess(() -> text("member_none", player.getDisplayName()), true);
         return 1;
     }
 

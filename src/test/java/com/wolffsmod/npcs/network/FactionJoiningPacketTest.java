@@ -36,7 +36,7 @@ class FactionJoiningPacketTest
     void theFactionListCarriesJoiningRulesMembersAndTheBuildersFaction()
     {
         FactionRelationsPacket.Entry entry = new FactionRelationsPacket.Entry(3, Component.literal("Red Army"), 0xAA0000, List.of(7), List.of(), FactionJoining.Rule.OPEN, 100, 15, 4);
-        FactionRelationsPacket state = new FactionRelationsPacket(42, null, List.of(), List.of(entry), 3);
+        FactionRelationsPacket state = new FactionRelationsPacket(42, null, List.of(), List.of(entry), List.of(3, 7));
         FactionRelationsPacket request = FactionRelationsPacket.set(42, FactionRelations.Relation.ALLIED, List.of(3, 7));
         assertEquals(state, roundTrip(state, FactionRelationsPacket::write, FactionRelationsPacket::read));
         assertEquals(request, roundTrip(request, FactionRelationsPacket::write, FactionRelationsPacket::read));

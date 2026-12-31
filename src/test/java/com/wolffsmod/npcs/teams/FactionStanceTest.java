@@ -34,7 +34,7 @@ class FactionStanceTest
 
     private static Optional<BotFactions.Stance> stance(int faction, Integer playerFaction)
     {
-        return stance(faction, new FactionStance.Standing(playerFaction, false, false));
+        return stance(faction, new FactionStance.Standing(Set.of(playerFaction), false, false));
     }
 
     private static Optional<BotFactions.Stance> stance(int faction, FactionStance.Standing player)
@@ -46,6 +46,15 @@ class FactionStanceTest
     void membersAreFriendsOfTheirOwnFaction()
     {
         assertEquals(Optional.of(BotFactions.Stance.FRIENDLY), stance(GERMANY, GERMANY));
+    }
+
+    @Test
+    void membersOfSeveralFactionsAreJudgedByTheWorstOfThem()
+    {
+        assertEquals(Optional.of(BotFactions.Stance.FRIENDLY), stance(GERMANY, new FactionStance.Standing(Set.of(GERMANY, FRANCE), false, false)));
+        assertEquals(Optional.of(BotFactions.Stance.HOSTILE), stance(GERMANY, new FactionStance.Standing(Set.of(BRITAIN, ITALY), false, false)));
+        assertEquals(Optional.of(BotFactions.Stance.NEUTRAL), stance(GERMANY, new FactionStance.Standing(Set.of(GERMANY, BRITAIN), false, false)), "who stands on both sides has to choose");
+        assertEquals(Optional.of(BotFactions.Stance.NEUTRAL), stance(BRITAIN, new FactionStance.Standing(Set.of(GERMANY, BRITAIN), false, false)));
     }
 
     @Test
@@ -73,13 +82,13 @@ class FactionStanceTest
     void aFactionThatHatesAPlayerByPointsIsHostileWhateverTheirFaction()
     {
         for (int playerFaction : Set.of(GERMANY, ITALY, FRANCE))
-            assertEquals(Optional.of(BotFactions.Stance.HOSTILE), stance(GERMANY, new FactionStance.Standing(playerFaction, true, false)));
+            assertEquals(Optional.of(BotFactions.Stance.HOSTILE), stance(GERMANY, new FactionStance.Standing(Set.of(playerFaction), true, false)));
     }
 
     @Test
     void outsidersAreNeutralOrLeftToTheirFactionPointsEvenWithAGrudge()
     {
-        FactionStance.Standing outsider = new FactionStance.Standing(null, true, false);
+        FactionStance.Standing outsider = new FactionStance.Standing(Set.of(), true, false);
         assertEquals(Optional.of(BotFactions.Stance.NEUTRAL), FactionStance.resolve(false, GERMANY, outsider, RELATIONS, BattleFactions.Outsiders.NEUTRAL));
         assertEquals(Optional.empty(), FactionStance.resolve(false, GERMANY, outsider, RELATIONS, BattleFactions.Outsiders.POINTS));
     }
@@ -88,13 +97,13 @@ class FactionStanceTest
     void factionsAtRestAreNeutralToEveryone()
     {
         for (Integer player : new Integer[]{GERMANY, BRITAIN, ITALY, null})
-            assertEquals(Optional.of(BotFactions.Stance.NEUTRAL), FactionStance.resolve(true, GERMANY, new FactionStance.Standing(player, true, false), RELATIONS, BattleFactions.Outsiders.POINTS));
+            assertEquals(Optional.of(BotFactions.Stance.NEUTRAL), FactionStance.resolve(true, GERMANY, new FactionStance.Standing(player == null ? Set.of() : Set.of(player), true, false), RELATIONS, BattleFactions.Outsiders.POINTS));
     }
 
     @Test
     void noFactionAttacksAPlayerInCreativeMode()
     {
-        assertEquals(Optional.of(BotFactions.Stance.NEUTRAL), stance(GERMANY, new FactionStance.Standing(BRITAIN, false, true)));
-        assertEquals(Optional.of(BotFactions.Stance.NEUTRAL), stance(GERMANY, new FactionStance.Standing(GERMANY, true, true)));
+        assertEquals(Optional.of(BotFactions.Stance.NEUTRAL), stance(GERMANY, new FactionStance.Standing(Set.of(BRITAIN), false, true)));
+        assertEquals(Optional.of(BotFactions.Stance.NEUTRAL), stance(GERMANY, new FactionStance.Standing(Set.of(GERMANY), true, true)));
     }
 }

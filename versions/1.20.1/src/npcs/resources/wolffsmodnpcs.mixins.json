@@ -19,6 +19,7 @@
       "EntityAIWanderMixin",
       "EntityNPCInterfaceMixin",
       "EntityProjectileMixin",
+      "FactionControllerMixin",
       "FactionMixin",
       "FlyNodeEvaluatorMixin",
       "HurtByTargetGoalMixin",

@@ -15,6 +15,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 
 import java.util.List;
+import java.util.Set;
 import java.util.Optional;
 import java.util.stream.Stream;
 
@@ -44,10 +45,8 @@ public final class BattleEras implements IEraScope
             return windows(store.all().stream().filter(skirmish -> skirmish.isLive() && skirmish.getId().equals(bot.get().instance())));
         if (!(subject instanceof Player player))
             return List.of();
-        Optional<Integer> faction = FactionMembers.get(server).factionOf(player.getUUID());
-        if (faction.isEmpty())
-            return List.of();
-        return windows(store.all().stream().filter(skirmish -> skirmish.isLive() && skirmish.sideOf(faction.get()) >= 0));
+        Set<Integer> factions = FactionMembers.standsFor(server, player.getUUID());
+        return windows(store.all().stream().filter(skirmish -> skirmish.isLive() && factions.stream().anyMatch(faction -> skirmish.sideOf(faction) >= 0)));
     }
 
     /** What a bot about to spawn for an order may be given: its level's, its round's and its battle's restrictions. */

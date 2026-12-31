@@ -2,15 +2,16 @@ package com.wolffsmod.npcs.teams;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
+import java.util.Set;
 
 /**
- * How a Custom NPCs faction treats a player, from the faction the player belongs to and the player's own faction points
- * with it. A faction that hates a member by points is hostile to them whatever their faction; otherwise its own members
- * are friends, members of a faction at war with it are enemies, members of an allied faction are friends, and members
- * of a faction merely at peace with it are left to their faction points. Players of no faction are left neutral or to
+ * How a Custom NPCs faction treats a player, from the factions the player belongs to and the player's own faction points
+ * with it. A faction that hates a member by points is hostile to them whatever their factions; otherwise its own members
+ * are friends, or neutral while they also belong to a faction at war with it, members of a faction at war with it are
+ * enemies, members of an allied faction are friends, and members of factions merely at peace with it are left to their
+ * faction points. Players of no faction are left neutral or to
  * their faction points, as the faction says. Pure arithmetic, any thread.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -27,14 +28,14 @@ final class FactionStance
     }
 
     /**
-     * @param faction
-     *            the faction the player belongs to, or null for none
+     * @param factions
+     *            the factions the player belongs to
      * @param grudge
      *            whether the player's faction points with the faction asked about are below its neutral points
      * @param creative
      *            whether the player is in creative mode, which no faction attacks
      */
-    record Standing(@Nullable Integer faction, boolean grudge, boolean creative)
+    record Standing(Set<Integer> factions, boolean grudge, boolean creative)
     {}
 
     /**
@@ -55,18 +56,25 @@ final class FactionStance
     {
         if (atRest)
             return Optional.of(BotFactions.Stance.NEUTRAL);
-        Integer own = player.faction();
-        if (own == null)
+        Set<Integer> own = player.factions();
+        if (own.isEmpty())
             return outsiders == BattleFactions.Outsiders.NEUTRAL ? Optional.of(BotFactions.Stance.NEUTRAL) : Optional.empty();
         if (player.grudge())
             return Optional.of(hostile(player));
-        if (own == faction)
-            return Optional.of(BotFactions.Stance.FRIENDLY);
-        if (relations.attacks(faction, own) || relations.attacks(own, faction))
+        boolean war = own.stream().anyMatch(other -> other != faction && atWar(relations, faction, other));
+        if (own.contains(faction))
+            return Optional.of(war ? BotFactions.Stance.NEUTRAL : BotFactions.Stance.FRIENDLY);
+        if (war)
             return Optional.of(hostile(player));
-        if (relations.allied(faction, own))
+        if (own.stream().anyMatch(other -> relations.allied(faction, other)))
             return Optional.of(BotFactions.Stance.FRIENDLY);
         return Optional.empty();
+    }
+
+    /** Whether either of two factions attacks the other. */
+    static boolean atWar(Relations relations, int faction, int other)
+    {
+        return relations.attacks(faction, other) || relations.attacks(other, faction);
     }
 
     private static BotFactions.Stance hostile(Standing player)

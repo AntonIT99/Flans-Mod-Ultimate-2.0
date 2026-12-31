@@ -26,12 +26,10 @@ import java.util.*;
  * either way, and after every change {@link FactionJoiningPacket} makes.
  *
  * @param own
- *            the faction the builder belongs to, in the server's answer, or {@link #NO_FACTION}
+ *            the listed factions the builder belongs to, in the server's answer
  */
-public record FactionRelationsPacket(int entityId, @Nullable FactionRelations.Relation relation, List<Integer> chosen, List<Entry> factions, int own)
+public record FactionRelationsPacket(int entityId, @Nullable FactionRelations.Relation relation, List<Integer> chosen, List<Entry> factions, List<Integer> own)
 {
-    public static final int NO_FACTION = -1;
-
     /** A faction, with the ids of the listed factions it attacks and is allied with, its joining rules and its member count. */
     public record Entry(int id, Component name, int colour, List<Integer> enemies, List<Integer> allies, FactionJoining.Rule rule, int penalty, int cooldown, int members)
     {
@@ -57,24 +55,31 @@ public record FactionRelationsPacket(int entityId, @Nullable FactionRelations.Re
 
     public static FactionRelationsPacket list(int entityId)
     {
-        return new FactionRelationsPacket(entityId, null, List.of(), List.of(), NO_FACTION);
+        return new FactionRelationsPacket(entityId, null, List.of(), List.of(), List.of());
     }
 
     public static FactionRelationsPacket set(int entityId, FactionRelations.Relation relation, Collection<Integer> chosen)
     {
-        return new FactionRelationsPacket(entityId, relation, List.copyOf(chosen), List.of(), NO_FACTION);
+        return new FactionRelationsPacket(entityId, relation, List.copyOf(chosen), List.of(), List.of());
     }
 
     /** @return the server's answer listing every editable faction, for the builder viewing them */
     public static FactionRelationsPacket state(int entityId, ServerPlayer player)
     {
-        FactionMembers members = FactionMembers.get(player.server);
         List<Faction> editable = FactionRelations.editable();
         Set<Integer> ids = new HashSet<>();
         editable.forEach(faction -> ids.add(faction.id));
-        List<Entry> entries = editable.stream().map(faction -> entry(faction, ids, (int) members.memberCount(faction.id))).toList();
-        int own = members.factionOf(player.getUUID()).filter(ids::contains).orElse(NO_FACTION);
+        List<Entry> entries = editable.stream().map(faction -> entry(faction, ids, FactionMembers.memberCount(player.server, faction.id))).toList();
+        List<Integer> own = listed(FactionMembers.factionsOf(player.server, player.getUUID()), ids);
         return new FactionRelationsPacket(entityId, null, List.of(), entries, own);
+    }
+
+    /** Tells the members of two of the factions now at war that they have to choose. */
+    private static void warn(ServerPlayer player, List<Faction> factions)
+    {
+        for (int i = 0; i < factions.size(); i++)
+            for (Faction other : factions.subList(i + 1, factions.size()))
+                FactionMembers.warnOfWar(player.server, factions.get(i), other);
     }
 
     private static Entry entry(Faction faction, Set<Integer> ids, int members)
@@ -97,7 +102,7 @@ public record FactionRelationsPacket(int entityId, @Nullable FactionRelations.Re
             buffer.writeEnum(relation);
         buffer.writeCollection(chosen, FriendlyByteBuf::writeVarInt);
         buffer.writeCollection(factions, (out, entry) -> entry.write(out));
-        buffer.writeVarInt(own);
+        buffer.writeCollection(own, FriendlyByteBuf::writeVarInt);
     }
 
     public static FactionRelationsPacket read(FriendlyByteBuf buffer)
@@ -106,7 +111,7 @@ public record FactionRelationsPacket(int entityId, @Nullable FactionRelations.Re
         FactionRelations.Relation relation = buffer.readBoolean() ? buffer.readEnum(FactionRelations.Relation.class) : null;
         List<Integer> chosen = buffer.readList(FriendlyByteBuf::readVarInt);
         List<Entry> factions = buffer.readList(Entry::read);
-        return new FactionRelationsPacket(entityId, relation, chosen, factions, buffer.readVarInt());
+        return new FactionRelationsPacket(entityId, relation, chosen, factions, buffer.readList(FriendlyByteBuf::readVarInt));
     }
 
     /** Whether the player is a builder holding the wand while editing this NPC, with leave to edit factions. */
@@ -132,6 +137,8 @@ public record FactionRelationsPacket(int entityId, @Nullable FactionRelations.Re
             if (picked.size() >= 2)
             {
                 FactionRelations.set(picked, relation);
+                if (relation == FactionRelations.Relation.HOSTILE)
+                    warn(player, picked);
                 player.sendSystemMessage(Component.translatable("wolffsmodnpcs.team_faction.relation." + relation.name().toLowerCase(Locale.ROOT), picked.size()));
             }
         }

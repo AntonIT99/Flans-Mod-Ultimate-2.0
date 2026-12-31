@@ -161,7 +161,7 @@ final class FactionsPage extends BattlePage
         y += ROW;
         int half = (width - GAP) / 2;
         if (faction.member())
-            button(view, tr("faction.leave"), x, y, half, () -> run(view, "teams faction leave"));
+            button(view, tr("faction.leave"), x, y, half, () -> run(view, "teams faction leave", name));
         else
             button(view, tr("faction.join"), x, y, half, tr("faction.join.tip"), () -> run(view, "teams faction join", name));
         button(view, tr("faction.remove"), x + half + GAP, y, half, () -> view.confirm(tr("faction.remove.confirm", faction.name()), () -> run(view, "teams faction remove", name)));

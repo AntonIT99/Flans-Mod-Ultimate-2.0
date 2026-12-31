@@ -36,7 +36,7 @@ public interface FactionJoining
     /** Why a player may not join a faction by themselves. */
     enum Refusal
     {
-        INVITE, HATED, NOT_TRUSTED, COOLDOWN
+        INVITE, HATED, NOT_TRUSTED, COOLDOWN, ENEMY
     }
 
     Rule wolffsmodnpcsJoinRule();
@@ -70,8 +70,10 @@ public interface FactionJoining
      *            the points from which the faction is friendly to a player
      * @param ticksSinceLeft
      *            the game ticks since the player last left the faction, or {@link Long#MAX_VALUE} if they never did
+     * @param enemy
+     *            whether the player belongs to a faction at war with it, which they have to leave first
      */
-    static Optional<Refusal> refusal(Rule rule, boolean hidden, int points, int neutralPoints, int friendlyPoints, int cooldownMinutes, long ticksSinceLeft)
+    static Optional<Refusal> refusal(Rule rule, boolean hidden, int points, int neutralPoints, int friendlyPoints, int cooldownMinutes, long ticksSinceLeft, boolean enemy)
     {
         if (rule == Rule.INVITE || hidden)
             return Optional.of(Refusal.INVITE);
@@ -81,6 +83,6 @@ public interface FactionJoining
             return Optional.of(Refusal.NOT_TRUSTED);
         if (ticksSinceLeft < cooldownMinutes * TICKS_PER_MINUTE)
             return Optional.of(Refusal.COOLDOWN);
-        return Optional.empty();
+        return enemy ? Optional.of(Refusal.ENEMY) : Optional.empty();
     }
 }

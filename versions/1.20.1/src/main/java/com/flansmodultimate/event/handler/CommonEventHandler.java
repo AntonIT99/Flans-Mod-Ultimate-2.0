@@ -18,6 +18,8 @@ import com.flansmodultimate.common.entity.*;
 import com.flansmodultimate.common.eras.EraRestrictions;
 import com.flansmodultimate.common.explosions.CraterCarver;
 import com.flansmodultimate.common.explosions.ExplosionKillAudit;
+import com.flansmodultimate.common.factions.FactionAllegiance;
+import com.flansmodultimate.common.factions.Factions;
 import com.flansmodultimate.common.guns.DeflectorShields;
 import com.flansmodultimate.common.guns.GunArmPoses;
 import com.flansmodultimate.common.guns.HeldItemPresentation;
@@ -171,6 +173,7 @@ public final class CommonEventHandler
         EraCommand.register(event.getDispatcher());
         AbilityCommand.register(event.getDispatcher());
         SpeciesCommand.register(event.getDispatcher());
+        AllegianceCommand.register(event.getDispatcher());
         ThrownGunDespawnCommand.register(event.getDispatcher());
         ArmorBreakingCommand.register(event.getDispatcher());
         TryClassCommand.register(event.getDispatcher());
@@ -224,6 +227,7 @@ public final class CommonEventHandler
     {
         com.flansmodultimate.common.teams.editor.TeamEditorService.get().start(event.getServer());
         FlansMod.teamsManager.attachServer(event.getServer());
+        Factions.update(event.getServer());
         if (contentReferencesValidated || !ModCommonConfig.get().validateContentReferencesOnWorldLoad())
             return;
 
@@ -240,10 +244,17 @@ public final class CommonEventHandler
         CraterCarver.clear();
         AbilitySupport.clear();
         SpeciesChoices.clearServer();
+        Factions.clear();
         DriveableCollisionBypass.reset();
         DistantSync.clear();
         EntityTrackingPins.clear();
         contentReferencesValidated = false;
+    }
+
+    @SubscribeEvent
+    public static void onAddReloadListener(AddReloadListenerEvent event)
+    {
+        event.addListener(new Factions.Loader());
     }
 
     /** Runs at the end of every server tick. */
@@ -257,6 +268,7 @@ public final class CommonEventHandler
         if (server == null)
             return;
 
+        Factions.update(server);
         FlansMod.teamsManager.tick();
         MeleeBlocking.tickNonPlayers();
         AbilitySupport.tickServer();
@@ -342,6 +354,7 @@ public final class CommonEventHandler
             EraRestrictions.sync(sp);
             applyMaxHealth(sp);
             StarterKit.giveIfNew(sp);
+            FactionAllegiance.warn(sp);
         }
     }
 

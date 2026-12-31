@@ -262,10 +262,9 @@ final class Wars
                 present++;
         }
         int faction = skirmish.getSides().get(side).faction();
-        FactionMembers factions = FactionMembers.get(server);
         for (ServerPlayer player : level.players())
         {
-            if (player.isAlive() && !player.isSpectator() && player.chunkPosition().toLong() == chunk && factions.factionOf(player.getUUID()).filter(member -> member == faction).isPresent())
+            if (player.isAlive() && !player.isSpectator() && player.chunkPosition().toLong() == chunk && FactionMembers.standsFor(server, player.getUUID()).contains(faction))
                 present++;
         }
         return present;
@@ -279,10 +278,9 @@ final class Wars
     /** Tells the members of the war's factions, and the players near, about ground taken. */
     private static void announce(MinecraftServer server, ServerLevel level, War war, Vec3 at, Component message)
     {
-        FactionMembers factions = FactionMembers.get(server);
         for (ServerPlayer player : server.getPlayerList().getPlayers())
         {
-            boolean member = factions.factionOf(player.getUUID()).map(war.getFactions()::contains).orElse(false);
+            boolean member = FactionMembers.factionsOf(server, player.getUUID()).stream().anyMatch(war.getFactions()::contains);
             boolean near = player.level() == level && player.position().distanceTo(new Vec3(at.x, player.getY(), at.z)) <= war.getRange();
             if (member || near)
                 player.sendSystemMessage(message);

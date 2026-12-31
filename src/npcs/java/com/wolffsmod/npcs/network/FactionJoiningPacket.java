@@ -14,7 +14,7 @@ import net.minecraft.server.level.ServerPlayer;
 /**
  * A builder's change, on the Team factions page, to who may join a faction and what leaving it costs, as
  * {@code /teams faction joining} makes it, or to their own membership, as {@code /teams faction member} makes it: whatever
- * the joining rules and without a leave penalty. The server answers with the faction list.
+ * the joining rules and without a leave penalty. Joining a faction leaves those at war with it. The server answers with the faction list.
  *
  * @param penalty
  *            the faction points a player loses on leaving the faction
@@ -71,16 +71,16 @@ public record FactionJoiningPacket(int entityId, int faction, FactionJoining.Rul
 
     private void membership(ServerPlayer player, Faction found)
     {
-        FactionMembers members = FactionMembers.get(player.server);
-        boolean member = members.factionOf(player.getUUID()).filter(id -> id == found.id).isPresent();
+        boolean member = FactionMembers.isMember(player.server, player.getUUID(), found.id);
         if (membership == Membership.JOIN && !member)
         {
-            members.setMember(player.getUUID(), found.id);
+            for (Faction enemy : FactionMembers.enlist(player.server, player.getUUID(), found))
+                player.sendSystemMessage(Component.translatable("wolffsmodnpcs.command.faction.left", FactionDisplayName.of(enemy)));
             player.sendSystemMessage(Component.translatable("wolffsmodnpcs.command.faction.joined", FactionDisplayName.of(found)));
         }
         else if (membership == Membership.LEAVE && member)
         {
-            members.setMember(player.getUUID(), null);
+            FactionMembers.dismiss(player.server, player.getUUID(), found.id);
             player.sendSystemMessage(Component.translatable("wolffsmodnpcs.command.faction.left", FactionDisplayName.of(found)));
         }
     }

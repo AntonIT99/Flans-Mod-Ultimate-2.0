@@ -5,9 +5,10 @@ import org.junit.jupiter.api.Test;
 
 import net.minecraft.nbt.CompoundTag;
 
+import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.OptionalLong;
+import java.util.Set;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -23,28 +24,43 @@ class FactionMembersTest
         FactionMembers before = new FactionMembers();
         UUID soldier = UUID.randomUUID();
         UUID outlaw = UUID.randomUUID();
-        before.setMember(soldier, GERMANY);
-        before.setMember(outlaw, BANDITS);
+        before.set(soldier, GERMANY, true);
+        before.set(soldier, BANDITS, true);
+        before.set(outlaw, BANDITS, true);
         before.markLeft(outlaw, GERMANY, 1000);
 
         FactionMembers after = FactionMembers.load(before.save(new CompoundTag(), ItemStackData.builtInRegistries()), ItemStackData.builtInRegistries());
 
-        assertEquals(Optional.of(GERMANY), after.factionOf(soldier));
-        assertEquals(Optional.of(BANDITS), after.factionOf(outlaw));
-        assertEquals(1, after.memberCount(BANDITS));
+        assertEquals(Set.of(GERMANY, BANDITS), after.stored(soldier));
+        assertEquals(Set.of(BANDITS), after.stored(outlaw));
+        assertEquals(2, after.storedCount(BANDITS));
         assertEquals(OptionalLong.of(200), after.ticksSinceLeft(outlaw, GERMANY, 1200));
         assertEquals(OptionalLong.empty(), after.ticksSinceLeft(soldier, GERMANY, 1200));
     }
 
     @Test
-    void leavingForNoFactionForgetsTheMembership()
+    void leavingOneFactionKeepsTheOthers()
     {
         FactionMembers data = new FactionMembers();
         UUID player = UUID.randomUUID();
-        data.setMember(player, GERMANY);
-        data.setMember(player, null);
-        assertEquals(Optional.empty(), data.factionOf(player));
-        assertEquals(0, data.memberCount(GERMANY));
+        data.set(player, GERMANY, true);
+        data.set(player, BANDITS, true);
+        data.set(player, GERMANY, false);
+        assertEquals(Set.of(BANDITS), data.stored(player));
+        assertEquals(0, data.storedCount(GERMANY));
+        assertEquals(List.of(player), data.release(BANDITS));
+        assertEquals(Set.of(), data.stored(player));
+    }
+
+    @Test
+    void theOneFactionOfOlderWorldsIsKept()
+    {
+        UUID player = UUID.randomUUID();
+        CompoundTag members = new CompoundTag();
+        members.putInt(player.toString(), GERMANY);
+        CompoundTag tag = new CompoundTag();
+        tag.put("members", members);
+        assertEquals(Set.of(GERMANY), FactionMembers.load(tag, ItemStackData.builtInRegistries()).stored(player));
     }
 
     @Test
@@ -60,7 +76,7 @@ class FactionMembersTest
         Map<UUID, Integer> taken = battles.takeLegacyMembers();
         FactionMembers data = FactionMembers.adopting(taken);
 
-        assertEquals(Optional.of(BANDITS), data.factionOf(player), "a member of a faction that is not managed keeps it");
+        assertEquals(Set.of(BANDITS), data.stored(player), "a member of a faction that is not managed keeps it");
         assertTrue(data.isDirty());
         assertTrue(battles.takeLegacyMembers().isEmpty());
         assertFalse(battles.save(new CompoundTag(), ItemStackData.builtInRegistries()).contains("members"));

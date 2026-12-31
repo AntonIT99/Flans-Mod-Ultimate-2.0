@@ -26,6 +26,7 @@ import com.wolffsmod.npcs.tactics.NpcTacticCommands;
 import com.wolffsmod.npcs.teams.AllyNameTags;
 import com.wolffsmod.npcs.teams.BotCommands;
 import com.wolffsmod.npcs.teams.FactionCommands;
+import com.wolffsmod.npcs.teams.FactionMembers;
 import com.wolffsmod.npcs.teams.FriendlyFireCommands;
 import com.wolffsmod.npcs.teams.NpcDuties;
 import com.wolffsmod.npcs.teams.NpcSuppression;
@@ -87,7 +88,10 @@ public final class NpcsGameEvents
     public static void playerLoggedIn(PlayerEvent.PlayerLoggedInEvent event)
     {
         if (event.getEntity() instanceof ServerPlayer player)
+        {
             NpcNetwork.sendTo(player, ServerControlPacket.values(NpcServerSettings.get(player.server)));
+            FactionMembers.warnOfWars(player);
+        }
     }
 
     /** Fired before the player is saved, so a vehicle NPC they ride stays in the world. */

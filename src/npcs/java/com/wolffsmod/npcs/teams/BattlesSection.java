@@ -189,8 +189,7 @@ public final class BattlesSection
     private static ListTag factions(MinecraftServer server, ServerPlayer player)
     {
         BattleFactions data = BattleFactions.get(server);
-        FactionMembers members = FactionMembers.get(server);
-        Optional<Integer> own = members.factionOf(player.getUUID());
+        Set<Integer> own = FactionMembers.factionsOf(server, player.getUUID());
         ListTag list = new ListTag();
         for (BattleFactions.Managed managed : data.all())
         {
@@ -199,8 +198,8 @@ public final class BattlesSection
                 continue;
             CompoundTag entry = faction(faction);
             entry.putString(OUTSIDERS, BotCommands.lower(managed.getOutsiders()));
-            entry.putInt(MEMBERS, (int) members.memberCount(managed.getId()));
-            entry.putBoolean(MEMBER, own.map(id -> id == managed.getId()).orElse(false));
+            entry.putInt(MEMBERS, FactionMembers.memberCount(server, managed.getId()));
+            entry.putBoolean(MEMBER, own.contains(managed.getId()));
             entry.putIntArray(ENEMIES, faction.attackFactions.stream().mapToInt(Integer::intValue).sorted().toArray());
             entry.put(BRANCHES, list(managed.getBranches(), branch ->
             {

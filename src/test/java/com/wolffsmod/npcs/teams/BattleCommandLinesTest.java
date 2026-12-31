@@ -101,7 +101,7 @@ class BattleCommandLinesTest
     void factionLines()
     {
         List.of("teams faction create \"Red Army\"", "teams faction create \"Red Army\" FF4040", "teams faction create Wehrmacht from germany", "teams faction outsiders \"Red Army\" points",
-            "teams faction join \"Red Army\"", "teams faction leave", "teams faction remove \"Red Army\"", "teams faction hostile \"Red Army\" Wehrmacht", "teams faction peace \"Red Army\" Wehrmacht",
+            "teams faction join \"Red Army\"", "teams faction leave", "teams faction leave \"Red Army\"", "teams faction remove \"Red Army\"", "teams faction hostile \"Red Army\" Wehrmacht", "teams faction peace \"Red Army\" Wehrmacht",
             "teams faction branch \"Red Army\" add ussr", "teams faction branch \"Red Army\" remove ussr", "teams faction branch \"Red Army\" ussr weight 2",
             "teams faction branch \"Red Army\" ussr count 12", "teams faction branch \"Red Army\" ussr roles infantry armour", "teams faction branch \"Red Army\" ussr roles auto")
             .forEach(BattleCommandLinesTest::assertRuns);

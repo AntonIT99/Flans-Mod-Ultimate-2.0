@@ -54,8 +54,8 @@ final class TeamFactionsPage implements ICustomScrollListener
     /** The list's text for each faction id, unique even for factions of the same name. */
     private final Map<Integer, String> labels = new LinkedHashMap<>();
     private final Set<Integer> chosen = new LinkedHashSet<>();
-    /** The faction the builder belongs to, as the server last listed it. */
-    private int own = FactionRelationsPacket.NO_FACTION;
+    /** The factions the builder belongs to, as the server last listed it. */
+    private List<Integer> own = List.of();
     private boolean requested;
 
     TeamFactionsPage(GuiWolffsMod gui, EntityNPCInterface npc)
@@ -110,7 +110,7 @@ final class TeamFactionsPage implements ICustomScrollListener
         x += LABEL_WIDTH + FIELD_WIDTH + 4;
         number(LABEL_ID + 3, COOLDOWN_ID, "cooldown", entry == null ? null : entry.cooldown(), x, y);
         x += LABEL_WIDTH + FIELD_WIDTH + 4;
-        boolean member = entry != null && entry.id() == own;
+        boolean member = entry != null && own.contains(entry.id());
         String key = member ? "leave" : "join";
         GuiButtonNop membership = new GuiButtonNop(gui, MEMBERSHIP_ID, x, y, left + LIST_WIDTH + 4 + SIDE_WIDTH - x, 20, PREFIX + key);
         membership.setEnabled(entry != null);
@@ -251,7 +251,7 @@ final class TeamFactionsPage implements ICustomScrollListener
             case MEMBERSHIP_ID -> {
                 FactionRelationsPacket.Entry entry = single();
                 if (entry != null)
-                    send(entry, entry.rule(), entry.penalty(), entry.cooldown(), entry.id() == own ? FactionJoiningPacket.Membership.LEAVE : FactionJoiningPacket.Membership.JOIN);
+                    send(entry, entry.rule(), entry.penalty(), entry.cooldown(), own.contains(entry.id()) ? FactionJoiningPacket.Membership.LEAVE : FactionJoiningPacket.Membership.JOIN);
             }
             default -> {
                 // Not a button of this page.

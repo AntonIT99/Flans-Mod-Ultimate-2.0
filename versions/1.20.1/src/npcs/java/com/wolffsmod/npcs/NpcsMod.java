@@ -18,6 +18,7 @@ import com.wolffsmod.npcs.teams.BattlesSection;
 import com.wolffsmod.npcs.teams.EvilMachines;
 import com.wolffsmod.npcs.teams.FriendlyFire;
 import com.wolffsmod.npcs.teams.NpcSuppression;
+import com.wolffsmod.npcs.teams.PredefinedFactions;
 import com.wolffsmod.npcs.teams.TeamsBots;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
@@ -56,6 +57,7 @@ public class NpcsMod
         NpcDrivers.register();
         NpcServices.register();
         BattleEras.register();
+        PredefinedFactions.register();
         NpcPosture.register();
         FlansCommandCentre.addSection(BattlesSection.KEY, BattlesSection::build);
         modEventBus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(FlansScriptApi::register));
