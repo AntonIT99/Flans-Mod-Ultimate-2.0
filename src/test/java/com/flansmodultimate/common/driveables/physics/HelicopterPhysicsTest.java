@@ -161,6 +161,24 @@ class HelicopterPhysicsTest
     }
 
     @Test
+    void aFastClimberFallsNoFasterThanItsWeightPullsIt()
+    {
+        // The HF-17 Fang climbs 325 m/s in forward flight.
+        var aircraft = new RealWorldVehicleSpec.Aircraft(13.1F, 56.4F, 325F, null, null, null, 241.8F);
+        var performance = HelicopterPhysics.resolve(new RealWorldVehicleSpec(21430F, 2718F, null, 206.53F, aircraft, null, null), 0.08F, 1F, 1D);
+        Vec3 falling = Vec3.ZERO;
+        for (int tick = 1; tick <= 20; tick++)
+        {
+            falling = HelicopterPhysics.step(falling, UP, performance, 0F, 0F, 1F);
+            assertTrue(falling.y < 0D && falling.y >= -HelicopterPhysics.GRAVITY * tick - EPSILON);
+        }
+        Vec3 caught = HelicopterPhysics.step(falling, UP, performance, 1F, 1F, 1F);
+        assertTrue(caught.y > falling.y + performance.maximumLift() - HelicopterPhysics.GRAVITY);
+        Vec3 climbing = HelicopterPhysics.step(new Vec3(0D, 3D, 0D), UP, performance, 0F, 1F, 1F);
+        assertTrue(climbing.y < 3D - HelicopterPhysics.GRAVITY);
+    }
+
+    @Test
     void incompletePowerGroupFallsBackButSpeedAndClimbStillApply()
     {
         var incomplete = new RealWorldVehicleSpec(5000F, 250F, null, null,

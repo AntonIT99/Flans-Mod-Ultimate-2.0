@@ -168,8 +168,10 @@ public final class HelicopterPhysics
         double verticalResponse = Math.max(1D, 0.1D / verticalDrag);
         horizontalDrag = ModPhysics.dragForce(horizontalDrag, dragFactor);
         verticalDrag = ModPhysics.dragForce(verticalDrag, dragFactor);
-        Vec3 result = new Vec3(accelerated.x / (1D + horizontalDrag), (velocity.y + (up.y * lift - gravity) * verticalResponse) / (1D + verticalDrag * verticalResponse),
-            accelerated.z / (1D + horizontalDrag));
+        double vertical = (velocity.y + (up.y * lift - gravity) * verticalResponse) / (1D + verticalDrag * verticalResponse);
+        // The gain must not add to a fall: only the weight pulls down, and the lift of a craft on its back.
+        vertical = Math.max(vertical, Math.min(velocity.y, 0D) - gravity - Math.max(0D, -up.y * lift));
+        Vec3 result = new Vec3(accelerated.x / (1D + horizontalDrag), vertical, accelerated.z / (1D + horizontalDrag));
         double fullSpeed = performance.terminalSpeed() > 0D ? performance.terminalSpeed() : performance.maximumLift() / Math.max(0.001D, performance.horizontalDrag());
         double targetSpeed = fullSpeed * lever;
         double horizontalSpeed = result.horizontalDistance();
