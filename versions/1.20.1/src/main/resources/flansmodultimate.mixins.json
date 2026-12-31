@@ -11,6 +11,7 @@
       "ChunkMapEntityTrackingMixin",
       "ConnectionMixin",
       "CraftingMenuMixin",
+      "DerivedLevelDataMixin",
       "DistanceManagerMixin",
       "EntityMixin",
       "EntityTrackingDistanceMixin",
