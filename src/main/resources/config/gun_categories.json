@@ -11824,6 +11824,33 @@
             "tapmk5_l9a1"
         ]
     },
+    "Pistole 640(b) (Browning Hi-Power)": {
+        "properties": {
+            "IssueDate": "1935",
+            "Recoil": 1.8,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.27,
+            "RandomRecoilYawRange": 0.396,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "MuzzleVelocity": 350,
+            "RoundsPerMin": 300,
+            "Dispersion": 0.65
+        },
+        "items": [
+            "pistole640b"
+        ]
+    },
 
     "Browning M37 Coaxial (7.62mm Pack Conversion)": {
         "properties": {
@@ -16471,6 +16498,37 @@
         },
         "items": [
             "hill"
+        ]
+    },
+
+    "Faustpatrone klein": {
+        "properties": {
+            "IssueDate": "1943-08",
+            "RetirementDate": "1945-05",
+            "Recoil": 0.45,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.045,
+            "RandomRecoilYawRange": 0.063,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "MuzzleVelocity": 28.0,
+            "RoundsPerMin": 20.0,
+            "ReloadTime": 60,
+            "Dispersion": 2.30,
+            "EjectCasings": "false"
+        },
+        "items": [
+            "faustpatroneklein"
         ]
     },
 
@@ -28147,6 +28205,36 @@
         ]
     },
 
+    "MG 45": {
+        "properties": {
+            "IssueDate": "1944",
+            "RetirementDate": "1945-05",
+            "Recoil": 3.3,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.33,
+            "RandomRecoilYawRange": 0.462,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "TacticalReloadMultiplier": 1.0,
+            "MuzzleVelocity": 731.0,
+            "RoundsPerMin": 1250.0,
+            "Dispersion": 0.41
+        },
+        "items": [
+            "maschinengewehr45"
+        ]
+    },
+
     "MG 81": {
         "properties": {
             "IssueDate": "1940",
@@ -29362,6 +29450,35 @@
         "items": [
             "mp28",
             "maschinenpistole28"
+        ]
+    },
+
+    "MP 3008": {
+        "properties": {
+            "IssueDate": "1945",
+            "RetirementDate": "1945",
+            "Recoil": 1.4,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.14,
+            "RandomRecoilYawRange": 0.196,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "MuzzleVelocity": 365.0,
+            "RoundsPerMin": 450.0,
+            "Dispersion": 0.45
+        },
+        "items": [
+            "maschinenpistole3008"
         ]
     },
 
@@ -31373,6 +31490,38 @@
         ]
     },
 
+    "Panzerfaust 150": {
+        "properties": {
+            "IssueDate": "1945-03",
+            "RetirementDate": "1945-05",
+            "Recoil": 0.45,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.045,
+            "RandomRecoilYawRange": 0.063,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "MuzzleVelocity": 85.0,
+            "RoundsPerMin": 10,
+            "ReloadTime": 120,
+            "Dispersion": 1.7,
+            "Damage": 1,
+            "EjectCasings": "false"
+        },
+        "items": [
+            "panzerfaust150"
+        ]
+    },
+
     "PAR-38 (Fictional)": {
         "properties": {
             "MuzzleVelocity": 840,
@@ -32466,6 +32615,7 @@
         },
         "items": [
             "ppsh",
+            "maschinenpistole717r",
             "44_ppsh41",
             "smg_ppsh-41",
             "redemption_ppsh",
@@ -37419,6 +37569,35 @@
         ]
     },
 
+    "StG 45(M)": {
+        "properties": {
+            "IssueDate": "1945",
+            "RetirementDate": "1945",
+            "Recoil": 2.1,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.21,
+            "RandomRecoilYawRange": 0.294,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "MuzzleVelocity": 650.0,
+            "RoundsPerMin": 450.0,
+            "Dispersion": 0.24
+        },
+        "items": [
+            "sturmgewehr45mauser"
+        ]
+    },
+
     "STK Ultimax 100 Mark 3": {
         "properties": {
             "IssueDate": "~1995",
@@ -38557,6 +38736,7 @@
             "tt33",
             "taphip_tt33",
             "44_tt33",
+            "pistolett33",
             "zastavam57",
             "redemption_tt33",
             "taplan2018_tt33",
@@ -39590,6 +39770,37 @@
         ]
     },
 
+    "Volkssturmkarabiner 98 (VK 98)": {
+        "properties": {
+            "IssueDate": "1945",
+            "RetirementDate": "1945-05",
+            "Recoil": 5.9,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.59,
+            "RandomRecoilYawRange": 0.826,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "MuzzleVelocity": 735.0,
+            "RoundsPerMin": 38,
+            "Mode": "SemiAuto",
+            "Dispersion": 0.09,
+            "ReloadTime": 80
+        },
+        "items": [
+            "volkssturmkarabiner98"
+        ]
+    },
+
     "Volt V3 Energy SMG (Fictional)": {
         "properties": {
             "IssueDate": "Future",
@@ -39772,6 +39983,35 @@
         "items": [
             "44_p38",
             "pistole38"
+        ]
+    },
+
+    "Walther Volkspistole (V.P.)": {
+        "properties": {
+            "IssueDate": "1945",
+            "RetirementDate": "1945",
+            "Recoil": 2.0,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.3,
+            "RandomRecoilYawRange": 0.44,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "MuzzleVelocity": 356.0,
+            "RoundsPerMin": 300.0,
+            "Dispersion": 0.75
+        },
+        "items": [
+            "volkspistole"
         ]
     },
 

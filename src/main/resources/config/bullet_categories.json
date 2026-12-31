@@ -1233,9 +1233,11 @@
         },
         "items": [
             "ppshammo",
+            "maschinenpistole717rammo",
             "tt33ammo",
             "44_ppsh41ammo",
             "44_tt33ammo",
+            "pistolett33ammo",
             "44_pps43ammo",
             "zastavam57ammo",
             "pps43ammo",
@@ -2725,6 +2727,7 @@
             "44_lugerammo",
             "pistole08ammo",
             "pistole38ammo",
+            "pistole640bammo",
             "maschinenpistole40ammo",
             "maschinenpistole28ammo",
             "44_p38ammo",
@@ -10409,6 +10412,20 @@
         ]
     },
 
+    "100mm Faustpatrone klein HEAT Warhead": {
+        "properties": {
+            "Mass": 680,
+            "MuzzleVelocity": 28,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 140,
+            "HEAT": "true",
+            "ExplosiveMassTNTg": 475
+        },
+        "items": [
+            "faustpatronekleinammo"
+        ]
+    },
+
     "100mm French Naval AA Shell": {
         "properties": {
             "Mass": 13500,
@@ -10785,6 +10802,20 @@
         },
         "items": [
             "france105yest_"
+        ]
+    },
+
+    "105mm Panzerfaust 150 HEAT Warhead": {
+        "properties": {
+            "Mass": 3000,
+            "MuzzleVelocity": 85,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 280,
+            "HEAT": "true",
+            "ExplosiveMassTNTg": 540
+        },
+        "items": [
+            "panzerfaust150ammo"
         ]
     },
 
