@@ -10,6 +10,7 @@ import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
 import net.minecraftforge.registries.RegisterEvent;
 import org.jetbrains.annotations.Unmodifiable;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -37,6 +38,13 @@ public final class FlanModelEntities
     public static List<FlanModelEntityType> getEntityTypes()
     {
         return Collections.unmodifiableList(entityTypes);
+    }
+
+    /** The registry names of the {@link #getEntityTypes() entity types}. */
+    @Unmodifiable
+    public static List<ResourceLocation> getIds()
+    {
+        return entityTypes.stream().map(BuiltInRegistries.ENTITY_TYPE::getKey).toList();
     }
 
     public static void registerEntityTypes(RegisterEvent event)

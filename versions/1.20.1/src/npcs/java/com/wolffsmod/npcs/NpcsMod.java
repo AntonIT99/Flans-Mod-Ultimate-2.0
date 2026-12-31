@@ -9,6 +9,7 @@ import com.wolffsmod.npcs.drivers.NpcDrivers;
 import com.wolffsmod.npcs.services.NpcServices;
 import com.wolffsmod.npcs.model.FlanModelEntities;
 import com.wolffsmod.npcs.network.NpcNetwork;
+import com.wolffsmod.npcs.platform.HiddenMapIconsSource;
 import com.wolffsmod.npcs.platform.network.NpcNetworkPlatform;
 import com.wolffsmod.npcs.scripting.FlansScriptApi;
 import com.wolffsmod.npcs.tactics.NpcThreats;
@@ -43,6 +44,7 @@ public class NpcsMod
         context.registerConfig(ModConfig.Type.COMMON, NpcsCommonConfig.SPEC);
         modEventBus.addListener(FlanModelEntities::registerEntityTypes);
         modEventBus.addListener(FlanModelEntities::registerAttributes);
+        modEventBus.addListener(HiddenMapIconsSource::register);
         NpcNetwork.register();
         NpcNetworkPlatform.init(modEventBus);
         TeamsBots.register();
