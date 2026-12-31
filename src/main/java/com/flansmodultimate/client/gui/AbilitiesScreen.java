@@ -406,6 +406,7 @@ public final class AbilitiesScreen extends Screen
             case RESCUE -> addRescue(lines, type, shown);
             case PLANT_SURGE -> addPlantSurge(lines, type, shown);
             case FORCE_SENSE -> addForceSense(lines, type, shown);
+            case SHIELD_SWITCH -> lines.add(text("shield_switch"));
             default ->
             {
                 if (type.getHeal(shown) > 0F)

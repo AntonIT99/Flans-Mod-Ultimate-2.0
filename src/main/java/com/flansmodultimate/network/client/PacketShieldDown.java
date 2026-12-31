@@ -10,7 +10,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
-/** The deflector shield of an entity broke down for this many ticks, repeated until it is back; zero when it is. */
+/** The deflector shield of an entity broke down or is switched off for this many ticks, repeated until it is back; zero when it is. */
 @NoArgsConstructor
 public class PacketShieldDown implements IClientPacket
 {

@@ -1,13 +1,24 @@
 package com.flansmodultimate.common.guns;
 
+import com.flansmodultimate.common.item.CustomArmorItem;
+import com.flansmodultimate.common.types.ArmorType;
 import com.flansmodultimate.common.types.DeflectorType;
+import com.flansmodultimate.network.PacketHandler;
 import com.flansmodultimate.platform.entity.EntityTestBootstrap;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
 
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -87,6 +98,43 @@ class DeflectorShieldsTest
         ShieldStrain strain = new ShieldStrain();
         assertFalse(strain.take(10000F, type(0F), 0L));
         assertTrue(strain.isRested());
+    }
+
+    @Test
+    void aSwitchedOffShieldStaysDownUntilItIsSwitchedOnOrTakenOff()
+    {
+        DeflectorType type = type(100F);
+        ArmorType armor = mock(ArmorType.class);
+        when(armor.getDeflector()).thenReturn(type);
+        CustomArmorItem item = mock(CustomArmorItem.class);
+        when(item.getConfigType()).thenReturn(armor);
+        // Not raised, so that nothing around has to be searched for
+        when(item.isInactive(any(), any())).thenReturn(true);
+        ItemStack stack = mock(ItemStack.class);
+        when(stack.getItem()).thenReturn(item);
+        LivingEntity wearer = mock(LivingEntity.class);
+        Level level = mock(Level.class);
+        when(wearer.level()).thenReturn(level);
+        when(wearer.getArmorSlots()).thenReturn(List.of());
+        try (MockedStatic<PacketHandler> packets = Mockito.mockStatic(PacketHandler.class))
+        {
+            assertFalse(DeflectorShields.wears(wearer));
+            assertFalse(DeflectorShields.toggle(wearer));
+            assertFalse(DeflectorShields.isDown(wearer));
+
+            when(wearer.getArmorSlots()).thenReturn(List.of(stack));
+            assertTrue(DeflectorShields.wears(wearer));
+            assertFalse(DeflectorShields.toggle(wearer));
+            DeflectorShields.tick(wearer);
+            assertTrue(DeflectorShields.isDown(wearer));
+            assertTrue(DeflectorShields.toggle(wearer));
+            assertFalse(DeflectorShields.isDown(wearer));
+
+            DeflectorShields.toggle(wearer);
+            when(wearer.getArmorSlots()).thenReturn(List.of());
+            DeflectorShields.tick(wearer);
+            assertFalse(DeflectorShields.isDown(wearer));
+        }
     }
 
     private static DeflectorType type(float strength)

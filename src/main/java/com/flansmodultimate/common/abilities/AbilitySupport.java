@@ -194,6 +194,7 @@ public final class AbilitySupport
         {
             case PHASE_WALK -> AbilityPhaseWalk.refusal(caster, type, level);
             case RESCUE -> AbilityRescue.allies(caster, type, level).isEmpty() ? "nobody_to_rescue" : null;
+            case SHIELD_SWITCH -> AbilityShieldSwitch.refusal(caster);
             default -> null;
         };
         if (refusal != null && caster instanceof ServerPlayer player)
@@ -206,9 +207,9 @@ public final class AbilitySupport
     {
         if (caster instanceof ServerPlayer player)
             TeamsSpawnProtection.end(player);
-        String sound = type.getUseSound(level);
-        if (StringUtils.isNotBlank(sound))
-            PacketPlaySound.sendSoundPacket(caster, type.getSoundRange(), sound, false);
+        // The switch sounds different when it goes on and off.
+        if (type.getBehaviour() != AbilityBehaviour.SHIELD_SWITCH)
+            play(caster, type, type.getUseSound(level));
         switch (type.getBehaviour())
         {
             case PUSH, PULL -> AbilityPush.cast(caster, type, level);
@@ -227,6 +228,7 @@ public final class AbilitySupport
             case RESCUE -> AbilityRescue.cast(caster, type, level);
             case PLANT_SURGE -> AbilityPlantSurge.cast(caster, type, level);
             case FORCE_SENSE -> AbilitySense.cast(caster, type, level);
+            case SHIELD_SWITCH -> AbilityShieldSwitch.cast(caster, type, level);
             // Held abilities have a start and an end instead of one moment.
             case LIGHTNING, HEAL, CHOKE, BARRIER, DRAIN, QUAKE, TELEKINESIS, TUTAMINIS, CLOAK -> throw new IllegalArgumentException(type.getShortName() + " is held");
         }

@@ -70,7 +70,7 @@ public class AbilityBookType extends InfoType
         soundRange = Mth.clamp(readValue("SoundRange", soundRange, file), 1F, 1024F);
     }
 
-    /** The abilities to choose from: those the pack lists, or else all of its own of this side and then the neutral ones. */
+    /** The abilities to choose from: those the pack lists, or else all powers of its own of this side and then the neutral ones. */
     public List<AbilityType> getOffered()
     {
         List<AbilityType> known = offered;
@@ -86,7 +86,7 @@ public class AbilityBookType extends InfoType
 
     private boolean fits(AbilityType type)
     {
-        return type.contentPack == contentPack && (type.getSide() == side || type.getSide() == AbilitySide.NEUTRAL);
+        return type.contentPack == contentPack && type.getKind().isTrained() && (type.getSide() == side || type.getSide() == AbilitySide.NEUTRAL);
     }
 
     private List<AbilityType> listed()

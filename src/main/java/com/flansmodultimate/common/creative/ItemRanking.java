@@ -1,5 +1,6 @@
 package com.flansmodultimate.common.creative;
 
+import com.flansmodultimate.common.abilities.AbilitySide;
 import com.flansmodultimate.common.guns.EnumFireMode;
 import com.flansmodultimate.common.guns.EnumFunction;
 import com.flansmodultimate.common.types.AAGunType;
@@ -93,7 +94,7 @@ public final class ItemRanking
         if (type instanceof PackBlockType block)
             return block.getShape().ordinal();
         if (type instanceof AbilityType ability)
-            return ability.getSide().ordinal();
+            return ability.getKind().ordinal() * AbilitySide.values().length + ability.getSide().ordinal();
         return 0;
     }
 

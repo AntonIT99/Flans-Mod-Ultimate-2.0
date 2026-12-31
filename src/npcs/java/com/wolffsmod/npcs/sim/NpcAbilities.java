@@ -271,6 +271,8 @@ public final class NpcAbilities
             case RESCUE -> situation.need && situation.crowd <= 1 ? 0.6F : 0F;
             // For whoever hurts it without being seen.
             case FORCE_SENSE -> !situation.seen && !situation.calm ? 0.5F : 0F;
+            // An NPC has no reason to go without its shield.
+            case SHIELD_SWITCH -> 0F;
         };
     }
 

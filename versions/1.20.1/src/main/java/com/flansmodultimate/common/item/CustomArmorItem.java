@@ -150,7 +150,7 @@ public class CustomArmorItem extends ArmorItem implements IPaintableItem<ArmorTy
 
     /**
      * @return whether the worn piece is off for now and is not drawn either: {@code DisabledWhileSprinting} armor of a sprinting
-     *         wearer, or a deflector shield that broke down
+     *         wearer, or a deflector shield that broke down or was switched off
      */
     public static boolean isSwitchedOff(ItemStack stack, LivingEntity wearer)
     {

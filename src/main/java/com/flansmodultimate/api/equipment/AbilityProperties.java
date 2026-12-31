@@ -86,6 +86,8 @@ public record AbilityProperties(Kind kind, int level, boolean held, double range
         /** Roots that slow others or hold their feet */
         PLANT_SURGE,
         /** Shows every living thing around, through walls too */
-        FORCE_SENSE
+        FORCE_SENSE,
+        /** Switches the deflector shield the user wears off and on */
+        SHIELD_SWITCH
     }
 }

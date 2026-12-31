@@ -56,6 +56,13 @@ public final class DeflectorShields
         private final ShieldStrain strain = new ShieldStrain();
         private DeflectorType type;
         private boolean raised;
+        /** Whether its wearer switched it off, until they switch it on or take it off */
+        private boolean off;
+
+        private boolean isDown()
+        {
+            return off || strain.isBroken();
+        }
         private long nextSound;
         private long nextReport;
     }
@@ -95,16 +102,52 @@ public final class DeflectorShields
             shield.type = ((CustomArmorItem) stack.getItem()).getConfigType().getDeflector();
 
         long time = wearer.level().getGameTime();
-        if (shield.strain.recover(shield.type, time))
-            PacketHandler.sendToTracking(new PacketShieldDown(wearer.getId(), 0), wearer);
-        else if (shield.strain.isBroken() && time >= shield.nextReport)
-            report(wearer, shield, time);
+        boolean returned = shield.strain.recover(shield.type, time);
+        if (stack.isEmpty() && shield.off)
+        {
+            shield.off = false;
+            returned = true;
+        }
+        if (shield.isDown())
+        {
+            if (time >= shield.nextReport)
+                report(wearer, shield, time);
+        }
+        else if (returned)
+            reportUp(wearer);
 
         shield.raised = !stack.isEmpty() && !(wearer.getVehicle() instanceof Seat) && !((CustomArmorItem) stack.getItem()).isInactive(stack, wearer);
         if (shield.raised)
             turnThrown(wearer, shield);
         else if (stack.isEmpty() && shield.strain.isRested())
             SHIELDS.remove(wearer);
+    }
+
+    /** Whether the entity wears a shield, be it up or not. */
+    public static boolean wears(LivingEntity wearer)
+    {
+        return !wornShield(wearer).isEmpty();
+    }
+
+    /**
+     * Switches the worn shield off, or on again. One that broke down stays down until it has recovered, which it also does while it is off.
+     * Server side.
+     *
+     * @return whether it is switched on now
+     */
+    public static boolean toggle(LivingEntity wearer)
+    {
+        ItemStack stack = wornShield(wearer);
+        if (stack.isEmpty())
+            return false;
+        Shield shield = SHIELDS.computeIfAbsent(wearer, entity -> new Shield());
+        shield.type = ((CustomArmorItem) stack.getItem()).getConfigType().getDeflector();
+        shield.off = !shield.off;
+        if (shield.isDown())
+            report(wearer, shield, wearer.level().getGameTime());
+        else
+            reportUp(wearer);
+        return !shield.off;
     }
 
     /** @return the worn piece with a shield, whether it is up or not, or an empty stack */
@@ -121,7 +164,7 @@ public final class DeflectorShields
         return stack.getItem() instanceof CustomArmorItem item && item.getConfigType().getDeflector() != null;
     }
 
-    /** Whether the wearer's shield broke down and has not recovered yet. Either side. */
+    /** Whether the wearer's shield broke down and has not recovered yet, or is switched off. Either side. */
     public static boolean isDown(LivingEntity wearer)
     {
         if (wearer.level().isClientSide)
@@ -130,7 +173,7 @@ public final class DeflectorShields
             return until != null && wearer.level().getGameTime() < until;
         }
         Shield shield = SHIELDS.get(wearer);
-        return shield != null && shield.strain.isBroken();
+        return shield != null && shield.isDown();
     }
 
     /** Whether a client leaves hits on this entity to the server, which knows if they glance off its shield. */
@@ -171,7 +214,7 @@ public final class DeflectorShields
     /** Whether the shield is up, and not the shooter's own unless the shot comes back to it. */
     private static boolean stops(LivingEntity wearer, Shield shield, FiredShot shot)
     {
-        return shield.raised && !shield.strain.isBroken() && wearer.isAlive() && (shot.isGlanced() || !shot.getOwnerEntities().contains(wearer));
+        return shield.raised && !shield.isDown() && wearer.isAlive() && (shot.isGlanced() || !shot.getOwnerEntities().contains(wearer));
     }
 
     /** Explosive rounds go off at what they strike instead of glancing off. */
@@ -232,6 +275,11 @@ public final class DeflectorShields
         shield.nextReport = time + REPORT_INTERVAL;
         // Longer than until the next report, so that the shield does not flicker; its return is reported on its own
         PacketHandler.sendToTracking(new PacketShieldDown(wearer.getId(), REPORT_INTERVAL * 2), wearer);
+    }
+
+    private static void reportUp(LivingEntity wearer)
+    {
+        PacketHandler.sendToTracking(new PacketShieldDown(wearer.getId(), 0), wearer);
     }
 
     private static void playSound(LivingEntity wearer, String sound)

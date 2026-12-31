@@ -1,6 +1,7 @@
 package com.flansmodultimate.common.types;
 
 import com.flansmodultimate.common.abilities.AbilityBehaviour;
+import com.flansmodultimate.common.abilities.AbilityKind;
 import com.flansmodultimate.common.abilities.AbilitySide;
 import com.flansmodultimate.content.ContentPack;
 import com.flansmodultimate.content.IContentProvider;
@@ -42,6 +43,18 @@ class AbilityTypeTest
         assertEquals(1000, type.getUpgradeCost(4));
         assertFalse(type.turnsGrenades(5));
         assertNull(type.getUseSound(1));
+    }
+
+    @Test
+    void aDeviceHasNeitherSideNorLevels()
+    {
+        AbilityType type = ability("Kind Device", "Behaviour Shield_Switch", "Side Dark", "SideName Sith", "MaxLevel 5");
+        assertEquals(AbilityKind.DEVICE, type.getKind());
+        assertEquals(AbilityBehaviour.SHIELD_SWITCH, type.getBehaviour());
+        assertEquals(AbilitySide.NEUTRAL, type.getSide());
+        assertEquals("", type.getSideName());
+        assertEquals(1, type.getMaxLevel());
+        assertEquals(AbilityKind.POWER, ability("Side Dark").getKind());
     }
 
     @Test

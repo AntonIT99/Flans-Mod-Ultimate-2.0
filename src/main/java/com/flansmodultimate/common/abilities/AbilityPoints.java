@@ -57,7 +57,7 @@ final class AbilityPoints
     /** Gives the caster points for a target that was hurt, healed or thrown by one of their abilities. */
     static void earn(LivingEntity caster, LivingEntity target, AbilityType type, float amount)
     {
-        if (!(caster instanceof ServerPlayer player) || !(amount > 0F))
+        if (!(caster instanceof ServerPlayer player) || !(amount > 0F) || !type.getKind().isTrained())
             return;
         AbilityProgress progress = AbilitySupport.getProgress(player);
         if (!progress.knows(type))

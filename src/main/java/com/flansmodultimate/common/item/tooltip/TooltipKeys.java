@@ -9,6 +9,7 @@ public final class TooltipKeys
     public static final String ABILITY_BOOK_LEARN = "tooltip.flansmodultimate.ability_book.learn";
     public static final String ABILITY_BOOK_SPARE = "tooltip.flansmodultimate.ability_book.spare";
     public static final String ABILITY_LEARN = "tooltip.flansmodultimate.ability.learn";
+    public static final String ABILITY_KIND = "tooltip.flansmodultimate.ability.kind";
     public static final String ABILITY_SIDE = "tooltip.flansmodultimate.ability.side";
     public static final String SMOKE_RADIUS = "tooltip.flansmodultimate.smoke_radius";
     public static final String SMOKE_TIME = "tooltip.flansmodultimate.smoke_time";

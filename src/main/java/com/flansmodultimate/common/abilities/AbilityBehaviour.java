@@ -61,7 +61,9 @@ public enum AbilityBehaviour
     /** Roots that grow out of the ground and slow or hold the feet of whoever stands there. */
     PLANT_SURGE(false),
     /** Shows the caster every living thing around, through walls too, and at high levels what threatens them. */
-    FORCE_SENSE(false);
+    FORCE_SENSE(false),
+    /** Switches the deflector shield the caster wears off and on. */
+    SHIELD_SWITCH(false);
 
     /** Whether the ability runs for as long as its key is held, instead of acting once per press. */
     private final boolean held;

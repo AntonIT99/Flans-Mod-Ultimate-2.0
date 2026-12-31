@@ -66,6 +66,18 @@ class AbilityBookTypeTest
     }
 
     @Test
+    void withoutAListItTeachesNoDevices()
+    {
+        AbilityType device = ability("device", "Light", PACK, "Kind Device");
+        try (MockedStatic<AbilityType> types = Mockito.mockStatic(AbilityType.class))
+        {
+            types.when(AbilityType::all).thenReturn(List.of(device, heal, push));
+            assertEquals(List.of(heal, push), book("Side Light").getOffered());
+            assertEquals(List.of(push), book().getOffered());
+        }
+    }
+
+    @Test
     void aListKeepsItsOrderAndSkipsWhatDoesNotExist()
     {
         AbilityBookType book = book("Side Light", "Abilities push missing lightning push");
@@ -125,12 +137,14 @@ class AbilityBookTypeTest
         }
     }
 
-    private static AbilityType ability(String shortName, String side, IContentProvider pack)
+    private static AbilityType ability(String shortName, String side, IContentProvider pack, String... lines)
     {
         // The short name of a loaded type comes from the content manager, which there is none of here.
         AbilityType type = spy(new AbilityType());
         doReturn(shortName).when(type).getShortName();
-        type.load(new TypeFile(shortName + ".txt", EnumType.ABILITY, pack, new ArrayList<>(List.of("Name " + shortName, "ShortName " + shortName, "Side " + side))));
+        List<String> definition = new ArrayList<>(List.of("Name " + shortName, "ShortName " + shortName, "Side " + side));
+        definition.addAll(List.of(lines));
+        type.load(new TypeFile(shortName + ".txt", EnumType.ABILITY, pack, definition));
         return type;
     }
 

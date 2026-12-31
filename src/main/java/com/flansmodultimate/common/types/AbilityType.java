@@ -3,6 +3,7 @@ package com.flansmodultimate.common.types;
 import com.flansmodultimate.common.abilities.AbilityBehaviour;
 import com.flansmodultimate.common.abilities.AbilityLeap;
 import com.flansmodultimate.common.abilities.AbilityProgress;
+import com.flansmodultimate.common.abilities.AbilityKind;
 import com.flansmodultimate.common.abilities.AbilitySide;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -36,6 +37,9 @@ public class AbilityType extends InfoType
 
     @Getter
     protected AbilityBehaviour behaviour = AbilityBehaviour.PUSH;
+    @Getter
+    protected AbilityKind kind = AbilityKind.POWER;
+    /** Always neutral for a kind without sides */
     @Getter
     protected AbilitySide side = AbilitySide.NEUTRAL;
     /** What the pack calls the side, empty for the name of {@link #side} */
@@ -196,9 +200,16 @@ public class AbilityType extends InfoType
         colour = 0xA8D0FF;
         super.read(file);
         behaviour = readValue("Behaviour", behaviour, AbilityBehaviour.class, file);
+        kind = readValue("Kind", kind, AbilityKind.class, file);
         side = readValue("Side", side, AbilitySide.class, file);
         sideName = readValues("SideName", sideName, file);
         maxLevel = Mth.clamp(readValue("MaxLevel", maxLevel, file), 1, AbilityProgress.MAX_LEVEL);
+        if (!kind.isTrained())
+        {
+            side = AbilitySide.NEUTRAL;
+            sideName = StringUtils.EMPTY;
+            maxLevel = 1;
+        }
         energy = readLevels(behaviour.isHeld() ? "EnergyPerSecond" : "Energy", energy, 0F, AMOUNT_LIMIT, file);
         cooldown = readLevels("Cooldown", cooldown, 0F, TIME_LIMIT, file);
         range = readLevels("Range", range, 1F, RANGE_LIMIT, file);
@@ -653,8 +664,11 @@ public class AbilityType extends InfoType
         return strikeSounds.isEmpty() ? null : strikeSounds.get(Math.floorMod(choice, strikeSounds.size()));
     }
 
+    /** @return what to show as its origin: the side of a power, else the kind */
     public Component getSideComponent()
     {
+        if (!kind.isTrained())
+            return Component.translatable(kind.getTranslationKey());
         return StringUtils.isBlank(sideName) ? Component.translatable(side.getTranslationKey()) : Component.literal(sideName);
     }
 

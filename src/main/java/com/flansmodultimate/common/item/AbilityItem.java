@@ -59,7 +59,7 @@ public class AbilityItem extends FlanItem implements IFlanItem<AbilityType>
     protected void appendTooltip(@NotNull ItemStack stack, @NotNull HolderLookup.Provider registries, @NotNull List<Component> tooltipComponents, @NotNull TooltipFlag isAdvanced)
     {
         appendContentPackNameAndItemDescription(stack, tooltipComponents);
-        tooltipComponents.add(IFlanItem.statLine(Component.translatable(TooltipKeys.ABILITY_SIDE), configType.getSideComponent().copy().withStyle(style -> style.withColor(configType.getSide().getColour()))));
+        tooltipComponents.add(IFlanItem.statLine(Component.translatable(configType.getKind().isTrained() ? TooltipKeys.ABILITY_SIDE : TooltipKeys.ABILITY_KIND), configType.getSideComponent().copy().withStyle(style -> style.withColor(configType.getSide().getColour()))));
         tooltipComponents.add(Component.translatable(TooltipKeys.ABILITY_LEARN).withStyle(ChatFormatting.DARK_AQUA));
     }
 }
