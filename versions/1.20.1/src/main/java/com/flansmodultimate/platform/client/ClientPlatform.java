@@ -22,9 +22,12 @@ import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.BlockModelRotation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.List;
@@ -52,6 +55,12 @@ public final class ClientPlatform
     public static void renderBackground(Screen screen, GuiGraphics graphics, int mouseX, int mouseY, float partialTick)
     {
         screen.renderBackground(graphics);
+    }
+
+    /** The tooltip the game searches for an item of the creative tabs, read while in a world. */
+    public static List<Component> creativeSearchTooltip(ItemStack stack)
+    {
+        return stack.getTooltipLines(null, TooltipFlag.NORMAL.asCreative());
     }
 
     /** Draws a living entity in a screen, turned towards the given look offset from its position. */

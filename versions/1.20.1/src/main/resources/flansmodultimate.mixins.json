@@ -53,6 +53,7 @@
       "LevelRendererMixin",
       "LivingEntityNameTagRangeMixin",
       "LocalPlayerMixin",
+      "MinecraftMixin",
       "ModelManagerMixin",
       "ModMismatchDisconnectedScreenAccessor",
       "MountedRiderTurnMixin",

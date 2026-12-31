@@ -1,6 +1,7 @@
 package com.flansmodultimate.platform.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.neoforged.neoforge.client.ClientTooltipFlag;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.RenderNameTagEvent;
@@ -25,9 +26,13 @@ import net.minecraft.client.resources.model.BlockModelRotation;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.List;
@@ -51,6 +56,13 @@ public final class ClientPlatform
     public static float realtimeDeltaTicks()
     {
         return Minecraft.getInstance().getTimer().getRealtimeDeltaTicks();
+    }
+
+    /** The tooltip the game searches for an item of the creative tabs, read while in a world. */
+    public static List<Component> creativeSearchTooltip(ItemStack stack)
+    {
+        Item.TooltipContext context = Item.TooltipContext.of(Minecraft.getInstance().level.registryAccess());
+        return stack.getTooltipLines(context, null, ClientTooltipFlag.of(TooltipFlag.NORMAL.asCreative()));
     }
 
     /**

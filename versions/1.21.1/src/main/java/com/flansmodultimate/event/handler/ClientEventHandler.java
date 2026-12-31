@@ -1,5 +1,6 @@
 package com.flansmodultimate.event.handler;
 
+import com.flansmodultimate.client.search.CreativeSearchPreparation;
 import com.flansmodultimate.FlansMod;
 import com.flansmodultimate.client.*;
 import com.flansmodultimate.client.abilities.AbilityClient;
@@ -316,6 +317,7 @@ public final class ClientEventHandler
         AircraftCockpit.tick();
         DistantHorizonsClient.tick();
         ModelPreloader.tick();
+        CreativeSearchPreparation.tick();
     }
 
     /** Runs once per rendered frame, before the frame, with the main render target bound. */

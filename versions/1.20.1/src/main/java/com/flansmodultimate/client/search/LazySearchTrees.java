@@ -62,6 +62,7 @@ public final class LazySearchTrees
         public void refresh()
         {
             tree = null;
+            CreativeSearchPreparation.restart();
         }
 
         @Override

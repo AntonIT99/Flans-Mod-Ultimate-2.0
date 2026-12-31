@@ -39,6 +39,7 @@ public final class LazySearchTrees
     /** Stands in for {@link CompletableFuture#supplyAsync(Supplier, java.util.concurrent.Executor)} for a search tree build. */
     public static <T> CompletableFuture<T> supply(Supplier<T> build)
     {
+        CreativeSearchPreparation.restart();
         return new Deferred<>(build);
     }
 
