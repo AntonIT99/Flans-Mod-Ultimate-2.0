@@ -1563,7 +1563,7 @@
   "message.flansmodultimate.driveable.gear.down": "Podwozie wysunięte",
   "message.flansmodultimate.driveable.gear.up": "Podwozie schowane",
   "message.flansmodultimate.driveable.hover.fly": "Dodaj gazu, aby lecieć dalej",
-  "message.flansmodultimate.driveable.hover.landed": "Tryb unoszenia: powyżej 50%% gazu wznosi się, poniżej opada",
+  "message.flansmodultimate.driveable.hover.landed": "Tryb unoszenia: powyżej 50%% gazu wznosi się, poniżej 50%% opada",
   "message.flansmodultimate.driveable.hover.no_climb": "Bez silnika nie można się wznosić",
   "message.flansmodultimate.driveable.hover.no_engine": "Silnik nie startuje. Zmniejsz gaz, aby opaść",
   "message.flansmodultimate.driveable.hover.on": "Statek się unosi",

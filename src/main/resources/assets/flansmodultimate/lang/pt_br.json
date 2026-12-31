@@ -1565,7 +1565,7 @@
   "message.flansmodultimate.driveable.gear.down": "Trem de pouso baixado",
   "message.flansmodultimate.driveable.gear.up": "Trem de pouso recolhido",
   "message.flansmodultimate.driveable.hover.fly": "Acelere para continuar voando",
-  "message.flansmodultimate.driveable.hover.landed": "Modo flutuar: acima de 50%% de potência sobe, abaixo desce",
+  "message.flansmodultimate.driveable.hover.landed": "Modo flutuar: acima de 50%% de potência sobe, abaixo de 50%% desce",
   "message.flansmodultimate.driveable.hover.no_climb": "Não é possível subir sem o motor",
   "message.flansmodultimate.driveable.hover.no_engine": "O motor não liga. Reduza a potência para descer",
   "message.flansmodultimate.driveable.hover.on": "Flutuando",

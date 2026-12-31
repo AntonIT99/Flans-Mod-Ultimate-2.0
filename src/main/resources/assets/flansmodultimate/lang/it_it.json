@@ -1565,7 +1565,7 @@
   "message.flansmodultimate.driveable.gear.down": "Carrello di atterraggio abbassato",
   "message.flansmodultimate.driveable.gear.up": "Carrello di atterraggio alzato",
   "message.flansmodultimate.driveable.hover.fly": "Dai gas per ripartire",
-  "message.flansmodultimate.driveable.hover.landed": "Modalità sospensione: sopra il 50%% di gas sale, sotto scende",
+  "message.flansmodultimate.driveable.hover.landed": "Modalità sospensione: sopra il 50%% di gas sale, sotto il 50%% scende",
   "message.flansmodultimate.driveable.hover.no_climb": "Impossibile salire senza il motore",
   "message.flansmodultimate.driveable.hover.no_engine": "Il motore non parte. Riduci il gas per scendere",
   "message.flansmodultimate.driveable.hover.on": "In sospensione",

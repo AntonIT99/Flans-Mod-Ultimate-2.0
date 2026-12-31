@@ -1565,7 +1565,7 @@
   "message.flansmodultimate.driveable.gear.down": "Fahrwerk ausgefahren",
   "message.flansmodultimate.driveable.gear.up": "Fahrwerk eingefahren",
   "message.flansmodultimate.driveable.hover.fly": "Schub geben, um weiterzufliegen",
-  "message.flansmodultimate.driveable.hover.landed": "Schwebemodus: über 50 %% Schub steigt es, darunter sinkt es",
+  "message.flansmodultimate.driveable.hover.landed": "Schwebemodus: über 50 %% Schub steigt es, unter 50 %% sinkt es",
   "message.flansmodultimate.driveable.hover.no_climb": "Ohne Triebwerk ist kein Steigen möglich",
   "message.flansmodultimate.driveable.hover.no_engine": "Das Triebwerk startet nicht. Schub verringern, um zu sinken",
   "message.flansmodultimate.driveable.hover.on": "Schwebt",

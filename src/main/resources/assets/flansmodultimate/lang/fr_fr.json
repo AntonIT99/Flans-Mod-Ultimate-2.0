@@ -1565,7 +1565,7 @@
   "message.flansmodultimate.driveable.gear.down": "Train d'atterrissage sorti",
   "message.flansmodultimate.driveable.gear.up": "Train d'atterrissage rentré",
   "message.flansmodultimate.driveable.hover.fly": "Mettez les gaz pour repartir",
-  "message.flansmodultimate.driveable.hover.landed": "Mode suspension : au-dessus de 50 %% de gaz il monte, en dessous il descend",
+  "message.flansmodultimate.driveable.hover.landed": "Mode suspension : au-dessus de 50 %% de gaz il monte, en dessous de 50 %% il descend",
   "message.flansmodultimate.driveable.hover.no_climb": "Impossible de monter sans le moteur",
   "message.flansmodultimate.driveable.hover.no_engine": "Le moteur ne démarre pas. Réduisez les gaz pour descendre",
   "message.flansmodultimate.driveable.hover.on": "En suspension",

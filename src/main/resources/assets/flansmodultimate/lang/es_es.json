@@ -1565,7 +1565,7 @@
   "message.flansmodultimate.driveable.gear.down": "Tren de aterrizaje abajo",
   "message.flansmodultimate.driveable.gear.up": "Tren de aterrizaje arriba",
   "message.flansmodultimate.driveable.hover.fly": "Acelera para seguir volando",
-  "message.flansmodultimate.driveable.hover.landed": "Modo de flotación: por encima del 50 %% de potencia sube, por debajo desciende",
+  "message.flansmodultimate.driveable.hover.landed": "Modo de flotación: por encima del 50 %% de potencia sube, por debajo del 50 %% desciende",
   "message.flansmodultimate.driveable.hover.no_climb": "No se puede ascender sin el motor",
   "message.flansmodultimate.driveable.hover.no_engine": "El motor no arranca. Reduce la potencia para descender",
   "message.flansmodultimate.driveable.hover.on": "Flotando",
