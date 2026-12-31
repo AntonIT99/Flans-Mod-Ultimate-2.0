@@ -19450,6 +19450,20 @@
         ]
     },
 
+    "Gewehr-Panzergranate 30": {
+        "properties": {
+            "Mass": 250,
+            "MuzzleVelocity": 50,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 30,
+            "HEAT": "true",
+            "ExplosiveMassTNTg": 50
+        },
+        "items": [
+            "gewehrpanzergranate30"
+        ]
+    },
+
     "Gewehr-Sprenggranate 30": {
         "properties": {
             "Mass": 255,
@@ -19458,7 +19472,8 @@
             "ExplosiveMassTNTKg": 0.031
         },
         "items": [
-            "gspgr30"
+            "gspgr30",
+            "gewehrsprenggranate30"
         ]
     },
 
