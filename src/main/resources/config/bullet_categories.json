@@ -2066,7 +2066,9 @@
             "mp44ammonerfed",
             "redemption_mp44ammo",
             "worldwar3_stg44ammo",
-            "lw_ammo_sturmgewehr44ammo"
+            "lw_ammo_sturmgewehr44ammo",
+            "sturmgewehr44haenelammo",
+            "volkssturmgewehrgustloffammo"
         ]
     },
 
@@ -2094,6 +2096,7 @@
             "44_g43ammo",
             "44_kar98kammo",
             "44_mg26tammo",
+            "maschinengewehr26tammo",
             "44_mg34ammo",
             "44_mg42ammo",
             "7.92x57mm5rounds",
@@ -2694,6 +2697,7 @@
             "lugerammo",
             "tapmk5_lugerammo",
             "mp34ammo",
+            "maschinenpistole34ammo",
             "mp40ammo",
             "stenammo",
             "mp5kammo",
@@ -2703,7 +2707,9 @@
             "smg100ammo",
             "44_lugerammo",
             "pistole08ammo",
+            "pistole38ammo",
             "maschinenpistole40ammo",
+            "maschinenpistole28ammo",
             "44_p38ammo",
             "44_mp40ammo",
             "44_stenammo",
@@ -4892,7 +4898,8 @@
         "items": [
             "fliegerrocket",
             "fliegerbundle",
-            "fliegerbundlemagic"
+            "fliegerbundlemagic",
+            "fliegerfaustbammo"
         ]
     },
 
@@ -9917,7 +9924,8 @@
             "panzerschreckammo",
             "redemption_panzerschreckammo",
             "rl_panzerschrecke8_ammo",
-            "worldwar3_panzerschreckammo"
+            "worldwar3_panzerschreckammo",
+            "raketenpanzerbuechse54ammo"
         ]
     },
 
@@ -12843,7 +12851,8 @@
             "panzerfaustammo",
             "taphip_panzerfaustammo",
             "redemption_44_panzerfaustammo",
-            "worldwar3_panzerfaustammo"
+            "worldwar3_panzerfaustammo",
+            "panzerfaust60ammo"
         ]
     },
 

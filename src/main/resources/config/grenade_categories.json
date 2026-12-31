@@ -1587,6 +1587,20 @@
         ]
     },
 
+    "Tellermine 43": {
+        "properties": {
+            "IssueDate": "1943-03",
+            "RetirementDate": "1945-05",
+            "ThrowSpeedMs": 0,
+            "Mass": 8100,
+            "ExplosiveMassTNTKg": 5.5,
+            "FragType": "THICK_CASE"
+        },
+        "items": [
+            "tellermine43"
+        ]
+    },
+
     "Thermal Detonator (Fictional)": {
         "properties": {
             "IssueDate": "Future",
