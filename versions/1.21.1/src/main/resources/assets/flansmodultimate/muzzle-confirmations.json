@@ -1926,17 +1926,6 @@
       },
       "trees": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
-    "Wolff's Germany WW2 Pack": {
-      "entry": "37a548c1bb5c7f13bb996cdab7399c97d532902f1560665295e2412c6f8d423e",
-      "inputs": {
-        "model class com.flansmod.client.model.wolffgermany.ModelPanzer4J": "Wolff's Germany WW2 Pack!com.flansmod.client.model.wolffgermany.ModelPanzer4J!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-        "model class com.flansmod.client.model.wolffgermany.ModelSdKfz251D": "Wolff's Germany WW2 Pack!com.flansmod.client.model.wolffgermany.ModelSdKfz251D!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-        "model class com.flansmod.client.model.wolffgermany.ModelTiger": "Wolff's Germany WW2 Pack!com.flansmod.client.model.wolffgermany.ModelTiger!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-        "seat gun inputs": "87fd2391e053b6f6ddf2c4bf399feb824b636682972b88e5010c03e98d9ea3a4",
-        "type values": "e5f7e687513a520a9df5a97152a08f44b062f2c520f570ede64bef2a1283422b"
-      },
-      "trees": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    },
     "Wolff's Rome Pack": {
       "entry": "9da8464a507d418f8e46f9191e8203b4ceb5875fba7118ff152dd882693e9524",
       "inputs": {
