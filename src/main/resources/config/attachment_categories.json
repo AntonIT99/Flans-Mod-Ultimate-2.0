@@ -236,6 +236,11 @@
             "44_puscope",
             "44_type97scope",
             "44_unertl8xscope",
+            "zielfernrohr39",
+            "zielfernrohr41",
+            "zielfernrohr4",
+            "zielfernrohr4fg42",
+            "zielfernrohrfg42",
             "44_zf4scope",
             "44_zf39scope",
             "44_zf41scope",
@@ -257,7 +262,8 @@
             "reichert",
             "toyscopegreen",
             "toyscopetan",
-            "zf24"
+            "zf24",
+            "zielgeraet1229vampir"
         ]
     },
 
@@ -338,12 +344,24 @@
         ]
     },
 
+    "ZFG 42 Telescope service period": {
+        "properties": {
+            "IssueDate": "1943",
+            "RetirementDate": "1945-05"
+        },
+        "items": [
+            "zielfernrohrfg42"
+        ]
+    },
+
     "ZF 4 Telescope service period": {
         "properties": {
             "IssueDate": "~1944",
             "RetirementDate": "1945-05"
         },
         "items": [
+            "zielfernrohr4",
+            "zielfernrohr4fg42",
             "44_zf4scope"
         ]
     },
@@ -354,6 +372,7 @@
             "RetirementDate": "1945-05"
         },
         "items": [
+            "zielfernrohr39",
             "44_zf39scope"
         ]
     },
@@ -364,8 +383,19 @@
             "RetirementDate": "1945-05"
         },
         "items": [
+            "zielfernrohr41",
             "44_zf41scope",
             "tapjihadescalation_44_zf41scope"
+        ]
+    },
+
+    "Zielgeraet 1229 Vampir service period": {
+        "properties": {
+            "IssueDate": "1945-02",
+            "RetirementDate": "1945-05"
+        },
+        "items": [
+            "zielgeraet1229vampir"
         ]
     }
 }

@@ -35,8 +35,8 @@ class GermanyPackReferencesTest
         // Weapons and their ammunition
         "ww2knife", "luger", "lugerammo", "mp40", "mp40ammo", "kar98k", "kar98ksniper", "kar98kammo", "c96", "c96ammo", "g43", "g43ammo", "mp-34", "mp34ammo", "mp44", "mp44ammo", "fg42", "fg42ammo",
         "panzerfaust", "panzerfaustammo", "panzerschreck", "panzerschreckammo", "ww2mine",
-        // Accepted by the pack's own guns besides its own ammunition and scopes
-        "mg42ammo50", "mg42ammo250", "zf4scope",
+        // Accepted by the pack's own guns besides its own ammunition
+        "mg42ammo50", "mg42ammo250",
         // Equipment
         "ww2binoculars", "ww2medkit", "blowtorch", "ww2parachute",
         // Vehicle parts
