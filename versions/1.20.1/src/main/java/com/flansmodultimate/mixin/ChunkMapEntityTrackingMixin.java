@@ -4,6 +4,7 @@ import com.flansmodultimate.common.driveables.RemoteDroneViews;
 import com.flansmodultimate.common.entity.EntityDistancePolicy;
 import com.flansmodultimate.common.entity.EntityPairingUpdate;
 import com.flansmodultimate.common.entity.EntityTrackingRefresh;
+import com.flansmodultimate.common.world.VoidChunks;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import org.spongepowered.asm.mixin.Final;
@@ -13,24 +14,31 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import net.minecraft.core.SectionPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ChunkMap;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.ImposterProtoChunk;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.entity.EntityAccess;
 
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import it.unimi.dsi.fastutil.longs.Long2ByteMap;
 
 /**
- * Hooks into the vanilla chunk map's entity trackers.
+ * Hooks into the vanilla chunk map: its entity trackers, the view of remote pilots and the saving of chunks.
  *
  * <ul>
  * <li>Reevaluates every pairing after the distance settings change.</li>
  * <li>Pairs or unpairs one entity with one player at once, for pinned entities.</li>
  * <li>Sends a remote drone pilot the chunks around the drone they fly, centring their chunk cache and tickets on it
  * (see {@link RemoteDroneViews}).</li>
+ * <li>Does not write untouched chunks of empty dimensions to the disk (see {@link VoidChunks}).</li>
  * </ul>
  *
  * <p>
@@ -46,6 +54,11 @@ public abstract class ChunkMapEntityTrackingMixin implements EntityPairingUpdate
     private Int2ObjectMap<?> entityMap;
     @Shadow @Final
     ServerLevel level;
+    @Shadow @Final
+    private Long2ByteMap chunkTypeCache;
+    /** What the target notes for a chunk of which the disk has nothing, or nothing finished. */
+    @Unique
+    private static final byte FLANSMODULTIMATE_NOT_STORED = -1;
     @Unique
     private long flansmodultimateDistanceRevision = -1L;
 
@@ -99,6 +112,26 @@ public abstract class ChunkMapEntityTrackingMixin implements EntityPairingUpdate
     {
         Entity viewer = RemoteDroneViews.viewAnchor(player);
         return viewer == player ? original.call(player) : viewer.getZ();
+    }
+
+    // Void chunks
+
+    @Inject(method = "save(Lnet/minecraft/world/level/chunk/ChunkAccess;)Z", cancellable = true,
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/chunk/ChunkAccess;setUnsaved(Z)V", shift = At.Shift.AFTER))
+    private void flansmodultimateLeaveVoidUnsaved(ChunkAccess chunk, CallbackInfoReturnable<Boolean> callback)
+    {
+        // Only where the disk surely has no full chunk to replace: a cleared one has to be saved, or its blocks would come back.
+        if (chunkTypeCache.get(chunk.getPos().toLong()) == FLANSMODULTIMATE_NOT_STORED && VoidChunks.isUntouched(level, chunk) && !flansmodultimateHasForeignData(chunk))
+            callback.setReturnValue(false);
+    }
+
+    /** Whether another mod has attached something to the chunk that wants to be saved. */
+    @Unique
+    private static boolean flansmodultimateHasForeignData(ChunkAccess chunk)
+    {
+        ChunkAccess real = chunk instanceof ImposterProtoChunk standIn ? standIn.getWrapped() : chunk;
+        CompoundTag data = real instanceof LevelChunk full ? full.writeCapsToNBT() : null;
+        return data != null && !data.isEmpty();
     }
 
     @Override
