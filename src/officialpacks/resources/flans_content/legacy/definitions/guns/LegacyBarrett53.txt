@@ -11,8 +11,8 @@ Model legacy.Barrett53
 Scope mwbarrett
 Texture legacybarrett53
 FlashModel DefaultFlash
-animMuzzleFlashPoint [0.16218,0.031646,0]
-animFlashScale 7.9
+animMuzzleFlashPoint [1.03323,0.20162,0]
+animFlashScale 1.24
 MuzzleFlashModel DefaultMuzzleFlash
 
 // Ammunition
