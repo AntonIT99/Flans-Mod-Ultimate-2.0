@@ -34,6 +34,15 @@
 - **Resting height**: the game measures wheels and hull, not links. Without `groundContactDepth` the links sink into the ground by their thickness.
 - Path length divided by the pitch should give the real number of links. Deviations over one link mean a wrong axle or wheel.
 
+## Production states as paintjobs
+
+Two states of one variant can share a model and a definition, such as the Tiger Ausf. E of December 1943 and April 1944:
+
+- Set `only` of a part to the name of its state. `paint(…, variant)` leaves the parts of the other state fully transparent, and the game does not show them, neither
+  in the world nor in the hand. `scene(…, variant=…)` and `compare_reference.py --variant` show one state.
+- It fits wheels, hatches, muzzle brakes and stowage. All paintjobs share armour, hitboxes, seats, muzzle and tracks: if these differ, make a second definition.
+- Hidden boxes still cost performance and count towards the limit. Skins without the transparent areas show both states at once, so every paintjob needs its own.
+
 ## Class file
 
 `write_class` writes the arrays, checks every box by reading its numbers back, and checks that each box gets exactly one shape. The last check exists because a

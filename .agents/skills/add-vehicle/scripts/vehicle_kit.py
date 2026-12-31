@@ -24,6 +24,7 @@ class Part:
     def __init__(self, corners, material, density=1, note=""):
         P = np.array(corners, float)
         self.mat, self.note = material, note
+        self.only = None  # name of the variant that has this part, None for all; the skins of the others leave it transparent
         if np.dot(np.cross(P[1] - P[0], P[3] - P[0]), P[4] - P[0]) < 0:
             P = P[[4, 5, 6, 7, 0, 1, 2, 3]]
         self.P = P.round(3)
@@ -152,9 +153,10 @@ class Model:
                     out.append(q)
         return out
 
-    def scene(self, links=(), open_hatches=False):
+    def scene(self, links=(), open_hatches=False, variant=None):
+        """What is seen of the placed vehicle; with a variant without the parts of the others."""
         hidden = ("fancyTrackModel", "turretDoorCloseModel" if open_hatches else "turretDoorOpenModel")
-        return [p for k in self.sections if k not in hidden for p in self.sections[k]] + list(links)
+        return [p for k in self.sections if k not in hidden for p in self.sections[k] if not variant or p.only in (None, variant)] + list(links)
 
     def report(self, ignore=()):
         """Boxes per section and size in metres. ignore: materials that do not count for the size, such as an aerial."""
@@ -205,10 +207,15 @@ def face_normal(p, idx):
     return (-N if N @ (m.mean(0) - p.P.mean(0)) < 0 else N), length
 
 
-def paint(parts, width, height, colour):
-    """colour(part, position in units, normal, distance to the border of the face in units) returns RGB per texel."""
+def paint(parts, width, height, colour, variant=None):
+    """colour(part, position in units, normal, distance to the border of the face in units) returns RGB per texel.
+
+    With a variant the parts of the others stay fully transparent, which hides them in the world, in the hand and in the distance view.
+    """
     T = np.zeros((height * PIXELS, width * PIXELS, 4), np.uint8)
     for p in parts:
+        if variant and p.only not in (None, variant):
+            continue
         for (_, idx), (u1, v1, u2, v2) in zip(FACES, rects(p.w, p.h, p.d, *p.uv)):
             nu, nv = (u2 - u1) * PIXELS, (v2 - v1) * PIXELS
             g, t = np.meshgrid((np.arange(nu) + .5) / nu, (np.arange(nv) + .5) / nv)

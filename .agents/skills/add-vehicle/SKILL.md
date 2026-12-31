@@ -23,10 +23,13 @@ and the `AGENTS.md` of the pack. This skill holds the way of working and does no
 | --- | --- |
 | `scripts/vehicle_kit.py` | Boxes of any shape in metres, texture layout, painting, pictures, icons, writing of the model class |
 | `scripts/tiger_ausf_h1/` | The example: `model.py` geometry, `paint.py` six schemes, `build.py` writes class, skins, icons and track points |
+| `scripts/tiger_ausf_e/` | Two production states in one model: built on the H1, with parts that only the skins of their state show |
+| `scripts/shells_88mm.py` | Projectile model with a glowing tracer, a skin for each kind of round |
 | `scripts/compare_reference.py` | Overlap of the silhouettes with a reference mesh, and cross-sections of both |
 | `scripts/sound_kit.py` | Seamless loops, engine start that runs into the idle, distant shots, levels, Ogg files |
 
-They need Python with numpy and Pillow, and ffmpeg for sounds. Run them in the root of the repository.
+They need Python with numpy and Pillow, and ffmpeg for sounds. Run them in the root of the repository. When several processes paint at the same time, set
+`OPENBLAS_NUM_THREADS=1`, or they block each other and take minutes instead of seconds.
 
 ## Order of work
 
@@ -38,7 +41,8 @@ They need Python with numpy and Pillow, and ffmpeg for sounds. Run them in the r
 4. **Compare** with a reference mesh. Explain every difference: ours is wrong, theirs is wrong, or it is below our level of detail.
 5. **Paint** the schemes the variant really wore, then make the icons from the painted model.
 6. **Sounds**: engine, drive, turret, gun, shot, reload. Check first which files may be published.
-7. **Definition** and category, with the same researched armour in both. Name, description and lang files in step.
+7. **Definition** and category, with the same researched armour in both, and every kind of ammunition the gun really fired. Name, description and lang
+   files in step.
 8. **Check in the game**, if the user asked for a test. The compiler and the unit tests do not see a tank in pieces.
 9. **Finish**: changelog, Focused validation on both versions, static analysis once at the end, commits of pack and main repository.
 

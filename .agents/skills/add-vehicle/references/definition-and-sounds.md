@@ -16,7 +16,9 @@ one that no finished vehicle uses: unknown keys are ignored without a message.
 | Seats | Commander waist-deep in the cupola: the eye is about 18 units above the y of `Driver`. Turret axis, limits and speeds from the research |
 | Weapons | Main gun at the muzzle, coaxial gun with `AddGun … turret`, bow gun as passenger seat with its sight |
 | Smoke dischargers | `AddSmokePoint` with 30 ticks: shells fly ahead and burst into a screen. With 20 the smoke stays at the tube and is gone after 2 s |
-| Effects | Flash and side blast of the muzzle brake, slow `flansmod.shipsmoke` to the sides (0.1-0.2) so that the sight stays clear, exhausts at idle and under load, dust at the tracks, smoke and fire by damage |
+| Ammunition | All kinds the gun fired, each with category, icon, names, and a projectile skin in its historical colour. Glowing tracer only where the round had one |
+| Shake | `FancyScreenShake` with a short range, so that those close to the gun feel the shot |
+| Effects | Flash and side blast of the muzzle brake, slow `flansmod.shipsmoke` to the sides (0.1-0.2) so that the sight stays clear, exhaust in steps (haze at idle, a burst when pulling away, a steady plume at speed) by the throttle range of the emitters, dust at the tracks, smoke and fire by damage |
 
 - Armour of the category system knows sides and parts, not single plates. If one side has several thicknesses, take the plate that is hit most and note the
   rest in the report. Do not invent a mean value.

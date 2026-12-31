@@ -1,6 +1,6 @@
 """Compares a vehicle with a reference mesh: overlap of the silhouettes, both surfaces side by side, and cross-sections.
 
-    python compare_reference.py <model.py> <reference.npz> <output folder> [--raise 0.035] [--cut side=0 --cut top=2.2 --cut front=-1.0]
+    python compare_reference.py <model.py> <reference.npz> <output folder> [--raise 0.035] [--variant late] [--cut side=0 --cut top=2.2 --cut front=-1.0]
 
 The model file must define `tank` (a vehicle_kit.Model). The reference holds the array T, triangles of shape (n, 3, 3) in metres with the axes of
 the model: x forward, y up from the ground, z to the right. Reference pictures: grey is one surface each, red the reference, blue ours.
@@ -21,7 +21,7 @@ VIEWS = {"side": (0, 1, 2, 1), "left": (0, 1, 2, -1), "top": (0, 2, 1, 1), "fron
 PLANES = {"side": (2, 0, 1), "top": (1, 0, 2), "front": (0, 2, 1)}  # cut axis, across, up
 
 
-def load_model(path):
+def load_model(path, variant=None):
     sys.path.insert(0, str(path.resolve().parent))
     spec = importlib.util.spec_from_file_location("model", path)
     module = importlib.util.module_from_spec(spec)
@@ -29,7 +29,7 @@ def load_model(path):
     tank = module.tank
     links = module.links() if hasattr(module, "links") else ()
     T = []
-    for p in tank.scene(links):
+    for p in tank.scene(links, variant=variant):
         for q in QUADS:
             a = p.P[list(q)]
             T += [a[[0, 1, 2]], a[[0, 2, 3]]]
@@ -119,9 +119,10 @@ def main():
     a.add_argument("out", type=Path)
     a.add_argument("--raise", dest="lift", type=float, default=0)
     a.add_argument("--cut", action="append", default=[])
+    a.add_argument("--variant")
     a = a.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
-    M, R = load_model(a.model), np.load(a.reference)["T"].astype(float)
+    M, R = load_model(a.model, a.variant), np.load(a.reference)["T"].astype(float)
     R[..., 1] += a.lift
     for name, T in (("reference", R), ("ours", M)):
         q = T.reshape(-1, 3)

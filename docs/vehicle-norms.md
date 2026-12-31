@@ -24,7 +24,8 @@ Track links and mounted weapons are not counted here, they have their own sectio
 | Bomber | 900-1400 |
 
 - The upper figures are limits, not goals. Warfare 44 is already heavy on performance, so its Tiger, at about 910 boxes, is the ceiling for
-  heavy tanks, and every other kind stays below it in proportion. The Tiger Ausf. H1 of the Germany pack needs about 500.
+  heavy tanks, and every other kind stays below it in proportion. The Tiger Ausf. H1 of the Germany pack needs about 500, the Ausf. E with
+  the parts of two production states about 690, of which each skin shows about 490.
 - Spend boxes on the silhouette, running gear, hatches, weapons, and on interiors and cockpits that players see into.
 - Paint rivets, panel lines, weld seams and other flat details. Closed interiors that nobody can see stay empty.
 - Vehicles of one series share their parts: the same road wheel, hatch or tool looks the same on all of them, and round parts are built

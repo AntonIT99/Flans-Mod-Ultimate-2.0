@@ -280,7 +280,8 @@ for z in (3.46, -.2):
 # ------------------------------------------------------------------ track path
 TZ = 1.411
 TH = .045
-def path():
+def path(idler=.35):
+    """idler: radius of the idler in metres"""
     pts = []
     arc = lambda c, r, a0, a1, n:[(c[0]+r*np.cos(np.radians(a)), c[1]+r*np.sin(np.radians(a))) for a in np.linspace(a0, a1, n)]
     # angle at which a straight run to or from p touches the wheel
@@ -294,9 +295,9 @@ def path():
     v = (2.22, top+.13)
     pts += arc(SP, .414, tan(SP, .414, v, -1)%360, (tan(SP, .414, g0, 1)+180)%360-180, 9)
     pts += [g0, g1]
-    a, b = tan(ID, .35+TH, g1, -1)%360-360, tan(ID, .35+TH, u, 1)%360-360
+    a, b = tan(ID, idler+TH, g1, -1)%360-360, tan(ID, idler+TH, u, 1)%360-360
     # the upper run lies on the wheels and sags between them
-    pts += arc(ID, .35+TH, a, b, 10)+[u, (AX[6], top+.004)]
+    pts += arc(ID, idler+TH, a, b, 10)+[u, (AX[6], top+.004)]
     for i in (5, 4, 3, 2, 1):
         pts += [((AX[i]+AX[i+1])/2, top-.012), (AX[i], top+.004)]
     return pts+[(AX[0]+.05, top+.045), v]

@@ -74,7 +74,7 @@ def bolts(C, u, v, su, sv, r=.016):
 def fn(name):
     dust = A(*SCHEME[name][3])
     amount = SCHEME[name][4]
-    white = name=='winter'
+    white = name.endswith('winter')
     def f(p, X, N, e):
         M = X/U-A(0, G/U, 0)
         x, y, z = M[..., 0], M[..., 1], M[..., 2]
@@ -157,7 +157,7 @@ def fn(name):
             C = C*(1+.05*(noise(X+3, .5)-.5))[..., None]
         # white wash, brushed on and rubbed off
         paintE = C
-        if white and not (mt in ('tyre', 'tyre2', 'drum', 'sprocket', 'idler', 'brake') ):
+        if white and not (mt in ('tyre', 'tyre2', 'drum', 'sprocket', 'idler', 'brake', 'steelwheel', 'steelwheel2', 'idler2') ):
             a = .95-.18*np.clip((noise(X*A(.5, 1.3, .5)+3, 1.)-.55)*4, 0, 1)
             a -= .80*np.clip((noise(X*A(.5, 1, .5)+29, .20)-.63)*7, 0, 1)
             a -= .75*(e<.035)*np.clip((fbm(X+17, .35)-.44)*6, 0, 1)
