@@ -1075,7 +1075,7 @@ public class Plane extends Driveable implements PlaneVisual
 
     /** What holds an aircraft in the air is heard, also while nobody is aboard. */
     @Override
-    protected boolean isEngineHeard()
+    public boolean isEngineHeard()
     {
         return super.isEngineHeard() || isHovering() && !isWreck();
     }

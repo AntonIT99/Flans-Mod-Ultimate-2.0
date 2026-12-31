@@ -4603,8 +4603,8 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         ClientHooks.SOUND.setLoopingEntitySound(this, SOUND_CHANNEL_REVERSE, reverseLoop, Math.max(1, configType.getBackSoundRange()), false);
     }
 
-    /** Whether the engine can be heard, which for some goes on without anybody aboard. Client side only. */
-    protected boolean isEngineHeard()
+    /** Whether the engine can be heard, which for some goes on without anybody aboard. */
+    public boolean isEngineHeard()
     {
         return isEngineActive();
     }
