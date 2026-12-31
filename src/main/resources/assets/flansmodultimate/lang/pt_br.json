@@ -1778,6 +1778,8 @@
   "options.flansmodultimate.driveableWreckLifetime": "Duração dos destroços",
   "options.flansmodultimate.enableAfterburners": "Ativar pós-combustores",
   "options.flansmodultimate.enableAircraftRollSelfLeveling": "Ativar nivelamento automático de rolagem",
+  "options.flansmodultimate.enableAmmoDetonation": "Ativar detonação de munição",
+  "options.flansmodultimate.enableAmmoDetonation.tooltip": "Impactos que penetram podem detonar a munição de veículos terrestres e navios, a explosão cresce com a munição a bordo e um depósito vazio não queima. Pacotes de conteúdo podem mudar isso por veículo.",
   "options.flansmodultimate.enableArmorLod": "Ativar LOD de armaduras",
   "options.flansmodultimate.enableArmorLod.tooltip": "Os uniformes de soldados distantes omitem detalhes pequenos demais para serem vistos, o maior custo das grandes batalhas. Perto da câmera e com ampliação o detalhe completo é mantido; nenhuma peça é ocultada.",
   "options.flansmodultimate.enableArms": "Mostrar braços",

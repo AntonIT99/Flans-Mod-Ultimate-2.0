@@ -22,6 +22,7 @@ import com.flansmodultimate.common.driveables.visual.DriveableVisual;
 import com.flansmodultimate.common.driveables.weapons.PilotGun;
 import com.flansmodultimate.common.driveables.weapons.ShootPoint;
 import com.flansmodultimate.common.driveables.weapons.SparedAmmunition;
+import com.flansmodultimate.common.explosions.ExplosionScaling;
 import com.flansmodultimate.common.explosions.FlanExplosion;
 import com.flansmodultimate.common.guns.*;
 import com.flansmodultimate.common.guns.handler.ShootingHandler;
@@ -35,6 +36,7 @@ import com.flansmodultimate.common.raytracing.hits.BulletHit;
 import com.flansmodultimate.common.raytracing.hits.DriveableHit;
 import com.flansmodultimate.common.types.*;
 import com.flansmodultimate.config.ForeignMappings;
+import com.flansmodultimate.config.CommonConfigSnapshot;
 import com.flansmodultimate.config.ModCommonConfig;
 import com.flansmodultimate.event.GunFiredEvent;
 import com.flansmodultimate.event.PlayerEnterSeatEvent;
@@ -4707,6 +4709,10 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             entityData.set(DATA_LOCK_TARGET, -1);
     }
 
+    /** A round got through to a part, took this many hit points off it and left it standing. Server side. */
+    protected void onPartPenetrated(EnumDriveablePart part, float damage)
+    {}
+
     protected void onPartDestroyed(EnumDriveablePart part)
     {
         if (!destroyedParts.add(part))
@@ -5857,7 +5863,11 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
                 applyHeatSpall(shot, hit.getPart(), armorHit.isArmoured() ? resolvedDamage.penetration().overmatch() : 2F);
             }
             if (!part.isDestroyed())
+            {
+                if (!armourBlocked && appliedDamage > 0F)
+                    onPartPenetrated(hit.getPart(), appliedDamage);
                 return 0F;
+            }
             onPartDestroyed(part.getType());
             return Math.max(0F, damage - previousHealth);
         }
@@ -6130,7 +6140,11 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             lastAtkEntity = source.getEntity();
             return false;
         }
-        return damagePartAfterMelee(part, damage, source);
+        boolean hurt = damagePartAfterMelee(part, damage, source);
+        DriveablePart struck = driveableData.getPart(part);
+        if (hurt && !destroyed && struck != null && !struck.isDestroyed())
+            onPartPenetrated(part, damage);
+        return hurt;
     }
 
     /**
@@ -7035,6 +7049,44 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         discard();
     }
 
+    /**
+     * The blast of the driveable's death. A ground vehicle or ship that can carry ammunition gives the authored one in full
+     * only with a full load. Where the pack authored no damage for it, the explosives aboard hurt those nearby instead.
+     */
+    private void explodeOnDeath()
+    {
+        if (level().isClientSide || configType == null)
+            return;
+        boolean byAmmunition = configType.ammoDetonates() && carriesAmmunition() && AmmoDetonation.decidesBlast(getDamageClass());
+        boolean authored = configType.isExplosionWhenDestroyed() && configType.getDeathExplosionRadius() > 0F;
+        float share = byAmmunition ? AmmoDetonation.blastShare(wreckLoad) : 1F;
+        if (authored)
+        {
+            createExplosion(new DriveableExplosion(configType.getDeathFireRadius() * share, configType.getDeathExplosionRadius() * share, configType.isDeathExplosionBreaksBlocks(),
+                configType.getDeathExplosionDamageVsLiving() * share, configType.getDeathExplosionDamageVsPlayer() * share, configType.getDeathExplosionDamageVsPlane() * share,
+                configType.getDeathExplosionDamageVsVehicle() * share), position());
+        }
+        if (byAmmunition && !(authored && configType.hasDeathExplosionDamage()))
+            detonateAmmunition(AmmoDetonation.burstChargeKg(explosivesAboardKg()));
+    }
+
+    /** The explosives aboard go off at once. They break no blocks, which only the pack's own death explosion may. */
+    // The explosion takes place in the constructor, as every one of Flan's does.
+    @SuppressWarnings("java:S1848")
+    private void detonateAmmunition(float chargeKg)
+    {
+        if (chargeKg <= 0F)
+            return;
+        CommonConfigSnapshot config = ModCommonConfig.get();
+        DamageStats blast = new DamageStats();
+        blast.setDamage(ExplosionScaling.blastDamage(config.newDamageSystemExplosiveDamageReference(), chargeKg));
+        blast.calculate();
+        FlanExplosion.Stats stats = new FlanExplosion.Stats(ExplosionScaling.craterRadius(config.newDamageSystemExplosiveRadiusReference(), chargeKg), 1F,
+            ExplosionScaling.blastRadius(config.newDamageSystemBlastRadiusReference(), chargeKg), blast, 0F, 0F, new DamageStats(), chargeKg);
+        Vec3 centre = getPartWorldCentre(EnumDriveablePart.CORE);
+        new FlanExplosion(level(), this, lastAtkEntity instanceof LivingEntity living ? living : null, centre.x, centre.y, centre.z, stats, false, true, false, 8, 4, false);
+    }
+
     protected void destroyDriveable()
     {
         if (destroyed)
@@ -7043,12 +7095,9 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         restoreRiderVisibility();
         if (!level().isClientSide)
             killFeed.announce(this);
-        if (configType != null && configType.isExplosionWhenDestroyed() && configType.getDeathExplosionRadius() > 0F)
-        {
-            createExplosion(new DriveableExplosion(configType.getDeathFireRadius(), configType.getDeathExplosionRadius(), configType.isDeathExplosionBreaksBlocks(),
-                configType.getDeathExplosionDamageVsLiving(), configType.getDeathExplosionDamageVsPlayer(), configType.getDeathExplosionDamageVsPlane(), configType.getDeathExplosionDamageVsVehicle()),
-                position());
-        }
+        // Read before the cargo is dropped: what was aboard decides the blast, how it burns and whether it cooks off.
+        wreckLoad = currentLoad();
+        explodeOnDeath();
         if (configType != null && level() instanceof ServerLevel serverLevel)
             configType.getDeathBlasts().forEach(blast -> blast.play(serverLevel, position()));
         for (Seat seat : seats)
@@ -7066,8 +7115,6 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             passenger.stopRiding();
             killCrewMember(passenger);
         }
-        // Read before the cargo is dropped: what was aboard decides how it burns and whether it cooks off.
-        wreckLoad = WreckLoad.of(chargesAboard(), fuelShare());
         if (!suppressDrops)
             dropContents();
         if (lastAtkEntity instanceof ServerPlayer attacker)
@@ -7260,6 +7307,34 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             charges += WreckLoad.charges(ShootableItem.getTotalRounds(stack), explosive);
         }
         return charges;
+    }
+
+    /** @return the explosives aboard in kg TNT, in the cargo and the weapon slots */
+    private float explosivesAboardKg()
+    {
+        if (driveableData == null)
+            return 0F;
+        float explosives = 0F;
+        for (ItemStack stack : driveableData.getInventory())
+        {
+            if (stack.isEmpty() || !(stack.getItem() instanceof ShootableItem item) || item.getConfigType() == null)
+                continue;
+            ShootableType type = item.getConfigType();
+            explosives += AmmoDetonation.roundChargeKg(type.getExplosiveMass(), type.getExplosionRadius()) * Math.max(0, ShootableItem.getTotalRounds(stack));
+        }
+        return explosives;
+    }
+
+    /** @return the ammunition and fuel aboard right now. Server side. */
+    protected WreckLoad currentLoad()
+    {
+        return WreckLoad.of(chargesAboard(), fuelShare());
+    }
+
+    /** @return whether the driveable has weapons that are loaded with ammunition */
+    protected boolean carriesAmmunition()
+    {
+        return configType != null && configType.ammoSlots() + configType.getNumBombSlots() + configType.getNumMissileSlots() > 0;
     }
 
     /** @return the share of the tank still full, where a type that carries no tank always has something to burn */

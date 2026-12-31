@@ -1778,6 +1778,8 @@
   "options.flansmodultimate.driveableWreckLifetime": "残骸の持続時間",
   "options.flansmodultimate.enableAfterburners": "アフターバーナーを有効化",
   "options.flansmodultimate.enableAircraftRollSelfLeveling": "航空機のロール自動水平復帰を有効化",
+  "options.flansmodultimate.enableAmmoDetonation": "弾薬の誘爆を有効化",
+  "options.flansmodultimate.enableAmmoDetonation.tooltip": "貫通した命中弾が地上車両や艦船の弾薬を誘爆させることがあります。爆発は搭載弾薬が多いほど大きくなり、空の弾薬庫は燃えません。コンテンツパックは車両ごとに変更できます。",
   "options.flansmodultimate.enableArmorLod": "防具のLODを有効化",
   "options.flansmodultimate.enableArmorLod.tooltip": "遠くの兵士の軍服から、見えないほど小さな部品を省きます。大規模戦闘の主な負荷です。近距離や拡大時は常に完全な描画で、装備が消えることはありません。",
   "options.flansmodultimate.enableArms": "腕を表示",

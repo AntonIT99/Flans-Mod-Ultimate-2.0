@@ -1778,6 +1778,8 @@
   "options.flansmodultimate.driveableWreckLifetime": "Время существования обломков",
   "options.flansmodultimate.enableAfterburners": "Включить форсаж",
   "options.flansmodultimate.enableAircraftRollSelfLeveling": "Включить автовыравнивание крена авиации",
+  "options.flansmodultimate.enableAmmoDetonation": "Включить детонацию боекомплекта",
+  "options.flansmodultimate.enableAmmoDetonation.tooltip": "Пробившие попадания могут подорвать боекомплект наземной техники и кораблей, взрыв растёт с количеством боеприпасов на борту, а пустая боеукладка не горит. Наборы контента могут изменить это для отдельной машины.",
   "options.flansmodultimate.enableArmorLod": "Включить LOD брони",
   "options.flansmodultimate.enableArmorLod.tooltip": "Униформа далёких солдат теряет слишком мелкие детали — главную нагрузку крупных боёв. Вблизи и при увеличении детализация полная; элементы брони никогда не скрываются.",
   "options.flansmodultimate.enableArms": "Показывать руки",

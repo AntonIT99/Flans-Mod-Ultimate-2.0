@@ -1778,6 +1778,8 @@
   "options.flansmodultimate.driveableWreckLifetime": "Wrack-Lebensdauer",
   "options.flansmodultimate.enableAfterburners": "Nachbrenner aktivieren",
   "options.flansmodultimate.enableAircraftRollSelfLeveling": "Rollausgleich bei Luftfahrzeugen",
+  "options.flansmodultimate.enableAmmoDetonation": "Munitionsexplosionen aktivieren",
+  "options.flansmodultimate.enableAmmoDetonation.tooltip": "Durchschlagende Treffer können die Munition von Bodenfahrzeugen und Schiffen zünden, die Explosion wächst mit der Munition an Bord, und ein leeres Magazin brennt nicht. Content-Packs können dies je Fahrzeug überschreiben.",
   "options.flansmodultimate.enableArmorLod": "Rüstungs-LOD aktivieren",
   "options.flansmodultimate.enableArmorLod.tooltip": "Uniformen entfernter Soldaten lassen zu kleine Details weg, den Hauptkostenfaktor großer Schlachten. In der Nähe und beim Zoomen bleibt die volle Detailstufe; kein Rüstungsteil wird ausgeblendet.",
   "options.flansmodultimate.enableArms": "Arme aktivieren",

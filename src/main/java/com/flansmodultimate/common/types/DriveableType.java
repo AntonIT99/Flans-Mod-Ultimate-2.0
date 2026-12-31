@@ -385,6 +385,9 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
     protected float deathExplosionDamageVsVehicle = 1F;
     /** Whether a destroyed machine with ammunition aboard cooks off; off for machines that carry none worth showing. */
     protected boolean cookOff = true;
+    /** Whether hits set the ammunition aboard off and it decides the blast of the machine's death, or null to follow the server and {@code CookOff}. */
+    @Nullable
+    protected Boolean ammoDetonation;
     /** Chance that a cook-off throws the turret off, or negative for the default. */
     protected float turretTossChance = -1F;
     /** Whether the machine leaves no wreck when destroyed, whatever the server allows. */
@@ -1053,6 +1056,8 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
         deathExplosionDamageVsPlane = readValue("DeathExplosionDamageVsPlane", deathExplosionDamageVsPlane, file);
         deathExplosionDamageVsVehicle = readValue("DeathExplosionDamageVsVehicle", deathExplosionDamageVsVehicle, file);
         cookOff = readValue("CookOff", cookOff, file);
+        if (hasValueForConfigField("AmmoDetonation", file))
+            ammoDetonation = readValue("AmmoDetonation", true, file);
         turretTossChance = readValue("TurretTossChance", turretTossChance, file);
         // Labjac LeaveWreck is the inverse of NoWreck; the fork's wrecks are opt-in, ours are on unless a type opts out.
         noWreck = !readValue("LeaveWreck", !noWreck, file);
@@ -1508,6 +1513,18 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
     public int getNumAmmoSlots()
     {
         return numPassengerGunners + pilotGuns.size();
+    }
+
+    /** @return whether the ammunition aboard can be set off by hits and decides how the machine goes up: the type's own setting before the server's */
+    public boolean ammoDetonates()
+    {
+        return ammoDetonation != null ? ammoDetonation : cookOff && ModCommonConfig.ammoDetonationEnabled();
+    }
+
+    /** @return whether the pack gave the death explosion a damage of its own, rather than leaving it at the token default */
+    public boolean hasDeathExplosionDamage()
+    {
+        return Math.max(Math.max(deathExplosionDamageVsLiving, deathExplosionDamageVsPlayer), Math.max(deathExplosionDamageVsPlane, deathExplosionDamageVsVehicle)) > 1F;
     }
 
     public int ammoSlots()

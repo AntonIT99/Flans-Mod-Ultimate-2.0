@@ -1776,6 +1776,8 @@
   "options.flansmodultimate.driveableWreckLifetime": "Wreck Lifetime",
   "options.flansmodultimate.enableAfterburners": "Enable Afterburners",
   "options.flansmodultimate.enableAircraftRollSelfLeveling": "Enable Aircraft Roll Self Leveling",
+  "options.flansmodultimate.enableAmmoDetonation": "Enable Ammunition Detonation",
+  "options.flansmodultimate.enableAmmoDetonation.tooltip": "Hits that get through can set off the ammunition of ground vehicles and ships, their blast grows with the ammunition aboard, and an empty rack does not burn. Content packs can override this for a vehicle.",
   "options.flansmodultimate.enableArmorLod": "Enable Armor LOD",
   "options.flansmodultimate.enableArmorLod.tooltip": "Distant soldiers' uniforms drop detail too small to see, which is the main frame cost of large battles. Full detail is always kept near the camera and under magnification; no armor piece is ever hidden.",
   "options.flansmodultimate.enableArms": "Enable Arms",

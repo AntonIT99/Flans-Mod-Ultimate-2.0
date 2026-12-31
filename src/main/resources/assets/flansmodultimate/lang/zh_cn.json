@@ -1778,6 +1778,8 @@
   "options.flansmodultimate.driveableWreckLifetime": "残骸持续时间",
   "options.flansmodultimate.enableAfterburners": "启用加力燃烧",
   "options.flansmodultimate.enableAircraftRollSelfLeveling": "启用飞机滚转自动回正",
+  "options.flansmodultimate.enableAmmoDetonation": "启用弹药殉爆",
+  "options.flansmodultimate.enableAmmoDetonation.tooltip": "击穿的命中可能引爆地面载具和舰船的弹药，爆炸威力随所载弹药增加，空弹药架不会燃烧。内容包可以为单个载具覆盖此设置。",
   "options.flansmodultimate.enableArmorLod": "启用盔甲 LOD",
   "options.flansmodultimate.enableArmorLod.tooltip": "远处士兵的制服会省略过小的细节，这是大规模战斗的主要开销。靠近相机或放大时始终保持完整细节，不会隐藏任何盔甲部件。",
   "options.flansmodultimate.enableArms": "显示手臂",

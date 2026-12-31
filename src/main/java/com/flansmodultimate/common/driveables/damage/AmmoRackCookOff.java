@@ -43,18 +43,22 @@ public final class AmmoRackCookOff
     /**
      * @param needsTurret
      *            whether the loss of the turret sets the hull on fire as well
-     * @return the part burning down because one of its ammunition racks is destroyed: the core before the turret, or null
+     * @param loaded
+     *            whether there is ammunition aboard to burn; the hull burns without any once a needed turret is lost
+     * @param ammoFire
+     *            the part whose ammunition a hit has set off, or null
+     * @return the part burning down because one of its ammunition racks is destroyed or set off: the core before the turret, or null
      *     when no rack has gone up or its part is already gone
      */
     @Nullable
-    public static EnumDriveablePart burningPart(@Nullable Map<EnumDriveablePart, DriveablePart> parts, boolean needsTurret)
+    public static EnumDriveablePart burningPart(@Nullable Map<EnumDriveablePart, DriveablePart> parts, boolean needsTurret, boolean loaded, @Nullable EnumDriveablePart ammoFire)
     {
         if (parts == null)
             return null;
-        boolean hullBurns = anyDestroyed(parts, HULL_WEAK_SPOTS) || needsTurret && anyDestroyed(parts, TURRET);
+        boolean hullBurns = loaded && (ammoFire == EnumDriveablePart.CORE || anyDestroyed(parts, HULL_WEAK_SPOTS)) || needsTurret && anyDestroyed(parts, TURRET);
         if (hullBurns && isStanding(parts.get(EnumDriveablePart.CORE)))
             return EnumDriveablePart.CORE;
-        if (anyDestroyed(parts, TURRET_WEAK_SPOTS) && isStanding(parts.get(EnumDriveablePart.TURRET)))
+        if (loaded && (ammoFire == EnumDriveablePart.TURRET || anyDestroyed(parts, TURRET_WEAK_SPOTS)) && isStanding(parts.get(EnumDriveablePart.TURRET)))
             return EnumDriveablePart.TURRET;
         return null;
     }

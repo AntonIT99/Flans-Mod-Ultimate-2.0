@@ -3,6 +3,7 @@ package com.flansmodultimate.common.entity;
 import com.flansmodultimate.FlansModEntities;
 import com.flansmodultimate.common.FlanParticles;
 import com.flansmodultimate.common.driveables.*;
+import com.flansmodultimate.common.driveables.damage.AmmoDetonation;
 import com.flansmodultimate.common.driveables.damage.AmmoRackCookOff;
 import com.flansmodultimate.common.driveables.damage.AmmoRackFlames;
 import com.flansmodultimate.common.driveables.damage.VehicleLandingDamage;
@@ -84,6 +85,10 @@ public class Vehicle extends Driveable implements VehicleVisual
     private int pivotSoundTicks;
     /** Whether a burning ammunition rack has already killed the driver. Transient and server-side, as in the Labjac fork. */
     private boolean ammoRackDriverKilled;
+    /** The part whose ammunition a hit has set off, or null. Server-side. */
+    @Nullable
+    private EnumDriveablePart ammoFire;
+    private static final String NBT_AMMO_FIRE = "ammo_fire";
     /** Entity events telling clients that a pulse of a cook-off throws up its column of fire, from the turret or the hull. */
     private static final byte EVENT_TURRET_COOK_OFF = 102;
     private static final byte EVENT_HULL_COOK_OFF = 103;
@@ -201,6 +206,7 @@ public class Vehicle extends Driveable implements VehicleVisual
         super.readAdditionalSaveData(tag);
         if (tag.contains(NBT_OXYGEN, Tag.TAG_ANY_NUMERIC))
             entityData.set(DATA_OXYGEN, tag.getFloat(NBT_OXYGEN));
+        ammoFire = tag.contains(NBT_AMMO_FIRE) ? EnumDriveablePart.getPart(tag.getString(NBT_AMMO_FIRE)) : null;
     }
 
     @Override
@@ -209,6 +215,8 @@ public class Vehicle extends Driveable implements VehicleVisual
         super.addAdditionalSaveData(tag);
         if (entityData.get(DATA_OXYGEN) >= 0F)
             tag.putFloat(NBT_OXYGEN, entityData.get(DATA_OXYGEN));
+        if (ammoFire != null)
+            tag.putString(NBT_AMMO_FIRE, ammoFire.getShortName());
     }
 
     /** @return the oxygen ticks a diving vehicle's crew has left: a fresh one has its full supply */
@@ -420,12 +428,38 @@ public class Vehicle extends Driveable implements VehicleVisual
         }
     }
 
-    /** A destroyed ammunition rack, or turret the vehicle needs, kills the driver once, then burns its core or turret down with small blasts. Server side. */
+    /** A hit that got through may set off the ammunition behind it. */
+    @Override
+    protected void onPartPenetrated(EnumDriveablePart part, float damage)
+    {
+        VehicleType type = getVehicleType();
+        if (type == null || ammoFire != null || driveableData == null || !type.ammoDetonates())
+            return;
+        EnumDriveablePart burning = AmmoDetonation.burningPart(type.getPartDamageKind(part));
+        DriveablePart struck = driveableData.getPart(part);
+        if (burning != null && struck != null && random.nextFloat() < AmmoDetonation.ignitionChance(currentLoad(), damage, struck.getMaxHealth()))
+            ammoFire = burning;
+    }
+
+    @Override
+    public boolean repairAllParts()
+    {
+        if (!super.repairAllParts())
+            return false;
+        ammoFire = null;
+        return true;
+    }
+
+    /** A destroyed or burning ammunition rack, or a lost turret the vehicle needs, kills the driver once, then burns its core or turret down with small blasts. Server side. */
     private void tickAmmoRackCookOff(VehicleType type)
     {
         if (level().isClientSide || destroyed || isWreck() || tickCount % AmmoRackCookOff.PULSE_TICKS != 0)
             return;
-        EnumDriveablePart burning = AmmoRackCookOff.burningPart(driveableData == null ? null : driveableData.getParts(), type.isNeedsTurret());
+        // An empty rack has nothing to burn, but a vehicle that never carries ammunition keeps the weak spots its pack gave it.
+        boolean loaded = !type.ammoDetonates() || !carriesAmmunition() || currentLoad().cooksOff();
+        if (!loaded)
+            ammoFire = null;
+        EnumDriveablePart burning = AmmoRackCookOff.burningPart(driveableData == null ? null : driveableData.getParts(), type.isNeedsTurret(), loaded, ammoFire);
         if (burning == null)
             return;
         DriveablePart part = driveableData.getPart(burning);

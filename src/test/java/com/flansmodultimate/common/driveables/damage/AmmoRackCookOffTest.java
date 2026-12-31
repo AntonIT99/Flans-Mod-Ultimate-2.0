@@ -43,18 +43,44 @@ class AmmoRackCookOffTest
         DriveablePart turretRack = part(EnumDriveablePart.TURRET_WEAK, 15F);
         parts.put(EnumDriveablePart.WEAK_SPOT_2, hullRack);
         parts.put(EnumDriveablePart.TURRET_WEAK, turretRack);
-        assertNull(AmmoRackCookOff.burningPart(parts, false));
+        assertNull(AmmoRackCookOff.burningPart(parts, false, true, null));
 
         turretRack.damage(15F, false);
-        assertEquals(EnumDriveablePart.TURRET, AmmoRackCookOff.burningPart(parts, false));
+        assertEquals(EnumDriveablePart.TURRET, AmmoRackCookOff.burningPart(parts, false, true, null));
         hullRack.damage(15F, false);
-        assertEquals(EnumDriveablePart.CORE, AmmoRackCookOff.burningPart(parts, false));
+        assertEquals(EnumDriveablePart.CORE, AmmoRackCookOff.burningPart(parts, false, true, null));
 
         parts.get(EnumDriveablePart.CORE).damage(200F, false);
-        assertEquals(EnumDriveablePart.TURRET, AmmoRackCookOff.burningPart(parts, false));
+        assertEquals(EnumDriveablePart.TURRET, AmmoRackCookOff.burningPart(parts, false, true, null));
         parts.get(EnumDriveablePart.TURRET).damage(100F, false);
-        assertNull(AmmoRackCookOff.burningPart(parts, false));
-        assertNull(AmmoRackCookOff.burningPart(null, true));
+        assertNull(AmmoRackCookOff.burningPart(parts, false, true, null));
+        assertNull(AmmoRackCookOff.burningPart(null, true, true, null));
+    }
+
+    @Test
+    void anEmptyRackDoesNotBurnButALostTurretStillDoes()
+    {
+        Map<EnumDriveablePart, DriveablePart> parts = new EnumMap<>(EnumDriveablePart.class);
+        parts.put(EnumDriveablePart.CORE, part(EnumDriveablePart.CORE, 200F));
+        parts.put(EnumDriveablePart.TURRET, part(EnumDriveablePart.TURRET, 100F));
+        parts.put(EnumDriveablePart.WEAK_SPOT, part(EnumDriveablePart.WEAK_SPOT, 15F));
+        parts.get(EnumDriveablePart.WEAK_SPOT).damage(15F, false);
+        assertNull(AmmoRackCookOff.burningPart(parts, true, false, null));
+        assertNull(AmmoRackCookOff.burningPart(parts, true, false, EnumDriveablePart.TURRET));
+
+        parts.get(EnumDriveablePart.TURRET).damage(100F, false);
+        assertEquals(EnumDriveablePart.CORE, AmmoRackCookOff.burningPart(parts, true, false, null));
+    }
+
+    @Test
+    void ammunitionSetOffByAHitBurnsThePartItIsIn()
+    {
+        Map<EnumDriveablePart, DriveablePart> parts = new EnumMap<>(EnumDriveablePart.class);
+        parts.put(EnumDriveablePart.CORE, part(EnumDriveablePart.CORE, 200F));
+        assertNull(AmmoRackCookOff.burningPart(parts, false, true, EnumDriveablePart.TURRET), "there is no turret to burn");
+        parts.put(EnumDriveablePart.TURRET, part(EnumDriveablePart.TURRET, 100F));
+        assertEquals(EnumDriveablePart.TURRET, AmmoRackCookOff.burningPart(parts, false, true, EnumDriveablePart.TURRET));
+        assertEquals(EnumDriveablePart.CORE, AmmoRackCookOff.burningPart(parts, false, true, EnumDriveablePart.CORE));
     }
 
     @Test
@@ -64,19 +90,19 @@ class AmmoRackCookOffTest
         DriveablePart core = part(EnumDriveablePart.CORE, 200F);
         DriveablePart turret = part(EnumDriveablePart.TURRET, 100F);
         parts.put(EnumDriveablePart.CORE, core);
-        assertNull(AmmoRackCookOff.burningPart(parts, true), "a vehicle without a turret has none to lose");
+        assertNull(AmmoRackCookOff.burningPart(parts, true, true, null), "a vehicle without a turret has none to lose");
         parts.put(EnumDriveablePart.TURRET, part(EnumDriveablePart.TURRET, 0F));
-        assertNull(AmmoRackCookOff.burningPart(parts, true), "nor has one whose turret has no health");
+        assertNull(AmmoRackCookOff.burningPart(parts, true, true, null), "nor has one whose turret has no health");
 
         parts.put(EnumDriveablePart.TURRET, turret);
         turret.damage(99F, false);
-        assertNull(AmmoRackCookOff.burningPart(parts, true));
+        assertNull(AmmoRackCookOff.burningPart(parts, true, true, null));
         turret.damage(1F, false);
-        assertEquals(EnumDriveablePart.CORE, AmmoRackCookOff.burningPart(parts, true));
-        assertNull(AmmoRackCookOff.burningPart(parts, false));
+        assertEquals(EnumDriveablePart.CORE, AmmoRackCookOff.burningPart(parts, true, true, null));
+        assertNull(AmmoRackCookOff.burningPart(parts, false, true, null));
 
         core.damage(200F, false);
-        assertNull(AmmoRackCookOff.burningPart(parts, true));
+        assertNull(AmmoRackCookOff.burningPart(parts, true, true, null));
     }
 
     @Test

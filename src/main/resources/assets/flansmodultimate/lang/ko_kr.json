@@ -1778,6 +1778,8 @@
   "options.flansmodultimate.driveableWreckLifetime": "잔해 지속 시간",
   "options.flansmodultimate.enableAfterburners": "애프터버너 사용",
   "options.flansmodultimate.enableAircraftRollSelfLeveling": "항공기 롤 자동 수평 복원 활성화",
+  "options.flansmodultimate.enableAmmoDetonation": "탄약 유폭 활성화",
+  "options.flansmodultimate.enableAmmoDetonation.tooltip": "관통한 명중탄이 지상 차량과 함선의 탄약을 유폭시킬 수 있습니다. 폭발은 실린 탄약이 많을수록 커지며, 빈 탄약고는 불타지 않습니다. 콘텐츠 팩은 차량별로 이를 바꿀 수 있습니다.",
   "options.flansmodultimate.enableArmorLod": "방어구 LOD 활성화",
   "options.flansmodultimate.enableArmorLod.tooltip": "멀리 있는 병사의 군복에서 너무 작아 보이지 않는 부분을 생략합니다. 대규모 전투의 주된 부담입니다. 가까이에서나 확대할 때는 항상 완전하게 그려지며, 방어구가 사라지지는 않습니다.",
   "options.flansmodultimate.enableArms": "팔 표시",

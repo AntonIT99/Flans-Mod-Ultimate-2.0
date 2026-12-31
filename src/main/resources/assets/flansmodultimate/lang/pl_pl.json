@@ -1776,6 +1776,8 @@
   "options.flansmodultimate.driveableWreckLifetime": "Czas istnienia wraku",
   "options.flansmodultimate.enableAfterburners": "Włącz dopalacze",
   "options.flansmodultimate.enableAircraftRollSelfLeveling": "Włącz samoczynne wyrównywanie przechylenia statków powietrznych",
+  "options.flansmodultimate.enableAmmoDetonation": "Włącz detonację amunicji",
+  "options.flansmodultimate.enableAmmoDetonation.tooltip": "Trafienia, które przebiją pancerz, mogą zdetonować amunicję pojazdów naziemnych i okrętów, wybuch rośnie wraz z ilością amunicji na pokładzie, a pusty magazyn nie płonie. Pakiety zawartości mogą to zmienić dla pojazdu.",
   "options.flansmodultimate.enableArmorLod": "Włącz LOD pancerzy",
   "options.flansmodultimate.enableArmorLod.tooltip": "Mundury odległych żołnierzy tracą niewidoczne szczegóły, które stanowią główny koszt renderowania dużych bitew. Pełna szczegółowość pozostaje blisko kamery i przy przybliżeniu; żadna część pancerza nie jest ukrywana.",
   "options.flansmodultimate.enableArms": "Włącz ramiona",

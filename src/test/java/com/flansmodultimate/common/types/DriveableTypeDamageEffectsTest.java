@@ -44,6 +44,22 @@ class DriveableTypeDamageEffectsTest
     }
 
     @Test
+    void theTypeDecidesAboutItsAmmunitionBeforeTheServer()
+    {
+        assertTrue(read("Driver 0 0 0").ammoDetonates());
+        assertFalse(read("CookOff false").ammoDetonates(), "nothing aboard worth setting off");
+        assertTrue(read("CookOff false", "AmmoDetonation true").ammoDetonates());
+        assertFalse(read("AmmoDetonation false").ammoDetonates());
+    }
+
+    @Test
+    void onlyAnAuthoredDamageCountsAsADeathExplosionOfThePacksOwn()
+    {
+        assertFalse(read("IsExplosionWhenDestroyed true").hasDeathExplosionDamage());
+        assertTrue(read("DeathExplosionDamageVsLiving 100").hasDeathExplosionDamage());
+    }
+
+    @Test
     void partDamageEffectOverridesTheDefaultAndIgnoresUnknownNames()
     {
         VehicleType type = read("Driver 0 0 0", "PartDamageEffect turret boiler", "PartDamageEffect core Electronics", "PartDamageEffect nose smoky", "PartDamageEffect nopart engine");
