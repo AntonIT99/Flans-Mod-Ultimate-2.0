@@ -257,8 +257,8 @@ public final class FlansDriveables
     }
 
     /**
-     * Gives a driveable another speed, attitude and throttle, and lets an aircraft that can hover do so. A held driveable has
-     * to be let go first. Server thread.
+     * Gives a driveable another speed, attitude and throttle, and lets an aircraft that can hover do so. One that only
+     * begins to hover keeps its height, whatever the throttle. A held driveable has to be let go first. Server thread.
      *
      * @param entity
      *            any entity

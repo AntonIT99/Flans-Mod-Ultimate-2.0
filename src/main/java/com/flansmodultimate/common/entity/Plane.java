@@ -2576,15 +2576,19 @@ public class Plane extends Driveable implements PlaneVisual
     {
         climbBoost = 0D;
         entityData.set(DATA_CLIMB_BOOST, 0F);
+        DriveableMotion given = motion;
         if (motion.hovering() && canHover())
         {
-            // The throttle is closed while it hovers, and its brakes take care of the speed.
             if (!isHovering())
+            {
+                // Its brakes take care of the speed. The lever stays where the hover puts it: the throttle of the flight would make it climb.
                 beginHover();
+                given = new DriveableMotion(motion.velocity(), motion.yaw(), motion.pitch(), motion.roll(), getThrottle(), true);
+            }
         }
         else
             endHover();
-        super.setMotion(motion);
+        super.setMotion(given);
     }
 
     // Progressive damage and crashes
