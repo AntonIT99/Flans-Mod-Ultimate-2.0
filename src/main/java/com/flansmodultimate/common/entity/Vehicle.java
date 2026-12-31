@@ -859,6 +859,13 @@ public class Vehicle extends Driveable implements VehicleVisual
         return throttle;
     }
 
+    @Override
+    protected boolean isAnchored()
+    {
+        VehicleType type = getVehicleType();
+        return type != null && !isWreck() && type.isAnchored();
+    }
+
     private void updateThrottleAndSteering(VehicleType type)
     {
         int input = DriveableControlPhysics.vehicleThrottleInput(getInputMask());

@@ -253,6 +253,9 @@ public class VehicleType extends DriveableType
         throttleDecay = Math.max(0F, readValue("ThrottleDecay", throttleDecay, file));
         float configuredPushSpeed = readValue("PushSpeedKmh", pushSpeedKmh, file);
         pushSpeedKmh = Float.isFinite(configuredPushSpeed) ? Math.max(0F, configuredPushSpeed) : 0F;
+        // The water default is meant for vehicles that drive; one that cannot leave its place on land needs an authored value.
+        if (maxThrottle <= 0F && !file.hasConfigLine("MaxThrottleInWater"))
+            maxThrottleInWater = 0F;
         mass = Math.max(1F, readValue("Mass", mass, file));
         useRealisticAcceleration = readValue("UseRealisticAcceleration", useRealisticAcceleration, file);
         gravity = readValue("Gravity", gravity, file);
@@ -296,6 +299,16 @@ public class VehicleType extends DriveableType
         // Re-run finalization now that Tank, FourWheelDrive and the rest are read,
         // so physics resolution sees the complete definition.
         finishDerivedValues();
+    }
+
+    /**
+     * Whether it is a fixed weapon or structure, which nothing moves from where it was placed: no throttle in any
+     * direction, no crew to push it and no real-world propulsion.
+     */
+    public boolean isAnchored()
+    {
+        return maxThrottle <= 0F && maxNegativeThrottle <= 0F && maxThrottleInWater <= 0F && pushSpeedKmh <= 0F && !airship && !canDive
+            && !getResolvedPhysics().hasGroundPropulsion() && !getResolvedPhysics().hasMarineProfile();
     }
 
     /** Independent of a complete propulsion profile; rolling steering needs a reference speed. */

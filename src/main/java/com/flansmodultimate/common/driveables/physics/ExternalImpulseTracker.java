@@ -39,6 +39,14 @@ public final class ExternalImpulseTracker
         return absorbed;
     }
 
+    /** As {@link #absorb}, for an entity that outside changes do not move at all. */
+    public Vec3 reject(Vec3 current)
+    {
+        if (baseline == null || !isFinite(baseline))
+            baseline = current;
+        return baseline;
+    }
+
     /** Records the velocity the entity's own simulation produced. */
     public void settle(Vec3 velocity)
     {

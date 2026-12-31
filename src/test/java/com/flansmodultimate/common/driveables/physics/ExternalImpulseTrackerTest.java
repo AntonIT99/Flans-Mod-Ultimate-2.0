@@ -55,6 +55,16 @@ class ExternalImpulseTrackerTest
     }
 
     @Test
+    void anAnchoredEntityKeepsOnlyItsOwnMotion()
+    {
+        ExternalImpulseTracker tracker = primed();
+        Vec3 falling = new Vec3(0D, -0.2D, 0D);
+        tracker.settle(falling);
+        assertEquals(falling, tracker.reject(new Vec3(1.1D, 0.6D, -0.4D)));
+        assertEquals(falling, tracker.reject(falling));
+    }
+
+    @Test
     void aPushIsWeighedOnlyOnceEvenWithoutAnotherSettle()
     {
         ExternalImpulseTracker tracker = primed();

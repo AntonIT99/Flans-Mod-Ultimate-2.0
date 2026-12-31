@@ -8679,9 +8679,20 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             externalImpulses.settle(current);
             return;
         }
+        if (isAnchored())
+        {
+            setDeltaMovement(externalImpulses.reject(current));
+            return;
+        }
         Vec3 absorbed = externalImpulses.absorb(current, getImpulseMassKg(), ModCommonConfig.vehicleKnockbackReferenceMassKg());
         if (absorbed != current)
             setDeltaMovement(absorbed);
+    }
+
+    /** Whether knockback and collisions leave it where it stands */
+    protected boolean isAnchored()
+    {
+        return false;
     }
 
     @Override
@@ -8693,6 +8704,8 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     @Override
     public void applyResolvedImpulse(@NotNull Vec3 impulse)
     {
+        if (isAnchored())
+            return;
         setDeltaMovement(getDeltaMovement().add(impulse));
         externalImpulses.addResolvedImpulse(impulse);
     }
