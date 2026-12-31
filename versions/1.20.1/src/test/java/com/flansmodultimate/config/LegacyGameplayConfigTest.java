@@ -136,6 +136,8 @@ class LegacyGameplayConfigTest
             return new SpeciesConfigSnapshot(EnumSpeciesChanges.AFTER_DEATH, EnumFreeSpeciesArmor.EVERYONE, false, List.of("example.com"));
         if (type == FlightConfigSnapshot.class)
             return new FlightConfigSnapshot(5.25D, true, 6);
+        if (type == AmmoDetonationConfigSnapshot.class)
+            return new AmmoDetonationConfigSnapshot(true, 12, 3);
         if (type.isEnum())
             return type.getEnumConstants()[index % type.getEnumConstants().length];
         throw new IllegalArgumentException("No sample for " + type);

@@ -142,12 +142,16 @@ class StarWarsLightsaberRecipesTest
         for (List<String> definition : definitions("blocks", "Opens PartWorkbench"))
             wanted.add("flansmod:" + value(definition, "ShortName"));
 
-        Set<String> made = new HashSet<>();
+        // Raw coaxium is mined, then crafted into vials.
+        Set<String> mined = new HashSet<>();
+        for (List<String> ore : definitions("blocks", "ShortName coaxiumOre"))
+            mined.add("flansmod:" + value(ore, "Drops").split(" ")[0]);
+        Set<String> made = new HashSet<>(mined);
         while (modern.values().stream().anyMatch(recipe -> ingredients(recipe).stream().allMatch(choices -> choices.stream().anyMatch(item -> isObtainable(item, made))) && made.add(result(recipe))))
-            assertTrue(made.size() <= modern.size());
-        // The parts of the starships have their recipes in the same folder.
+            assertTrue(made.size() <= modern.size() + mined.size());
+        // The starship parts share the recipe folder.
         for (List<String> part : definitions("parts", "ShortName "))
-            assertTrue(made.remove("flansmod:" + value(part, "ShortName")));
+            assertTrue(made.remove("flansmod:" + value(part, "ShortName")), value(part, "ShortName"));
         assertEquals(wanted, made);
     }
 
