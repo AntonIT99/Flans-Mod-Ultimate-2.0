@@ -34,12 +34,10 @@ class GermanyPackReferencesTest
 
     private static final Set<String> CLASSIC_ITEMS = Set.of(
         // Accepted by the pack's own guns besides its own ammunition
-        "mg42ammo50", "mg42ammo250",
-        // Vehicle parts
-        "tankbody", "tankturret", "cattrack", "wheel", "vehicleseat");
+        "mg42ammo50", "mg42ammo250");
 
-    /** Lines of free text, names of the pack's own, and {@code Primary} and {@code Secondary}, which name a kind of weapon. */
-    private static final Set<String> OTHER_KEYS = Set.of("shortname", "name", "namesuffix", "description", "replaces", "primary", "secondary");
+    /** Lines of free text, names of the pack's own, and {@code Primary}, {@code Secondary} and {@code Category}, which name a kind of weapon or part. */
+    private static final Set<String> OTHER_KEYS = Set.of("shortname", "name", "namesuffix", "description", "replaces", "primary", "secondary", "category");
 
     /** A class with this line is left out without the Classic Packs, so it may use anything of theirs. */
     private static final String OPTIONAL_CLASS = "requirespack";
