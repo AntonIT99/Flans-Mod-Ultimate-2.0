@@ -11,8 +11,8 @@ Model legacy.P90_164
 animAimOffset 0 1.5295733 0
 Texture legacyp90_164
 FlashModel DefaultFlash
-animMuzzleFlashPoint [0.1987,0.045159,0]
-animFlashScale 3.46
+animMuzzleFlashPoint [1.10887,0.25202,0]
+animFlashScale 0.62
 MuzzleFlashModel DefaultMuzzleFlash
 
 // Ammunition

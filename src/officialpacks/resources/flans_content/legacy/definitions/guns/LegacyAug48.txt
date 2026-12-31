@@ -11,8 +11,8 @@ Model legacy.AUG48
 animAimOffset 0 1.5346111 0
 Texture legacyaug48
 FlashModel DefaultFlash
-animMuzzleFlashPoint [0.1506,0.049699,0]
-animFlashScale 4.15
+animMuzzleFlashPoint [0.83332,0.275,0]
+animFlashScale 0.75
 MuzzleFlashModel DefaultMuzzleFlash
 
 // Ammunition

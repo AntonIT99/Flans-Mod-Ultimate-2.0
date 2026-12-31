@@ -11,8 +11,8 @@ Model legacy.FNSCAR48
 animAimOffset 0 1.0807916 0
 Texture legacyfnscar48
 FlashModel DefaultFlash
-animMuzzleFlashPoint [0.25602,0.056476,0]
-animFlashScale 4.15
+animMuzzleFlashPoint [1.41664,0.3125,0]
+animFlashScale 0.75
 MuzzleFlashModel DefaultMuzzleFlash
 
 // Ammunition

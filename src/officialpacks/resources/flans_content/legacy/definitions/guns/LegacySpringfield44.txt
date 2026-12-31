@@ -11,8 +11,8 @@ Model legacy.Springfield44
 animAimOffset 0 0.98689448 0
 FlashModel DefaultFlash
 MuzzleFlashModel DefaultMuzzleFlash
-animMuzzleFlashPoint [0.77025,0.15405,0]
-animFlashScale 2.84
+animMuzzleFlashPoint [1.52973,0.30595,0]
+animFlashScale 1.43
 Texture legacyspringfield44
 ModelScale 0.7
 

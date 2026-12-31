@@ -11,8 +11,8 @@ Model legacy.Dragunov164
 Scope mwdragunov
 Texture legacydragunov164
 FlashModel DefaultFlash
-animMuzzleFlashPoint [0.20344,0.050859,0]
-animFlashScale 5.53
+animMuzzleFlashPoint [1.12502,0.28125,0]
+animFlashScale 1
 MuzzleFlashModel DefaultMuzzleFlash
 
 // Ammunition

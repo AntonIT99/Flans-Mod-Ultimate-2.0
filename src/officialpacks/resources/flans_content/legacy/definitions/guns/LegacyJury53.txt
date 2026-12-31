@@ -12,8 +12,8 @@ FirstPersonFrame 1.12.2
 animAimOffset 0 2.5212963 0
 Texture legacyjury53
 FlashModel DefaultFlash
-animMuzzleFlashPoint [0.24038,0.075911,0]
-animFlashScale 2.47
+animMuzzleFlashPoint [1.34941,0.42614,0]
+animFlashScale 0.44
 MuzzleFlashModel DefaultMuzzleFlash
 
 // Ammunition

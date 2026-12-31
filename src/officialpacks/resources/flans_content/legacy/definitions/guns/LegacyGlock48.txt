@@ -11,8 +11,8 @@ Model legacy.Glock48
 animAimOffset 0 2.0304129 0
 Texture legacyglock48
 FlashModel DefaultFlash
-animMuzzleFlashPoint [0.21508,0.075911,0]
-animFlashScale 2.47
+animMuzzleFlashPoint [1.20738,0.42614,0]
+animFlashScale 0.44
 MuzzleFlashModel DefaultMuzzleFlash
 
 // Ammunition

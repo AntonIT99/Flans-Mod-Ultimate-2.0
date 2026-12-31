@@ -12,8 +12,8 @@ animAimOffset 0 1.0410773 0
 Texture skinfmg
 ModelScale 0.7
 FlashModel DefaultFlash
-animMuzzleFlashPoint [0.19418,0.090318,0]
-animFlashScale 3.46
+animMuzzleFlashPoint [0.7549,0.35112,0]
+animFlashScale 0.89
 MuzzleFlashModel DefaultMuzzleFlash
 
 // Ammunition

@@ -11,8 +11,8 @@ Model legacy.R700_164
 Scope mwr700
 Texture legacyr700_164
 FlashModel DefaultFlash
-animMuzzleFlashPoint [0.19213,0.050859,0]
-animFlashScale 5.53
+animMuzzleFlashPoint [1.06248,0.28125,0]
+animFlashScale 1
 MuzzleFlashModel DefaultMuzzleFlash
 
 // Ammunition

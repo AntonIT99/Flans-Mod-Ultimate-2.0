@@ -11,8 +11,8 @@ Model legacy.M9_164
 animAimOffset 0 1.0215966 0
 Texture legacym9_164
 FlashModel DefaultFlash
-animMuzzleFlashPoint 0.98684 0.7085 0
-animFlashScale 2.47
+animMuzzleFlashPoint 1.06536 0.53267 0
+animFlashScale 0.44
 MuzzleFlashModel DefaultMuzzleFlash
 
 // Ammunition

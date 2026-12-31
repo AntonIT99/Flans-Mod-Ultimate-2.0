@@ -11,8 +11,8 @@ Model legacy.L96_48
 Scope mwm40a3
 Texture legacyl96_48
 FlashModel DefaultFlash
-animMuzzleFlashPoint [0.21756,0.050859,0]
-animFlashScale 5.53
+animMuzzleFlashPoint [1.20311,0.28125,0]
+animFlashScale 1
 MuzzleFlashModel DefaultMuzzleFlash
 
 // Ammunition

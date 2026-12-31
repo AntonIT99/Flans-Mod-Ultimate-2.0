@@ -12,8 +12,8 @@ animAimOffset 0 3.2491994 0
 Texture skinhk416
 ModelScale 0.75
 FlashModel DefaultFlash
-animMuzzleFlashPoint [0.25602,0.060241,0]
-animFlashScale 4.15
+animMuzzleFlashPoint [1.06248,0.25,0]
+animFlashScale 1
 MuzzleFlashModel DefaultMuzzleFlash
 
 // Ammunition

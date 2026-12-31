@@ -11,8 +11,8 @@ Model legacy.ACR48
 animAimOffset 0 1.689188 0
 Texture legacyacr48
 FlashModel DefaultFlash
-animMuzzleFlashPoint [0.27108,0.052711,0]
-animFlashScale 4.15
+animMuzzleFlashPoint [1.49998,0.29167,0]
+animFlashScale 0.75
 MuzzleFlashModel DefaultMuzzleFlash
 
 // Ammunition

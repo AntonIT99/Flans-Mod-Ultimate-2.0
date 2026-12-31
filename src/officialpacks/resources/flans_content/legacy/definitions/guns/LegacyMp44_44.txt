@@ -11,8 +11,8 @@ Model legacy.Mp44_44
 animAimOffset 0 0.01857556 0
 FlashModel DefaultFlash
 MuzzleFlashModel DefaultMuzzleFlash
-animMuzzleFlashPoint [0.095458,0.026628,0]
-animFlashScale 12.44
+animMuzzleFlashPoint [1.58333,0.44167,0]
+animFlashScale 0.75
 Texture mp44
 
 // Ammunition

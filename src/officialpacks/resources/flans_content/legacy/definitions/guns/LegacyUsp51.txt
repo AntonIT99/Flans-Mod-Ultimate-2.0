@@ -11,8 +11,8 @@ Model legacy.USP51
 animAimOffset 0 1.1686579 0
 Texture legacyusp51
 FlashModel DefaultFlash
-animMuzzleFlashPoint [0.1746,0.098684,0]
-animFlashScale 2.47
+animMuzzleFlashPoint [0.98014,0.55398,0]
+animFlashScale 0.44
 MuzzleFlashModel DefaultMuzzleFlash
 
 // Ammunition

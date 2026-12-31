@@ -11,8 +11,8 @@ Model legacy.Thompson44
 animAimOffset 0 0.98750873 0
 FlashModel DefaultFlash
 MuzzleFlashModel DefaultMuzzleFlash
-animMuzzleFlashPoint [0.4529,0.14493,0]
-animFlashScale 2.07
+animMuzzleFlashPoint [1.5121,0.48388,0]
+animFlashScale 0.62
 Texture legacythompson44
 
 // Ammunition

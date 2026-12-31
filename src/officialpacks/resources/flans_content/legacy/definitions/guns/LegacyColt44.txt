@@ -11,8 +11,8 @@ Model legacy.Colt44
 animAimOffset 0 0.31896563 0
 FlashModel DefaultFlash
 MuzzleFlashModel DefaultMuzzleFlash
-animMuzzleFlashPoint [0.33416,0.22432,0]
-animFlashScale 2.02
+animMuzzleFlashPoint [1.07143,0.71925,0]
+animFlashScale 0.63
 Texture legacycolt44
 ModelScale 0.7
 

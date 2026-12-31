@@ -11,8 +11,8 @@ Model legacy.M21_164
 Scope mwm21
 Texture legacym21_164
 FlashModel DefaultFlash
-animMuzzleFlashPoint [0.20344,0.045208,0]
-animFlashScale 5.53
+animMuzzleFlashPoint [1.12502,0.25,0]
+animFlashScale 1
 MuzzleFlashModel DefaultMuzzleFlash
 
 // Ammunition

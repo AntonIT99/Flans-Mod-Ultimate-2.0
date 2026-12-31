@@ -11,8 +11,8 @@ Model legacy.BAR44
 animAimOffset 0 0.64796311 0
 FlashModel DefaultFlash
 MuzzleFlashModel DefaultMuzzleFlash
-animMuzzleFlashPoint [0.59055,0.11565,0]
-animFlashScale 2.54
+animMuzzleFlashPoint [1.68539,0.33006,0]
+animFlashScale 0.89
 Texture legacybar44
 ModelScale 1
 

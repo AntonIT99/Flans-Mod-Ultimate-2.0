@@ -12,8 +12,8 @@ animAimOffset 0 0.61857556 0
 Texture legacyrpd164
 ModelScale 1.0
 FlashModel DefaultFlash
-animMuzzleFlashPoint [0.28614,0.075301,0]
-animFlashScale 4.15
+animMuzzleFlashPoint [1.58331,0.41667,0]
+animFlashScale 0.75
 MuzzleFlashModel DefaultMuzzleFlash
 
 // Ammunition

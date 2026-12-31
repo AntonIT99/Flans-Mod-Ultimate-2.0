@@ -11,8 +11,8 @@ Model legacy.Makarov48
 animAimOffset 0 1.2615209 0
 Texture legacymakarov48
 FlashModel DefaultFlash
-animMuzzleFlashPoint [0.16447,0.10438,0]
-animFlashScale 2.47
+animMuzzleFlashPoint [0.92327,0.58595,0]
+animFlashScale 0.44
 MuzzleFlashModel DefaultMuzzleFlash
 
 // Ammunition

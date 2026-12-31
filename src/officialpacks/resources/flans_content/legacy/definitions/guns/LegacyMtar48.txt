@@ -11,8 +11,8 @@ Model legacy.MTAR48
 animAimOffset 0 2.2720165 0
 Texture legacymtar48
 FlashModel DefaultFlash
-animMuzzleFlashPoint [0.13554,0.048946,0]
-animFlashScale 4.15
+animMuzzleFlashPoint [0.74999,0.27083,0]
+animFlashScale 0.75
 MuzzleFlashModel DefaultMuzzleFlash
 
 // Ammunition

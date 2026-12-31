@@ -11,8 +11,8 @@ Model legacy.Judge53
 animAimOffset 0 2.5304129 0
 Texture legacyjudge53
 FlashModel DefaultFlash
-animMuzzleFlashPoint [0.10172,0.033906,0]
-animFlashScale 5.53
+animMuzzleFlashPoint [0.90728,0.30242,0]
+animFlashScale 0.62
 MuzzleFlashModel DefaultMuzzleFlash
 
 // Ammunition

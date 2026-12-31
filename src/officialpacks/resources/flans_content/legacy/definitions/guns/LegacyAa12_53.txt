@@ -11,8 +11,8 @@ Model legacy.AA12_53
 animAimOffset 0 0.58079157 0
 Texture legacyaa12_53
 FlashModel DefaultFlash
-animMuzzleFlashPoint [0.19213,0.040687,0]
-animFlashScale 5.53
+animMuzzleFlashPoint [1.06248,0.225,0]
+animFlashScale 1
 MuzzleFlashModel DefaultMuzzleFlash
 
 // Ammunition

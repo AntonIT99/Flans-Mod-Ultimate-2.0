@@ -12,8 +12,8 @@ animAimOffset 0 1.4884307 0
 Texture legacysigp226_48
 ModelScale 1.0
 FlashModel DefaultFlash
-animMuzzleFlashPoint [0.16447,0.10121,0]
-animFlashScale 2.47
+animMuzzleFlashPoint [0.92327,0.56816,0]
+animFlashScale 0.44
 MuzzleFlashModel DefaultMuzzleFlash
 
 // Ammunition

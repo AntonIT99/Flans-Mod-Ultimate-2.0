@@ -11,8 +11,8 @@ Model legacy.Luger44
 animAimOffset 0 0.32873363 0
 FlashModel DefaultFlash
 MuzzleFlashModel DefaultMuzzleFlash
-animMuzzleFlashPoint [0.15773,0.10844,0]
-animFlashScale 3.17
+animMuzzleFlashPoint [1.13637,0.78126,0]
+animFlashScale 0.44
 Texture legacyluger44
 ModelScale 1
 

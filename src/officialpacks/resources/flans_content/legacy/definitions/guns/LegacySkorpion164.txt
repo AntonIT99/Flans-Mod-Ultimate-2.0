@@ -12,8 +12,8 @@ animAimOffset 0 2.2804129 0
 Texture legacyskorpion164
 ModelScale 1.0
 FlashModel DefaultFlash
-animMuzzleFlashPoint [0.18064,0.067738,0]
-animFlashScale 3.46
+animMuzzleFlashPoint [1.00809,0.37802,0]
+animFlashScale 0.62
 MuzzleFlashModel DefaultMuzzleFlash
 
 // Ammunition

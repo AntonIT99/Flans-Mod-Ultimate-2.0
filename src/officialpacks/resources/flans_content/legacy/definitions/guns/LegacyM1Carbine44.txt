@@ -11,8 +11,8 @@ Model legacy.M1Carbine44
 animAimOffset 0 0.23123724 0
 FlashModel DefaultFlash
 MuzzleFlashModel DefaultMuzzleFlash
-animMuzzleFlashPoint [0.55751,0.2054,0]
-animFlashScale 2.13
+animMuzzleFlashPoint [1.26329,0.46543,0]
+animFlashScale 0.94
 Texture legacym1carbine44
 ModelScale 0.8
 
