@@ -20,8 +20,8 @@ import java.util.*;
 import java.util.function.Consumer;
 
 /**
- * Lets the player switch the optional dimensions of a world on or off, and says that a world with them can no longer be opened
- * once their mod is removed.
+ * Lets the player switch the optional dimensions of a world on or off, and says that a world with them cannot be opened without
+ * their mod.
  */
 public final class WorldSetupScreen extends ScrollableScreen
 {
@@ -101,7 +101,7 @@ public final class WorldSetupScreen extends ScrollableScreen
         smallText = smallTextAt(minecraft == null ? 1 : (int) minecraft.getWindow().getGuiScale());
         smallLineHeight = Mth.ceil(LINE_HEIGHT * smallText);
         introLines = font.split(intro, contentWidth);
-        warningLines = splitSmall(Component.translatable(KEY + "permanent"));
+        warningLines = splitSmall(Component.translatable(KEY + "needs_mod"));
         rows.clear();
         rowsHeight = 0;
         choices.forEach(this::addRow);

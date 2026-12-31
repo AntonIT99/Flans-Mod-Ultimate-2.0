@@ -1273,7 +1273,7 @@
   "gui.flansmodultimate.world_setup.existing_world": "В этом мире могут быть дополнительные измерения. Вопрос появится только один раз, поэтому сделайте резервную копию мира, прежде чем включать их.",
   "gui.flansmodultimate.world_setup.new_world": "Какие дополнительные измерения должны быть в этом мире?",
   "gui.flansmodultimate.world_setup.open": "Открыть мир",
-  "gui.flansmodultimate.world_setup.permanent": "Включённое измерение остаётся навсегда, и мир нельзя будет открыть, если удалить мод, которому оно принадлежит.",
+  "gui.flansmodultimate.world_setup.needs_mod": "Мир с одним из этих измерений нельзя открыть без мода, которому оно принадлежит. Команда /flansmodultimate dimensions добавляет или удаляет их позже.",
   "gui.flansmodultimate.world_setup.save_failed": "Не удалось сохранить выбор в этом мире: %s",
   "gui.flansmodultimate.world_setup.title": "Измерения этого мира",
   "hud.flansmodultimate.aa_gun.current_ammo": "Текущие боеприпасы",

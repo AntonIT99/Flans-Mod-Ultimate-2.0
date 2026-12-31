@@ -34,6 +34,7 @@ import com.flansmodultimate.common.species.SpeciesChoices;
 import com.flansmodultimate.common.species.SpeciesSize;
 import com.flansmodultimate.common.species.SpeciesTraits;
 import com.flansmodultimate.common.sync.ContentFingerprint;
+import com.flansmodultimate.common.world.WorldAdditionChanges;
 import com.flansmodultimate.common.teams.ClassHorses;
 import com.flansmodultimate.common.teams.TeamsCombatants;
 import com.flansmodultimate.common.teams.TeamsDeathDrops;
@@ -74,6 +75,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.Nullable;
@@ -188,6 +190,7 @@ public final class CommonEventHandler
         TryTeamCommand.register(event.getDispatcher());
         VehicleCollisionDebugCommand.register(event.getDispatcher());
         VehiclePhysicsCommand.register(event.getDispatcher());
+        WorldDimensionsCommand.register(event.getDispatcher());
         WorldPhysicsCommand.register(event.getDispatcher());
         FlansModCommandAliases.register(event.getDispatcher());
         DigitalAmmoSupplyHandler.reloadSupplyBlocks();
@@ -241,6 +244,13 @@ public final class CommonEventHandler
 
         ContentManager.validateContentReferences();
         contentReferencesValidated = true;
+    }
+
+    /** The world is saved, closed and unlocked by now. */
+    @SubscribeEvent
+    public static void onServerStopped(ServerStoppedEvent event)
+    {
+        WorldAdditionChanges.apply(event.getServer());
     }
 
     @SubscribeEvent

@@ -9,8 +9,8 @@ import com.flansmodultimate.content.WorldAdditionRegistry;
 import org.jetbrains.annotations.ApiStatus;
 
 /**
- * Lets players choose for each world whether it gets the dimensions of a mod. A world with them can no longer be opened once
- * the mod is removed, so nobody should get them unasked.
+ * Lets players choose for each world whether it gets the dimensions of a mod. A world with them cannot be opened without the mod,
+ * so nobody should get them unasked. The command {@code /flansmodultimate dimensions} adds them later or removes them again.
  */
 @ApiStatus.Experimental
 public final class WorldAdditions

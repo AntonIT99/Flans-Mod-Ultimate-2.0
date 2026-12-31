@@ -38,6 +38,7 @@ public final class FlansModHelpCommand
                 new Entry(RefuelDriveableCommand.NAME, "Fill the tank of driveables", "[target | all]", "/refuel", true),
                 new Entry("armorBreaking", "Choose whether Flan's armor can break", "[on | off | unbreakable | content_pack | all_breakable]", "/armorBreaking", true),
                 new Entry("physics", "Inspect dimension physics", "[gravity | drag] [<dimension> [<factor> | reset]]", "/flansphysics", true),
+                new Entry(WorldDimensionsCommand.NAME, "Add optional dimensions to the world or remove them", "[add <id> | remove <id> [deleteFiles]]", "", true),
                 new Entry("ability", "Manage players' abilities", "list [players] | give <players> <ability> [level] | take <players> <ability> | points light/dark <players> <amount> | refill [players] | clear <players>", "", true),
                 new Entry("particle", "Spawn a mod particle", "<name> [<pos> [<delta> <speed> <count> ...]]", "/fmparticle", true))),
         new Topic("debug", "Vehicle diagnostics", "Inspect physics, edit hitboxes and shoot points", true,

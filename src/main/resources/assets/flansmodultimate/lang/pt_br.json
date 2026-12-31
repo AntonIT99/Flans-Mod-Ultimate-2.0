@@ -1273,7 +1273,7 @@
   "gui.flansmodultimate.world_setup.existing_world": "Este mundo pode ter dimensões adicionais. Você só será perguntado uma vez, então faça um backup do mundo antes de ativar uma.",
   "gui.flansmodultimate.world_setup.new_world": "Quais dimensões adicionais este mundo deve ter?",
   "gui.flansmodultimate.world_setup.open": "Abrir mundo",
-  "gui.flansmodultimate.world_setup.permanent": "Uma dimensão ativada fica para sempre, e o mundo não poderá mais ser aberto se o mod de onde ela vem for removido.",
+  "gui.flansmodultimate.world_setup.needs_mod": "Um mundo com uma destas dimensões não pode ser aberto sem o mod de onde ela vem. /flansmodultimate dimensions permite adicioná-las ou removê-las depois.",
   "gui.flansmodultimate.world_setup.save_failed": "Não foi possível salvar a escolha neste mundo: %s",
   "gui.flansmodultimate.world_setup.title": "Dimensões deste mundo",
   "hud.flansmodultimate.aa_gun.current_ammo": "Munição atual",

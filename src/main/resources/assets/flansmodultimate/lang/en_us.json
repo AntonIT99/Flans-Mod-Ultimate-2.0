@@ -1273,7 +1273,7 @@
   "gui.flansmodultimate.world_setup.existing_world": "This world can have additional dimensions. You are only asked once, so back the world up before you turn one on.",
   "gui.flansmodultimate.world_setup.new_world": "Which additional dimensions should this world have?",
   "gui.flansmodultimate.world_setup.open": "Open World",
-  "gui.flansmodultimate.world_setup.permanent": "A dimension you turn on stays for good, and the world can no longer be opened if the mod it comes from is removed.",
+  "gui.flansmodultimate.world_setup.needs_mod": "A world with one of these dimensions cannot be opened without the mod it comes from. /flansmodultimate dimensions adds or removes them later.",
   "gui.flansmodultimate.world_setup.save_failed": "Could not save the choice to this world: %s",
   "gui.flansmodultimate.world_setup.title": "Dimensions of This World",
   "hud.flansmodultimate.aa_gun.current_ammo": "Current Ammo",

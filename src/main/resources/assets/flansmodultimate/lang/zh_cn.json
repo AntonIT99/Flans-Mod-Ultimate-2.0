@@ -1273,7 +1273,7 @@
   "gui.flansmodultimate.world_setup.existing_world": "此世界可以包含额外维度。只会询问一次，开启前请先备份该世界。",
   "gui.flansmodultimate.world_setup.new_world": "此世界应包含哪些额外维度？",
   "gui.flansmodultimate.world_setup.open": "打开世界",
-  "gui.flansmodultimate.world_setup.permanent": "开启的维度将永久保留；如果移除其所属模组，该世界将无法再打开。",
+  "gui.flansmodultimate.world_setup.needs_mod": "包含这些维度的世界在缺少其所属模组时无法打开。之后可用 /flansmodultimate dimensions 添加或移除它们。",
   "gui.flansmodultimate.world_setup.save_failed": "无法将选择保存到此世界：%s",
   "gui.flansmodultimate.world_setup.title": "此世界的维度",
   "hud.flansmodultimate.aa_gun.current_ammo": "当前弹药",

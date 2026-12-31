@@ -1273,7 +1273,7 @@
   "gui.flansmodultimate.world_setup.existing_world": "このワールドには追加のディメンションを含められます。確認は一度だけなので、オンにする前にワールドのバックアップを取ってください。",
   "gui.flansmodultimate.world_setup.new_world": "このワールドにどの追加ディメンションを含めますか？",
   "gui.flansmodultimate.world_setup.open": "ワールドを開く",
-  "gui.flansmodultimate.world_setup.permanent": "オンにしたディメンションは元に戻せません。追加元の Mod を削除すると、ワールドを開けなくなります。",
+  "gui.flansmodultimate.world_setup.needs_mod": "これらのディメンションがあるワールドは、追加元の Mod がないと開けません。/flansmodultimate dimensions で後から追加や削除ができます。",
   "gui.flansmodultimate.world_setup.save_failed": "このワールドに選択を保存できませんでした: %s",
   "gui.flansmodultimate.world_setup.title": "このワールドのディメンション",
   "hud.flansmodultimate.aa_gun.current_ammo": "現在の弾薬",
