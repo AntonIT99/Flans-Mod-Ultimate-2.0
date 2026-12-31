@@ -74,6 +74,10 @@ class PartPaletteGlTest
             // Only 1.20.1 shaders declare it; a missing uniform has location -1, which GL ignores.
             glUniformMatrix3fv(glGetUniformLocation(program, "IViewRotMat"), false, new float[]{1, 0, 0, 0, 1, 0, 0, 0, 1});
             int block = glGetUniformBlockIndex(program, "PartPalette");
+            // Veil warns about block members reported as single uniforms. The driver must expose one array.
+            int parts = glGetUniformIndices(program, "parts[0]");
+            assertEquals(block, glGetActiveUniformsi(program, parts, GL_UNIFORM_BLOCK_INDEX));
+            assertEquals(96 * RigidBatch.PALETTE_FLOATS / 4, glGetActiveUniformsi(program, parts, GL_UNIFORM_SIZE));
             glUniformBlockBinding(program, block, 3);
             int blockSize = glGetActiveUniformBlocki(program, block, GL_UNIFORM_BLOCK_DATA_SIZE);
 

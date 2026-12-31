@@ -1,6 +1,7 @@
 package com.flansmodultimate.client.render;
 
 import com.flansmodultimate.client.render.gpu.GpuModelCache;
+import com.flansmodultimate.platform.PlatformEnvironment;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.datafixers.util.Pair;
@@ -28,6 +29,7 @@ import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.lwjgl.opengl.GL32C.*;
+import static org.mockito.Mockito.mockStatic;
 
 /** Optional real-driver check: run tests with FLANS_GPU_TEST=true on a desktop. */
 @EnabledIfEnvironmentVariable(named = "FLANS_GPU_TEST", matches = "true")
@@ -42,7 +44,8 @@ class RigidModelShaderTest
     {
         assertTrue(GLFW.glfwInit(), "GLFW initialization");
         long window = 0;
-        try
+        // The standalone OpenGL context has no loader mod list for the Veil compatibility check.
+        try (var platform = mockStatic(PlatformEnvironment.class))
         {
             GLFW.glfwWindowHint(GLFW.GLFW_VISIBLE, GLFW.GLFW_FALSE);
             GLFW.glfwWindowHint(GLFW.GLFW_CONTEXT_VERSION_MAJOR, 3);
