@@ -27,11 +27,12 @@ permanent second worktree for all other work, with a linked worktree of every ne
 
 - Never edit in the main checkout or its nested packs, however small the change: also no fixes during a game test, no temporary
   test files and no documentation. Go to the dev worktree before the first edit, and start validation and games from there.
-- Only finished commits reach the main checkout, by the fast-forward below.
+- Only commits that compile reach the main checkout, by the fast-forward below. The feature need not be finished for players: bring
+  over compiling steps of it, but never partial code edits.
 - Before using the dev worktree, check `git status` and the branch there and in the packs you need. If another task's work is in it, leave
   it alone and make a temporary worktree instead.
 - A branch can be checked out in only one worktree, so start with `git switch -c <feature> master` there, also in each pack you change.
-- When the change compiles and passes its tests on both versions, rebase it on `master` and run `git merge --ff-only <feature>` in the main
+- When a commit compiles on both versions, together with the packs it needs, rebase it on `master` and run `git merge --ff-only <feature>` in the main
   checkout, also in each changed pack. If uncommitted edits there block the merge, do not stash or overwrite them: say so. Afterwards run
   `git switch --detach master` in the dev worktree and delete the branch.
 - It has its own builds, validation queue and game directories. Start only one local game across both.
