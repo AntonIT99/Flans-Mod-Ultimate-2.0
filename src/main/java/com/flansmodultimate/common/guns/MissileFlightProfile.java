@@ -1,11 +1,14 @@
 package com.flansmodultimate.common.guns;
 
 import com.flansmodultimate.common.driveables.EnumWeaponType;
+import com.flansmodultimate.common.entity.Driveable;
 import com.flansmodultimate.common.types.BulletType;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -31,6 +34,15 @@ public final class MissileFlightProfile
     public static boolean isGuided(@Nullable BulletType type, boolean lockedOn)
     {
         return type != null && (type.getWeaponType() == EnumWeaponType.MISSILE || type.isManualGuidance() || type.isEnableSACLOS() || lockedOn);
+    }
+
+    /**
+     * The height a homing round steers for. Flan's vehicles and living targets are struck at their position; the
+     * vehicle of another mod stands on the ground with it, so a round would burst in front of it.
+     */
+    public static double aimHeight(Entity target)
+    {
+        return target instanceof Driveable || target instanceof LivingEntity ? target.getY() : target.getBoundingBox().getCenter().y;
     }
 
     public static boolean shouldTwirl(@Nullable BulletType type, boolean lockedOn)

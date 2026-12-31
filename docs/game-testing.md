@@ -132,6 +132,17 @@ To reproduce a conflict with a mod the project does not know, put its JAR as `li
 `git worktree` of `HEAD`, add `modRuntimeOnly("libs:<name>:<version>")` to that version's `build.gradle` there, and start
 the client with that worktree's `scripts/run-on.ps1`. Downloading the JAR needs the user's permission.
 
+- On 1.21.1 a mod that carries nested libraries, such as BlockFront, has to lie in the `mods` folder of the game directory
+  instead. Give the temporary worktree a game directory of its own in `scripts/test-bridge.gradle`, and copy the JAR into its
+  `mods` folder with a `Sync` task that `runClientBridge` depends on.
+- The temporary worktree has none of the nested pack repositories. Add a detached worktree of each pack the test needs at the
+  same path below its `src/`, and remove that one first afterwards.
+- The health of another mod's vehicle is often neither in its NBT nor on screen. Log it before and after the hit in the temporary
+  worktree, and fire the same shots at Flan's own vehicle of the same category for comparison. Shoot at the front, side and rear:
+  category plates may have a slope, and the direction decides which one is struck.
+- For lock-on, aim beside the target but within the weapon's `CanLockOnAngle` (5 degrees unless set), from at least 50 blocks away:
+  rounds only steer after `TickStartHoming`, which a fast rocket spends on its first 30 blocks. Leave time for `RoundsPerMin`
+  between shots: a Javelin fires twice a minute.
 - On 1.20.1 a development run applies our mixins before those of any other mod, because it gets our mixin configs as program
   arguments. In a player's game either mod can come first, and an exclusive hook (`@Redirect`) may only crash in the other
   order. Test both: for the second run, add `config "<other mod>.mixins.json"` above our own in the `mixin` block of the

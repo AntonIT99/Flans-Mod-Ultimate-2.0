@@ -1410,18 +1410,15 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
             // Geometry: missile → target vector
             double dX = lockedOnTo.getX() - getX();
             double dZ = lockedOnTo.getZ() - getZ();
+            double targetY = MissileFlightProfile.aimHeight(lockedOnTo);
             double dY;
-            double dXYZ;
 
             if (configType.isDoTopAttack() && Math.abs(lockedOnTo.getX() - getX()) > 2.0 && Math.abs(lockedOnTo.getZ() - getZ()) > 2.0)
-                dY = lockedOnTo.getY() + 30.0 - getY();
+                dY = targetY + 30.0 - getY();
             else
-                dY = lockedOnTo.getY() - getY();
+                dY = targetY - getY();
 
-            if (!configType.isDoTopAttack())
-                dXYZ = distanceTo(lockedOnTo);
-            else
-                dXYZ = Math.sqrt(dX * dX + dY * dY + dZ * dZ);
+            double dXYZ = Math.sqrt(dX * dX + dY * dY + dZ * dZ);
 
             // SACLOS: target must stay in crosshair
             if (owner != null && configType.isEnableSACLOS())
