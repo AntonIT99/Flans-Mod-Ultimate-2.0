@@ -27805,6 +27805,7 @@
             ]
         },
         "items": [
+            "wolffgermany_panzer4h",
             "legacymanuspanzer4h",
             "legacypanzer164",
             "legacypanzer47",
@@ -27831,6 +27832,7 @@
             "RealMaxSpeedKmh": 38,
             "DriveType": "TRACKED",
             "RealMaxReverseSpeedKmh": 7,
+            "ShootDelayPrimarySeconds": 6,
             "ArmorFrontMm": "80 10",
             "ArmorSideMm": 30,
             "ArmorRearMm": 20,

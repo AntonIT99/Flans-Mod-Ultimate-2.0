@@ -513,7 +513,7 @@ public class FlanExplosion extends Explosion
         @Override
         public ArmorPlate plate(VehicleExplosionTarget target)
         {
-            return type.getResolvedArmor().plate(target.part(), target.facing(), entity::isDefinedAndDestroyed).authored();
+            return entity.getResolvedArmor().plate(target.part(), target.facing(), entity::isDefinedAndDestroyed).authored();
         }
 
         @Override

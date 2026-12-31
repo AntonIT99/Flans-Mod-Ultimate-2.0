@@ -67,5 +67,5 @@ Tracks are separate links that run along a path, not solid blocks with a moving 
 - **Ball and coaxial mounts** show only what is visible from outside, in the vehicle model: the mount and the barrel. The tank version of
   the MG 34 has a heavier, armoured barrel jacket, so it does not look like the infantry weapon.
 - The weapon's 7 texture pixels per unit next to the vehicle's 4 are fine. Do not paint either one to match the other.
-- **Not available yet**: vehicle and plane seats can only draw guns that are part of the vehicle model (`registerGunModel`). Only mechas
-  can draw a handheld weapon. The first vehicle with an open mount needs this feature in the main mod, for both Minecraft versions.
+- The definition names such a mount with `HandheldGun`, `HandheldGunAxis`, `HandheldGunGrip` and `HandheldGunScale` (wiki, `ConfigReference.md`). The vehicle
+  model holds only the fork or arm, in `mountModel` if it turns with the gun. The roof gun of the Panzer IV Ausf. J is the example. Planes cannot do this yet.

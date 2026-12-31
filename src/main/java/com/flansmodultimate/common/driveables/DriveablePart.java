@@ -75,6 +75,22 @@ public final class DriveablePart
         }
     }
 
+    /** Takes the box an attachment brings, whole when the part did not exist before, or loses it with the attachment. */
+    void mount(@Nullable CollisionBox next)
+    {
+        if (box != null && next != null)
+        {
+            updateDebugBox(next);
+            return;
+        }
+        box = next;
+        maxHealth = next == null ? 0F : next.getHealth();
+        health = maxHealth;
+        dead = false;
+        repairDelay = 0;
+        extinguish();
+    }
+
     public float getPenetrationResistance()
     {
         return box == null ? 0F : box.getPenetrationResistance();

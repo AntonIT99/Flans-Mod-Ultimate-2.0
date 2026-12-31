@@ -18,9 +18,11 @@ import com.flansmodultimate.common.driveables.radar.RadarRules;
 import com.flansmodultimate.common.driveables.weapons.PilotGun;
 import com.flansmodultimate.common.driveables.weapons.ShootPoint;
 import com.flansmodultimate.common.guns.*;
+import com.flansmodultimate.common.paintjob.Paintjob;
 import com.flansmodultimate.common.recipe.RecipeIngredient;
 import com.flansmodultimate.common.recipe.RecipeParser;
 import com.flansmodultimate.config.ModCommonConfig;
+import com.flansmodultimate.util.FlansLog;
 import com.flansmodultimate.util.ModUtils;
 import lombok.*;
 import org.apache.commons.lang3.BooleanUtils;
@@ -34,8 +36,10 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 
 import static com.flansmodultimate.util.TypeReaderUtils.*;
 
@@ -64,6 +68,8 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
     public static final double CANNON_RECOIL_RANGE = 10D;
     /** The deepest field-of-view punch a single shot may ask for; the fork lowered anything higher. */
     private static final int MAX_SCREEN_SHAKE = 599;
+    /** Key of the default attachments that belong to no paintjob. */
+    private static final int EVERY_PAINTJOB = -1;
     /** The Labjac fork's default {@code explosionPush}, against which an authored value scales the push. */
     private static final float LABJAC_DEFAULT_EXPLOSION_PUSH = 0.25F;
 
@@ -561,6 +567,14 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
 
     /** Optional authored armour. Missing entries remain distinct from explicit zero plates. */
     protected VehicleArmorSpec armorSpec = VehicleArmorSpec.EMPTY;
+    /** Where {@link VehicleAttachmentType attachments} go, with how many of them fit there. */
+    @Getter(AccessLevel.NONE)
+    private Map<String, Integer> attachmentPoints = Map.of();
+    /** What a new vehicle carries, by the paintjob it belongs to or {@link #EVERY_PAINTJOB}. */
+    @Getter(AccessLevel.NONE)
+    private Map<Integer, List<String>> defaultAttachmentNames = Map.of();
+    @Getter(AccessLevel.NONE)
+    private final Map<Integer, List<VehicleAttachmentType>> defaultAttachments = new ConcurrentHashMap<>();
     /** Immutable definition-time armour table used by projectile and explosion hits. */
     protected ResolvedVehicleArmor resolvedArmor = VehicleArmorResolver.resolve(VehicleArmorSpec.EMPTY, List.of());
     /** Explicit opt-in; false preserves authored HP exactly. */
@@ -596,6 +610,7 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
         readParticles(file);
         readRealWorldSpec(file);
         readArmorAndHealthSpec(file);
+        readAttachments(file);
         // After the armour, which decides where the key is absent.
         closedCrew = readValue("ClosedCrew", isClosedByDefault(), file);
         finishDerivedValues();
@@ -921,11 +936,105 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
             boolean composite = key.equals(VehicleArmorSpecReader.SETUP_COMPOSITE_ARMORED_PART);
             float resistance = !composite && values.length > start + 8 ? parseLegacyFloat(values[start + 8]) : 5F;
             float crew = !composite && values.length > start + 9 ? parseLegacyFloat(values[start + 9]) : defaultCrewMultiplier;
-            CollisionBox box = new CollisionBox(parseLegacyFloat(values[start + 1]), parseLegacyFloat(values[start + 2]), parseLegacyFloat(values[start + 3]), parseLegacyFloat(values[start + 4]),
-                parseLegacyFloat(values[start + 5]), parseLegacyFloat(values[start + 6]), parseLegacyFloat(values[start + 7]), resistance, crew);
+            CollisionBox box = readPartBox(values, start, resistance, crew);
             health.put(part, this instanceof PlaneType ? applyPlaneModelFacing(box) : box);
             noteCrew(key, part, crew);
         });
+    }
+
+    /** @return the box of the values {@code part health x y z width height depth}, which begin at an index */
+    static CollisionBox readPartBox(String[] values, int start, float resistance, float crew)
+    {
+        return new CollisionBox(parseLegacyFloat(values[start + 1]), parseLegacyFloat(values[start + 2]), parseLegacyFloat(values[start + 3]), parseLegacyFloat(values[start + 4]),
+            parseLegacyFloat(values[start + 5]), parseLegacyFloat(values[start + 6]), parseLegacyFloat(values[start + 7]), resistance, crew);
+    }
+
+    /** @return a box an attachment adds, in the frame of this vehicle and with its health scaled like that of the vehicle's own parts */
+    public CollisionBox fitAttachmentBox(CollisionBox authored)
+    {
+        CollisionBox box = this instanceof PlaneType ? applyPlaneModelFacing(authored) : authored;
+        float total = 0F;
+        for (CollisionBox own : authoredHealth.values())
+            total += own.getHealth();
+        float scale = resolvedHealth.enabled() && total > 0F ? resolvedHealth.totalHp() / total : 1F;
+        return CollisionBox.inWorldUnits(box.getHealth() * scale, box.getX(), box.getY(), box.getZ(), box.getWidth(), box.getHeight(), box.getDepth(), box.getPenetrationResistance(),
+            box.getCrewDamageMultiplier());
+    }
+
+    private void readAttachments(TypeFile file)
+    {
+        Map<String, Integer> points = new LinkedHashMap<>();
+        for (String[] values : readValuesInLines("AttachmentPoint", file, 1).orElse(List.of()))
+        {
+            int room = values.length > 1 ? parseInt(values[1], 1, "AttachmentPoint", file) : 1;
+            points.put(ArmorPatch.name(values[0]), Math.max(1, room));
+        }
+        attachmentPoints = Collections.unmodifiableMap(points);
+        Map<Integer, List<String>> names = new HashMap<>();
+        for (String[] values : readValuesInLines("DefaultAttachment", file, 1).orElse(List.of()))
+        {
+            Paintjob paintjob = values.length > 1 ? findPaintjob(values[1]) : null;
+            if (values.length > 1 && paintjob == null)
+                logError("DefaultAttachment names '" + values[1] + "', which is no paintjob of the vehicle; ignoring it", file);
+            else
+                names.computeIfAbsent(paintjob == null ? EVERY_PAINTJOB : paintjob.getId(), unused -> new ArrayList<>()).add(values[0]);
+        }
+        defaultAttachmentNames = Collections.unmodifiableMap(names);
+    }
+
+    public boolean hasAttachmentPoints()
+    {
+        return !attachmentPoints.isEmpty();
+    }
+
+    /** @return how many attachments fit at a point, 0 when the vehicle does not have it */
+    public int getAttachmentRoom(String point)
+    {
+        return attachmentPoints.getOrDefault(point, 0);
+    }
+
+    public boolean takesAttachment(VehicleAttachmentType attachment)
+    {
+        return attachmentPoints.containsKey(attachment.getPoint()) && attachment.fits(this);
+    }
+
+    /**
+     * What a new vehicle in a paintjob carries. One that belongs to the paintjob takes the place of the general ones at the same
+     * point. Only to be asked once every definition is loaded.
+     */
+    public List<VehicleAttachmentType> getDefaultAttachments(int paintjobId)
+    {
+        if (defaultAttachmentNames.isEmpty())
+            return List.of();
+        return defaultAttachments.computeIfAbsent(defaultAttachmentNames.containsKey(paintjobId) ? paintjobId : EVERY_PAINTJOB, this::resolveDefaultAttachments);
+    }
+
+    /** @return each set of attachments a new vehicle can carry, by its paintjob */
+    public List<List<VehicleAttachmentType>> getEveryDefaultAttachments()
+    {
+        return defaultAttachmentNames.keySet().stream().map(this::getDefaultAttachments).distinct().toList();
+    }
+
+    private List<VehicleAttachmentType> resolveDefaultAttachments(int paintjobId)
+    {
+        List<VehicleAttachmentType> general = resolveAttachments(defaultAttachmentNames.getOrDefault(EVERY_PAINTJOB, List.of()));
+        if (paintjobId == EVERY_PAINTJOB)
+            return general;
+        List<VehicleAttachmentType> own = resolveAttachments(defaultAttachmentNames.get(paintjobId));
+        return Stream.concat(general.stream().filter(attachment -> own.stream().noneMatch(other -> other.getPoint().equals(attachment.getPoint()))), own.stream()).toList();
+    }
+
+    private List<VehicleAttachmentType> resolveAttachments(List<String> names)
+    {
+        List<VehicleAttachmentType> resolved = new ArrayList<>();
+        for (String name : names)
+        {
+            if (getInfoType(name, contentPack) instanceof VehicleAttachmentType attachment && takesAttachment(attachment))
+                resolved.add(attachment);
+            else
+                FlansLog.log.warn("DefaultAttachment '{}' of {} does not exist or does not fit", name, this);
+        }
+        return List.copyOf(resolved);
     }
 
     /** A part has a crew only while its last definition is a crewed one. */
@@ -1855,7 +1964,7 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
     public boolean applyMeasuredGunOrigin(int seatIndex, Vector3f modelPixels)
     {
         SeatInfo seat = getSeat(seatIndex);
-        if (seat == null || seat.getGunType() == null || seat.getAuthoredBarrels() > 0)
+        if (!isGunOfTheModel(seat) || seat.getAuthoredBarrels() > 0)
             return false;
         seat.setGunOrigin(new Vector3f(modelPixels.x / 16F, modelPixels.y / 16F, modelPixels.z / 16F));
         return true;
@@ -1888,7 +1997,7 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
     public boolean applyMeasuredGunBarrels(int seatIndex, List<Vector3f> offsetPixels)
     {
         SeatInfo seat = getSeat(seatIndex);
-        if (seat == null || seat.getGunType() == null)
+        if (!isGunOfTheModel(seat))
             return false;
         seat.setGunBarrels(toBlocks(offsetPixels));
         return true;
@@ -1903,10 +2012,16 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
     public boolean applyMeasuredGunPivot(int seatIndex, Vector3f pixels)
     {
         SeatInfo seat = getSeat(seatIndex);
-        if (seat == null || seat.getGunType() == null)
+        if (!isGunOfTheModel(seat))
             return false;
         seat.setGunPivot(new Vector3f(pixels.x / 16F, pixels.y / 16F, pixels.z / 16F));
         return true;
+    }
+
+    /** Whether the model holds this seat's gun. Of a handheld gun it holds only the mount, whose end is no muzzle. */
+    private static boolean isGunOfTheModel(@Nullable SeatInfo seat)
+    {
+        return seat != null && seat.getGunType() != null && !HandheldGunMount.isMounted(seat);
     }
 
     private static List<Vector3f> toBlocks(List<Vector3f> pixels)
@@ -2518,6 +2633,25 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
     static int withChannel(int rgb, int shift, int value)
     {
         return (rgb & ~(0xFF << shift)) | (Mth.clamp(value, 0, 255) << shift);
+    }
+
+    /** Reads the open mounts that carry a seat's gun as the weapon soldiers hold. The other keys belong to the {@code HandheldGun} of their seat. */
+    protected void readHandheldGuns(TypeFile file)
+    {
+        readSeatVectorLines("HandheldGun", file, (seat, pivot) -> seat.setHandheldGun(new HandheldGunMount(pivot)), true);
+        readSeatVectorLines("HandheldGunAxis", file, (seat, axis) -> updateHandheldGun(seat, mount -> mount.setAxis(axis)), true);
+        readSeatVectorLines("HandheldGunGrip", file, (seat, grip) -> updateHandheldGun(seat, mount -> mount.setGrip(grip)), false);
+        forEachLine("HandheldGunScale", file, 2, values ->
+        {
+            float scale = parseLegacyFloat(values[1]);
+            updateHandheldGun(getSeat(Integer.parseInt(values[0])), mount -> mount.setScale(scale));
+        });
+    }
+
+    private static void updateHandheldGun(@Nullable SeatInfo seat, Consumer<HandheldGunMount> update)
+    {
+        if (seat != null && seat.getHandheldGun() != null)
+            update.accept(seat.getHandheldGun());
     }
 
     private void readSeatBooleanLines(String key, TypeFile file, SeatBooleanSetter setter)

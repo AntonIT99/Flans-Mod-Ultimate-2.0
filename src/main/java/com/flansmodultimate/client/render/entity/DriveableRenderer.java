@@ -156,13 +156,23 @@ public class DriveableRenderer<T extends Driveable> extends FlanEntityRenderer<T
         }
     }
 
+    private static boolean isWhole(Driveable driveable, Set<EnumDriveablePart> parts, boolean charred)
+    {
+        for (EnumDriveablePart part : parts)
+        {
+            if (!driveable.isPartDrawn(part) || !charred && driveable.getPartTint(part) < 0.999F)
+                return false;
+        }
+        return true;
+    }
+
     // The projection scale of the world pass is shared by every driveable renderer.
     @SuppressWarnings("java:S2696")
     private void renderDriveable(T driveable, float partialTick, PoseStack poseStack, MultiBufferSource buffer, int packedLight)
     {
         DriveableType type = driveable.getConfigType();
         // A first sighting is drawn once its model is ready rather than stalling the frame; a menu preview waits for it.
-        if (type == null || !isRenderingPreview() && ModelPreloader.isLoadPending(type) || !(ModelCache.getOrLoadTypeModel(type) instanceof ModelDriveable model))
+        if (type == null || !isRenderingPreview() && ModelPreloader.isLoadPending(type) || !(ModelCache.getOrLoadDriveableModel(type, driveable.getMountedAttachments().types()) instanceof ModelDriveable model))
             return;
         // The pose the entity was handed over with, so the drawn model can be placed relative to the entity.
         Matrix4f entryPose = new Matrix4f(poseStack.last().pose());
@@ -202,16 +212,9 @@ public class DriveableRenderer<T extends Driveable> extends FlanEntityRenderer<T
         // the atlas of the clean model still describes it. Until it has, its parts are charring at their own rates.
         boolean charredWreck = driveable.isWreck() && driveable.getWreckAge() >= DamageVisualCurves.CHAR_TICKS;
         float impostorTint = charredWreck ? DamageVisualCurves.WRECK_TINT : 1F;
-        boolean intact = !driveable.isWreck() || charredWreck;
-        for (EnumDriveablePart part : type.getHealth().keySet())
-        {
-            // An impostor shows the clean, whole model, so anything shot off or scorched needs the real geometry.
-            if (!intact || !driveable.isPartDrawn(part) || !charredWreck && driveable.getPartTint(part) < 0.999F)
-            {
-                intact = false;
-                break;
-            }
-        }
+        // An impostor shows the clean, whole model, so anything shot off or scorched needs the real geometry.
+        boolean intact = (!driveable.isWreck() || charredWreck) && isWhole(driveable, type.getHealth().keySet(), charredWreck)
+            && isWhole(driveable, driveable.getMountedAttachments().boxes().keySet(), charredWreck);
         // Distance based level of detail measures the entity against the world
         // camera through a perspective projection. A menu draws the same entity
         // under the GUI's orthographic matrix at a pose only tens of pixels from
@@ -326,6 +329,7 @@ public class DriveableRenderer<T extends Driveable> extends FlanEntityRenderer<T
                 }
             }
             LegacyMeshRenderer.renderMeshes(model, driveable, state, buffer, poseStack, packedLight, OverlayTexture.NO_OVERLAY, new float[] {red, green, blue});
+            HandheldSeatGunRenderer.render(type, model, driveable, state, poseStack, buffer, packedLight, OverlayTexture.NO_OVERLAY);
             poseStack.popPose();
             if (driveable instanceof Mecha mecha && model instanceof ModelMecha mechaModel && type instanceof MechaType mechaType)
                 renderMechaAddons(mecha, mechaType, mechaModel, state, history, poseStack, buffer, packedLight);

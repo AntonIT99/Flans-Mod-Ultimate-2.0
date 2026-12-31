@@ -24,7 +24,10 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ClickAction;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
@@ -84,6 +87,14 @@ public abstract class DriveableItem<T extends DriveableType, D extends Driveable
                 heldStack.shrink(1);
         }
         return InteractionResultHolder.sidedSuccess(heldStack, level.isClientSide);
+    }
+
+    /** An attachment goes onto the vehicle, or comes off it, with a click in the inventory; see {@link VehicleAttachments}. */
+    @Override
+    public boolean overrideOtherStackedOnMe(@NotNull ItemStack stack, @NotNull ItemStack carried, @NotNull Slot slot, @NotNull ClickAction action, @NotNull Player player,
+        @NotNull SlotAccess carriedAccess)
+    {
+        return VehicleAttachments.click(stack, configType, carried, slot, action, player, carriedAccess);
     }
 
     @Nullable
@@ -185,6 +196,7 @@ public abstract class DriveableItem<T extends DriveableType, D extends Driveable
             if (data.getEngine() != null)
                 tooltip.add(Component.translatable(TooltipKeys.ENGINE, ModUtils.getDisplayName(data.getEngine())).withStyle(ChatFormatting.DARK_BLUE));
             appendCarrierLines(tooltip);
+            VehicleAttachments.appendHoverText(data, tooltip);
 
             float totalHealth = 0F;
             float totalMaxHealth = 0F;

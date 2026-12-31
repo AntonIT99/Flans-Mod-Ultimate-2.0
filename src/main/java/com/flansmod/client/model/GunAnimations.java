@@ -138,6 +138,8 @@ public class GunAnimations
     protected boolean bipodTarget;
     protected float bipodProgress;
     protected float lastBipodProgress;
+    /** Whether the weapon is drawn without its bipod, as on a vehicle's mount */
+    protected boolean bipodHidden;
 
     /** Switch animations */
     @Setter

@@ -1,11 +1,14 @@
 package com.flansmodultimate.common.driveables;
 
+import com.flansmodultimate.common.driveables.armor.ResolvedVehicleArmor;
+import com.flansmodultimate.common.driveables.attachments.MountedAttachments;
 import com.flansmodultimate.common.driveables.weapons.DriveableAmmoLoader;
 import com.flansmodultimate.common.entity.DriveableSupplies;
 import com.flansmodultimate.common.item.*;
 import com.flansmodultimate.common.types.*;
 import com.flansmodultimate.platform.item.ItemCapabilities;
 import com.flansmodultimate.platform.item.ItemStackData;
+import com.flansmodultimate.util.ModUtils;
 import lombok.Getter;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.NotNull;
@@ -85,6 +88,11 @@ public final class DriveableData implements Container
     @Getter
     private int stockTroops;
     private CompoundTag preservedTag = new CompoundTag();
+    /** The attachment items it carries, or null for those its definition names. */
+    @Nullable
+    private ListTag attachments;
+    @Getter
+    private MountedAttachments mountedAttachments = MountedAttachments.NONE;
     /** What the crafting table took for it, or empty for one that was not crafted there. */
     private List<ItemStack> materialsPaid = List.of();
 
@@ -110,6 +118,96 @@ public final class DriveableData implements Container
         if (defaultEngine != null)
             engineShortName = defaultEngine.getShortName();
         stockTroops = fullTroopStock();
+        mountAttachments();
+    }
+
+    /** Gives the parts the boxes of the attachments it carries now. Parts that stay keep their damage. */
+    private void mountAttachments()
+    {
+        MountedAttachments previous = mountedAttachments;
+        mountedAttachments = MountedAttachments.of(driveableType, attachments == null ? driveableType.getDefaultAttachments(paintjobID) : VehicleAttachments.typesOf(attachments));
+        previous.boxes().keySet().stream().filter(part -> !mountedAttachments.isScreen(part)).forEach(part -> parts.get(part).mount(null));
+        mountedAttachments.boxes().forEach((part, box) -> parts.get(part).mount(box));
+    }
+
+    /** @return the armour of the vehicle with that of its attachments */
+    public ResolvedVehicleArmor getResolvedArmor()
+    {
+        return mountedAttachments.armor(driveableType);
+    }
+
+    /** Writes the attachment items as {@link #applyAttachments} reads them. */
+    public CompoundTag saveAttachments()
+    {
+        CompoundTag tag = new CompoundTag();
+        VehicleAttachments.write(tag, attachments);
+        return tag;
+    }
+
+    /** Takes over the attachments of a trusted server snapshot. */
+    public void applyAttachments(CompoundTag tag)
+    {
+        setAttachments(VehicleAttachments.read(tag));
+    }
+
+    private void setAttachments(@Nullable ListTag next)
+    {
+        if (Objects.equals(attachments, next))
+            return;
+        attachments = next;
+        mountAttachments();
+        ++inventoryRevision;
+    }
+
+    /** The attachment items as a list to change, which starts with the default ones. */
+    private ListTag attachmentItems()
+    {
+        if (attachments != null)
+            return attachments.copy();
+        ListTag items = new ListTag();
+        for (VehicleAttachmentType attachment : mountedAttachments.types())
+            ModUtils.getItemStack(attachment).ifPresent(stack -> items.add(ItemStackData.save(stack, registries)));
+        return items;
+    }
+
+    /** @return whether it has a free point that the attachment fits */
+    public boolean hasRoomFor(VehicleAttachmentType attachment)
+    {
+        return driveableType.takesAttachment(attachment)
+            && mountedAttachments.types().stream().filter(other -> other.getPoint().equals(attachment.getPoint())).count() < driveableType.getAttachmentRoom(attachment.getPoint());
+    }
+
+    /** Puts an attachment item on, whose fit {@link #hasRoomFor} has told. */
+    public void attach(ItemStack attachment)
+    {
+        ListTag items = attachmentItems();
+        items.add(ItemStackData.save(attachment, registries));
+        setAttachments(items);
+    }
+
+    /** @return whether the last attachment has no damage, which it needs to come off */
+    public boolean isLastAttachmentWhole()
+    {
+        List<VehicleAttachmentType> types = mountedAttachments.types();
+        return types.isEmpty() || mountedAttachments.isWhole(types.get(types.size() - 1), getParts());
+    }
+
+    /** @return the last attachment, taken off, or an empty stack when there is none, or it is damaged. One whose content pack is gone stays on. */
+    public ItemStack detachLast()
+    {
+        if (!isLastAttachmentWhole())
+            return ItemStack.EMPTY;
+        ListTag items = attachmentItems();
+        for (int i = items.size() - 1; i >= 0; i--)
+        {
+            ItemStack attachment = VehicleAttachments.typeOf(items.getCompound(i)) == null ? ItemStack.EMPTY : ItemStackData.parse(registries, items.getCompound(i).copy());
+            if (attachment.isEmpty())
+                continue;
+            items.remove(i);
+            setAttachments(items);
+            return attachment;
+        }
+        return ItemStack.EMPTY;
     }
 
     /** A hold with a bot type starts full of it; one without starts empty. */
@@ -156,7 +254,7 @@ public final class DriveableData implements Container
     {
         if (debugHitboxRevision != driveableType.getDebugHitboxRevision())
         {
-            parts.forEach((part, state) -> state.updateDebugBox(driveableType.getHealth().get(part)));
+            parts.forEach((part, state) -> state.updateDebugBox(mountedAttachments.box(driveableType, part)));
             debugHitboxRevision = driveableType.getDebugHitboxRevision();
         }
         return parts;
@@ -432,6 +530,8 @@ public final class DriveableData implements Container
         if (this.paintjobID != paintjobID)
         {
             this.paintjobID = paintjobID;
+            if (attachments == null)
+                mountAttachments();
             ++inventoryRevision;
         }
     }
@@ -539,6 +639,7 @@ public final class DriveableData implements Container
         // inside the canonical payload as well needlessly tripled occupied slot data.
         writeLegacyState(output);
         output.put(NBT_DATA, data);
+        VehicleAttachments.write(output, attachments);
         output.putInt(IPaintableItem.NBT_PAINTJOB_ID, paintjobID);
         return output;
     }
@@ -580,6 +681,7 @@ public final class DriveableData implements Container
         }
         data.put(NBT_PARTS, partTags);
         output.put(NBT_DATA, data);
+        VehicleAttachments.write(output, attachments);
         output.putInt(IPaintableItem.NBT_PAINTJOB_ID, paintjobID);
         return output;
     }
@@ -612,6 +714,7 @@ public final class DriveableData implements Container
             tag.remove(NBT_AMMO_LAYOUT);
         }
         tag.remove(IPaintableItem.NBT_PAINTJOB_ID);
+        VehicleAttachments.write(tag, null);
         tag.remove("Type");
         tag.remove(LEGACY_NBT_ENGINE);
         tag.remove(LEGACY_NBT_FUEL_IN_TANK);
@@ -648,6 +751,8 @@ public final class DriveableData implements Container
         setFuelInTank(readFuel(data, hasNestedData ? source : null));
         setHyperdriveFuel(data.getFloat(NBT_HYPERDRIVE_FUEL));
         paintjobID = readPaintjobId(source, data, hasNestedData);
+        attachments = VehicleAttachments.read(source);
+        mountAttachments();
         readStockTroops(data);
         readMaterialsPaid(data);
 

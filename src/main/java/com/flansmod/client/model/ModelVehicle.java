@@ -605,18 +605,11 @@ public class ModelVehicle extends ModelDriveable
         float alpha, float scale, EnumRenderPass renderPass)
     {
         poseStack.pushPose();
-        Vector3f turretOrigin = driveable.getConfigType() == null ? null : driveable.getConfigType().getTurretOrigin();
-        // Legacy renderers turned the turret round TurretOrigin as authored, without the Z flip of other model
-        // points: its lateral sign matches the seats and guns it carries, not the flipped model geometry.
-        if (turretOrigin != null)
-            poseStack.translate(turretOrigin.x, turretOrigin.y, turretOrigin.z);
-        poseStack.mulPose(Axis.YP.rotationDegrees(-state.turretYaw()));
-        if (turretOrigin != null)
-            poseStack.translate(-turretOrigin.x, -turretOrigin.y, -turretOrigin.z);
+        applyTurretPose(driveable, state.turretYaw(), poseStack);
         poseStack.scale(turretScale.x, turretScale.y, turretScale.z);
         poseStack.translate(turretTrans.x, turretTrans.y, turretTrans.z);
         renderPart(turretModel, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
-        renderPart(state.doorProgress() >= 0.5F ? turretDoorOpenModel : turretDoorCloseModel, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
+        renderPart(state.doorProgress() >= 0.5F || HandheldGunMount.isRoofGunManned(driveable) ? turretDoorOpenModel : turretDoorCloseModel, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
         if (driveable.isPartDrawn(EnumDriveablePart.TURRET_SKIRT))
             renderPart(turretSkirtModel, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
         renderWithRotation(barrelModel, 0F, 0F, -state.turretPitch() * Mth.DEG_TO_RAD, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
@@ -627,6 +620,19 @@ public class ModelVehicle extends ModelDriveable
         renderIT1(driveable, state.partialTick(), poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
         renderRegisteredGuns(driveable, state, GunMountFilter.TURRET, GunYawConvention.VEHICLE, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
         poseStack.popPose();
+    }
+
+    /** Turns the pose of the model with the turret, before the turret's own scale and offset. */
+    public void applyTurretPose(DriveableVisual driveable, float turretYaw, PoseStack poseStack)
+    {
+        Vector3f turretOrigin = driveable.getConfigType() == null ? null : driveable.getConfigType().getTurretOrigin();
+        // Legacy renderers turned the turret round TurretOrigin as authored, without the Z flip of other model
+        // points: its lateral sign matches the seats and guns it carries, not the flipped model geometry.
+        if (turretOrigin != null)
+            poseStack.translate(turretOrigin.x, turretOrigin.y, turretOrigin.z);
+        poseStack.mulPose(Axis.YP.rotationDegrees(-turretYaw));
+        if (turretOrigin != null)
+            poseStack.translate(-turretOrigin.x, -turretOrigin.y, -turretOrigin.z);
     }
 
     private void renderAmmo(DriveableVisual driveable, float pitchRadians, PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue,

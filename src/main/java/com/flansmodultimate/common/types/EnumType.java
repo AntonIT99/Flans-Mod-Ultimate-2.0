@@ -27,6 +27,7 @@ import com.flansmodultimate.common.item.PlaneItem;
 import com.flansmodultimate.common.item.PackBlockItem;
 import com.flansmodultimate.common.item.RewardBoxItem;
 import com.flansmodultimate.common.item.ToolItem;
+import com.flansmodultimate.common.item.VehicleAttachmentItem;
 import com.flansmodultimate.common.item.VehicleItem;
 import com.flansmodultimate.content.ContentPackPaths;
 import lombok.Getter;
@@ -66,6 +67,7 @@ public enum EnumType
     ABILITY_BOOK("ability_book", "abilityBooks", ContentPackPaths.FOLDER_TEXTURES_SKINS, AbilityBookType.class, AbilityBookItem.class, null, false, 8),
     BLOCK("block", "blocks", ContentPackPaths.FOLDER_TEXTURES_SKINS, PackBlockType.class, PackBlockItem.class, PropBlock.class, false, 9),
     ARMOR_ATTACHMENT("armor_attachment", "armorAttachments", ContentPackPaths.FOLDER_TEXTURES_SKINS, ArmorAttachmentType.class, ArmorAttachmentItem.class, null, false, 3),
+    VEHICLE_ATTACHMENT("vehicle_attachment", "vehicleAttachments", ContentPackPaths.FOLDER_TEXTURES_SKINS, VehicleAttachmentType.class, VehicleAttachmentItem.class, null, false, 7),
     SPECIES("species", "species", ContentPackPaths.FOLDER_TEXTURES_SKINS, SpeciesType.class, null, null, false, 11);
 
     private final String identifier;

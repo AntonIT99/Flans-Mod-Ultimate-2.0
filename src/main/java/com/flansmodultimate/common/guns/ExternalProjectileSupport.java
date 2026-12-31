@@ -403,7 +403,13 @@ public final class ExternalProjectileSupport
         Vec3 position = LegacyDriveableCoordinates.toLocal(info.getGunOrigin(barrel)).add(0D, Driveable.PASSENGER_GUN_MOUNTED_OFFSET, 0D);
         Vector3f pivot = info.getAuthoredBarrels() > 0 ? info.getGunOrigin() : info.getGunPivot();
         boolean aimed = seatAim != null && pivot != null;
-        if (aimed)
+        if (seatAim != null && HandheldGunMount.isMounted(info))
+        {
+            HandheldGunMount mount = info.getHandheldGun();
+            position = aimSeatGunPoint(position, LegacyDriveableCoordinates.toLocal(mount.getPivot()), 0F, new MountAim(0F, seatAim.pitch()));
+            position = aimSeatGunPoint(position, LegacyDriveableCoordinates.toLocal(mount.getAxis()), 0F, new MountAim(seatAim.yaw(), 0F));
+        }
+        else if (aimed)
             position = aimSeatGunPoint(position, LegacyDriveableCoordinates.toLocal(pivot), type instanceof PlaneType ? 180F : 0F, seatAim);
         if (turretAim.yaw() != 0F && EnumDriveablePart.isTurretMounted(info.getPart()))
             position = aimTurretPoint(type, position, new MountAim(turretAim.yaw(), 0F));

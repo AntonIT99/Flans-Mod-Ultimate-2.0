@@ -21,7 +21,7 @@ public final class EraVerdicts
 {
     /** Equipment an {@code undated=block} restriction refuses; other undated types, such as parts, stay usable. */
     private static final Set<EnumType> UNDATED_BLOCKABLE = EnumSet.of(EnumType.AA_GUN, EnumType.ARMOR, EnumType.ATTACHMENT, EnumType.GRENADE, EnumType.GUN, EnumType.MECHA,
-        EnumType.MECHA_ITEM, EnumType.PLANE, EnumType.VEHICLE);
+        EnumType.MECHA_ITEM, EnumType.PLANE, EnumType.VEHICLE, EnumType.VEHICLE_ATTACHMENT);
     /** Restrictions held in the cache before it is emptied, which bounds it when restrictions change often. */
     private static final int MAX_CACHED_RESTRICTIONS = 64;
 

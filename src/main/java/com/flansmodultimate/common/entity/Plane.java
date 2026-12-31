@@ -954,7 +954,7 @@ public class Plane extends Driveable implements PlaneVisual
         float damage = target instanceof Plane ? direct.damageVsPlanes() : direct.damageVsVehicles();
         if (damage <= 0F || target.getConfigType() == null)
             return;
-        float armor = target.getConfigType().getResolvedArmor()
+        float armor = target.getResolvedArmor()
             .resolveHit(hit.getPart(), hit.getFacing(), hit.getLocalProjectileDirection(), ModCommonConfig.maxArmorImpactAngleDeg(), direct.heat()).effectiveArmorMm();
         damage = direct.throughArmor(damage, armor);
         if (damage > 0F)

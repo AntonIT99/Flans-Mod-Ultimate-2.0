@@ -107,7 +107,7 @@ public abstract class DriveableCameraMixin
         // up slides the eye more than a block sideways out of a banked plane,
         // and the third person boom hides it, so it shows up in first person.
         double vanillaFeetY = Mth.lerp(partialTick, player.yo, player.getY());
-        double eyeOffset = seat.getPassengerRidingOffset(player) + (position.y - vanillaFeetY);
+        double eyeOffset = seat.getPassengerRidingOffset(player, partialTick) + (position.y - vanillaFeetY);
         setPosition(seat.getDriveable().getInterpolatedRiderWorldPosition(seat.getSeatIndex(), eyeOffset, partialTick));
         if (!detached && VehicleOpticsClient.activeSeat() == seat && seat.getOptics() != null && seat.getOptics().isHasCamera())
             setPosition(seat.getDriveable().getInterpolatedOpticsPosition(seat, partialTick));

@@ -45,7 +45,12 @@ public final class ModelCache
         }
     }
 
+    /** A vehicle and what it carries. */
+    private record EquippedModelKey(DriveableType vehicle, List<VehicleAttachmentType> attachments)
+    {}
+
     private static final SharedLoadCache<ModelCacheKey, IModelBase> cache = new SharedLoadCache<>();
+    private static final SharedLoadCache<EquippedModelKey, IModelBase> equippedCache = new SharedLoadCache<>();
     private static final Map<IModelBase, List<EnumRenderPass>> renderPassCache = new ConcurrentHashMap<>();
     private static final Map<IModelBase, List<EnumRenderPass>> shadowPassCache = new ConcurrentHashMap<>();
 
@@ -61,6 +66,7 @@ public final class ModelCache
         DeployableGunItemRenderer.clear();
         ModelPreloader.clear();
         cache.clear();
+        equippedCache.clear();
         renderPassCache.clear();
         shadowPassCache.clear();
         if (ModClientConfig.get().loadAllModelsInCache)
@@ -97,6 +103,9 @@ public final class ModelCache
         else
             getOrLoadTypeModel(type);
 
+        if (type instanceof DriveableType driveable)
+            driveable.getEveryDefaultAttachments().forEach(attachments -> getOrLoadDriveableModel(driveable, attachments));
+
         if (type instanceof ArmorAttachmentType attachment)
             attachment.getLayoutModelClassNames().forEach(modelClassName -> getOrLoadAttachmentModel(attachment, modelClassName));
 
@@ -122,6 +131,38 @@ public final class ModelCache
     public static IModelBase getOrLoadTypeModel(InfoType type)
     {
         return getOrLoadModel(new ModelCacheKey(type.getModelClassName(), type.getShortName(), type.getContentPack().getName()), type, null, type.getTexture());
+    }
+
+    /**
+     * The model of a driveable with the attachments it carries, whose parts are joined into the groups of its own model.
+     * It is a model of its own for every combination, so that whatever is kept per model holds for it as well.
+     */
+    @Nullable
+    public static IModelBase getOrLoadDriveableModel(DriveableType type, List<VehicleAttachmentType> attachments)
+    {
+        if (attachments.isEmpty() || StringUtils.isBlank(type.getModelClassName()))
+            return getOrLoadTypeModel(type);
+        return equippedCache.getOrLoad(new EquippedModelKey(type, List.copyOf(attachments)), () ->
+        {
+            IModelBase model = loadModel(type.getModelClassName(), type, null);
+            if (model instanceof ModelDriveable driveable)
+            {
+                for (VehicleAttachmentType attachment : attachments)
+                {
+                    if (loadModel(attachment.getModelClassName(type), attachment, null) instanceof ModelDriveable parts)
+                        MountedModelParts.join(driveable, parts);
+                }
+            }
+            ModelTextureFitter.fitToTexture(model, type.getTexture());
+            return model;
+        });
+    }
+
+    /** The model a type is shown with where no single item or entity says what it carries: a driveable with its default attachments. */
+    @Nullable
+    public static IModelBase getOrLoadShownModel(InfoType type, int paintjobId)
+    {
+        return type instanceof DriveableType driveable ? getOrLoadDriveableModel(driveable, driveable.getDefaultAttachments(Math.max(0, paintjobId))) : getOrLoadTypeModel(type);
     }
 
     /** The model of a species, which can be another one for a female body. */

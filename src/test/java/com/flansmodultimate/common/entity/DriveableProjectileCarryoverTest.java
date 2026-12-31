@@ -4,6 +4,7 @@ import com.flansmodultimate.common.ForeignWeapons;
 import com.flansmodultimate.common.driveables.DriveableData;
 import com.flansmodultimate.common.driveables.DriveablePart;
 import com.flansmodultimate.common.driveables.EnumDriveablePart;
+import com.flansmodultimate.common.driveables.attachments.MountedAttachments;
 import com.flansmodultimate.common.driveables.armor.*;
 import com.flansmodultimate.common.driveables.collision.CollisionBox;
 import com.flansmodultimate.common.guns.ArmourImpactEffects;
@@ -404,6 +405,8 @@ class DriveableProjectileCarryoverTest
             addPart(EnumDriveablePart.ENGINE_ROOM_1, 100F, 4F, -1F, 2F);
             vehicle.configType = type;
             vehicle.driveableData = mock(DriveableData.class);
+            when(vehicle.driveableData.getMountedAttachments()).thenReturn(MountedAttachments.NONE);
+            when(vehicle.driveableData.getResolvedArmor()).thenAnswer(call -> type.getResolvedArmor());
             when(vehicle.driveableData.getParts()).thenReturn(parts);
             when(vehicle.driveableData.getPart(any())).thenAnswer(call -> parts.get(call.getArgument(0)));
             when(type.getModelScale()).thenReturn(1F);

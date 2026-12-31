@@ -43,6 +43,20 @@ Two states of one variant can share a model and a definition, such as the Tiger 
 - It fits wheels, hatches, muzzle brakes and stowage. All paintjobs share armour, hitboxes, seats, muzzle and tracks: if these differ, make a second definition.
 - Hidden boxes still cost performance and count towards the limit. Skins without the transparent areas show both states at once, so every paintjob needs its own.
 
+## Parts that can come off
+
+- Skirts and the like are a vehicle attachment with a class of its own. `Model.attachment(name, arrays)` takes their sections out of the tank's class, and
+  `write_attachment(…)` writes theirs. They share frame, texture and skins of the vehicle, so every scheme covers them.
+- `scene(…)` shows the vehicle with or without them. Paint what lies behind them too: it is seen on a bare vehicle.
+- Turret skirts stayed on the Panzer IV when the hull skirts came off, so they belong to the tank.
+
+## Open mounts for handheld weapons
+
+- The weapon itself is not modelled again: the definition places it with the `HandheldGun` keys (wiki, `ConfigReference.md`). The model holds only the mount.
+- `write_class(…, mount=(<name of the seat gun>, <point of the traverse axis in metres>))` and the section `mountModel` for what turns with the weapon, such as
+  the ring and the fork on a cupola.
+- The fork point is where the weapon rests, the grip the same point in pixels of the weapon's model. Take both from the finished model, not by eye.
+
 ## Class file
 
 `write_class` writes the arrays, checks every box by reading its numbers back, and checks that each box gets exactly one shape. The last check exists because a

@@ -137,7 +137,7 @@ public final class DriveableArmorDebugHud
             for (BulletHit hit : driveable.attackFromBullet(origin, motion, true))
             {
                 if (hit instanceof DriveableHit partHit)
-                    closest = nearer(closest, new Aimed(partHit.getIntersectTime(), partHit.getPart(), partHit.getFacing(), driveable.getConfigType().getResolvedArmor(),
+                    closest = nearer(closest, new Aimed(partHit.getIntersectTime(), partHit.getPart(), partHit.getFacing(), driveable.getResolvedArmor(),
                         health(driveable.getDriveableData() == null ? null : driveable.getDriveableData().getPart(partHit.getPart())), driveable::isDefinedAndDestroyed));
             }
         }

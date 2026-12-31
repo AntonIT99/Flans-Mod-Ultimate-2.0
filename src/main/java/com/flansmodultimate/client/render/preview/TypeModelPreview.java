@@ -58,7 +58,7 @@ public final class TypeModelPreview
     {
         if (!(type instanceof DriveableType) && !(type instanceof AAGunType))
             return false;
-        IModelBase model = ModelCache.getOrLoadTypeModel(type);
+        IModelBase model = ModelCache.getOrLoadShownModel(type, 0);
         if (model == null)
             return false;
 

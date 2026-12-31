@@ -15,12 +15,18 @@ Only on the user's request. Follow the skill `flans-game-testing` and `docs/test
 | Projectile | `summon flansmodultimate:bullet` with `type`, a small `Motion` and `NoGravity:1b`; for the impact 9 blocks per tick at a wall | Skin of another round, tail first |
 | Driving | Hold `key.flansmodultimate.vehicle.forward`, pictures from the side | Wheels wobble or stand still, tracks run backwards |
 | Smoke dischargers | `key.flansmodultimate.driveable.flare`, pictures after 1 and 3 s | Cloud at the turret instead of ahead of it |
+| Skirts | Fire a machine gun, an anti-tank rifle and a shell at the side; take them off in the inventory, mount them on the placed tank | Shell stops at the skirt, skirt in another paintjob |
+| Roof machine gun | Aim it fully up, down and round, `ui_capture` each | Butt or receiver before the eyes |
 | Damage | Summon with `driveable_data` and a low `health_fraction` | Smoke at the wrong place |
 | Paintjobs and icons | One vehicle per paintjob in a row, inventory | Missing override, wrong texture |
 
 - Summon with a **lower case** `driveable_type` and fuel in `driveable_data`. After boarding use `rearm`. The first shell takes its reload time.
 - `run_commands` acts as the server: `~` is not the player's place. `tp` takes a rider out of the seat.
 - Put the scene on a flat floor away from villages, and switch off command feedback for clean pictures.
+- A summoned tank carries its default attachments. For a bare one put `FlansVehicleAttachments:[]` at the root of the entity data, next to
+  `driveable_data` and not inside it, where it is ignored.
+- To summon a tank with ammunition, put `items` into `driveable_data` with `slot`, `id` and `Count`, and `ammo_layout:1`.
+- Wait about 50 ticks after turning a slow seat such as a hand-cranked turret, or the picture shows it on its way.
 - `run_action` for `turn_seat`: `name` and `parameters` with `yaw` and `pitch`. Change the seat with `key.flansmodultimate.driveable.change_seat`.
 - Wait 10 ticks between `take_picture` and `ui_capture`, or the view from the seat is taken from a wrong place, for example inside the turret.
 - A picture takes about 15 ticks. For flash and short puffs start it in one thread and fire in another.

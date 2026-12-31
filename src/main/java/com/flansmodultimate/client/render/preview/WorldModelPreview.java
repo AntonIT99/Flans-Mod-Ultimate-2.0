@@ -63,7 +63,7 @@ public final class WorldModelPreview
     public static boolean render(InfoType type, Entity entity, float partialTick, PoseStack.Pose entityPose, Vec3 renderOffset, ResourceLocation texture, PoseStack pose, MultiBufferSource buffers,
         int light, int overlay, float red, float green, float blue, float alpha, @Nullable ModelPose modelPose)
     {
-        var model = ModelCache.getOrLoadTypeModel(type);
+        var model = ModelCache.getOrLoadShownModel(type, 0);
         if (!(model instanceof ModelDriveable && type instanceof DriveableType) && !(model instanceof ModelAAGun && type instanceof AAGunType))
             return false;
         var config = ModClientConfig.get();
@@ -218,6 +218,8 @@ public final class WorldModelPreview
                     GpuModelCache.end(vertices);
                 }
             }
+            if (model instanceof ModelDriveable driveableModel && type instanceof DriveableType driveableType)
+                HandheldSeatGunRenderer.render(driveableType, driveableModel, state == null ? null : history.visual, state, pose, buffers, light, overlay);
             return true;
         }
         finally

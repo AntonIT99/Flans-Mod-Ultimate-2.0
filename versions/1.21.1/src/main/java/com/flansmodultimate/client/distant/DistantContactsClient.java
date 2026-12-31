@@ -473,7 +473,7 @@ public final class DistantContactsClient
             if (type == null || modelPaintjob() < 0)
                 return null;
             // A first sighting waits for its model's background load rather than stalling the tick
-            if (ModelPreloader.isLoadPending(type) || !(ModelCache.getOrLoadTypeModel(type) instanceof ModelDriveable model))
+            if (ModelPreloader.isLoadPending(type) || !(ModelCache.getOrLoadShownModel(type, modelPaintjob()) instanceof ModelDriveable model))
                 return null;
             return model;
         }

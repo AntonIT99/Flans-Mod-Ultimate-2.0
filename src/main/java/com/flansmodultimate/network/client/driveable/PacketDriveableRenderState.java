@@ -7,6 +7,7 @@ import com.flansmodultimate.platform.network.PacketBuffer;
 import com.flansmodultimate.platform.network.PacketIO;
 import org.jetbrains.annotations.NotNull;
 
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -19,6 +20,7 @@ public final class PacketDriveableRenderState implements IClientPacket
     private int paintjobId;
     private int[] slots = new int[0];
     private ItemStack[] stacks = new ItemStack[0];
+    private CompoundTag attachments = new CompoundTag();
 
     public PacketDriveableRenderState()
     {}
@@ -30,6 +32,7 @@ public final class PacketDriveableRenderState implements IClientPacket
         if (data == null)
             return;
         paintjobId = data.getPaintjobID();
+        attachments = data.saveAttachments();
         int count = data.getRenderSlotCount();
         slots = new int[count];
         stacks = new ItemStack[count];
@@ -51,6 +54,7 @@ public final class PacketDriveableRenderState implements IClientPacket
             buffer.writeVarInt(slots[index]);
             PacketIO.writeItem(buffer, stacks[index]);
         }
+        buffer.writeNbt(attachments);
     }
 
     @Override
@@ -68,6 +72,8 @@ public final class PacketDriveableRenderState implements IClientPacket
             slots[index] = buffer.readVarInt();
             stacks[index] = PacketIO.readItem(buffer);
         }
+        CompoundTag read = buffer.readNbt();
+        attachments = read == null ? new CompoundTag() : read;
     }
 
     @Override
@@ -75,6 +81,6 @@ public final class PacketDriveableRenderState implements IClientPacket
     {
         Entity entity = level.getEntity(driveableId);
         if (entity instanceof Driveable driveable)
-            driveable.applyRenderInventoryNetworkState(paintjobId, slots, stacks);
+            driveable.applyRenderInventoryNetworkState(paintjobId, slots, stacks, attachments);
     }
 }

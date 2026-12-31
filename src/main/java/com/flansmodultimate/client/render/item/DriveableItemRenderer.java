@@ -5,7 +5,9 @@ import com.flansmod.client.model.ModelDriveable;
 import com.flansmodultimate.client.model.ModelCache;
 import com.flansmodultimate.client.render.EnumRenderPass;
 import com.flansmodultimate.client.render.LegacyTransformApplier;
+import com.flansmodultimate.client.render.entity.HandheldSeatGunRenderer;
 import com.flansmodultimate.common.item.DriveableItem;
+import com.flansmodultimate.common.item.VehicleAttachments;
 import com.flansmodultimate.common.paintjob.Paintjob;
 import com.flansmodultimate.common.types.*;
 import com.flansmodultimate.config.ModClientConfig;
@@ -33,7 +35,7 @@ public final class DriveableItemRenderer
         }
 
         DriveableType type = driveableItem.getConfigType();
-        if (!(ModelCache.getOrLoadTypeModel(type) instanceof ModelDriveable model))
+        if (!(ModelCache.getOrLoadDriveableModel(type, VehicleAttachments.getAttached(type, stack)) instanceof ModelDriveable model))
         {
             ICustomItemRenderer.renderItemFallback(stack, context, poseStack, buffer, packedLight, packedOverlay);
             return;
@@ -67,6 +69,7 @@ public final class DriveableItemRenderer
         }
         LegacyMeshRenderer.renderMeshes(model, null, ModelDriveable.RenderState.ITEM, buffer, poseStack, packedLight, packedOverlay == 0 ? OverlayTexture.NO_OVERLAY : packedOverlay,
             new float[] {red, green, blue});
+        HandheldSeatGunRenderer.render(type, model, null, null, poseStack, buffer, packedLight, OverlayTexture.NO_OVERLAY);
         poseStack.popPose();
     }
 

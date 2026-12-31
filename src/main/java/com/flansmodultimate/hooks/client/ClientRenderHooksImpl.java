@@ -18,6 +18,7 @@ import com.flansmodultimate.client.render.item.CustomBewlr;
 import com.flansmodultimate.client.render.layer.PlayerSkinOverrides;
 import com.flansmodultimate.client.render.layer.PosedArmorModel;
 import com.flansmodultimate.common.driveables.EnumDriveablePart;
+import com.flansmodultimate.common.driveables.HandheldGunMount;
 import com.flansmodultimate.common.driveables.SeatInfo;
 import com.flansmodultimate.common.driveables.weapons.DerivedMuzzle;
 import com.flansmodultimate.common.entity.Driveable;
@@ -430,7 +431,7 @@ public final class ClientRenderHooksImpl implements IClientRenderHooks
         for (int seat = 1; seat <= type.getNumPassengers(); seat++)
         {
             SeatInfo info = type.getSeat(seat);
-            if (info != null && info.getGunType() != null && info.getGunName() != null)
+            if (info != null && info.getGunType() != null && !HandheldGunMount.isMounted(info) && info.getGunName() != null)
                 seatGuns.add(new MuzzleMeasurements.SeatGun(seat, info.getGunName()));
         }
         return new MuzzleMeasurements.DriveableInputs(type instanceof PlaneType, type.getModelScale(), type.getVehicleGunModelScale(), seatGuns);

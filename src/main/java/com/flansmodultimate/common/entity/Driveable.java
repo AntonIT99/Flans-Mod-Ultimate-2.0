@@ -12,6 +12,7 @@ import com.flansmodultimate.common.block.IFlanBlock;
 import com.flansmodultimate.common.distant.DistantRenderRange;
 import com.flansmodultimate.common.driveables.*;
 import com.flansmodultimate.common.driveables.armor.*;
+import com.flansmodultimate.common.driveables.attachments.MountedAttachments;
 import com.flansmodultimate.common.driveables.collision.*;
 import com.flansmodultimate.common.driveables.damage.*;
 import com.flansmodultimate.common.driveables.optics.FireControlSolution;
@@ -3237,7 +3238,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     {
         if (driveableData == null)
             return 0;
-        int result = 31 + driveableData.getPaintjobID();
+        int result = 31 * (31 + driveableData.getPaintjobID()) + driveableData.saveAttachments().hashCode();
         for (int index = 0; index < driveableData.getRenderSlotCount(); index++)
         {
             ItemStack stack = driveableData.getItem(driveableData.getRenderSlotIndex(index));
@@ -3271,11 +3272,12 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         PacketHandler.sendToTracking(new PacketDriveableRenderState(this), this);
     }
 
-    public void applyRenderInventoryNetworkState(int paintjobId, int[] slots, ItemStack[] stacks)
+    public void applyRenderInventoryNetworkState(int paintjobId, int[] slots, ItemStack[] stacks, CompoundTag attachments)
     {
         if (!level().isClientSide || driveableData == null || slots == null || stacks == null || slots.length != stacks.length || slots.length > DriveableData.MAX_RENDER_SYNC_SLOTS)
             return;
         driveableData.setPaintjobID(paintjobId);
+        driveableData.applyAttachments(attachments);
         entityData.set(DATA_PAINTJOB_ID, paintjobId);
         for (int index = 0; index < slots.length; index++)
             driveableData.applyRenderSlot(slots[index], stacks[index]);
@@ -4327,6 +4329,12 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     private Vec3 getPassengerShootOrigin(@NotNull Seat seat, @NotNull SeatInfo info, int barrel)
     {
         Vec3 muzzle = gunOriginModelLocal(info.getGunOrigin(barrel));
+        if (HandheldGunMount.isMounted(info))
+        {
+            Vec3 aimed = HandheldGunMount.aim(muzzle, attachmentModelLocal(info.getHandheldGun().getPivot()), attachmentModelLocal(info.getHandheldGun().getAxis()), seat.getAimYaw(),
+                localAimPitch(seat.getAimPitch()));
+            return modelLocalToWorld(isTurretFramedSeat(seat) ? turretPointToLocal(aimed, getTurretYaw(), 0F) : aimed);
+        }
         Vec3 pivot = passengerGunPivotLocal(seat.getSeatIndex());
         if (info.getAuthoredBarrels() > 0)
             pivot = gunOriginModelLocal(info.getGunOrigin());
@@ -5914,6 +5922,12 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         return VehicleProjectileImpact.hit(new ProjectileTarget(shot, bulletType), shot, bulletType, hit, hitData);
     }
 
+    /** @return its armour with that of the attachments it carries */
+    public ResolvedVehicleArmor getResolvedArmor()
+    {
+        return driveableData == null ? initializedType().getResolvedArmor() : driveableData.getResolvedArmor();
+    }
+
     private final class ProjectileTarget implements VehicleProjectileImpact.Target<DriveableHit>
     {
         private final FiredShot shot;
@@ -5947,6 +5961,24 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         public boolean finished()
         {
             return destroyed;
+        }
+
+        @Override
+        public ResolvedVehicleArmor armor()
+        {
+            return getResolvedArmor();
+        }
+
+        @Override
+        public boolean isScreen(EnumDriveablePart part)
+        {
+            return driveableData.getMountedAttachments().isScreen(part);
+        }
+
+        @Override
+        public float piercedScreens(Set<DriveablePart> resolved, EnumDriveablePart struck, boolean shapedCharge)
+        {
+            return driveableData.getMountedAttachments().pierced(driveableData.getParts(), resolved, struck, shapedCharge);
         }
 
         @Override
@@ -6193,7 +6225,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             return false;
         if (destroyed || configType == null || driveableData == null || !ModCommonConfig.foreignWeaponsMeetVehicleArmor())
             return damagePart(destroyed ? EnumDriveablePart.CORE : hit.getPart(), amount, source);
-        ResolvedArmorHit armor = configType.getResolvedArmor().resolveHit(hit.getPart(), hit.getFacing(), hit.getLocalProjectileDirection(), ModCommonConfig.maxArmorImpactAngleDeg(), round.heat(),
+        ResolvedArmorHit armor = getResolvedArmor().resolveHit(hit.getPart(), hit.getFacing(), hit.getLocalProjectileDirection(), ModCommonConfig.maxArmorImpactAngleDeg(), round.heat(),
             this::isDefinedAndDestroyed);
         ArmourImpactEffects.send(level(), hit.getHitPosition(), partDirectionToWorld(hit.getLocalProjectileDirection(), hit.getPart()), partDirectionToWorld(armor.virtualNormal(), hit.getPart()),
             round.massGrams(), armor, round.penetrationMm() < armor.effectiveArmorMm());
@@ -6272,7 +6304,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         // Kinetic damage comes from the round itself, so the second half of a split hit would count it twice.
         if (weapon != null && weapon.velocityMs() > 0F && amount > 0F && isRepeatedForeignRound(source))
             return false;
-        ResolvedArmorHit armor = configType.getResolvedArmor().resolveHit(part, facing, localDirection, ModCommonConfig.maxArmorImpactAngleDeg(), weapon != null && weapon.heat(),
+        ResolvedArmorHit armor = getResolvedArmor().resolveHit(part, facing, localDirection, ModCommonConfig.maxArmorImpactAngleDeg(), weapon != null && weapon.heat(),
             this::isDefinedAndDestroyed);
         return applyForeignShot(part, armor, weapon, shot.armourPiercing(), source, amount);
     }
@@ -6992,7 +7024,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         if (level().isClientSide)
             return InteractionResult.SUCCESS;
 
-        if (toggleTieDown(player, hand))
+        if (mountAttachment(player, held) || toggleTieDown(player, hand))
             return InteractionResult.CONSUME;
 
         // A seat proxy can be hidden behind the much larger vehicle hitbox.
@@ -7006,6 +7038,19 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         if (target == null)
             return InteractionResult.PASS;
         return target.tryEnter(player) ? InteractionResult.CONSUME : InteractionResult.PASS;
+    }
+
+    /** @return what is mounted on it, with the boxes and armour that adds */
+    public MountedAttachments getMountedAttachments()
+    {
+        return driveableData == null ? MountedAttachments.NONE : driveableData.getMountedAttachments();
+    }
+
+    /** Puts a held attachment onto the vehicle if it fits there. Runs on both sides. */
+    boolean mountAttachment(Player player, ItemStack held)
+    {
+        return driveableData != null && !player.isSpectator() && !isWreck() && FlanEntityPermissions.allows(player, FlanEntityPermissions.DRIVEABLE_ENTER)
+            && VehicleAttachments.mount(player, driveableData, held);
     }
 
     boolean toggleTieDown(Player player, InteractionHand hand)
@@ -7210,6 +7255,8 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             configType.applyPaintjobToStack(result, configType.getPaintjob(getPaintjobId()));
         if (result.isEmpty())
             return result;
+        if (driveableData != null && driveableData.saveAttachments().size() > 0)
+            ItemStackData.update(result, tag -> tag.merge(driveableData.saveAttachments()));
         // Match the creative-tab stack so vanilla Pick Item finds the painted variant.
         return DriveableData.fillUpNew(configType, result);
     }

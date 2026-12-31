@@ -1201,7 +1201,7 @@ public final class ModClientConfig
             case BULLET -> alwaysEnableBulletTranslucentRenderingByDefault;
             case ATTACHMENT -> alwaysEnableAttachmentTranslucentRenderingByDefault;
             case AA_GUN -> alwaysEnableAAGunTranslucentRenderingByDefault;
-            case VEHICLE -> alwaysEnableVehicleTranslucentRenderingByDefault;
+            case VEHICLE, VEHICLE_ATTACHMENT -> alwaysEnableVehicleTranslucentRenderingByDefault;
             case PLANE -> alwaysEnablePlaneTranslucentRenderingByDefault;
             case MECHA -> alwaysEnableMechaTranslucentRenderingByDefault;
             default -> false;
@@ -1221,7 +1221,7 @@ public final class ModClientConfig
             case BULLET -> alwaysEnableBulletCullingByDefault;
             case ATTACHMENT -> alwaysEnableAttachmentCullingByDefault;
             case AA_GUN -> alwaysEnableAAGunCullingByDefault;
-            case VEHICLE -> alwaysEnableVehicleCullingByDefault;
+            case VEHICLE, VEHICLE_ATTACHMENT -> alwaysEnableVehicleCullingByDefault;
             case PLANE -> alwaysEnablePlaneCullingByDefault;
             case MECHA -> alwaysEnableMechaCullingByDefault;
             default -> true;

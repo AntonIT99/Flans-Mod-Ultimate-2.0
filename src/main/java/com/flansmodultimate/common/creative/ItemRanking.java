@@ -19,6 +19,7 @@ import com.flansmodultimate.common.types.PartType;
 import com.flansmodultimate.common.types.PlaneType;
 import com.flansmodultimate.common.types.ShootableType;
 import com.flansmodultimate.common.types.ToolType;
+import com.flansmodultimate.common.types.VehicleAttachmentType;
 import com.flansmodultimate.common.types.VehicleType;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -68,7 +69,14 @@ public final class ItemRanking
     public static Kind kindOf(InfoType type)
     {
         // Guns share their tab with ammunition and come before it
-        return new Kind(type instanceof GunType ? -1 : type.getType().ordinal(), groupOf(type), type instanceof ArmorAttachmentType attachment ? attachment.getPoint() : StringUtils.EMPTY);
+        return new Kind(type instanceof GunType ? -1 : type.getType().ordinal(), groupOf(type), pointOf(type));
+    }
+
+    private static String pointOf(InfoType type)
+    {
+        if (type instanceof ArmorAttachmentType attachment)
+            return attachment.getPoint();
+        return type instanceof VehicleAttachmentType attachment ? attachment.getPoint() : StringUtils.EMPTY;
     }
 
     private static int groupOf(InfoType type)

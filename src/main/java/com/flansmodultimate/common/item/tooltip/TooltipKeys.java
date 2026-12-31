@@ -28,6 +28,11 @@ public final class TooltipKeys
     public static final String ARMOR_ATTACHMENT_ATTACHABLE = "tooltip.flansmodultimate.armor_attachment.attachable";
     public static final String ARMOR_ATTACHMENT_DETACH = "tooltip.flansmodultimate.armor_attachment.detach";
     public static final String ARMOR_ATTACHMENT_ROOM = "tooltip.flansmodultimate.armor_attachment.room";
+    public static final String VEHICLE_ATTACHMENT_ATTACHED = "tooltip.flansmodultimate.vehicle_attachment.attached";
+    public static final String VEHICLE_ATTACHMENT_ATTACHABLE = "tooltip.flansmodultimate.vehicle_attachment.attachable";
+    public static final String VEHICLE_ATTACHMENT_DETACH = "tooltip.flansmodultimate.vehicle_attachment.detach";
+    public static final String VEHICLE_ATTACHMENT_REPAIR = "tooltip.flansmodultimate.vehicle_attachment.repair";
+    public static final String VEHICLE_ATTACHMENT_ROOM = "tooltip.flansmodultimate.vehicle_attachment.room";
     public static final String JETPACK_ATTACHED = "tooltip.flansmodultimate.jetpack.attached";
     public static final String JETPACK_ATTACHABLE = "tooltip.flansmodultimate.jetpack.attachable";
     public static final String JETPACK_FLY = "tooltip.flansmodultimate.jetpack.fly";

@@ -8310,6 +8310,21 @@
         ]
     },
 
+    "75mm Hl.Gr. 38C HEAT (KwK 40)": {
+        "properties": {
+            "AddToAmmoGroup": "75mm KwK/PaK 40",
+            "Mass": 4800,
+            "MuzzleVelocity": 450,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTg": 530,
+            "PenetrationAt100m": 100,
+            "HEAT": "true"
+        },
+        "items": [
+            "wolffgermany_shell_german75mmkwk40heat"
+        ]
+    },
+
     "75mm K.Gr.rot Pz. APCBC (KwK 37)": {
         "properties": {
             "AddToAmmoGroup": "75mm KwK 37",
@@ -8474,6 +8489,7 @@
             "FragType": "LOW_FRAG"
         },
         "items": [
+            "wolffgermany_shell_german75mmkwk40smoke",
             "ww2_shell_german75mmnbgrsmoke",
             "german75smokeshell",
             "44_75nbgrsmokeshell"

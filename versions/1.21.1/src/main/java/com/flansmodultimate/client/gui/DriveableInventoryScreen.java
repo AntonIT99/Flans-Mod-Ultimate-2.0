@@ -4,6 +4,7 @@ import com.flansmodultimate.FlansModTextures;
 import com.flansmodultimate.common.driveables.*;
 import com.flansmodultimate.common.driveables.armor.ArmorPlate;
 import com.flansmodultimate.common.driveables.armor.EnumArmorFacing;
+import com.flansmodultimate.common.driveables.armor.ResolvedVehicleArmor;
 import com.flansmodultimate.common.driveables.weapons.PilotGun;
 import com.flansmodultimate.common.guns.*;
 import com.flansmodultimate.common.inventory.DriveableInventoryMenu;
@@ -687,12 +688,13 @@ public final class DriveableInventoryScreen extends AbstractContainerScreen<Driv
         lines.add(Component.translatable("gui.flansmodultimate.driveable.part_health", formatStat(part.getHealth()), formatStat(part.getMaxHealth())).withStyle(ChatFormatting.GRAY));
 
         DriveableType type = menu.getDriveable() == null ? null : menu.getDriveable().getConfigType();
-        if (type != null && type.getResolvedArmor() != null)
+        ResolvedVehicleArmor armor = type == null ? null : menu.getDriveable().getResolvedArmor();
+        if (armor != null)
         {
             List<Component> plates = new ArrayList<>();
             for (EnumArmorFacing facing : EnumArmorFacing.values())
             {
-                ArmorPlate plate = type.getResolvedArmor().plate(part.getType(), facing).authored();
+                ArmorPlate plate = armor.plate(part.getType(), facing).authored();
                 if (!plate.isArmoured())
                     continue;
                 Component facingName = Component.translatable("gui.flansmodultimate.driveable.facing." + facing.name().toLowerCase(Locale.ROOT));

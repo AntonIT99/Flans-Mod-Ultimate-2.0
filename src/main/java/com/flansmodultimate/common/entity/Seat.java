@@ -457,6 +457,12 @@ public class Seat extends FlanEntity implements IControllable, ISeat, SeatVisual
     }
 
     @Override
+    public boolean isOccupied()
+    {
+        return getRiddenByEntity() != null;
+    }
+
+    @Override
     public boolean isDriverSeat()
     {
         return seatInfo != null ? seatInfo.isDriver() : getSeatIndex() == 0;
@@ -814,6 +820,8 @@ public class Seat extends FlanEntity implements IControllable, ISeat, SeatVisual
                 Plane.parkFromItem(this, player, hand, planeItem);
             return InteractionResult.sidedSuccess(level().isClientSide);
         }
+        if (driveable.mountAttachment(player, player.getItemInHand(hand)))
+            return InteractionResult.sidedSuccess(level().isClientSide);
         if (driveable.toggleTieDown(player, hand))
             return InteractionResult.CONSUME;
         if (!SeatOccupants.canEnter(this, player, false))
@@ -896,7 +904,7 @@ public class Seat extends FlanEntity implements IControllable, ISeat, SeatVisual
         // Legacy driveable seat coordinates already describe the rider anchor.
         // EntityPlayer 1.7.10 contributed a -0.35 Y offset here, whereas the
         // modern default mount offset raises the player by about 0.45 blocks.
-        double ridingOffset = getPassengerRidingOffset(passenger);
+        double ridingOffset = getPassengerRidingOffset(passenger, 1F);
         Vec3 riderPosition = driveable == null ? new Vec3(getX(), getY() + ridingOffset, getZ()) : driveable.getRiderWorldPosition(getSeatIndex(), ridingOffset);
         move.accept(passenger, riderPosition.x, riderPosition.y, riderPosition.z);
         passenger.setDeltaMovement(driveable == null ? Vec3.ZERO : driveable.getDeltaMovement());
@@ -933,6 +941,13 @@ public class Seat extends FlanEntity implements IControllable, ISeat, SeatVisual
         float head = rider.yBodyRot + Mth.clamp(Mth.wrapDegrees(rider.getYHeadRot() - rider.yBodyRot), -RIDER_HEAD_TURN, RIDER_HEAD_TURN);
         rider.setYHeadRot(head);
         rider.setYRot(head);
+    }
+
+    /** The rider's offset at one moment: a gunner behind a handheld weapon keeps the head behind its sights. */
+    public double getPassengerRidingOffset(@NotNull Entity passenger, float partialTick)
+    {
+        double lift = HandheldGunMount.isMounted(seatInfo) ? seatInfo.getHandheldGun().getHeadLift(seatInfo.getPosition(), Mth.lerp(partialTick, prevAimPitch, getAimPitch())) : 0D;
+        return getPassengerRidingOffset(passenger) + lift;
     }
 
     public double getPassengerRidingOffset(@NotNull Entity passenger)

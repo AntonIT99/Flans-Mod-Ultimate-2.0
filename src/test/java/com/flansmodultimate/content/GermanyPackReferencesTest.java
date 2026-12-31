@@ -19,6 +19,7 @@ import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
@@ -83,6 +84,39 @@ class GermanyPackReferencesTest
         List<List<String[]>> linked = definitions(PACK).stream().filter(definition -> hasKey(definition, TEAM_LINK)).toList();
         assertFalse(linked.isEmpty(), "no class joins a team of the Classic Packs");
         assertEquals(List.of(), linked.stream().filter(definition -> !hasKey(definition, OPTIONAL_CLASS)).map(definition -> definition.get(0)[1]).toList());
+    }
+
+    /** A wrong name would only show as a tank without its skirts. */
+    @Test
+    void vehicleAttachmentsHaveTheirModelsAndFitTheVehiclesThatCarryThem() throws IOException
+    {
+        List<List<String[]>> definitions = definitions(PACK);
+        List<List<String[]>> attachments = definitions.stream().filter(definition -> hasKey(definition, "modelonvehicle")).toList();
+        assertFalse(attachments.isEmpty());
+        Set<String> models = new HashSet<>();
+        try (Stream<Path> files = Files.walk(PACK.resolveSibling("java")))
+        {
+            files.forEach(file -> models.add(file.getFileName().toString().toLowerCase(Locale.ROOT)));
+        }
+        Set<String> pairs = new HashSet<>();
+        for (List<String[]> attachment : attachments)
+        {
+            for (String[] line : attachment.stream().filter(line -> line[0].equals("modelonvehicle")).toList())
+            {
+                assertTrue(models.contains("model" + line[2].substring(line[2].lastIndexOf('.') + 1) + ".java"), line[2]);
+                pairs.add(value(attachment, "shortname") + " at " + value(attachment, "point") + " on " + line[1]);
+            }
+        }
+        for (List<String[]> vehicle : definitions.stream().filter(definition -> hasKey(definition, "setuppart") && !hasKey(definition, "modelonvehicle")).toList())
+        {
+            for (String[] line : vehicle.stream().filter(line -> line[0].equals("defaultattachment")).toList())
+                assertTrue(pairs.contains(line[1] + " at " + value(vehicle, "attachmentpoint") + " on " + value(vehicle, "shortname")), line[1]);
+        }
+    }
+
+    private static String value(List<String[]> definition, String key)
+    {
+        return definition.stream().filter(line -> line[0].equals(key)).findFirst().orElseThrow()[1];
     }
 
     private static boolean isSound(String[] line)

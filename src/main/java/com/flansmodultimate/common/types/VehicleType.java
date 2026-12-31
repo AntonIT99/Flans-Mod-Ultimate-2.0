@@ -234,6 +234,7 @@ public class VehicleType extends DriveableType
     protected void read(TypeFile file)
     {
         super.read(file);
+        readHandheldGuns(file);
         applyLegacyTurretRotationSpeed(file);
         turnLeftModifier = readOptionalValue("TurnLeftSpeed", turnLeftModifier, file);
         turnRightModifier = readValue("TurnRightSpeed", turnRightModifier, file);

@@ -212,7 +212,7 @@ final class TimelinePage extends TeamsPage
         String of = switch (type)
         {
             case GUN -> "guns";
-            case VEHICLE -> "vehicles";
+            case VEHICLE, VEHICLE_ATTACHMENT -> "vehicles";
             case PLANE -> "planes";
             case MECHA, MECHA_ITEM -> "mechas";
             case AA_GUN -> "aa_guns";

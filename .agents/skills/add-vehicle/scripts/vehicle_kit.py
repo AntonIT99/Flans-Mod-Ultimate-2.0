@@ -63,10 +63,16 @@ class Model:
     def __init__(self, units=16., ground=-10.):
         self.U, self.G = units, ground
         self.sections = {k: [] for k in SECTIONS}
+        self.attachments = {}  # vehicle attachment -> its sections, each with the array of ModelVehicle that it fills in the attachment's own class
         self.current = "bodyModel"
 
     def section(self, name):
         self.current = name
+
+    def attachment(self, name, arrays):
+        """Adds the sections of an attachment that comes as an item of its own. They share the texture of the vehicle."""
+        self.attachments[name] = arrays
+        self.sections.update({k: [] for k in arrays})
 
     def parts(self):
         return [p for k in self.sections for p in self.sections[k]]
@@ -153,9 +159,10 @@ class Model:
                     out.append(q)
         return out
 
-    def scene(self, links=(), open_hatches=False, variant=None):
-        """What is seen of the placed vehicle; with a variant without the parts of the others."""
-        hidden = ("fancyTrackModel", "turretDoorCloseModel" if open_hatches else "turretDoorOpenModel")
+    def scene(self, links=(), open_hatches=False, variant=None, attached=()):
+        """What is seen of the placed vehicle with the named attachments; with a variant without the parts of the others."""
+        hidden = ["fancyTrackModel", "turretDoorCloseModel" if open_hatches else "turretDoorOpenModel"]
+        hidden += [k for name, arrays in self.attachments.items() if name not in attached for k in arrays]
         return [p for k in self.sections if k not in hidden for p in self.sections[k] if not variant or p.only in (None, variant)] + list(links)
 
     def report(self, ignore=()):
@@ -208,7 +215,7 @@ def face_normal(p, idx):
 
 
 def paint(parts, width, height, colour, variant=None):
-    """colour(part, position in units, normal, distance to the border of the face in units) returns RGB per texel.
+    """colour(part, position in units, normal, distance to the border of the face in units) returns RGB per texel, or RGBA for wire mesh with holes.
 
     With a variant the parts of the others stay fully transparent, which hides them in the world, in the hand and in the distance view.
     """
@@ -226,8 +233,9 @@ def paint(parts, width, height, colour, variant=None):
             lu, lv = np.linalg.norm(a - b + d - c) / 2, np.linalg.norm(a - d + b - c) / 2
             edge = np.minimum(np.minimum(s, 1 - s) * lu, np.minimum(t, 1 - t) * lv)
             area = T[v1 * PIXELS:v2 * PIXELS, u1 * PIXELS:u2 * PIXELS]
-            area[..., :3] = np.clip(colour(p, X, face_normal(p, idx)[0], edge), 0, 255)
-            area[..., 3] = 255
+            C = colour(p, X, face_normal(p, idx)[0], edge)
+            area[..., :3] = np.clip(C[..., :3], 0, 255)
+            area[..., 3] = 255 if C.shape[-1] == 3 else C[..., 3]
     return T
 
 
@@ -287,6 +295,8 @@ def render(parts, T, yaw, pitch, W=420, H=420, zoom=150, c=(0, 0, 0), ss=2, bg=(
                 v = np.clip(a0 * UV[0, 1] + a1 * UV[1, 1] + a2 * UV[2, 1], v1 * PIXELS, v2 * PIXELS - 1).astype(int)
                 area = (slice(y0, y1 + 1), slice(x0, x1 + 1))
                 ok = (a0 >= -1e-6) & (a1 >= -1e-6) & (a2 >= -1e-6) & (z < depth[area] - 1e-5)
+                if T.shape[2] > 3:
+                    ok &= T[v, u, 3] > 127  # holes of a mesh
                 depth[area][ok] = z[ok]
                 img[area][ok] = np.c_[T[v, u][ok][:, :3] * shade, np.full(ok.sum(), 255)]
     im = Image.fromarray(np.clip(img, 0, 255).astype("uint8"))
@@ -347,23 +357,28 @@ def read_back(arguments):
                      (X + e[6][0], Y + e[6][1], Z + e[6][2]), (x - e[7][0], Y + e[7][1], Z + e[7][2])])
 
 
-def write_class(model, path, name, package, doc, texture, trunnion, methods, bow_gun=None, links=()):
+def write_class(model, path, name, package, doc, texture, trunnion, methods, bow_gun=None, links=(), mount=None):
     """Writes the ModelVehicle class and checks every box against the numbers written.
 
     texture: width and height in units; trunnion: x and y in metres; methods: section -> name of its init method;
     bow_gun: pivot in metres of the gun in section gunModel, registered as PassengerGun1;
-    links: the placed track links, on whose underside the vehicle rests.
+    links: the placed track links, on whose underside the vehicle rests;
+    mount: name of the seat gun and a point in metres of the vertical axis, for an open mount in section mountModel that carries a handheld weapon.
     """
     U, G = model.U, model.G
     pivot = np.array([trunnion[0] * U, trunnion[1] * U + G, 0.])
-    gun = model.units([bow_gun])[0] if bow_gun is not None else None
+    seat_guns = {}  # section -> name of the seat gun, pivot, name of the array
+    if bow_gun is not None:
+        seat_guns["gunModel"] = "PassengerGun1", model.units([bow_gun])[0], "bowGunModel"
+    if mount is not None:
+        seat_guns["mountModel"] = mount[0], model.units([mount[1]])[0], "roofMountModel"
     o = [f"package {package};", "", "import com.flansmod.client.model.ModelVehicle;", "import com.flansmod.client.tmt.ModelRendererTurbo;",
          "import com.flansmod.common.vector.Vector3f;", "", "/**"] + [" * " + line for line in doc] + [" */", f"public class {name} extends ModelVehicle", "{",
          f"    private static final int TEXTURE_X = {texture[0]};", f"    private static final int TEXTURE_Y = {texture[1]};", "",
          "    /** Trunnions of the main gun, about which mantlet and barrel pitch. */", f"    private static final float TRUNNION_X = {number(pivot[0])};",
          f"    private static final float TRUNNION_Y = {number(pivot[1])};", "", f"    public {name}()", "    {"]
     for k, method in methods.items():
-        o += ([] if k == "gunModel" else [f"        {k} = new ModelRendererTurbo[{len(model.sections[k])}];"]) + [f"        {method}();"]
+        o += ([] if k in seat_guns else [f"        {k} = new ModelRendererTurbo[{len(model.sections[k])}];"]) + [f"        {method}();"]
     o += ["", "        barrelAttach = new Vector3f(TRUNNION_X / 16F, TRUNNION_Y / 16F, 0F);",
           "        // The horns of a link are not in its middle, so the right track needs the links turned round.", "        flipLeftFancyTrack = true;", "    }"]
     if len(links):
@@ -372,12 +387,12 @@ def write_class(model, path, name, package, doc, texture, trunnion, methods, bow
               "    public float groundContactDepth()", "    {", f"        return {number(depth)};", "    }"]
     worst = count = 0
     for k, method in methods.items():
-        array, note = "bowGunModel" if k == "gunModel" else k, None
+        array, note = seat_guns[k][2] if k in seat_guns else k, None
         o += ["", f"    private void {method}()", "    {"]
-        if k == "gunModel":
-            o.append(f"        ModelRendererTurbo[] bowGunModel = new ModelRendererTurbo[{len(model.sections[k])}];")
+        if k in seat_guns:
+            o.append(f"        ModelRendererTurbo[] {array} = new ModelRendererTurbo[{len(model.sections[k])}];")
         for i, p in enumerate(model.sections[k]):
-            origin = pivot if k in ("barrelModel", "animBarrelModel") else p.cen if "Wheel" in k else gun if k == "gunModel" \
+            origin = pivot if k in ("barrelModel", "animBarrelModel") else p.cen if "Wheel" in k else seat_guns[k][1] if k in seat_guns \
                 else np.zeros(3) if k == "fancyTrackModel" else p.P.min(0).round(3)
             origin = np.round(origin, 3)
             q = copy.copy(p)
@@ -394,9 +409,38 @@ def write_class(model, path, name, package, doc, texture, trunnion, methods, bow
             worst, count = max(worst, np.abs(read_back(arguments) - q.P).max()), count + 1
         if k == "gunModel":
             o += ["", "        // The base is part of the hull; the ball turns and pitches as a whole.",
-                  '        registerGunModel("PassengerGun1", new ModelRendererTurbo[][]{new ModelRendererTurbo[0], bowGunModel});']
+                  f'        registerGunModel("{seat_guns[k][0]}", new ModelRendererTurbo[][]{{new ModelRendererTurbo[0], {array}}});']
+        if k == "mountModel":
+            o += ["", "        // The arm only traverses; the weapon it carries is the handheld one, placed by HandheldGun in the definition.",
+                  f'        registerGunModel("{seat_guns[k][0]}", new ModelRendererTurbo[][]{{{array}}});']
         o.append("    }")
-    text = "\n".join(o + ["}"]) + "\n"
+    save_class(path, name, o, count, worst)
+
+
+def write_attachment(model, attachment, path, name, package, doc, texture):
+    """Writes the class of an attachment. It holds nothing but the attachment's parts, in the frame and with the texture of the vehicle."""
+    arrays = model.attachments[attachment]
+    o = [f"package {package};", "", "import com.flansmod.client.model.ModelVehicle;", "import com.flansmod.client.tmt.ModelRendererTurbo;", "", "/**"] \
+        + [" * " + line for line in doc] + [" */", f"public class {name} extends ModelVehicle", "{", f"    private static final int TEXTURE_X = {texture[0]};",
+                                            f"    private static final int TEXTURE_Y = {texture[1]};", "", f"    public {name}()", "    {"]
+    o += [f"        init{field[0].upper()}{field[1:-5]}();" for field in arrays.values()] + ["    }"]
+    worst = count = 0
+    for k, field in arrays.items():
+        o += ["", f"    private void init{field[0].upper()}{field[1:-5]}()", "    {", f"        {field} = new ModelRendererTurbo[{len(model.sections[k])}];"]
+        for i, p in enumerate(model.sections[k]):
+            origin = p.P.min(0).round(3)
+            q = copy.copy(p)
+            q.P = (p.P - origin).round(3)
+            arguments = shape_box(q)
+            o += [f"        {field}[{i}] = new ModelRendererTurbo(this, {p.uv[0]}, {p.uv[1]}, TEXTURE_X, TEXTURE_Y);", f"        {field}[{i}].addShapeBox({arguments});",
+                  f"        {field}[{i}].setRotationPoint({', '.join(map(number, origin))});"]
+            worst, count = max(worst, np.abs(read_back(arguments) - q.P).max()), count + 1
+        o.append("    }")
+    save_class(path, name, o, count, worst)
+
+
+def save_class(path, name, lines, count, worst):
+    text = "\n".join(lines + ["}"]) + "\n"
     # The compiler does not notice two shapes on one box, and the game would then draw the tank in pieces.
     assert re.findall(r"(\w+\[\d+]) = new ModelRendererTurbo\(", text) == re.findall(r"(\w+\[\d+])\.addShapeBox", text)
     path.write_text(text, newline="\n")

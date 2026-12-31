@@ -106,6 +106,9 @@ public final class SeatInfo
      */
     @Setter @Nullable
     private Vector3f gunPivot;
+    /** The open mount that carries this seat's gun as the handheld weapon; null for a gun that belongs to the vehicle's model. */
+    @Setter @Nullable
+    private HandheldGunMount handheldGun;
 
     public SeatInfo(int id, Vector3f position, EnumDriveablePart part, boolean driver, float minYaw, float maxYaw, float minPitch, float maxPitch, @Nullable String gunTypeShortName,
         @Nullable String gunName)

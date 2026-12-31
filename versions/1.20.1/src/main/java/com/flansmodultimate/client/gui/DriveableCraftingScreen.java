@@ -284,7 +284,7 @@ public final class DriveableCraftingScreen extends AbstractContainerScreen<Drive
         DriveableType selected = getSelectedBlueprint();
         if (selected == null || minecraft == null)
             return;
-        if (!(ModelCache.getOrLoadTypeModel(selected) instanceof ModelDriveable model))
+        if (!(ModelCache.getOrLoadShownModel(selected, 0) instanceof ModelDriveable model))
         {
             renderPreviewIcon(graphics, selected);
             return;

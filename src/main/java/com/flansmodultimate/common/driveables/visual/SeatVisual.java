@@ -15,4 +15,10 @@ public interface SeatVisual
 
     /** @return whether any of the given driveable inputs is held from this seat */
     boolean isInputDown(int input);
+
+    /** @return whether someone sits here */
+    default boolean isOccupied()
+    {
+        return false;
+    }
 }

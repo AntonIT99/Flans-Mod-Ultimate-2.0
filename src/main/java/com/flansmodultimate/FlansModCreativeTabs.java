@@ -38,6 +38,7 @@ public final class FlansModCreativeTabs
     public static final String TAB_ARMORS = "armors";
     public static final String TAB_ARMOR_ATTACHMENTS = "armor_attachments";
     public static final String TAB_ATTACHMENTS = "attachments";
+    public static final String TAB_VEHICLE_ATTACHMENTS = "vehicle_attachments";
     public static final String TAB_GUNS = "guns";
     public static final String TAB_GRENADES = "grenades";
     public static final String TAB_TOOLS = "tools";
@@ -167,6 +168,10 @@ public final class FlansModCreativeTabs
         ResourceKey<CreativeModeTab> vehiclesKey = ResourceKey.create(Registries.CREATIVE_MODE_TAB, ResourceLocation.fromNamespaceAndPath(FlansMod.MOD_ID, TAB_VEHICLES));
         registerCreativeTab(registerTab, TAB_SHIPS, FlansMod.getItems(EnumSet.of(EnumType.VEHICLE, EnumType.PLANE)), List.of(EnumType.VEHICLE, EnumType.PLANE), vehiclesKey,
             creativeTabsFlansModReloadedKey);
+        // Few packs have vehicle attachments, and without any the tab would be empty.
+        List<? extends Supplier<? extends Item>> vehicleAttachments = FlansMod.getItems(EnumType.VEHICLE_ATTACHMENT);
+        if (!vehicleAttachments.isEmpty())
+            registerCreativeTab(registerTab, TAB_VEHICLE_ATTACHMENTS, vehicleAttachments, List.of(EnumType.VEHICLE_ATTACHMENT), vehiclesKey, creativeTabsFlansModReloadedKey);
         ResourceKey<CreativeModeTab> shipsKey = ResourceKey.create(Registries.CREATIVE_MODE_TAB, ResourceLocation.fromNamespaceAndPath(FlansMod.MOD_ID, TAB_SHIPS));
         List<Supplier<? extends Item>> parts = new ArrayList<>(FlansModItems.cartridges.values());
         parts.addAll(FlansMod.getItems(EnumSet.of(EnumType.PART)));
@@ -239,6 +244,7 @@ public final class FlansModCreativeTabs
                     continue;
 
                 output.accept(createCreativeStack(new ItemStack(item)));
+                acceptBare(output, item, new ItemStack(item), 0);
 
                 // The other combinations of a weapon that is put together from parts; the item without data is the first one.
                 if (item instanceof GunItem gunItem)
@@ -253,11 +259,22 @@ public final class FlansModCreativeTabs
                 if (ModCommonConfig.get().addAllPaintjobsToCreative() && item instanceof IPaintableItem<?> paintableItem && !(item instanceof CustomArmorItem))
                 {
                     for (Paintjob pj : paintableItem.getPaintableType().getPaintjobs().values())
-                        if (!pj.isDefault())
-                            output.accept(createCreativeStack(paintableItem.makePaintjobStack(pj)));
+                    {
+                        if (pj.isDefault())
+                            continue;
+                        output.accept(createCreativeStack(paintableItem.makePaintjobStack(pj)));
+                        acceptBare(output, item, paintableItem.makePaintjobStack(pj), pj.getId());
+                    }
                 }
             }
         };
+    }
+
+    /** Lists a vehicle that comes with attachments a second time without them. */
+    private static void acceptBare(CreativeModeTab.Output output, Item item, ItemStack stack, int paintjobId)
+    {
+        if (item instanceof DriveableItem<?, ?> driveableItem && !driveableItem.getConfigType().getDefaultAttachments(paintjobId).isEmpty())
+            output.accept(createCreativeStack(VehicleAttachments.strip(stack)));
     }
 
     private static boolean belongsInTab(String tabName, Item item)
