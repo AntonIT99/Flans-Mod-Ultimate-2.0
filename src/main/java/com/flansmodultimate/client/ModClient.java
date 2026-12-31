@@ -23,6 +23,7 @@ import com.flansmodultimate.common.entity.*;
 import com.flansmodultimate.common.guns.BowDraw;
 import com.flansmodultimate.common.guns.GunRecoil;
 import com.flansmodultimate.common.guns.GunSoundPermissions.Kind;
+import com.flansmodultimate.common.guns.ViewRecoil;
 import com.flansmodultimate.common.item.GunItem;
 import com.flansmodultimate.common.types.*;
 import com.flansmodultimate.config.ModCommonConfig;
@@ -153,13 +154,7 @@ public class ModClient
     @Getter
     private static final GunRecoil playerRecoil = new GunRecoil();
     /** The recoil applied to the player view by shooting */
-    @Getter @Setter
-    private static float playerRecoilPitch;
-    @Getter @Setter
-    private static float playerRecoilYaw;
-    /** The amount of compensation to apply to the recoil in order to bring it back to normal */
-    private static float antiRecoilPitch;
-    private static float antiRecoilYaw;
+    private static final ViewRecoil viewRecoil = new ViewRecoil();
 
     // tick impulses computed by recoil logic (degrees)
     private static float impulsePitch;
@@ -815,58 +810,57 @@ public class ModClient
         impulseYaw = (newPitch > -90.0F && newPitch < 90.0F) ? playerRecoil.getHorizontal() : 0.0F;
     }
 
-    private static void computeImpulseForLegacyRecoil(LocalPlayer player)
+    public static float getPlayerRecoilPitch()
     {
-        dampenRecoilPitch(player);
-
-        float oldPitch = player.getXRot();
-        float oldYaw = player.getYRot();
-        float newPitch = Mth.clamp(oldPitch - playerRecoilPitch, -90.0F, 90.0F);
-        float newYaw = oldYaw - playerRecoilYaw;
-
-        antiRecoilPitch += playerRecoilPitch;
-        antiRecoilYaw += playerRecoilYaw;
-
-        // No anti-recoil if realistic recoil is on, and no anti-recoil if firing and enable sight downward movement is off
-        if (!ModCommonConfig.get().realisticRecoil() && ((!isShooting) || ModCommonConfig.get().enableSightDownwardMovement()))
-        {
-            newPitch = Mth.clamp(newPitch + antiRecoilPitch * 0.2F, -90.0F, 90.0F);
-        }
-
-        newYaw = newYaw + antiRecoilYaw * 0.2F;
-
-        impulsePitch = newPitch - oldPitch;
-        impulseYaw = Mth.wrapDegrees(newYaw - oldYaw);
-
-        antiRecoilPitch *= 0.8F;
-        antiRecoilYaw *= 0.8F;
+        return viewRecoil.getPitch();
     }
 
-    private static void dampenRecoilPitch(LocalPlayer player)
+    public static void setPlayerRecoilPitch(float pitch)
     {
-        if (playerRecoilPitch <= 0.0F)
-            return;
+        viewRecoil.setPitch(pitch);
+    }
 
-        float recoilControl = 0.8F;
+    public static float getPlayerRecoilYaw()
+    {
+        return viewRecoil.getYaw();
+    }
 
+    public static void setPlayerRecoilYaw(float yaw)
+    {
+        viewRecoil.setYaw(yaw);
+    }
+
+    private static void computeImpulseForLegacyRecoil(LocalPlayer player)
+    {
+        // No anti-recoil if realistic recoil is on, and no anti-recoil if firing and enable sight downward movement is off
+        boolean returnsPitch = !ModCommonConfig.get().realisticRecoil() && (!isShooting || ModCommonConfig.get().enableSightDownwardMovement());
+        ViewRecoil.Step step = viewRecoil.update(viewRecoil.isKicking() ? getHeldRecoilControl(player) : GunType.DEFAULT_RECOIL_CONTROL, returnsPitch);
+
+        float oldPitch = player.getXRot();
+        float newPitch = Mth.clamp(oldPitch - step.pitchKick(), -90.0F, 90.0F);
+        newPitch = Mth.clamp(newPitch + step.pitchReturn(), -90.0F, 90.0F);
+
+        impulsePitch = newPitch - oldPitch;
+        impulseYaw = Mth.wrapDegrees(step.yawReturn() - step.yawKick());
+    }
+
+    private static float getHeldRecoilControl(LocalPlayer player)
+    {
         ItemStack mainHand = player.getMainHandItem();
         ItemStack offhand = player.getOffhandItem();
+        boolean mainGun = mainHand.getItem() instanceof GunItem;
+        boolean offhandGun = offhand.getItem() instanceof GunItem;
 
-        if (mainHand.getItem() instanceof GunItem mainHandGunItem && offhand.getItem() instanceof GunItem offhandGunItem)
-        {
-            recoilControl = Math.max(mainHandGunItem.getConfigType().getRecoilControl(mainHand, player.isSprinting(), player.isCrouching(), ProneSupport.isProne(player)),
-                offhandGunItem.getConfigType().getRecoilControl(offhand, player.isSprinting(), player.isCrouching(), ProneSupport.isProne(player)));
-        }
-        else if (mainHand.getItem() instanceof GunItem gunItem)
-        {
-            recoilControl = gunItem.getConfigType().getRecoilControl(mainHand, player.isSprinting(), player.isCrouching(), ProneSupport.isProne(player));
-        }
-        else if (offhand.getItem() instanceof GunItem gunItem)
-        {
-            recoilControl = gunItem.getConfigType().getRecoilControl(offhand, player.isSprinting(), player.isCrouching(), ProneSupport.isProne(player));
-        }
+        if (mainGun && offhandGun)
+            return Math.max(getRecoilControl(player, mainHand), getRecoilControl(player, offhand));
+        if (mainGun)
+            return getRecoilControl(player, mainHand);
+        return offhandGun ? getRecoilControl(player, offhand) : GunType.DEFAULT_RECOIL_CONTROL;
+    }
 
-        playerRecoilPitch *= recoilControl;
+    private static float getRecoilControl(LocalPlayer player, ItemStack gunStack)
+    {
+        return ((GunItem) gunStack.getItem()).getConfigType().getRecoilControl(gunStack, player.isSprinting(), player.isCrouching(), ProneSupport.isProne(player));
     }
 
     private static void updateGunAnimations()

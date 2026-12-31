@@ -14,6 +14,7 @@ For each identifiable gun, research and normally define:
 | `Mode` | fire mode list | Author it whenever a definition the category covers contradicts the real weapon, first of all when a pack marks a semiautomatic or manually operated gun `FullAuto`: at a semiautomatic `RoundsPerMin` that reads as a broken automatic. See [Fire modes](#fire-modes). |
 | `ReloadTime` | ticks | Mandatory for a gun that fires ammunition; omit on a melee-only gun. The documented time to change a magazine, clip, belt box or single round, at 20 ticks per second. It is what actually sets the rate of fire of anything that reloads often — a bolt-action rifle or a single-shot launcher spends most of its time here, not in `RoundsPerMin`. |
 | `Dispersion` | degrees | Mandatory for a gun that fires ammunition; omit on a melee-only gun. Actual angular accuracy/spread for the configuration. Convert MOA with `degrees = MOA / 60`; do not infer it from effective range. |
+| `Recoil` and its companions | degrees | Mandatory for a gun that fires ammunition. See [Recoil](#recoil). |
 
 Two kinds of `guns` definition are outside the cadence and spread requirement:
 
@@ -199,6 +200,41 @@ every shot, which is how launchers and break-action weapons should behave.
 - A pack that restricts an automatic weapon to `SemiAuto` or `Burst` may do so on purpose
   (an M16A2, a marksman variant). Do not override it without a reason. A bolt-action
   definition in an automatic weapon's category is a wrong assignment: move the item.
+
+### Recoil
+
+Every category with a `RoundsPerMin` carries the whole recoil block, or a pack's own `Recoil` decides, and those differ by
+a factor of a hundred for one weapon. `GunCategoryRecoilTest` enforces this. Print the block with `scripts/calculate_recoil.py`,
+which holds the cartridge table; never copy a value from a pack.
+
+`Recoil = K x E^0.46`, with `E` the free recoil energy in joules of the loaded gun: `(bullet x velocity + powder x 1200 m/s)`
+is its impulse (600 m/s for black powder), and the class sets `K`:
+
+| Class | K | Random yaw range / `Recoil` |
+| --- | --- | --- |
+| `bolt`: bolt and lever action, single shot, musket | 1.32 | 0.3 |
+| `shotgun` | 1.26 | 0.3 |
+| `heavy`: anti-materiel and anti-tank rifle | 0.87 | 0.3 |
+| `semi`: semiautomatic rifle | 1.12 | 0.4 |
+| `rifle`: select-fire rifle and carbine | 1.12 | 0.6 |
+| `smg` | 1.08 | 0.7 |
+| `mg`: carried machine gun | 1.17 | 0.4 |
+| `pistol`, also without a stock and automatic | 0.93 | 0.5 |
+| `launcher` | tier | 0.14 |
+| `mounted` | tier | 0.1 |
+
+- `RecoilYaw` stays 0: a gun that always pulls to one side feels broken. Sideways recoil is `RandomRecoilYawRange` alone.
+- `RandomRecoilRange` is 0.1 of `Recoil`, 0.15 for pistols and 0.08 for mounted weapons. The recovery and posture values are the
+  same for every gun.
+- Tiers, mounted: vehicle machine gun up to 8 mm 0.12, rotary 0.16, 12.7-14.5 mm 0.22, on a tripod 0.25, autocannon 0.4,
+  gun of 57-155 mm 0.7, larger naval gun 1.
+- Tiers, launchers: rocket 0.3, recoilless 0.35-0.45, flamethrower and other projectors 0.03, bow 0.1, crossbow 0.3, toy 0.02, flare pistol 0.6,
+  single-shot grenade launcher 3.5, repeating 2.8, spigot 3.
+- Energy weapons take the class of the role they play and a low value: pistol 0.6-0.95, rifle 0.65-0.8, heavy 0.9-1.1, sniper 1.2-1.4.
+  Other fictional weapons take the value of their closest real gun or lore relative.
+- 14 is the ceiling. A value more than 25% away from the formula needs a reason, such as a strong muzzle brake.
+- A weapon that fires but should not kick, such as a thrown spear, gets the block with `Recoil` 0.
+- An item in several categories takes the block from the one that names the weapon, never from two.
 
 ### Arcade rifle cadence floor
 
