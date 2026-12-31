@@ -2,6 +2,7 @@ package com.wolffsmod.npcs.combat;
 
 import com.flansmodultimate.api.driveables.FlansDriveables;
 import com.wolffsmod.npcs.combat.NpcWeaponOptions.Feature;
+import com.wolffsmod.npcs.sim.NpcAbilities;
 import com.wolffsmod.npcs.sim.NpcSight;
 import com.wolffsmod.npcs.sim.NpcTuning;
 import com.wolffsmod.npcs.sim.NpcTuning.Value;
@@ -222,9 +223,11 @@ public record NpcSkill(int reactionTicks, int settleTicks, float startError, flo
             engage(npc, target);
     }
 
-    /** @return whether the NPC holds its fire because it has not yet reacted to its target; never for an NPC without limits or without a target */
+    /** @return whether the NPC holds its fire because it has not yet reacted to its target, or hides from it under a cloak; never without a target */
     public static boolean holdsFire(EntityNPCInterface npc, @Nullable LivingEntity target)
     {
+        if (target != null && NpcAbilities.lurks(npc, target))
+            return true;
         NpcSkill skill = of(npc);
         return target != null && skill.reactionTicks() > 0 && npc.level().getGameTime() - engage(npc, target).since < skill.reactionTicks();
     }

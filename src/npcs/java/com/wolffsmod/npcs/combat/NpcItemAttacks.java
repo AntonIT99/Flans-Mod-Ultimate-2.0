@@ -1,6 +1,7 @@
 package com.wolffsmod.npcs.combat;
 
 import com.flansmodultimate.api.entity.SoundRange;
+import com.flansmodultimate.api.equipment.FlansAbilities;
 import com.flansmodultimate.api.equipment.FlansEquipment;
 import com.flansmodultimate.api.equipment.FlansMelee;
 import com.flansmodultimate.api.projectiles.FlansProjectiles;
@@ -183,7 +184,10 @@ public final class NpcItemAttacks
             return false;
         boolean fired = ranged(npc, target, weapon);
         if (fired)
+        {
+            FlansAbilities.reveal(npc);
             NpcAmmunition.refillEmptySlots(npc);
+        }
         return fired;
     }
 
@@ -236,9 +240,12 @@ public final class NpcItemAttacks
         Vec3 direction = NpcSkill.aimError(npc, target).apply(flanDirection(npc, target, hand, weapon, aim));
         boolean fired = FlansEquipment.fire(npc, hand, npc.getEyePosition(), direction, itemSound && NpcEquipment.enabled(npc, Feature.FIRE_SOUNDS), NpcEquipment.enabled(npc, Feature.SHOOT_PARTICLES),
             NpcEquipment.rangedOverrides(npc, hand));
-        if (fired && !itemSound)
+        if (!fired)
+            return false;
+        FlansAbilities.reveal(npc);
+        if (!itemSound)
             playOwnFiringSound(npc);
-        return fired;
+        return true;
     }
 
     /** The NPC's own firing sound, played in place of the item's when the NPC keeps its own, carrying as far as a gun's. */
@@ -278,12 +285,15 @@ public final class NpcItemAttacks
         NpcThrowing.Kind kind = NpcThrowing.kind(stack);
         if (kind == null)
             return false;
-        return switch (kind)
+        boolean thrown = switch (kind)
         {
             case GRENADE -> grenade(npc, target, stack);
             case THROWN_WEAPON -> throwFlan(npc, target, stack);
             case NATIVE -> NpcThrowables.throwCarried(npc, target, stack);
         };
+        if (thrown)
+            FlansAbilities.reveal(npc);
+        return thrown;
     }
 
     private static void finishThrow(EntityNPCInterface npc, ItemStack weapon, List<Entity> launched)

@@ -117,6 +117,15 @@ public final class FlansAbilities
         return AbilityType.find(ability).filter(type -> type.getBehaviour() == AbilityBehaviour.RESCUE).flatMap(type -> MobAbilities.findInNeed(user, type, level(type, level)));
     }
 
+    /**
+     * Ends the cloak of an entity that attacks, as it does by itself for players and for whoever hits somebody; the attack may come
+     * as a surprise. For attacks of mobs that miss or take a while to arrive. Does nothing without a cloak. Server thread.
+     */
+    public static void reveal(LivingEntity attacker)
+    {
+        AbilityCloak.reveal(attacker);
+    }
+
     /** @return whether the entity holds an ability at the moment. Server thread. */
     public static boolean isHolding(LivingEntity user)
     {

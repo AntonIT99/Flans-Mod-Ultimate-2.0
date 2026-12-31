@@ -32,7 +32,8 @@ import java.util.WeakHashMap;
  * of its reach, drain others above all when wounded, and heal once they are out of danger. They shake the ground, scream and send dark orbs
  * among many enemies, run faster to get at an enemy or away from one, strengthen themselves and their allies in a fight, and trick the minds of
  * those who outnumber them. They mark a place when a fight begins and return to it when it goes badly, bring wounded allies to themselves, let
- * roots hold who crowds them, and feel for whoever hurts them unseen. Server thread.
+ * roots hold who crowds them, and feel for whoever hurts them unseen. Cloaked, those with a blade sneak up on an enemy, while those with a gun
+ * hold their fire for a while and shoot out of hiding. Server thread.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class NpcAbilities
@@ -75,6 +76,10 @@ public final class NpcAbilities
 
     /** Ticks an NPC stays cloaked at most. */
     private static final int CLOAK = 200;
+    /** Ticks an NPC with a gun holds its fire under a cloak, at least and at random on top, and those the cloak takes to close. */
+    private static final int LURK = 60;
+    private static final int LURK_SPREAD = 60;
+    private static final int LURK_CLOSED = 25;
 
     private static final Map<EntityNPCInterface, State> STATES = new WeakHashMap<>();
 
@@ -85,6 +90,9 @@ public final class NpcAbilities
         /** Whether the lightning it holds is to end in a storm, which it does not break off */
         private boolean storm;
         private int restUntil;
+        /** Ticks of the NPC up to which it holds its fire under a cloak, and from which on it does so only unseen */
+        private int lurkUntil;
+        private int lurkUnseenFrom;
     }
 
     /**
@@ -146,6 +154,18 @@ public final class NpcAbilities
             return;
         if (time % CHECK_INTERVAL == 0 && npc.tickCount >= state.restUntil)
             look(npc, state);
+    }
+
+    /** @return whether the NPC holds its fire because it hides under a cloak, which its first shot would end; not once its target sees it all the same */
+    public static boolean lurks(EntityNPCInterface npc, LivingEntity target)
+    {
+        State state = STATES.get(npc);
+        if (state == null || state.held != Kind.CLOAK || npc.tickCount >= state.lurkUntil)
+            return false;
+        if (npc.tickCount < state.lurkUnseenFrom || FlansAbilities.forgets(target, npc))
+            return true;
+        state.lurkUntil = 0;
+        return false;
     }
 
     private static List<Option> options(EntityNPCInterface npc)
@@ -329,12 +349,16 @@ public final class NpcAbilities
         return situation.crowd > 1 || situation.shooter || situation.health < THREATENED ? 0.35F : 0.1F;
     }
 
-    /** To come close unseen with a blade, which the first blow ends. */
+    /** To come close unseen with a blade, or to shoot from where nobody expects it with a gun. The first attack ends it. */
     private static float cloakUrge(Situation situation)
     {
-        if (!situation.engaged() || !situation.melee || situation.distance < PULL_FROM)
+        if (!situation.engaged() || situation.distance < PULL_FROM)
             return 0F;
-        return situation.shooter ? 0.35F : 0.15F;
+        if (!situation.melee && situation.health < THREATENED)
+            return 0.35F;
+        // A gunner gives up shots for it, so it hides less often than somebody who has to cross the field.
+        float urge = situation.shooter ? 0.35F : 0.15F;
+        return situation.melee ? urge : urge * 0.5F;
     }
 
     /** A mark while all is well, and the way back to it when the fight goes badly. */
@@ -437,6 +461,8 @@ public final class NpcAbilities
         {
             state.held = option.properties.kind();
             state.storm = option.properties.kind() == Kind.LIGHTNING && ticks > FlansAbilities.getStormTicks();
+            state.lurkUnseenFrom = npc.tickCount + LURK_CLOSED;
+            state.lurkUntil = NpcEquipment.fightsAtRange(npc) ? npc.tickCount + LURK + npc.getRandom().nextInt(LURK_SPREAD) : 0;
         }
         else
             rest(npc, state);

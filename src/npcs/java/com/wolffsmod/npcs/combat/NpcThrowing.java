@@ -9,6 +9,7 @@ import com.wolffsmod.npcs.combat.NpcWeaponOptions.Feature;
 import com.wolffsmod.npcs.crew.NpcCrew;
 import com.wolffsmod.npcs.drivers.NpcDrivers;
 import com.wolffsmod.npcs.platform.NpcPlatform;
+import com.wolffsmod.npcs.sim.NpcAbilities;
 import com.wolffsmod.npcs.sim.NpcModels;
 import com.wolffsmod.npcs.sim.NpcTuning;
 import com.wolffsmod.npcs.sim.NpcTuning.Throwing;
@@ -193,7 +194,8 @@ public final class NpcThrowing
     {
         if (com.wolffsmod.npcs.tactics.NpcInfantryAirDefense.holdsPosition(npc, target))
             return Optional.empty();
-        if (npc.ais.onAttack != 0 || TacticKind.of(npc) != TacticKind.STANDARD || NpcDrivers.holdsFire(npc) || NpcCrew.holdsFire(npc) || !npc.getSensing().hasLineOfSight(target))
+        if (npc.ais.onAttack != 0 || TacticKind.of(npc) != TacticKind.STANDARD || NpcDrivers.holdsFire(npc) || NpcCrew.holdsFire(npc) || NpcAbilities.lurks(npc, target)
+            || !npc.getSensing().hasLineOfSight(target))
             return Optional.empty();
         double distance = npc.distanceTo(target);
         for (Kind kind : Kind.values())

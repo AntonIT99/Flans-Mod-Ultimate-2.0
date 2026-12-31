@@ -5,11 +5,15 @@ import com.flansmodultimate.api.equipment.AbilityProperties.Kind;
 import com.flansmodultimate.api.teams.ClassAbility;
 import com.flansmodultimate.common.abilities.AbilityBehaviour;
 import com.wolffsmod.npcs.sim.NpcAbilities.Situation;
+import noppes.npcs.entity.EntityNPCInterface;
 import org.junit.jupiter.api.Test;
+
+import net.minecraft.world.entity.LivingEntity;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.mock;
 
 /** When an NPC uses which ability, and how it keeps those of its class. */
 class NpcAbilitiesTest
@@ -126,8 +130,23 @@ class NpcAbilitiesTest
         assertTrue(urge(Kind.PROJECTION, new Situation(8D, true, 3, false, true, 1F, false)) > urge(Kind.PROJECTION, new Situation(8D, true, 1, false, true, 1F, false)));
         assertTrue(urge(Kind.CLOAK, new Situation(12D, true, 0, true, true, 1F, false)) > 0F);
         assertEquals(0F, urge(Kind.CLOAK, new Situation(3D, true, 1, false, true, 1F, false)));
-        assertEquals(0F, urge(Kind.CLOAK, new Situation(12D, true, 0, true, false, 1F, false)));
         assertTrue(urge(Kind.FEAR, new Situation(4D, true, 4, false, true, 0.4F, false)) > 0F);
+    }
+
+    @Test
+    void gunnersHideLessOftenThanThoseWithABladeUnlessTheyAreHurt()
+    {
+        float gunner = urge(Kind.CLOAK, new Situation(12D, true, 0, true, false, 1F, false));
+        assertTrue(gunner > 0F);
+        assertTrue(gunner < urge(Kind.CLOAK, new Situation(12D, true, 0, true, true, 1F, false)));
+        assertTrue(gunner < urge(Kind.CLOAK, new Situation(12D, true, 0, true, false, 0.5F, false)));
+        assertEquals(0F, urge(Kind.CLOAK, new Situation(3D, true, 1, true, false, 0.5F, false)));
+    }
+
+    @Test
+    void nobodyLurksWithoutACloak()
+    {
+        assertFalse(NpcAbilities.lurks(mock(EntityNPCInterface.class), mock(LivingEntity.class)));
     }
 
     @Test
