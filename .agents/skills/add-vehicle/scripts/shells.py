@@ -295,6 +295,13 @@ def main():
         round_icon(f"wolffgermany_shell_{name}apcr", dark, (122, 126, 136), core=True, size=size)
         round_icon(f"wolffgermany_shell_{name}he", green_shell, size=size)
     round_icon("wolffgermany_shell_50mmkwk39apcrheavy", dark, (122, 126, 136), core=True, size=(590, 420, 48, 34, 50, 73))
+    # cases of 75 x 714 mm with a rim, for the Pak 36(r) with a wider neck. Its rounds had a white tip to tell them from those of the Pak 40
+    for name, tip, size in (("75mmpak40", None, (969, 714, 95, 65, 75, 100)), ("76mmpak36r", TIP, (990, 714, 95, 50, 76, 100))):
+        round_icon(f"wolffgermany_shell_{name}ap", dark, tip, (196, 44, 38), size=size)
+        round_icon(f"wolffgermany_shell_{name}apcr", dark, tip, core=True, size=size)
+        round_icon(f"wolffgermany_shell_{name}he", green_shell, tip, size=size)
+        round_icon(f"wolffgermany_shell_{name}heat", (134, 142, 142), tip, size=size)
+    round_icon("wolffgermany_shell_75mmpak40smoke", green_shell, ring=TIP, size=(969, 714, 95, 65, 75, 100))
     magazine_icon("wolffgermany_shell_20mmkwk30ap", dark, (224, 184, 56))
     magazine_icon("wolffgermany_shell_20mmkwk30apcr", dark, slim=True)
     magazine_icon("wolffgermany_shell_20mmkwk30he", (230, 186, 62))
