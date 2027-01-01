@@ -38,6 +38,11 @@ class BundledSpeciesTest
 {
     /** How far hit boxes may lie apart from the height of the body they are on, in blocks */
     private static final float TOLERANCE = 0.1F;
+    /**
+     * Bodies that collide lower than they are on purpose, by the lower case name of their armor or species, with the height of their model in blocks: the Basilisk fits
+     * through gates three blocks high, but is hit up to the tips of its wings.
+     */
+    private static final Map<String, Float> TALLER_THAN_THEY_COLLIDE = Map.of("basiliskdroidchassis", 5F);
     private static final Path SKINS = Path.of("assets", "flansmod", "textures", "skins");
     private static final int SKIN_WIDTH = 64;
 
@@ -128,8 +133,9 @@ class BundledSpeciesTest
         int boxes = BundledPackShortNamesTest.values(file, SpeciesHitbox.KEY).size();
         if (body.hitboxes().size() != boxes)
             mistakes.add(file + " has a hit box that cannot be read");
-        if (boxes > 0 && Math.abs(body.hitHeight() - body.height()) > TOLERANCE)
-            mistakes.add(file + " has hit boxes up to " + body.hitHeight() + " blocks on a body of " + body.height());
+        float height = TALLER_THAN_THEY_COLLIDE.getOrDefault(BundledPackShortNamesTest.shortName(file).toLowerCase(Locale.ROOT), body.height());
+        if (boxes > 0 && Math.abs(body.hitHeight() - height) > TOLERANCE)
+            mistakes.add(file + " has hit boxes up to " + body.hitHeight() + " blocks on a body of " + height);
     }
 
     @Test
@@ -242,8 +248,8 @@ class BundledSpeciesTest
             SpeciesOptions.Group resolved = whole.group(group.name());
             if (resolved == null)
                 mistakes.add(file + " has nothing to offer in the group " + group.name());
-            else if (!resolved.usual().isNothing() && (!resolved.entries().containsKey(resolved.usual().name())
-                || !resolved.usual().colour().isEmpty() && !resolved.colours().containsKey(resolved.usual().colour())))
+            else if (!resolved.usual().isNothing()
+                && (!resolved.entries().containsKey(resolved.usual().name()) || !resolved.usual().colour().isEmpty() && !resolved.colours().containsKey(resolved.usual().colour())))
                 mistakes.add(file + " has the default " + resolved.usual() + " in the group " + group.name() + ", which is not there");
             else if (resolved.entries().values().stream().flatMap(entry -> entry.hides().stream()).anyMatch(hidden -> whole.group(hidden) == null))
                 mistakes.add(file + " hides a group it does not have with " + group.name());
