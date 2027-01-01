@@ -1,13 +1,14 @@
 """Carriages of towed guns: spoked wheels, axle, split trails with spades and fixed lower shield, for the 7.5 cm Pak 40 and the 10.5 cm leFH 18.
 
 They belong to the guns of at_guns.py and howitzers.py and are drawn on a Model in real metres: x forward from the axis on which the gun traverses, y up from the ground, z to
-the right. Every carriage takes a stance: FIRING has its trails spread and its spades on the ground, TRAVELLING has the trails closed and the spades out of the way.
+the right. Every trail takes a stance and fills its array (POSITIONS): FIRING has its trails spread and its spades on the ground, TRAVELLING has the trails closed and the spades out of the way.
 Trails are drawn as if they ran straight back and are then turned about their hinges, so another stance needs nothing but another angle.
 Each wheel fills an array of its own (WHEELS) and turns about its axle. Shapes were measured on reference meshes and checked against published dimensions.
 """
 import numpy as np
 
 from at_guns import LR, Mount, pak40_shield
+from vehicle_kit import POSITIONS
 
 FIRING, TRAVELLING = "firing", "travelling"
 WHEELS = {-1: "leftBackWheelModel", 1: "rightBackWheelModel"}  # these arrays spin without steering; the game draws them with the parts backLeftWheel and backRightWheel
@@ -68,7 +69,7 @@ def pak40_trail(t, s, stance):
     c = PAK40_CARRIAGE
     (x, y, z), a = c["hinge"], c["spread"] if stance == FIRING else c["closed"]
     m = Turned(t, (x, y, s * z), a, s)
-    m.section("bodyModel")
+    m.section(POSITIONS[stance])
     m.side([(-.26, -.075), (.05, -.085), (.05, .17), (-.24, .09)], -.075, .075, "cast", "Brackets of the trails")
     m.cyl((0, -.11, 0), (0, .20, 0), .05, .05, 6, "cast", "Hinges of the trails")
     fall = lambda u: -.005 - .325 * (-u / 2.72)
@@ -95,7 +96,7 @@ def pak40_trail(t, s, stance):
         m.box(-1.88, -1.77, y - .02, y + .03, -.175, -.085, "steel")
 
 
-def pak40_carriage(t, stance=FIRING):
+def pak40_carriage(t):
     """Everything below the turntable. Draw it before or after the gun of at_guns.py, whose trunnions stand at x = 0 and PAK40_CARRIAGE['trunnion'] above the ground."""
     m = Mount(t, (0, 0, 0))
     ax, ay = PAK40_CARRIAGE["axle"]
@@ -128,7 +129,7 @@ def lefh18_trail(t, s, stance):
     c = LEFH18_CARRIAGE
     (x, y, z), a = c["hinge"], c["spread"] if stance == FIRING else c["closed"]
     m = Turned(t, (x, y, s * z), a, s)
-    m.section("bodyModel")
+    m.section(POSITIONS[stance])
     low, high = (lambda u: -.165 + .080 * u), (lambda u: .165 + .132 * u)
     m.cyl((0, -.20, 0), (0, .20, 0), .065, .065, 6, "cast", "Hinges of the trails")
     w = .065
@@ -140,7 +141,7 @@ def lefh18_trail(t, s, stance):
     # spade
     hinge = (-2.92, high(-2.92) + .035)
     k = Turned(t, m.p(*hinge), a, s, 0. if stance == FIRING else -162.)
-    k.section("bodyModel")
+    k.section(POSITIONS[stance])
     k.cyl((0, 0, -.10), (0, 0, .10), .035, .035, 6, "steel", "Hinges of the spades")
     o, b, half = s * .17, -.72, .40  # its middle lies outside the trail
     for q in (-.085, .085):
@@ -167,7 +168,7 @@ def lefh18_trail(t, s, stance):
         m.box(e - .18, e - .06, high(e) - .12, high(e) - .04, .025, .15, "steel")
 
 
-def lefh18_carriage(t, stance=FIRING):
+def lefh18_carriage(t):
     """Everything below the top carriage. The trunnions stand at LEFH18_CARRIAGE['trunnion'], a little behind the axle on which the gun traverses."""
     m = Mount(t, (0, 0, 0))
     ax, ay = LEFH18_CARRIAGE["axle"]

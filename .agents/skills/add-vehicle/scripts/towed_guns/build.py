@@ -19,9 +19,9 @@ GUNS = {"pak40": ("Pak40", "pak40", "pak40", "Towed 7.5 cm Pak 40 with the wheel
 def preview(out, kind, name, stance):
     import paint
     from vehicle_kit import sheet
-    v = paint.vehicle(kind, stance)
+    v = paint.vehicle(kind)
     end = "" if stance == paint.carriages.FIRING else "_" + stance
-    sheet(v.tank.scene(variant=paint.SCHEMES[kind][name][0]), paint.skin(kind, name, stance), out / f"{kind}_{name}{end}.png", size=(900, 560), zoom=8., c=(-8, 2, 0))
+    sheet(v.tank.scene(variant=paint.SCHEMES[kind][name][0], travelling=stance == paint.carriages.TRAVELLING), paint.skin(kind, name), out / f"{kind}_{name}{end}.png", size=(900, 560), zoom=8., c=(-8, 2, 0))
 
 
 def main():

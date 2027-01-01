@@ -14,6 +14,7 @@ PIXELS = 4  # texture pixels per model unit, see docs/vehicle-norms.md
 FACES = [("left", (5, 1, 2, 6)), ("right", (0, 4, 7, 3)), ("top", (5, 4, 0, 1)), ("bottom", (2, 3, 7, 6)), ("front", (1, 0, 3, 2)), ("back", (4, 5, 6, 7))]
 SECTIONS = ("bodyModel", "turretModel", "turretDoorCloseModel", "turretDoorOpenModel", "barrelModel", "animBarrelModel",
             "leftTrackWheelModels", "rightTrackWheelModels", "fancyTrackModel", "gunModel")
+POSITIONS = {"firing": "firingPositionModel", "travelling": "travellingPositionModel"}  # arrays of a towed gun for what it shows by itself and behind another vehicle
 CLOSED, OPEN = ("turretDoorCloseModel", "bodyDoorCloseModel"), ("turretDoorOpenModel", "bodyDoorOpenModel")
 SIDES = (-1, 1)
 
@@ -86,7 +87,14 @@ class Model:
         self.sections.update({k: [] for k in arrays})
 
     def parts(self):
-        return [p for k in self.sections for p in self.sections[k]]
+        """All parts with a place of their own in the texture. What a towed gun shows on the road has the place of its twin in the firing position."""
+        return [p for k in self.sections if k != POSITIONS["travelling"] for p in self.sections[k]]
+
+    def share_texture(self):
+        """Gives the travelling position the texture of the firing position, whose parts were drawn by the same code in the same order."""
+        for p, twin in zip(self.sections[POSITIONS["travelling"]], self.sections[POSITIONS["firing"]], strict=True):
+            assert p.mat == twin.mat
+            p.uv, p.w, p.h, p.d = twin.uv, twin.w, twin.h, twin.d
 
     def units(self, points):
         q = np.array(points, float) * self.U
@@ -170,16 +178,16 @@ class Model:
                     out.append(q)
         return out
 
-    def scene(self, links=(), open_hatches=False, variant=None, attached=()):
+    def scene(self, links=(), open_hatches=False, variant=None, attached=(), travelling=False):
         """What is seen of the placed vehicle with the named attachments; with a variant without the parts of the others."""
-        hidden = ["fancyTrackModel", *(CLOSED if open_hatches else OPEN)]
+        hidden = ["fancyTrackModel", POSITIONS["firing" if travelling else "travelling"], *(CLOSED if open_hatches else OPEN)]
         hidden += [k for name, arrays in self.attachments.items() if name not in attached for k in arrays]
         return [p for k in self.sections if k not in hidden for p in self.sections[k] if p.shown(variant)] + list(links)
 
     def report(self, ignore=()):
         """Boxes per section and size in metres. ignore: materials that do not count for the size, such as an aerial."""
-        drawn = sum(len(v) for k, v in self.sections.items() if k not in ("fancyTrackModel", *OPEN))
-        Q = np.concatenate([p.P for k in self.sections if k not in ("fancyTrackModel", *OPEN) for p in self.sections[k] if p.mat not in ignore])
+        drawn = sum(len(v) for k, v in self.sections.items() if k not in ("fancyTrackModel", POSITIONS["travelling"], *OPEN))
+        Q = np.concatenate([p.P for k in self.sections if k not in ("fancyTrackModel", POSITIONS["travelling"], *OPEN) for p in self.sections[k] if p.mat not in ignore])
         print({k: len(v) for k, v in self.sections.items()})
         print("boxes drawn", drawn, "+ link of", len(self.sections["fancyTrackModel"]))
         print("size in m", ((Q.max(0) - Q.min(0)) / self.U).round(3), "top", round((Q[:, 1].max() - self.G) / self.U, 3))

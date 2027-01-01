@@ -111,18 +111,19 @@ def painter(v, name):
 BUILT = {}
 
 
-def vehicle(kind, stance=carriages.FIRING):
+def vehicle(kind):
     """The gun with its texture laid out: every process that paints gets the same layout."""
-    if (kind, stance) not in BUILT:
-        v = build(kind, stance)
+    if kind not in BUILT:
+        v = build(kind)
         v.rings = 1.35
         v.height = -(-pack(v.parts, W) // 16) * 16
-        BUILT[kind, stance] = v
-    return BUILT[kind, stance]
+        v.tank.share_texture()
+        BUILT[kind] = v
+    return BUILT[kind]
 
 
-def skin(kind, name, stance=carriages.FIRING):
-    v = vehicle(kind, stance)
+def skin(kind, name):
+    v = vehicle(kind)
     return paint(v.parts, W, v.height, painter(v, name), SCHEMES[kind][name][0])
 
 

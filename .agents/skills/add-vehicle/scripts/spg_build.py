@@ -24,7 +24,8 @@ PACKAGE = "com.flansmod.client.model.wolffgermany"
 METHODS = {"bodyModel": "initHull", "turretModel": "initMount", "turretDoorCloseModel": "initClosedHatches", "turretDoorOpenModel": "initOpenHatches",
            "barrelModel": "initCradle", "animBarrelModel": "initGun", "leftTrackWheelModels": "initLeftWheels", "rightTrackWheelModels": "initRightWheels",
            "fancyTrackModel": "initTrackLink", "gunModel": "initBowGun", "mountModel": "initMachineGunMount",
-           "bodyDoorCloseModel": "initRaisedWalls", "bodyDoorOpenModel": "initLoweredWalls"}
+           "bodyDoorCloseModel": "initRaisedWalls", "bodyDoorOpenModel": "initLoweredWalls",
+           "firingPositionModel": "initFiringPosition", "travellingPositionModel": "initTravellingPosition"}
 
 
 def suffix(schemes, name):
