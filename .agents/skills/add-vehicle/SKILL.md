@@ -46,6 +46,7 @@ and the `AGENTS.md` of the pack. This skill holds the way of working and does no
 | `scripts/grille/` | Two versions of a self-propelled howitzer on the hulls of the finished Marder III, whose painter it uses with schemes of its own; names and words on the sides |
 | `scripts/wespe/` | A hull of its own on the wheels of the finished Panzer II, in real metres, with a trial vehicle and three production states shown by the skins; a curved shield that turns with the gun |
 | `scripts/panzerjaeger_i/` | A gun behind a fixed shield on the hull of the finished Panzer I, whose closed top is opened; two shields, aerial and winter parts shown by the skins |
+| `scripts/flakpanzer_38t/` | An eight-sided compartment with folding walls on the hull of the finished Marder III Ausf. M; `turned` lowers a wall about its hinges |
 | `scripts/howitzers.py`, `scripts/howitzer_sounds.py` | The 15 cm sIG 33 and the 10.5 cm leFH 18 in the same way: mount, cradle and barrel for any carriage, and the sounds of the sIG 33; `gun_paint.py` paints them too |
 | `scripts/flak_guns.py`, `scripts/flak_sounds.py` | The 2 cm Flak 38, the Flakvierling 38 and the 3.7 cm Flak 43: guns, mounts, shields, magazines and sights as functions of their own, with their sounds; `gun_paint.py` paints them |
 | `scripts/flakpanzer_iv/` | Five anti-aircraft tanks on three finished hulls: open turrets lofted from rings of points, folding walls as the door of the vehicle, guns that point at the sky in the icon |

@@ -10715,6 +10715,39 @@
         ]
     },
 
+    "Flakpanzer 38(t) (Sd.Kfz. 140)": {
+        "properties": {
+            "IssueDate": "1943-11",
+            "RetirementDate": "1945",
+            "SquashMobs": "true",
+            "RealTurnRateDegPerSec": 26,
+            "RealMassKg": 9800,
+            "RealEnginePowerPS": 150,
+            "RealMaxSpeedKmh": 42,
+            "DriveType": "TRACKED",
+            "RealMaxReverseSpeedKmh": 8,
+            "RoundsPerMinPrimary": 450,
+            "ReloadTimePrimary": 69,
+            "ReloadRoundsPrimary": 20,
+            "ArmorFrontMm": "20 15",
+            "ArmorSideMm": 15,
+            "ArmorRearMm": "10 55",
+            "ArmorTopMm": 8,
+            "ArmorBottomMm": 8,
+            "TurretArmorFrontMm": 10,
+            "TurretArmorSideMm": 0,
+            "TurretArmorRearMm": 0,
+            "PartArmorMm": ["superstructure 10", "leftTrack 10", "rightTrack 10"],
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "UseAmmoGroup": "20mm Flak 38",
+            "ClosedCrew": "false"
+        },
+        "items": [
+            "wolffgermany_flakpanzer38t"
+        ]
+    },
+
     "Flakpanzer Gepard": {
         "properties": {
             "IssueDate": "1976",
