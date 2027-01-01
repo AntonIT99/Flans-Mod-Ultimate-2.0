@@ -5,6 +5,7 @@ of their own that only need a Model, so that another hull can carry them (shift 
 Shapes were measured on reference meshes and checked against published dimensions. Run this file to print the box count and size of every version.
 """
 import copy
+import functools
 import importlib.util
 import sys
 from pathlib import Path
@@ -15,17 +16,28 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from vehicle_kit import Model
 
-KINDS = ("g",)
+KINDS = ("a", "b", "c", "d", "e", "f", "f8", "g", "h42")
 # class and item, title, skin, month of the model, definition
 NAMES = {
+    "a": ("StuG3A", "Sturmgeschuetz III Ausf. A", "stug_iii_ausf_a", "spring 1940", "StuG III Ausf A"),
+    "b": ("StuG3B", "Sturmgeschuetz III Ausf. B", "stug_iii_ausf_b", "winter 1940", "StuG III Ausf B"),
+    "c": ("StuG3C", "Sturmgeschuetz III Ausf. C", "stug_iii_ausf_c", "spring 1941", "StuG III Ausf C"),
+    "d": ("StuG3D", "Sturmgeschuetz III Ausf. D", "stug_iii_ausf_d", "summer 1941", "StuG III Ausf D"),
+    "e": ("StuG3E", "Sturmgeschuetz III Ausf. E", "stug_iii_ausf_e", "winter 1941", "StuG III Ausf E"),
+    "f": ("StuG3F", "Sturmgeschuetz III Ausf. F", "stug_iii_ausf_f", "spring and summer 1942", "StuG III Ausf F"),
+    "f8": ("StuG3F8", "Sturmgeschuetz III Ausf. F/8", "stug_iii_ausf_f8", "autumn 1942", "StuG III Ausf F8"),
     "g": ("StuG3G", "Sturmgeschuetz III Ausf. G", "stug_iii_ausf_g", "spring 1943 and summer 1944", "StuG III Ausf G"),
+    "h42": ("StuH42", "Sturmhaubitze 42", "stuh_42", "spring 1943 and summer 1944", "StuH 42"),
 }
-SKIRTED = ("g",)
+SLOPED = ("g", "h42")  # with the superstructure of the Ausf. G
+SKIRTED = SLOPED
 LR = (-1, 1)
-EARLY, LATE = "early", "late"  # states of the Ausf. G: box mantlet and hinged MG shield, and the cast mantlet with the remote MG
+EARLY, LATE = "early", "late"  # states of the Ausf. G: box mantlet and hinged MG shield, and the cast mantlet with the remote MG; of the Ausf. F: L/43 and two lamps, L/48 and welded plates
+TROPICAL = "tropical"  # state of the Ausf. D with raised covers on the engine deck
 PLATES = "plates"
 U, G = 16., -10.
 TX, TY, GZ = 1.05, 1.52, .12  # pivot of the gun: trunnions, and its place to the right of the middle
+SY = 1.548  # height of the short gun
 CX, CZ = .03, -.60  # cupola of the Ausf. G
 MOUNT = (.34, 2.17, .66)  # where the loader's machine gun turns
 CACHE = {}
@@ -41,6 +53,7 @@ def script(folder, name="model"):
 
 
 III = script("panzer_iii")
+panzer = functools.cache(III.build)  # its parts are only copied
 PITCH, TZ, HW, SW = III.PITCH, III.TZ, III.HW, III.SW
 
 
@@ -125,11 +138,11 @@ def superstructure_g(t, floor=1.25, front=True):
         t.side([(.98, 1.59), (1.67, 1.54), (1.46, 1.915), (.98, 1.915)], z0, z1, "paint")
 
 
-def front_plates(t, **extra):
+def front_plates(t, mat="plate", note="Armour bolted on the front", **extra):
     """30 mm plates bolted on the 50 mm of the superstructure front."""
     face = lambda y: 1.82 - (y - 1.21) * .28
     for z0, z1, y0, y1 in ((.60, .93, 1.235, 1.55), (-.93, -.36, 1.43, 1.55), (-.36, -.345, 1.235, 1.43), (-.93, -.84, 1.235, 1.43)):
-        t.side([(face(y0), y0), (face(y0) + .03, y0), (face(y1) + .03, y1), (face(y1), y1)], z0, z1, "plate", "Armour bolted on the front", **extra)
+        t.side([(face(y0), y0), (face(y0) + .03, y0), (face(y1) + .03, y1), (face(y1), y1)], z0, z1, mat, note, **extra)
 
 
 def driver_visor(t, **extra):
@@ -261,6 +274,11 @@ def stuk40(t, length=48, x=2.03, **extra):
     if length == 48:
         source, notes, start, muzzle = script("panzer_iv_ausf_h"), ("7.5 cm KwK 40 L/48", "Muzzle brake"), 1.93, 4.098
         parts, z = source.sec["animBarrelModel"], source.GZ
+    else:
+        early = script("panzer_iv_early")
+        source, notes, start = early.build("g"), ("7.5 cm KwK 40 L/43", "Muzzle brake"), 1.93
+        parts, z, muzzle = source.tank.sections["animBarrelModel"], early.GZ if hasattr(early, "GZ") else early.TZ0, source.muzzle
+        source = early
     before = len(t.sections[t.current])
     borrow(t, parts, only=notes, shift=(x - start, TY - source.TY, GZ - z))
     for p in t.sections[t.current][before:]:
@@ -268,6 +286,24 @@ def stuk40(t, length=48, x=2.03, **extra):
         for key, value in extra.items():
             setattr(p, key, value)
     return muzzle + x - start
+
+
+def stuh42(t):
+    """Barrel of the 10.5 cm StuH 42 L/28 with its two-baffle brake. Returns the muzzle."""
+    y, z, name = TY, GZ, "10.5 cm StuH 42 L/28"
+    t.cyl((2.05, y, z), (2.40, y, z), .094, .092, 8, "barrel", name)
+    t.cyl((2.40, y, z), (3.16, y, z), .092, .082, 8, "barrel")
+    brake = "Muzzle brake of the howitzer"
+    t.cyl((3.16, y, z), (3.25, y, z), .092, .098, 8, "brake", brake)
+    t.cyl((3.25, y, z), (3.29, y, z), .098, .150, 8, "brake")
+    t.cyl((3.29, y, z), (3.335, y, z), .150, .146, 8, "brake")
+    for s in LR:
+        t.box(3.335, 3.43, y + s * .095 - .022, y + s * .095 + .022, z - .075, z + .075, "brake")
+    t.box(3.335, 3.43, y - .073, y + .073, z - .014, z + .014, "hole")
+    t.cyl((3.43, y, z), (3.475, y, z), .124, .128, 8, "brake")
+    t.cyl((3.475, y, z), (3.525, y, z), .128, .124, 8, "brake")
+    t.cyl((3.525, y, z), (3.57, y, z), .112, .078, 8, "brake")
+    return 3.57
 
 
 def skirts(t):
@@ -296,16 +332,296 @@ PANZER = {"Superstructure", "Flange of the superstructure", "Driver's visor", "D
           "Wire cutter", "Shackles", "Spare road wheels", "Spare links", "Braces of the track guards"}
 
 
+# ------------------------------------------------------------------ superstructure of the Ausf. A to F/8
+def roof_low(x, z):
+    """Height of the roof: level behind the gun, falling to the rear and to both sides."""
+    return np.interp(abs(z), (.33, .945), (np.interp(x, (-.56, .14), (1.795, 1.925)), np.interp(x, (-.51, .14), (1.71, 1.82))))
+
+
+def front_low(steep):
+    """Outline of the front beside the gun, from the front plate to the roof: steep in the last Ausf. F and in the F/8."""
+    return ((1.82, 1.19), (1.725, 1.54), (1.02, 1.80)) if steep else ((1.82, 1.19), (1.73, 1.565), (1.43, 1.785), (1.02, 1.84))
+
+
+def superstructure_low(t, sight=False, steep=False, flat=False, floor=1.25):
+    """Fighting compartment of the Ausf. A to F/8 between the track guards, without its side armour, roof fittings and gun.
+
+    sight: with the open steps in front of the gunner's sight, as on the Ausf. A and B. steep, flat: front beside the gun of the Ausf. F/8 and of the Ausf. F.
+    """
+    note = "Low superstructure"
+    for x0, x1, xf in ((-.56, .14, -.29), (.14, 1.02, .14)):
+        for za, zb in ((-.945, -.33), (-.33, .33), (.33, .945)):
+            xa, xb = ((-.51, -.56) if za < -.5 else (-.56, -.56) if zb < .5 else (-.56, -.51)) if x0 < 0 else (x0, x0)
+            t.add(t.corners([(xf, floor, za), (x1, floor, za), (x1, roof_low(x1, za), za), (xa, roof_low(xa, za), za),
+                             (xf, floor, zb), (x1, floor, zb), (x1, roof_low(x1, zb), zb), (xb, roof_low(xb, zb), zb)], "paint"), note, rims=(-.56, 1.02))
+    outline = [(1.82, 1.19), (1.73, 1.565), (1.02, 1.74)] if flat else front_low(steep)
+    for s in LR:
+        z0, z1 = (.315, .945) if s < 0 else (.54, .945)
+        if sight and s < 0:
+            t.side([(1.02, 1.19), (1.82, 1.19), (1.73, 1.565), (1.02, 1.70)], -z1, -z0, "steps", "Front plates, low")
+            for (xa, ya, wa), (xb, yb, wb) in (((1.02, 1.84, .57), (1.43, 1.785, .75)), ((1.43, 1.785, .75), (1.73, 1.57, .92))):
+                la, lb = (np.interp(x, (1.02, 1.73), (1.695, 1.56)) for x in (xa, xb))
+                t.add(t.corners([(xa, la, -z1), (xb, lb, -z1), (xb, yb, -z1), (xa, ya, -z1), (xa, la, -wa), (xb, lb, -wb), (xb, yb, -wb), (xa, ya + .035, -wa)], "paint"), "Front plates, low")
+            continue
+        for (xa, ya), (xb, yb) in zip(outline[1:], outline[2:]):
+            t.side([(xb, 1.19), (xa, 1.19), (xa, ya), (xb, yb)], min(s * z0, s * z1), max(s * z0, s * z1), "paint", "Front plates, low")
+        t.side([(1.70, 1.19), (1.82, 1.19), (1.725, outline[1][1]), (1.70, outline[1][1] + .009)], min(s * z0, s * z1), max(s * z0, s * z1), "paint", "Front plates, low")
+        if flat:  # the side plate stands above the front
+            t.side([(1.02, 1.70), (1.73, 1.55), (1.66, 1.62), (1.02, 1.80)], min(s * .915, s * .95), max(s * .915, s * .95), "paint", "Front plates, low")
+    # cheeks beside the gun
+    for z0, z1 in ((-.345, -.31), (.535, .57)):
+        t.side([(1.02, 1.19), (1.77, 1.19), (1.72, 1.57), (1.02, 1.70)], z0, z1, "paint", "Cheeks beside the gun")
+        t.side([(1.02, 1.70), (1.72, 1.57), (1.46, 1.80), (1.02, 1.895)], z0, z1, "paint")
+
+
+def spaced_plates(t, left):
+    """Thin plates of 9 mm that stand askew in front of the sides. left: where they begin on the left side, behind the pannier."""
+    for s, x0 in ((-1, left), (1, .14)):
+        t.add(t.corners([(x0, 1.335, s * .94), (1.25, 1.335, s * .94), (1.07, 1.815, s * .94), (x0, 1.815, s * .94),
+                         (x0, 1.335, s * 1.195), (1.04, 1.335, s * 1.195), (1.07, 1.815, s * .955), (x0, 1.815, s * .955)], "paint"), "Spaced plates")
+        if s > 0:
+            t.add(t.corners([(-.34, 1.335, .94), (x0, 1.335, .94), (x0, 1.815, .94), (-.43, 1.71, .94), (-.34, 1.335, 1.14), (x0, 1.335, 1.195), (x0, 1.815, .955), (-.43, 1.715, .955)], "paint"))
+        t.rod((.84, 1.50, s * 1.14), (.84, 1.68, s * 1.05), .018, "steel", "Handles")
+
+
+def pannier(t, s, x1):
+    """Armoured box for the radio on a track guard."""
+    t.add(t.corners([(-.31, 1.335, s * .94), (x1 + .09, 1.335, s * .94), (x1 + .09, 1.715, s * .94), (-.31, 1.715, s * .94),
+                     (-.31, 1.335, s * 1.19), (x1, 1.335, s * 1.19), (x1, 1.70, s * 1.19), (-.31, 1.70, s * 1.19)], "paint"), "Panniers")
+
+
+def roof_flaps(t, roof, x0, x1, z0, z1, closed, open_):
+    """Hatch of two flaps that turn at their front and rear edge."""
+    def flap(xa, xb, mat, note):
+        q = [(x, z, roof(x, z)) for z in (z0, z1) for x in (xa, xb)]
+        low, high = [(x, y - .01, z) for x, z, y in q], [(x, y + .018, z) for x, z, y in q]
+        t.add(t.corners([low[0], low[1], high[1], high[0], low[2], low[3], high[3], high[2]], mat), note)
+
+    m = (x0 + x1) / 2
+    t.section("bodyDoorCloseModel")
+    flap(x0, m - .004, "hatch", closed)
+    flap(m + .004, x1, "hatch", closed)
+    t.section("bodyDoorOpenModel")
+    for x, e in ((x0, -.05), (x1, .05)):
+        ya, yb = roof(x, z0), roof(x, z1)
+        t.add(t.corners([(x - .012, ya, z0), (x + .012, ya, z0), (x + e + .012, ya + .28, z0), (x + e - .012, ya + .28, z0),
+                         (x - .012, yb, z1), (x + .012, yb, z1), (x + e + .012, yb + .28, z1), (x + e - .012, yb + .28, z1)], "hatch"), open_)
+    flap(x0 + .02, x1 - .02, "hole", open_)
+    t.section("bodyModel")
+    for x in (x0, x1):
+        for z in (z0 + .09, z1 - .09):
+            t.box(x - .035, x + .035, roof(x, z), roof(x, z) + .032, z - .035, z + .035, "steel", "Hinges")
+
+
+def roof_plate(t, x0, x1, z0, z1, note, mat="hatch"):
+    q = [(x, z, roof_low(x, z)) for z in (z0, z1) for x in (x0, x1)]
+    t.add(t.corners([(q[0][0], q[0][2] - .01, z0), (q[1][0], q[1][2] - .01, z0), (q[1][0], q[1][2] + .016, z0), (q[0][0], q[0][2] + .016, z0),
+                     (q[2][0], q[2][2] - .01, z1), (q[3][0], q[3][2] - .01, z1), (q[3][0], q[3][2] + .016, z1), (q[2][0], q[2][2] + .016, z1)], mat), note)
+
+
+def sight_low(t, open_front):
+    """Head of the periscope sight: behind the steps of the front, or above its hatch in the roof with a bent guard in front."""
+    if open_front:
+        t.box(1.01, 1.028, 1.72, 1.865, -.55, -.38, "hole", "Opening for the sight")
+        t.box(.98, 1.07, 1.735, 1.85, -.505, -.425, "periscope", "Sight", head=1)
+        roof_plate(t, .36, .92, -.86, -.46, "Gunner's hatch")
+        return
+    roof_plate(t, .34, .94, -.86, -.40, "Gunner's hatch")
+    t.box(.58, .67, 1.88, 1.985, -.56, -.47, "periscope", "Sight", head=1)
+    y = lambda x, z: roof_low(x, z) + .045
+    for (xa, za), (xb, zb) in (((.38, -.50), (.70, -.82)), ((.70, -.82), (.93, -.68))):
+        t.rod((xa, y(xa, za), za), (xb, y(xb, zb), zb), .02, "steel", "Guard of the sight", h=.08)
+
+
+def ventilator_low(t):
+    """Raised plate of the Ausf. F on the rear of the roof with the ventilator under its armoured cap."""
+    t.side([(-.56, 1.77), (.30, 1.90), (.28, 1.985), (-.12, 1.985)], -.325, .325, "paint", "Raised roof plate")
+    t.cyl((.07, 1.98, .125), (.07, 2.045, .125), .125, .125, 10, "dark", "Ventilator")
+    t.cyl((.07, 2.03, .125), (.07, 2.085, .125), .143, .135, 12, "cast", "Cap of the ventilator", flat=1)
+
+
+def short_mantlet(t):
+    """Mantlet of the short gun: a box with rounded edges around the cradle, its front flange, and the plate that closes the opening behind it."""
+    y, z = SY, GZ
+    t.side([(1.235, y - .17), (1.27, y - .17), (1.13, y + .31), (1.095, y + .31)], z - .37, z + .345, "cast", "Plate behind the mantlet")
+    for ya, yb, w in ((-.13, -.085, .215), (-.085, .09, .257), (.09, .135, .215)):
+        t.box(1.14, 1.755, y + ya, y + yb, z - w, z + w, "cast", "Short mantlet")
+    for ya, yb, w in ((-.138, -.09, .222), (-.09, .095, .264), (.095, .143, .222)):
+        t.box(1.70, 1.79, y + ya, y + yb, z - w, z + w, "cast", "Flange of the mantlet")
+    t.cyl((1.79, y, z), (1.825, y, z), .125, .095, 8, "cast")
+
+
+def stuk37(t):
+    """Barrel of the 7.5 cm StuK 37 L/24, the same as the KwK 37 of the Panzer IV. Returns the muzzle."""
+    source = script("panzer_iv_early").build("d")
+    notes = {"7.5 cm KwK 37 L/24"}
+    parts = source.tank.sections["animBarrelModel"]
+    before = len(t.sections[t.current])
+    c = parts[0].cen / U
+    borrow(t, parts, only=notes, shift=(2.338 - source.muzzle, SY - (c[1] - G / U), GZ - c[2]))
+    for p in t.sections[t.current][before:]:
+        p.note = "7.5 cm StuK 37 L/24"
+    return 2.338
+
+
+def headlamps(t, **extra):
+    """Two lamps in armoured covers on the slope of the nose."""
+    for s in LR:
+        z = s * .78
+        t.rod((2.60, 1.00, z), (2.60, 1.17, z), .05, "steel", "Armoured headlamps", **extra)
+        t.cyl((2.545, 1.20, z), (2.62, 1.20, z), .06, .105, 8, "cast", "Armoured headlamps", **extra)
+        t.cyl((2.62, 1.20, z), (2.725, 1.20, z), .105, .115, 8, "cast", "Armoured headlamps", slit=1, flat=1, **extra)
+
+
+def notek(t, hull, **extra):
+    """The covered driving light of the Panzer III, moved to the middle of the glacis."""
+    borrow(t, hull, only=("Covered driving light",), shift=(.30, -.13, 1.17), **extra)
+
+
+def spare_wheels(t, x=-1.93):
+    for s in LR:
+        y = float(np.interp(x, (-2.25, -1.55), (1.262, 1.305)))
+        for o in (.02, .135):
+            t.cyl((x, y + o, s * 1.20), (x, y + o + .09, s * 1.20), .26, .26, 12, "tyre", "Spare road wheels", flat=1)
+        t.cyl((x, y + .20, s * 1.20), (x, y + .25, s * 1.20), .06, .05, 6, "steel", flat=1)
+
+
+def aerials(t, sides):
+    """Aerial at the rear of the pannier and the wooden trough along the engine deck in which it lay."""
+    for s in sides:
+        sbox(t, s, -.42, -.31, 1.56, 1.67, .99, 1.09, "cast", "Aerials")
+        t.rod((-.37, 1.67, s * 1.04), (-.37, 1.78, s * 1.04), .05, "cast")
+        t.rod((-.37, 1.78, s * 1.04), (-.37, 3.35, s * 1.04), .02, "rod")
+        t.rod((-.50, 1.685, s * .965), (-2.40, 1.655, s * .965), .055, "trough", "Trough of the aerial", h=.045)
+        for x, yb in ((-.95, 1.50), (-2.10, 1.28)):
+            t.rod((x, yb, s * .955), (x, 1.66, s * .965), .035, "steel", "Holders of the trough")
+
+
+STEEL_HULL = {"a": "f", "b": "f", "c": "f", "d": "g", "e": "f", "f": "g", "f8": "l"}  # Panzer III whose hull the vehicle has
+
+
+def running_gear(t, kind):
+    """Wheels and track link. The Ausf. A has the 360 mm track, the B still the older idler."""
+    wide = panzer("l" if kind == "f8" else "h")
+    base = panzer("f") if kind == "a" else wide
+    for k in ("leftTrackWheelModels", "rightTrackWheelModels", "fancyTrackModel"):
+        t.section(k)
+        if kind == "b":
+            borrow(t, base.tank.sections[k], skip=("Idler",))
+            borrow(t, panzer("f").tank.sections[k], only=("Idler",))
+        else:
+            borrow(t, base.tank.sections[k])
+    return base.path
+
+
+def build_low(kind):
+    t = Model(units=U, ground=G)
+    t.sections.update(bodyDoorCloseModel=[], bodyDoorOpenModel=[])
+    hull = panzer(STEEL_HULL[kind]).tank.sections["bodyModel"]
+    gy = lambda x: np.interp(x, (-2.25, -1.55, .95, 1.80, 2.62), (1.262, 1.305, 1.318, 1.285, 1.21))
+    short, two = kind in "abcde", kind == "f"
+    first, last = (EARLY, LATE) if two else (None, None)
+    t.section("bodyModel")
+    skip = (PANZER - {"Flange of the superstructure", "Side lights"}) | {"Cover of the smoke candles", "Smoke candles", "Cowls on the engine deck"}
+    borrow(t, hull, skip=skip)
+    if kind in "ef":  # four small hinges instead of the large cast ones
+        t.sections["bodyModel"][:] = [p for p in t.sections["bodyModel"] if not (p.note in ("Hinges", "Hatches over the brakes") and p.P[:, 0].min() > 1.8 * U)]
+    if kind in ("d", "f", "f8"):  # raised covers over the openings of the engine deck: on the Ausf. D only for hot areas
+        borrow(t, hull, only=("Cowls on the engine deck",), state=TROPICAL if kind == "d" else None)
+    if kind in "abcdef":
+        borrow(t, hull, only=("Smoke candles",) if kind == "a" else ("Smoke candles", "Cover of the smoke candles"), state=first)
+    if kind in "ef":
+        glacis = lambda x: 1.19 - (x - 1.80) * .105
+        for s in LR:
+            t.add(t.corners([(1.97, glacis(1.97) - .01, s * .20), (2.37, glacis(2.37) - .01, s * .20), (2.37, glacis(2.37) + .014, s * .20), (1.97, glacis(1.97) + .014, s * .20),
+                             (1.97, glacis(1.97) - .01, s * .72), (2.37, glacis(2.37) - .01, s * .72), (2.37, glacis(2.37) + .014, s * .72), (1.97, glacis(1.97) + .014, s * .72)], "glacishatch"), "Hatches over the brakes")
+            for x in (2.07, 2.27):
+                for z in (.19, .73):
+                    sbox(t, s, x - .035, x + .035, glacis(x), glacis(x) + .04, z - .03, z + .03, "steel", "Hinges")
+    for s in LR:
+        for x in (-1.58, .95, 1.70) if short else (-1.58, 1.70):
+            sbox(t, s, x - .018, x + .018, gy(x), gy(x) + .028, 1.0, 1.45, "steel", "Braces of the track guards")
+    # ------------------------------------------------------------------ superstructure
+    superstructure_low(t, sight=kind in "ab", steep=kind == "f8", flat=two)
+    driver_visor(t)
+    t.add(t.corners([(1.87, 1.17, -.86), (1.97, 1.16, -.86), (1.94, 1.225, -.86), (1.90, 1.23, -.86), (1.87, 1.17, -.32), (1.97, 1.16, -.32), (1.94, 1.225, -.32), (1.90, 1.23, -.32)], "paint"), "Splash strip")
+    t.side([(1.42, 1.35), (1.63, 1.35), (1.61, 1.49), (1.44, 1.49)], -.985, -.94, "visor", "Visor in the left side")
+    for s in LR:
+        t.rod((1.50, 1.60, s * .945), (1.50, 1.60, s * 1.0), .07, "steel", "Lifting hooks", h=.05)
+    if kind in "abcd":
+        spaced_plates(t, .47)
+        pannier(t, -1, .47)
+    else:
+        for s in LR:
+            pannier(t, s, .78)
+    for s in LR:
+        roof_flaps(t, roof_low, -.49, .11, min(s * .40, s * .88), max(s * .40, s * .88), ("Commander's" if s < 0 else "Loader's") + " roof hatch, closed", ("Commander's" if s < 0 else "Loader's") + " roof hatch, open")
+    sight_low(t, kind in "ab")
+    if not short:
+        ventilator_low(t)
+    # ------------------------------------------------------------------ fittings
+    if kind != "f8":
+        headlamps(t, only=first)
+    if not short:
+        notek(t, panzer("g").tank.sections["bodyModel"], state=last)
+    if kind in "ab":  # boxes on the rear of the track guards
+        for s in LR:
+            sbox(t, s, -2.08, -1.64, gy(-1.8), 1.64, 1.02, 1.44, "box", "Boxes on the track guards")
+    elif kind in "cd":
+        t.rod((-1.55, 1.64, .52), (-.62, 1.66, .52), .22, "canvas", "Rolled canvas", h=.17)
+        for x in (-1.35, -.85):
+            t.rod((x, 1.65, .395), (x, 1.65, .645), .035, "strap", "Straps", h=.19)
+        sbox(t, -1, -1.98, -1.64, gy(-1.8), 1.43, 1.04, 1.42, "box", "Boxes on the track guards")
+    elif kind != "f8":
+        spare_wheels(t)
+    sbox(t, 1, 1.10, 1.56, gy(1.3), 1.50, 1.08, 1.41, "box", "Boxes on the track guards")
+    if kind == "f8":  # fixed aerials on the rear wall, spare links below them
+        for s in LR:
+            t.box(-.58, -.47, 1.64, 1.73, min(s * .84, s * .93), max(s * .84, s * .93), "cast", "Aerials")
+            t.rod((-.535, 1.73, s * .885), (-.535, 1.84, s * .885), .05, "cast")
+            t.rod((-.535, 1.84, s * .885), (-.535, 3.35, s * .885), .02, "rod")
+        spare_wheels(t, -1.86)
+    else:
+        aerials(t, LR if kind in "ef" else (-1,))
+    if kind in ("e", "f", "f8"):
+        spare(t, (2.655, .71, 0), (0, 0, 1), (.932, -.361, 0), 11, width=.38, step=.133, **({"only": first} if two else {}))
+    if kind == "f8":
+        front_plates(t)
+    elif two:  # 30 mm more, welded on from June 1942
+        t.add(t.corners([(2.752, .945, -.90), (2.535, .48, -.90), (2.563, .467, -.90), (2.782, .938, -.90), (2.752, .945, .90), (2.535, .48, .90), (2.563, .467, .90), (2.782, .938, .90)], "welded"), "Armour welded on the nose", only=last)
+        front_plates(t, mat="welded", note="Armour welded on the front", only=last)
+    # ------------------------------------------------------------------ gun
+    t.section("barrelModel")
+    if short:
+        short_mantlet(t)
+        t.section("animBarrelModel")
+        muzzle = stuk37(t)
+    else:
+        collar(t)
+        box_mantlet(t, None)
+        t.section("animBarrelModel")
+        muzzle = stuk40(t, 48, **({"only": last} if two else {}))
+        if two:
+            stuk40(t, 43, 1.976, only=first)
+    path = running_gear(t, kind)
+    states = (EARLY, LATE) if two else (None, TROPICAL) if kind == "d" else (None,)
+    return SimpleNamespace(kind=kind, tank=t, parts=t.parts(), muzzle=muzzle, gun_z=GZ, trunnion=(TX, SY if short else TY), cupola=None, states=states, path=path, links=lambda: t.links(path, PITCH, TZ))
+
+
 def build(kind):
+    return build_g(kind) if kind in SLOPED else build_low(kind)
+
+
+def build_g(kind):
     t = Model(units=U, ground=G)
     t.sections.update(bodyDoorCloseModel=[], bodyDoorOpenModel=[], mountModel=[])
-    base = III.build("l")
+    base = panzer("l")
     gy = lambda x: np.interp(x, (-2.25, -1.55, .95, 1.80, 2.62), (1.262, 1.305, 1.318, 1.285, 1.21))
     glacis = lambda x: 1.19 - (x - 1.80) * .105 if x < 2.42 else 1.125 - (x - 2.42) * .53
     deck = lambda x: 1.55 - (-1.50 - x) * (1.55 - 1.365) / .85 if x < -1.50 else 1.575 - (-.43 - x) * .0234
     t.section("bodyModel")
     borrow(t, base.tank.sections["bodyModel"], skip=PANZER)
-    borrow(t, III.build("h").tank.sections["bodyModel"], only=("Armour bolted on the nose",), state=EARLY)
+    borrow(t, panzer("h").tank.sections["bodyModel"], only=("Armour bolted on the nose",), state=EARLY)
     for s in LR:
         for x in (-1.58, 1.70):
             sbox(t, s, x - .018, x + .018, gy(x), gy(x) + .028, 1.0, 1.45, "steel", "Braces of the track guards")
@@ -349,7 +665,7 @@ def build(kind):
     box_mantlet(t)
     cast_mantlet(t)
     t.section("animBarrelModel")
-    muzzle = stuk40(t, 48)
+    muzzle = stuk40(t, 48) if kind == "g" else stuh42(t)
     for k in ("leftTrackWheelModels", "rightTrackWheelModels", "fancyTrackModel"):
         t.section(k)
         borrow(t, base.tank.sections[k])

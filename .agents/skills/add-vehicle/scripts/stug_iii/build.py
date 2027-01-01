@@ -79,8 +79,8 @@ def main():
             doc.append(f"The skirts are an attachment, see Model{name}Skirts.")
         if p.states[0]:
             doc.append("The skins of the earlier and later vehicles leave the parts of the other state transparent.")
-        mounts = {"mountModel": ("RoofMG", MOUNT, "roofMountModel")} if p.tank.sections["mountModel"] else {}
-        write_class(p.tank, JAVA / f"Model{name}.java", f"Model{name}", PACKAGE, doc, (W, p.height), p.trunnion, METHODS, None, p.links(), mounts=mounts,
+        mounts = {"mountModel": ("RoofMG", MOUNT, "roofMountModel")} if "mountModel" in p.tank.sections else {}
+        write_class(p.tank, JAVA / f"Model{name}.java", f"Model{name}", PACKAGE, doc, (W, p.height), p.trunnion, {k: m for k, m in METHODS.items() if k in p.tank.sections}, None, p.links(), mounts=mounts,
                     suppress=("java:S9133", "Coordinates, not approximations of constants"))
         if kind in SKIRTED:
             write_attachment(p.tank, PLATES, JAVA / f"Model{name}Skirts.java", f"Model{name}Skirts", PACKAGE,
