@@ -123,9 +123,9 @@ public final class DriveableAmmoLoader
     }
 
     /** The inventory slots among these gun slots, counted from the first gun slot, whose gun takes the round. */
-    public static List<Integer> gunSlotsFor(DriveableType type, DriveableData data, int firstSlot, int count, ShootableType round)
+    public static List<Integer> gunSlotsFor(DriveableType type, DriveableData data, List<Integer> gunSlots, ShootableType round)
     {
-        return slotRange(firstSlot, count).stream().filter(slot ->
+        return gunSlots.stream().filter(slot ->
         {
             GunType gun = type.getGunTypeForAmmoSlot(slot);
             return gun != null && gun.getAmmoTypes().contains(round);
@@ -235,7 +235,7 @@ public final class DriveableAmmoLoader
         Set<ShootableType> ammo = new LinkedHashSet<>();
         for (int slot = 0; slot < data.getNumAmmoSlots(); slot++)
         {
-            GunType gunType = type.getGunTypeForAmmoSlot(slot);
+            GunType gunType = data.isAmmoSlotIdle(slot) ? null : type.getGunTypeForAmmoSlot(slot);
             if (gunType != null)
                 ammo.addAll(gunType.getAmmoTypes());
         }
@@ -278,7 +278,7 @@ public final class DriveableAmmoLoader
         Set<ShootableType> ammo = new LinkedHashSet<>();
         for (int slot = 0; slot < data.getNumAmmoSlots(); slot++)
         {
-            GunType gunType = type.getGunTypeForAmmoSlot(slot);
+            GunType gunType = data.isAmmoSlotIdle(slot) ? null : type.getGunTypeForAmmoSlot(slot);
             if (gunType != null)
                 Optional.ofNullable(gunAmmo(type, gunType, null)).ifPresent(ammo::add);
         }
@@ -394,7 +394,7 @@ public final class DriveableAmmoLoader
         List<Integer> slots = new ArrayList<>();
         for (int slot = 0; slot < data.getNumAmmoSlots(); slot++)
         {
-            GunType gunType = type.getGunTypeForAmmoSlot(slot);
+            GunType gunType = data.isAmmoSlotIdle(slot) ? null : type.getGunTypeForAmmoSlot(slot);
             if (gunType != null && gunType.getAmmoTypes().contains(ammo))
                 slots.add(data.getAmmoInventoryStart() + slot);
         }
@@ -416,7 +416,7 @@ public final class DriveableAmmoLoader
         Set<Integer> slots = new LinkedHashSet<>();
         for (int slot = 0; slot < data.getNumAmmoSlots(); slot++)
         {
-            GunType gunType = type.getGunTypeForAmmoSlot(slot);
+            GunType gunType = data.isAmmoSlotIdle(slot) ? null : type.getGunTypeForAmmoSlot(slot);
             if (gunType != null && gunAmmo(type, gunType, null) != null)
                 slots.add(data.getAmmoInventoryStart() + slot);
         }
@@ -454,6 +454,8 @@ public final class DriveableAmmoLoader
         List<Integer> unmounted = new ArrayList<>();
         for (int slot : ammoSlots)
         {
+            if (data.isAmmoSlotIdle(slot))
+                continue;
             GunType gunType = type.getGunTypeForAmmoSlot(slot);
             if (gunType == null)
                 unmounted.add(slot);

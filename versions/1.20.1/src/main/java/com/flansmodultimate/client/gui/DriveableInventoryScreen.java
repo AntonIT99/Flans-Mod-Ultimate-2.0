@@ -328,9 +328,7 @@ public final class DriveableInventoryScreen extends AbstractContainerScreen<Driv
             return List.of();
         DriveableType type = menu.getDriveable().getConfigType();
         List<GunRow> rows = new ArrayList<>();
-        int first = menu.getVisibleGunStart();
-        int end = first + menu.getVisibleGunCount();
-        for (int ammoIndex = first; ammoIndex < end; ammoIndex++)
+        for (int ammoIndex : menu.getVisibleGunSlots())
         {
             if (ammoIndex < type.getNumPassengerGunners())
             {
@@ -742,7 +740,7 @@ public final class DriveableInventoryScreen extends AbstractContainerScreen<Driv
         graphics.blit(FlansModTextures.TEXTURE_GUI_DRIVEABLEFUEL, x, y, 0, 0, LEGACY_WIDTH, 161);
         if (menu.getDriveable() == null || menu.getDriveable().getConfigType() == null)
             return;
-        float capacity = menu.getDriveable().getConfigType().getFuelTankSize();
+        float capacity = menu.getDriveable().getFuelCapacity();
         float fraction = capacity <= 0F ? 0F : Mth.clamp(menu.getDriveable().getFuel() / capacity, 0F, 1F);
         int frame = (int) (menu.getDriveable().level().getGameTime() / 5L % 4L);
         ItemStack fuelStack = Optional.ofNullable(menu.getDriveable().getDriveableData()).map(DriveableData::getFuelStack).orElse(ItemStack.EMPTY);

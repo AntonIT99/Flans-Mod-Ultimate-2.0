@@ -32,11 +32,11 @@ class TeamsVehicleSuppliesTest
     {
         DriveableType type = mock(DriveableType.class);
         DriveableData data = mock(DriveableData.class);
-        when(type.getFuelTankSize()).thenReturn(1000);
+        when(data.getFuelCapacity()).thenReturn(1000);
         try (var loader = mockStatic(DriveableAmmoLoader.class))
         {
             TeamsVehicleSupplies.provision(type, data, false, 0);
-            verifyNoInteractions(data);
+            verify(data, never()).setFuelInTank(anyFloat());
             loader.verifyNoInteractions();
             TeamsVehicleSupplies.provision(type, data, true, 0);
             verify(data).setFuelInTank(1000F);

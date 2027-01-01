@@ -19,7 +19,7 @@ public final class TeamsVehicleSupplies
     {
         if (fuel)
         {
-            data.setFuelInTank(type.getFuelTankSize());
+            data.setFuelInTank(data.getFuelCapacity());
             data.setHyperdriveFuel(type.getHyperdriveTankSize());
         }
         if (spareItems <= 0)

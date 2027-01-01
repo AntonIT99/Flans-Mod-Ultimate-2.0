@@ -172,7 +172,7 @@ public class ModelPlane extends ModelDriveable
         float speed = entity == null ? 0F : (float) entity.getDeltaMovement().length() * 20F;
         float throttle = state.throttle();
         float fuel = driveable.getDriveableData() != null && driveable.getConfigType() != null && driveable.getConfigType().getFuelTankSize() > 0
-            ? driveable.getDriveableData().getFuelInTank() / driveable.getConfigType().getFuelTankSize()
+            ? driveable.getDriveableData().getFuelInTank() / driveable.getDriveableData().getFuelCapacity()
             : 0F;
         float yawFlap = driveable instanceof PlaneVisual plane ? plane.getFlapYaw() * Mth.DEG_TO_RAD : 0F;
         float leftPitch = driveable instanceof PlaneVisual plane ? plane.getFlapPitchLeft() * Mth.DEG_TO_RAD : 0F;

@@ -248,7 +248,7 @@ public final class VehicleHud
 
     private static void addFuel(HudPanel panel, Driveable driveable, boolean extended)
     {
-        float tank = driveable.getConfigType().getFuelTankSize();
+        float tank = driveable.getFuelCapacity();
         if (tank <= 0F)
             return;
         float share = driveable.getFuel() / tank;
@@ -620,6 +620,8 @@ public final class VehicleHud
      */
     private static void addBankLine(List<VehicleStatusLines.Line> lines, Driveable driveable, boolean secondary, Component ammoName, boolean extended)
     {
+        if (!driveable.hasMountedWeapon(secondary))
+            return;
         DriveableType type = driveable.getConfigType();
         EnumWeaponType weapon = type.weaponType(secondary);
         int reloadTicks = secondary ? driveable.getSecondaryReloadTicks() : driveable.getPrimaryReloadTicks();

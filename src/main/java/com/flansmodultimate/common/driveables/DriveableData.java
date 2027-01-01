@@ -68,6 +68,8 @@ public final class DriveableData implements Container
     @Getter
     private final int numMechaSlots;
     private final Map<EnumDriveablePart, DriveablePart> parts;
+    /** Slots of bomb racks and rocket launchers on attachments, whose loads the clients draw. */
+    private final List<Integer> storeSlots;
     private long debugHitboxRevision;
     @Getter
     private final NonNullList<ItemStack> inventory;
@@ -101,6 +103,7 @@ public final class DriveableData implements Container
         this.driveableType = driveableType;
         this.registries = registries;
         numAmmoSlots = Math.max(0, driveableType.getNumAmmoSlots());
+        storeSlots = driveableType.getAttachmentStoreSlots();
         numBombSlots = Math.max(0, driveableType.getNumBombSlots());
         numMissileSlots = Math.max(0, driveableType.getNumMissileSlots());
         numCargoSlots = Math.max(0, driveableType.getNumCargoSlots());
@@ -156,6 +159,7 @@ public final class DriveableData implements Container
             return;
         attachments = next;
         mountAttachments();
+        setFuelInTank(fuelInTank);
         ++inventoryRevision;
     }
 
@@ -208,6 +212,21 @@ public final class DriveableData implements Container
             return attachment;
         }
         return ItemStack.EMPTY;
+    }
+
+    /** @return the rounds in slots whose gun went with its attachment, taken out */
+    public List<ItemStack> takeIdleRounds()
+    {
+        List<ItemStack> rounds = new ArrayList<>();
+        for (int slot = 0; slot < numAmmoSlots; slot++)
+        {
+            ItemStack stack = isAmmoSlotIdle(slot) ? getAmmo(slot) : ItemStack.EMPTY;
+            if (stack.isEmpty())
+                continue;
+            rounds.add(stack.copy());
+            setItem(getAmmoInventoryStart() + slot, ItemStack.EMPTY);
+        }
+        return rounds;
     }
 
     /** A hold with a bot type starts full of it; one without starts empty. */
@@ -295,7 +314,20 @@ public final class DriveableData implements Container
     public void setFuelInTank(float fuelInTank)
     {
         float finiteFuel = Float.isFinite(fuelInTank) ? fuelInTank : 0F;
-        this.fuelInTank = Math.max(0F, Math.min(finiteFuel, Math.max(0F, driveableType.getFuelTankSize())));
+        this.fuelInTank = Math.max(0F, Math.min(finiteFuel, Math.max(0F, getFuelCapacity())));
+    }
+
+    /** @return the size of its tank with what its attachments hold; the sign of a type that uses no fuel stays */
+    public int getFuelCapacity()
+    {
+        return driveableType.getFuelTankSize() <= 0 ? driveableType.getFuelTankSize() : driveableType.getFuelTankSize() + mountedAttachments.fuel();
+    }
+
+    /** @return whether an ammunition slot belongs to a gun of an attachment that is not mounted */
+    public boolean isAmmoSlotIdle(int slot)
+    {
+        String attachment = driveableType.getAttachmentOfAmmoSlot(slot);
+        return !attachment.isEmpty() && mountedAttachments.types().stream().noneMatch(type -> type.getOriginalShortName().equalsIgnoreCase(attachment));
     }
 
     public void setHyperdriveFuel(float fuel)
@@ -370,7 +402,8 @@ public final class DriveableData implements Container
     public int getRenderSlotCount()
     {
         int mechaSlots = Math.min(numMechaSlots, MAX_RENDER_SYNC_SLOTS);
-        return mechaSlots + Math.min(numMissileSlots, MAX_RENDER_SYNC_SLOTS - mechaSlots);
+        int missileSlots = Math.min(numMissileSlots, MAX_RENDER_SYNC_SLOTS - mechaSlots);
+        return mechaSlots + missileSlots + Math.min(storeSlots.size(), MAX_RENDER_SYNC_SLOTS - mechaSlots - missileSlots);
     }
 
     /** Maps a compact render-state index to the real container slot. */
@@ -378,8 +411,10 @@ public final class DriveableData implements Container
     {
         int mechaSlots = Math.min(numMechaSlots, MAX_RENDER_SYNC_SLOTS);
         int missileSlots = Math.min(numMissileSlots, MAX_RENDER_SYNC_SLOTS - mechaSlots);
-        if (renderIndex < 0 || renderIndex >= missileSlots + mechaSlots)
+        if (renderIndex < 0 || renderIndex >= getRenderSlotCount())
             return -1;
+        if (renderIndex >= missileSlots + mechaSlots)
+            return getAmmoInventoryStart() + storeSlots.get(renderIndex - missileSlots - mechaSlots);
         return renderIndex < missileSlots ? getMissileInventoryStart() + renderIndex : getMechaInventoryStart() + renderIndex - missileSlots;
     }
 
@@ -387,7 +422,7 @@ public final class DriveableData implements Container
     {
         int mechaSlots = Math.min(numMechaSlots, MAX_RENDER_SYNC_SLOTS);
         int missileSlots = Math.min(numMissileSlots, MAX_RENDER_SYNC_SLOTS - mechaSlots);
-        return slot >= getMissileInventoryStart() && slot < getMissileInventoryStart() + missileSlots || slot >= getMechaInventoryStart() && slot < getMechaInventoryStart() + mechaSlots;
+        return storeSlots.contains(slot - getAmmoInventoryStart()) || slot >= getMissileInventoryStart() && slot < getMissileInventoryStart() + missileSlots || slot >= getMechaInventoryStart() && slot < getMechaInventoryStart() + mechaSlots;
     }
 
     public ItemStack getAmmo(int index)
@@ -748,11 +783,12 @@ public final class DriveableData implements Container
         preservedTag.remove(NBT_DATA);
         engineShortName = firstNonBlank(data.getString(NBT_ENGINE), data.getString(LEGACY_NBT_ENGINE), hasNestedData ? source.getString(NBT_ENGINE) : StringUtils.EMPTY,
             hasNestedData ? source.getString(LEGACY_NBT_ENGINE) : StringUtils.EMPTY, engineShortName);
-        setFuelInTank(readFuel(data, hasNestedData ? source : null));
         setHyperdriveFuel(data.getFloat(NBT_HYPERDRIVE_FUEL));
         paintjobID = readPaintjobId(source, data, hasNestedData);
         attachments = VehicleAttachments.read(source);
         mountAttachments();
+        // After the attachments, which may hold fuel of their own.
+        setFuelInTank(readFuel(data, hasNestedData ? source : null));
         readStockTroops(data);
         readMaterialsPaid(data);
 

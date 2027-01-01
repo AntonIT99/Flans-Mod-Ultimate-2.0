@@ -35,9 +35,9 @@ public final class DriveableSupplies
     /** Fills the tank to the top. @return whether any fuel was added */
     public static boolean refuel(Driveable driveable)
     {
-        if (driveable.level().isClientSide || !takesFuel(driveable) || driveable.getFuel() >= driveable.initializedType().getFuelTankSize())
+        if (driveable.level().isClientSide || !takesFuel(driveable) || driveable.getFuel() >= driveable.getFuelCapacity())
             return false;
-        driveable.setFuel(driveable.initializedType().getFuelTankSize());
+        driveable.setFuel(driveable.getFuelCapacity());
         return true;
     }
 
@@ -121,7 +121,7 @@ public final class DriveableSupplies
 
     private static int transfer(Driveable driveable, ItemStack fuel)
     {
-        return takesFuel(driveable) && !electric(driveable) ? transfer(capacity(fuel) - fuel.getDamageValue(), driveable.initializedType().getFuelTankSize() - driveable.getFuel()) : 0;
+        return takesFuel(driveable) && !electric(driveable) ? transfer(capacity(fuel) - fuel.getDamageValue(), driveable.getFuelCapacity() - driveable.getFuel()) : 0;
     }
 
     /** @return the units of fuel a full item of the kind holds, 0 for anything that is no fuel */

@@ -409,7 +409,7 @@ public class Plane extends Driveable implements PlaneVisual
 
     private void ram(PlaneType type, Vehicle victim, double speedMs)
     {
-        float massKg = type.getResolvedPhysics().massKg() > 0F ? type.getResolvedPhysics().massKg() : type.getMass();
+        float massKg = type.getResolvedPhysics().massKg() > 0F ? flightMassKg(type.getResolvedPhysics()) : type.getMass();
         boolean ship = victim.getConfigType() != null && victim.getConfigType().isEpicShip();
         float damage = ramDamage(speedMs, massKg, ship, type.getRamBonusDamage());
         if (damage <= 0F)
@@ -761,7 +761,7 @@ public class Plane extends Driveable implements PlaneVisual
         }
         markUsed();
         advanceAnimations();
-        setFuel(type.getFuelTankSize());
+        setFuel(getFuelCapacity());
         setThrottle(1F);
         if (type.isHasGear())
             setGearDeployed(false);
@@ -2079,7 +2079,7 @@ public class Plane extends Driveable implements PlaneVisual
     {
         if (!isAirBrakeDeployed() || !type.isHasAirBrake())
             return 0D;
-        return AircraftPerformancePhysics.airBrakeDecelerationMs2(speedMs, deployedAirBrakeAreaM2(type), type.getResolvedPhysics().massKg(),
+        return AircraftPerformancePhysics.airBrakeDecelerationMs2(speedMs, deployedAirBrakeAreaM2(type), flightMassKg(type.getResolvedPhysics()),
             ModCommonConfig.dragFactor(level()), ModCommonConfig.airBrakeEffectiveness(), ModCommonConfig.airBrakeAssistDeceleration(),
             ModCommonConfig.airBrakeAssistReferenceSpeedKmh(), type.getAirBrakeStrengthMultiplier());
     }
@@ -2158,7 +2158,7 @@ public class Plane extends Driveable implements PlaneVisual
         if (!isLandingFlapsDeployed() || !type.hasLandingFlaps())
             return 0D;
         Float wingArea = type.getResolvedPhysics().source().aircraft().effectiveWingAreaM2();
-        return AircraftPerformancePhysics.landingFlapDecelerationMs2(speedMs, wingArea == null ? 0D : wingArea, type.getResolvedPhysics().massKg(), ModCommonConfig.dragFactor(level()),
+        return AircraftPerformancePhysics.landingFlapDecelerationMs2(speedMs, wingArea == null ? 0D : wingArea, flightMassKg(type.getResolvedPhysics()), ModCommonConfig.dragFactor(level()),
             ModCommonConfig.landingFlapDragEffectiveness(), ModCommonConfig.landingFlapAssistDeceleration(), isGearDeployed(), ModCommonConfig.landingFlapGearDragMultiplier());
     }
 
@@ -2392,11 +2392,23 @@ public class Plane extends Driveable implements PlaneVisual
         return DimensionPhysics.of(level());
     }
 
+    /** What the aircraft weighs with what hangs on it. */
+    private float flightMassKg(ResolvedVehiclePhysics physics)
+    {
+        return physics.massKg() + getMountedAttachments().massKg();
+    }
+
+    /** The top speed of the flight model, less what the drag of its attachments takes. */
+    private double topSpeedBlocksPerTick(ResolvedVehiclePhysics physics, double speedScale)
+    {
+        return physics.maxSpeedBlocksPerTick(speedScale) * getMountedAttachments().speedShare(physics.maxSpeedKmh());
+    }
+
     /** @return the top speed the flight model gives this aircraft in the air, in blocks per tick */
-    private static double airTopSpeed(PlaneType type)
+    private double airTopSpeed(PlaneType type)
     {
         if (usesDerivedAircraftPhysics(type))
-            return type.getResolvedPhysics().maxSpeedBlocksPerTick(ModCommonConfig.realisticSpeedScale(type.getResolvedPhysics().category()));
+            return topSpeedBlocksPerTick(type.getResolvedPhysics(), ModCommonConfig.realisticSpeedScale(type.getResolvedPhysics().category()));
         return DriveableMobilityProfiles.flight(type).map(FlightPerformance::topSpeed).orElse((double) type.getMaxSpeed());
     }
 
@@ -2480,7 +2492,7 @@ public class Plane extends Driveable implements PlaneVisual
         double afterburner = derivedAfterburnerShare(type, thrustKn, powerKw);
         double thrust = AircraftPerformancePhysics.thrustNewtons(thrustKn * afterburner, powerKw * afterburner, airSpeedMs, airTopMs) * demand * engineThrustShare();
         double reference = AircraftPerformancePhysics.thrustNewtons(thrustKn, powerKw, airTopMs, airTopMs);
-        double acceleration = AircraftPerformancePhysics.accelerationMs2(thrust, physics.massKg(), airSpeedMs, airTopMs, reference, 0D, demand, 0D, 1D);
+        double acceleration = AircraftPerformancePhysics.accelerationMs2(thrust, flightMassKg(physics), airSpeedMs, airTopMs, reference, 0D, demand, 0D, 1D);
         return VehiclePhysicsUnits.metresPerSecondSquaredToBlocksPerTickSquared(acceleration > 0D ? acceleration * SpaceFlight.THRUST_SHARE : acceleration);
     }
 
@@ -2533,7 +2545,7 @@ public class Plane extends Driveable implements PlaneVisual
         if (type == null || type.getProjectileMass() <= 0F)
             return;
         double loss = VehiclePhysicsUnits.metresPerSecondToBlocksPerTick(
-            VehicleRecoil.gunRecoilSpeedLoss(type.getProjectileMass(), type.getGunMuzzleVelocity(), type.getResolvedPhysics().massKg() > 0F ? type.getResolvedPhysics().massKg() : type.getMass()), 1D);
+            VehicleRecoil.gunRecoilSpeedLoss(type.getProjectileMass(), type.getGunMuzzleVelocity(), type.getResolvedPhysics().massKg() > 0F ? flightMassKg(type.getResolvedPhysics()) : type.getMass()), 1D);
         Vec3 velocity = getDeltaMovement();
         double speed = velocity.length();
         if (speed > 1.0E-6D)
@@ -3177,7 +3189,7 @@ public class Plane extends Driveable implements PlaneVisual
             return;
         float leak = AircraftDamageModel.fuelLeakPerSecond(getAircraftDamage());
         if (leak > 0F)
-            setFuel(Math.max(0F, getFuel() - leak * type.getFuelTankSize() / 20F));
+            setFuel(Math.max(0F, getFuel() - leak * getFuelCapacity() / 20F));
     }
 
     /** @return whether the helicopter's rotor is windmilling without its engine, which lets it be flown down in autorotation */
@@ -3728,7 +3740,7 @@ public class Plane extends Driveable implements PlaneVisual
     private Vec3 derivedFixedWingPhysics(PlaneType type, ResolvedVehiclePhysics physics, Vec3 current)
     {
         double speedScale = ModCommonConfig.realisticSpeedScale(physics.category());
-        double terminalBlocksPerTick = physics.maxSpeedBlocksPerTick(speedScale);
+        double terminalBlocksPerTick = topSpeedBlocksPerTick(physics, speedScale);
         applyDerivedControls(type, physics, current, terminalBlocksPerTick);
 
         if (type.getPropellers().isEmpty())
@@ -3792,8 +3804,8 @@ public class Plane extends Driveable implements PlaneVisual
         // Induced drag is the price of lift actually made, measured against the same
         // scaled reference speed as the lift, so a nose-up tail-dragger rolling
         // slowly is not charged for lift its wing has not built yet.
-        double inducedSpan = AircraftPerformancePhysics.inducedDragSpanM(wingSpan == null ? 0D : wingSpan, physics.massKg(), wingArea == null ? 0D : wingArea, referenceSpeedMs);
-        double accelerationMs2 = AircraftPerformancePhysics.accelerationMs2(thrustNewtons, physics.massKg(), airspeedMs, terminalMs, referenceThrust, inducedSpan,
+        double inducedSpan = AircraftPerformancePhysics.inducedDragSpanM(wingSpan == null ? 0D : wingSpan, flightMassKg(physics), wingArea == null ? 0D : wingArea, referenceSpeedMs);
+        double accelerationMs2 = AircraftPerformancePhysics.accelerationMs2(thrustNewtons, flightMassKg(physics), airspeedMs, terminalMs, referenceThrust, inducedSpan,
             throttleDemand * propellerFraction, AircraftPerformancePhysics.inducedLoadFactor(loadFactor, liftFraction), ModCommonConfig.dragFactor(level()));
         accelerationMs2 = Math.max(-VehiclePhysicsConstants.MAX_DERIVED_ACCELERATION_MS2,
             accelerationMs2 - ModPhysics.dragForce(AircraftPerformancePhysics.maneuverDecelerationMs2(airspeedMs, angularYaw, angularPitch, angularRoll), level()));
@@ -4450,7 +4462,7 @@ public class Plane extends Driveable implements PlaneVisual
     /** How full the tank was, where a type that carries no tank always has something to burn. */
     private float fuelFraction(@NotNull PlaneType type)
     {
-        float capacity = type.getFuelTankSize();
+        float capacity = getFuelCapacity();
         return capacity <= 0F ? 1F : Mth.clamp(getFuel() / capacity, 0F, 1F);
     }
 

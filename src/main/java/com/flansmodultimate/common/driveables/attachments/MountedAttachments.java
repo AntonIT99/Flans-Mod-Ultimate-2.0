@@ -7,6 +7,7 @@ import com.flansmodultimate.common.driveables.armor.ResolvedVehicleArmor;
 import com.flansmodultimate.common.driveables.armor.VehicleArmorResolver;
 import com.flansmodultimate.common.driveables.armor.VehicleArmorSpec;
 import com.flansmodultimate.common.driveables.collision.CollisionBox;
+import com.flansmodultimate.common.driveables.weapons.ShootPoint;
 import com.flansmodultimate.common.types.DriveableType;
 import com.flansmodultimate.common.types.VehicleAttachmentType;
 import org.jetbrains.annotations.Nullable;
@@ -29,10 +30,14 @@ import java.util.Set;
  *            the armour of the vehicle with that of its attachments, or null when they add no box
  * @param massKg
  *            what they weigh together, which the vehicle carries on top of its own mass
+ * @param speedLossKmh
+ *            what their drag takes from the top speed of an aircraft
+ * @param fuel
+ *            the fuel they hold on top of the vehicle's own tank
  */
-public record MountedAttachments(List<VehicleAttachmentType> types, Map<EnumDriveablePart, CollisionBox> boxes, @Nullable ResolvedVehicleArmor armor, float massKg)
+public record MountedAttachments(List<VehicleAttachmentType> types, Map<EnumDriveablePart, CollisionBox> boxes, @Nullable ResolvedVehicleArmor armor, float massKg, float speedLossKmh, int fuel)
 {
-    public static final MountedAttachments NONE = new MountedAttachments(List.of(), Map.of(), null, 0F);
+    public static final MountedAttachments NONE = new MountedAttachments(List.of(), Map.of(), null, 0F, 0F, 0);
 
     public static MountedAttachments of(DriveableType vehicle, List<VehicleAttachmentType> types)
     {
@@ -43,10 +48,14 @@ public record MountedAttachments(List<VehicleAttachmentType> types, Map<EnumDriv
         Map<EnumDriveablePart, ArmorPlate> plates = new EnumMap<>(EnumDriveablePart.class);
         plates.putAll(own.partOverrides());
         float massKg = 0F;
+        float speedLossKmh = 0F;
+        int fuel = 0;
         for (VehicleAttachmentType attachment : types)
         {
             if (attachment.getMassKg() != null)
                 massKg += attachment.getMassKg();
+            speedLossKmh += attachment.getSpeedLossKmh();
+            fuel += attachment.getFuelTankSize();
             vehicle.fitAttachmentBoxes(attachment).forEach((part, box) ->
             {
                 if (vehicle.getHealth().containsKey(part) || boxes.containsKey(part))
@@ -57,11 +66,23 @@ public record MountedAttachments(List<VehicleAttachmentType> types, Map<EnumDriv
             });
         }
         if (boxes.isEmpty())
-            return new MountedAttachments(List.copyOf(types), Map.of(), null, massKg);
+            return new MountedAttachments(List.copyOf(types), Map.of(), null, massKg, speedLossKmh, fuel);
         Set<EnumDriveablePart> parts = EnumSet.copyOf(boxes.keySet());
         parts.addAll(vehicle.getHealth().keySet());
         ResolvedVehicleArmor armor = VehicleArmorResolver.resolve(new VehicleArmorSpec(own.hull(), own.turret(), plates), parts);
-        return new MountedAttachments(List.copyOf(types), Collections.unmodifiableMap(boxes), armor, massKg);
+        return new MountedAttachments(List.copyOf(types), Collections.unmodifiableMap(boxes), armor, massKg, speedLossKmh, fuel);
+    }
+
+    /** @return the share of a top speed in km/h that their drag leaves, at least a half */
+    public double speedShare(float topSpeedKmh)
+    {
+        return topSpeedKmh <= 0F ? 1D : Math.max(0.5D, 1D - speedLossKmh / topSpeedKmh);
+    }
+
+    /** @return whether a point of the vehicle is there now: its own always, that of an attachment only while it is mounted */
+    public boolean brings(ShootPoint point)
+    {
+        return !point.needsAttachment() || types.stream().anyMatch(type -> type.getOriginalShortName().equalsIgnoreCase(point.getAttachment()));
     }
 
     /** @return the health of the boxes they add */

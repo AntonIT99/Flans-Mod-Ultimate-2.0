@@ -136,6 +136,9 @@ public final class VehicleAttachments
             if (attachment.isEmpty())
                 return false;
             carriedAccess.set(attachment);
+            List<ItemStack> rounds = vehicle.takeIdleRounds();
+            if (!player.level().isClientSide)
+                rounds.forEach(player.getInventory()::placeItemBackInInventory);
             player.playSound(SoundEvents.BUNDLE_REMOVE_ONE, 0.8F, 0.8F);
         }
         else

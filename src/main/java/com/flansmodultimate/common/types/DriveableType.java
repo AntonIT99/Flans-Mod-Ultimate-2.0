@@ -184,6 +184,8 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
      * cannons as its secondary takes each bank's numbers from the mounted gun.
      */
     protected boolean readWeaponsFromGunTypes;
+    /** Each mounted gun of a bank fires at its own rate, with its own sound and its own belt, instead of all in step with the first one. */
+    protected boolean gunsFireIndependently;
     protected float damageMultiplierPrimary = 1F;
     protected float damageMultiplierSecondary = 1F;
     protected EnumFireMode modePrimary = EnumFireMode.FULLAUTO;
@@ -206,6 +208,8 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
     protected final List<ShootPoint> shootPointsPrimary = new ArrayList<>();
     protected final List<ShootPoint> shootPointsSecondary = new ArrayList<>();
     protected final List<PilotGun> pilotGuns = new ArrayList<>();
+    /** The attachments that bring a gun of {@link #pilotGuns}, by the index of the gun; guns of the driveable itself are not in it. */
+    private final Map<Integer, String> attachmentGuns = new HashMap<>();
     /**
      * Authored weapon geometry set aside while the shoot-point debug command has
      * overrides installed, so {@code reset} can put the type back the way its file
@@ -1118,6 +1122,8 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
         longestDeclaredDelaySecondary = secondaryTiming.longestDeclared();
         readWeaponsFromGunTypes = readValue("ReadSecondaryWeaponFromGunType", readWeaponsFromGunTypes, file);
         readWeaponsFromGunTypes = readValue("ReadWeaponsFromGunTypes", readWeaponsFromGunTypes, file);
+        gunsFireIndependently = readValue("GunsFireIndependently", gunsFireIndependently, file);
+        readWeaponsFromGunTypes |= gunsFireIndependently;
         placeTimePrimary = Math.max(0, readOptionalValue("PlaceTimePrimary", placeTimePrimary, file));
         placeTimeSecondary = Math.max(0, readOptionalValue("PlaceTimeSecondary", placeTimeSecondary, file));
         reloadTimeShared = Math.max(0, readOptionalValue("ReloadTime", reloadTimeShared, file));
@@ -1168,6 +1174,8 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
         readLegacyGuns(file);
         readLegacyWeaponPosition("BombPosition", EnumDriveablePart.CORE, EnumWeaponType.BOMB, file);
         readLegacyWeaponPosition("BarrelPosition", EnumDriveablePart.TURRET, EnumWeaponType.SHELL, file);
+        // Last, so that the guns of attachments come after those of the driveable, whose ammunition slots keep their numbers.
+        readAttachmentShootPoints(file);
         // 1.7.10 fires a bank's mounted guns whatever weapon type the bank declares, so a definition naming guns in
         // ShootPointPrimary/Secondary without a Primary/Secondary line still fires them; treat such a bank as a gun bank.
         primary = inferGunBank(primary, shootPointsPrimary);
@@ -2082,7 +2090,7 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
         ShootPoint point = points.get(index);
         DriveablePosition root = point.getRootPos();
         Vector3f offset = new Vector3f(modelPixels.x / 16F - root.getPosition().x, modelPixels.y / 16F - root.getPosition().y, modelPixels.z / 16F - root.getPosition().z);
-        points.set(index, new ShootPoint(root, offset, debugOverride, point.getBarrels()));
+        points.set(index, point.movedTo(offset, debugOverride));
     }
 
     /**
@@ -2169,10 +2177,44 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
      */
     public float shootDelay(boolean secondaryWeapon)
     {
+        if (firesIndependently(secondaryWeapon))
+            return (float) shootPoints(secondaryWeapon).stream().filter(point -> !point.needsAttachment()).mapToDouble(this::gunDelay).min().orElse(1D);
         GunType gunType = getPilotGunType(secondaryWeapon);
         if (gunType != null && (readWeaponsFromGunTypes || !shootDelayDeclared(secondaryWeapon)))
             return gunType.getShootDelay(null);
         return secondaryWeapon ? shootDelaySecondary : shootDelayPrimary;
+    }
+
+    /** @return whether each gun of the bank keeps its own rate of fire */
+    public boolean firesIndependently(boolean secondaryWeapon)
+    {
+        return gunsFireIndependently && weaponType(secondaryWeapon) == EnumWeaponType.GUN;
+    }
+
+    /** @return ticks between two shots of the gun at a point, in a bank whose guns fire independently */
+    public float gunDelay(ShootPoint point)
+    {
+        GunType gun = point.getRootPos() instanceof PilotGun pilotGun ? pilotGun.getType() : null;
+        return gun == null ? 1F : gun.getShootDelay(null);
+    }
+
+    /** @return the ammunition slots of the bomb racks and rocket launchers that attachments bring, whose loads are seen from outside */
+    public List<Integer> getAttachmentStoreSlots()
+    {
+        return Stream.of(false, true).filter(bank -> weaponType(bank) != EnumWeaponType.GUN).flatMap(bank -> shootPoints(bank).stream()).filter(ShootPoint::needsAttachment).map(this::getAmmoSlot)
+            .filter(slot -> slot >= 0).toList();
+    }
+
+    /** @return the ammunition slot of the gun at a shoot point, or -1 for a point without a gun */
+    public int getAmmoSlot(ShootPoint point)
+    {
+        return point.getRootPos() instanceof PilotGun gun ? numPassengerGunners + pilotGuns.indexOf(gun) : -1;
+    }
+
+    /** @return the attachment that brings the gun of an ammunition slot, or an empty name for a gun of the driveable itself */
+    public String getAttachmentOfAmmoSlot(int ammoSlot)
+    {
+        return attachmentGuns.getOrDefault(ammoSlot - numPassengerGunners, StringUtils.EMPTY);
     }
 
     /** @return ticks between pulling the bank's trigger and the round leaving; 0 for at once */
@@ -2402,9 +2444,10 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
         if (part == null)
             return List.of();
         List<ItemStack> stacks = resolveRecipe(partwiseRecipe.getOrDefault(part.getType(), List.of()));
-        for (PilotGun gun : pilotGuns)
+        for (int index = 0; index < pilotGuns.size(); index++)
         {
-            if (gun.getPart() == part.getType())
+            PilotGun gun = pilotGuns.get(index);
+            if (gun.getPart() == part.getType() && !attachmentGuns.containsKey(index))
                 ModUtils.getItemStack(gun.getType()).ifPresent(stacks::add);
         }
         for (SeatInfo seat : seats)
@@ -2458,39 +2501,76 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
             }
             try
             {
-                Vector3f root = modelVector(values, 0);
-                int cursor = 3;
-                EnumDriveablePart part = EnumDriveablePart.CORE;
-                if (cursor < values.length)
-                {
-                    EnumDriveablePart parsedPart = EnumDriveablePart.getPart(values[cursor]);
-                    if (parsedPart != null)
-                    {
-                        part = parsedPart;
-                        cursor++;
-                    }
-                }
-
-                DriveablePosition rootPosition;
-                if (cursor < values.length && !isFloat(values[cursor]))
-                {
-                    String gunName = values[cursor++];
-                    PilotGun gun = new PilotGun(root, part, gunName, contentPack);
-                    pilotGuns.add(gun);
-                    rootPosition = gun;
-                    driveableRecipe.add(RecipeIngredient.parse(gunName, 1, contentPack));
-                }
-                else
-                    rootPosition = new DriveablePosition(root, part);
-
-                Vector3f offset = values.length >= cursor + 3 ? modelVector(values, cursor) : new Vector3f();
-                destination.add(new ShootPoint(rootPosition, offset));
+                destination.add(parseShootPoint(values, true));
             }
             catch (RuntimeException ex)
             {
                 logError(COULD_NOT_PARSE + key, file, ex);
             }
         }
+    }
+
+    /** Reads {@code AttachmentShootPoint <attachment> <Primary|Secondary> x y z [part] [gun] [offset x y z]}. */
+    private void readAttachmentShootPoints(TypeFile file)
+    {
+        for (String[] values : readValuesInLines("AttachmentShootPoint", file, 5).orElse(List.of()))
+        {
+            boolean secondaryBank = "Secondary".equalsIgnoreCase(values[1]);
+            if (!secondaryBank && !"Primary".equalsIgnoreCase(values[1]))
+            {
+                logError("AttachmentShootPoint expects an attachment, Primary or Secondary, and x y z", file);
+                continue;
+            }
+            try
+            {
+                ShootPoint point = parseShootPoint(Arrays.copyOfRange(values, 2, values.length), false).onAttachment(values[0]);
+                if (point.getRootPos() instanceof PilotGun)
+                    attachmentGuns.put(pilotGuns.size() - 1, values[0]);
+                (secondaryBank ? shootPointsSecondary : shootPointsPrimary).add(point);
+            }
+            catch (RuntimeException ex)
+            {
+                logError(COULD_NOT_PARSE + "AttachmentShootPoint", file, ex);
+            }
+        }
+    }
+
+    /**
+     * @param values
+     *            {@code x y z [part] [gun] [offset x y z]}
+     * @param inRecipe
+     *            whether the driveable is crafted with its gun
+     */
+    private ShootPoint parseShootPoint(String[] values, boolean inRecipe)
+    {
+        Vector3f root = modelVector(values, 0);
+        int cursor = 3;
+        EnumDriveablePart part = EnumDriveablePart.CORE;
+        if (cursor < values.length)
+        {
+            EnumDriveablePart parsedPart = EnumDriveablePart.getPart(values[cursor]);
+            if (parsedPart != null)
+            {
+                part = parsedPart;
+                cursor++;
+            }
+        }
+
+        DriveablePosition rootPosition;
+        if (cursor < values.length && !isFloat(values[cursor]))
+        {
+            String gunName = values[cursor++];
+            PilotGun gun = new PilotGun(root, part, gunName, contentPack);
+            pilotGuns.add(gun);
+            rootPosition = gun;
+            if (inRecipe)
+                driveableRecipe.add(RecipeIngredient.parse(gunName, 1, contentPack));
+        }
+        else
+            rootPosition = new DriveablePosition(root, part);
+
+        Vector3f offset = values.length >= cursor + 3 ? modelVector(values, cursor) : new Vector3f();
+        return new ShootPoint(rootPosition, offset);
     }
 
     static EnumWeaponType inferGunBank(EnumWeaponType declared, List<ShootPoint> points)

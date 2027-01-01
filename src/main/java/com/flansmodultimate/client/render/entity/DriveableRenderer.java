@@ -263,6 +263,7 @@ public class DriveableRenderer<T extends Driveable> extends FlanEntityRenderer<T
         applyHullRecoil(driveable, poseStack, partialTick);
         if (driveable instanceof Plane plane)
             WingStoreRenderer.render(plane, poseStack, buffer, packedLight);
+        AttachmentStoreRenderer.render(driveable, type, poseStack, buffer, packedLight);
         LegacyTransformApplier.applyModelTransform(model, type, poseStack);
 
         // Legacy driveable renderers applied ModelScale to the complete model

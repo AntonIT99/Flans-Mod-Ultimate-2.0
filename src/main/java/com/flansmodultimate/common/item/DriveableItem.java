@@ -192,7 +192,7 @@ public abstract class DriveableItem<T extends DriveableType, D extends Driveable
     private void appendFuel(DriveableData data, List<Component> tooltip)
     {
         if (configType.getFuelTankSize() > 0)
-            tooltip.add(Component.translatable(TooltipKeys.FUEL, IFlanItem.formatFloat(data.getFuelInTank()), configType.getFuelTankSize()).withStyle(ChatFormatting.DARK_BLUE));
+            tooltip.add(Component.translatable(TooltipKeys.FUEL, IFlanItem.formatFloat(data.getFuelInTank()), data.getFuelCapacity()).withStyle(ChatFormatting.DARK_BLUE));
         if (configType.getHyperdriveTankSize() > 0)
             tooltip.add(Component.translatable(TooltipKeys.HYPERDRIVE_FUEL, IFlanItem.formatFloat(data.getHyperdriveFuel()), configType.getHyperdriveTankSize()).withStyle(ChatFormatting.DARK_BLUE));
     }
@@ -238,7 +238,7 @@ public abstract class DriveableItem<T extends DriveableType, D extends Driveable
         {
             tooltip.add(Component.empty());
             DriveablePhysicsTooltip.append(configType, data.getMountedAttachments(), tooltip);
-            DriveableWeaponTooltip.append(configType, tooltip);
+            DriveableWeaponTooltip.append(configType, data.getMountedAttachments(), tooltip);
         }
     }
 

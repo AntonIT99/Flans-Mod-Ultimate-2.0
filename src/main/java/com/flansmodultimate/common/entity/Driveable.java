@@ -405,6 +405,8 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
      * feeds from its gun's own slot and has nothing to choose between.
      */
     protected final int[] loadedOrdnanceSlot = {-1, -1};
+    /** The rate of each gun of a bank whose guns fire independently, by bank and then by the index of its shoot point. */
+    private final GunCadence[] gunCadences = {new GunCadence(), new GunCadence()};
     /** The default rounds empty weapons fire for those who need none loaded. */
     protected final IssuedAmmunition issuedAmmunition = new IssuedAmmunition();
     /** The round type each bank last chambered, so reloading after a shot keeps firing the same type while any is left. */
@@ -887,6 +889,14 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         return entityData.get(DATA_MODE);
     }
 
+    /** @return the size of its tank with what its attachments hold, 0 or less for a driveable without one */
+    public float getFuelCapacity()
+    {
+        if (configType == null)
+            return 0F;
+        return driveableData == null ? configType.getFuelTankSize() : driveableData.getFuelCapacity();
+    }
+
     public float getFuel()
     {
         return entityData.get(DATA_FUEL);
@@ -897,7 +907,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     {
         if (configType == null || configType.getFuelTankSize() <= 0F || !FlansMod.teamsManager.isVehiclesNeedFuel())
             return OptionalDouble.empty();
-        return OptionalDouble.of(Mth.clamp(getFuel() / configType.getFuelTankSize(), 0F, 1F));
+        return OptionalDouble.of(Mth.clamp(getFuel() / getFuelCapacity(), 0F, 1F));
     }
 
     public float getHyperdriveFuel()
@@ -993,7 +1003,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         if (configType == null || driveableData == null)
             return Component.empty();
         EnumWeaponType weapon = configType.weaponType(secondary);
-        for (ShootPoint point : configType.shootPoints(secondary))
+        for (ShootPoint point : mountedShootPoints(secondary))
         {
             AmmoSelection selection = selectAmmo(point, weapon, secondary);
             if (selection != null && !selection.stack().isEmpty())
@@ -1154,7 +1164,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
 
     protected void setFuel(float fuel)
     {
-        float tank = configType == null ? Math.max(0F, fuel) : configType.getFuelTankSize();
+        float tank = configType == null ? Math.max(0F, fuel) : getFuelCapacity();
         float clamped = tank < 0F ? Math.max(0F, fuel) : Mth.clamp(fuel, 0F, Math.max(0F, tank));
         entityData.set(DATA_FUEL, clamped);
         if (driveableData != null)
@@ -1874,6 +1884,8 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         int previousPrimaryShootDelay = ShotCooldown.displayTicks(primaryShootDelay);
         setPrimaryShootDelay(ShotCooldown.tick(primaryShootDelay));
         setSecondaryShootDelay(ShotCooldown.tick(secondaryShootDelay));
+        gunCadences[0].tick();
+        gunCadences[1].tick();
         bankReloadTicks[0] = Math.max(0F, bankReloadTicks[0] - 1F);
         bankReloadTicks[1] = Math.max(0F, bankReloadTicks[1] - 1F);
         publishBankState();
@@ -2438,7 +2450,8 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             return false;
         if (!bankReloadBegan[bank])
         {
-            float charged = ShotCooldown.charge(before, getConfiguredShootDelay(secondary));
+            float charged = initializedType().firesIndependently(secondary) ? gunCadences[bank].untilNext()
+                : ShotCooldown.charge(before, getConfiguredShootDelay(secondary));
             if (secondary)
                 setSecondaryShootDelay(Math.max(secondaryShootDelay, charged));
             else
@@ -2771,7 +2784,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     @Nullable
     private AmmoSelection gunBankSelection(boolean secondary)
     {
-        for (ShootPoint point : initializedType().shootPoints(secondary))
+        for (ShootPoint point : mountedShootPoints(secondary))
         {
             AmmoSelection selection = selectAmmo(point, EnumWeaponType.GUN, secondary);
             if (selection != null && !selection.stack().isEmpty())
@@ -2872,7 +2885,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     /** Everything the ammunition slot feeding a bank's mounted guns still holds. */
     private int gunBankRounds(boolean secondary)
     {
-        for (ShootPoint point : initializedType().shootPoints(secondary))
+        for (ShootPoint point : mountedShootPoints(secondary))
         {
             AmmoSelection selection = selectAmmo(point, EnumWeaponType.GUN, secondary);
             if (selection != null && !selection.stack().isEmpty())
@@ -2904,7 +2917,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         }
         if (!isGunBank(secondary))
             return 0;
-        for (ShootPoint point : configType.shootPoints(secondary))
+        for (ShootPoint point : mountedShootPoints(secondary))
         {
             AmmoSelection selection = selectAmmo(point, EnumWeaponType.GUN, secondary);
             if (selection != null && !selection.stack().isEmpty())
@@ -3351,15 +3364,33 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             return false;
         DriveableType type = initializedType();
         EnumWeaponType weapon = type.weaponType(secondary);
-        return weapon != EnumWeaponType.NONE && weaponEnabled(weapon) && !type.shootPoints(secondary).isEmpty();
+        return weapon != EnumWeaponType.NONE && weaponEnabled(weapon) && !mountedShootPoints(secondary).isEmpty();
+    }
+
+    /** Whether a shoot point is there now: always, unless an attachment brings it that is not mounted. */
+    private boolean isPointMounted(@Nullable ShootPoint point)
+    {
+        return point != null && (!point.needsAttachment() || getMountedAttachments().brings(point));
+    }
+
+    /** The shoot points a bank has now, with those of the attachments it carries. */
+    private List<ShootPoint> mountedShootPoints(boolean secondary)
+    {
+        List<ShootPoint> points = configType == null ? List.of() : configType.shootPoints(secondary);
+        return points.stream().allMatch(this::isPointMounted) ? points : points.stream().filter(this::isPointMounted).toList();
+    }
+
+    /** @return whether a bank has a weapon at all now; the racks of an aircraft may all be attachments it does not carry */
+    public boolean hasMountedWeapon(boolean secondary)
+    {
+        return !mountedShootPoints(secondary).isEmpty();
     }
 
     /** Whether any intact shoot point of a bank has a round to fire. */
     private boolean hasLoadedShootPoint(boolean secondary)
     {
-        DriveableType type = initializedType();
-        EnumWeaponType weapon = type.weaponType(secondary);
-        for (ShootPoint point : type.shootPoints(secondary))
+        EnumWeaponType weapon = initializedType().weaponType(secondary);
+        for (ShootPoint point : mountedShootPoints(secondary))
         {
             if (point == null || !isPartIntact(point.getRootPos().getPart()))
                 continue;
@@ -3380,24 +3411,26 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         List<ShootPoint> points = type.shootPoints(secondary);
         if (PlatformEvents.postCancellable(new GunFiredEvent(this)))
             return false;
-        int[] selected;
+        // The indices count all points, mounted or not: the clients draw the shots by them.
+        int[] selected = IntStream.range(0, points.size()).filter(index -> isPointMounted(points.get(index))).toArray();
         if (type.alternate(secondary))
         {
+            int mounted = selected.length;
             int index = secondary ? secondaryShootPointIndex : primaryShootPointIndex;
-            selected = new int[]{Math.floorMod(index, points.size())};
+            selected = new int[]{selected[Math.floorMod(index, mounted)]};
             if (secondary)
-                secondaryShootPointIndex = (index + 1) % points.size();
+                secondaryShootPointIndex = (index + 1) % mounted;
             else
-                primaryShootPointIndex = (index + 1) % points.size();
+                primaryShootPointIndex = (index + 1) % mounted;
         }
-        else
-            selected = IntStream.range(0, points.size()).toArray();
+        boolean independent = type.firesIndependently(secondary);
+        GunCadence cadence = gunCadences[secondary ? 1 : 0];
 
         List<FiredMuzzle> fired = new ArrayList<>();
         for (int index : selected)
         {
             ShootPoint point = points.get(index);
-            if (point == null || !isPartIntact(point.getRootPos().getPart()))
+            if (point == null || !isPartIntact(point.getRootPos().getPart()) || independent && !cadence.isReady(index))
                 continue;
             // A twin or quad mount fired from one point takes its barrels in turn.
             int barrel = nextBarrel(secondary, index, point.getBarrelCount());
@@ -3405,6 +3438,8 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             {
                 shootPointBarrelIndices[secondary ? 1 : 0][index] = (barrel + 1) % point.getBarrelCount();
                 fired.add(new FiredMuzzle(index, barrel));
+                if (independent)
+                    cadence.charge(index, type.gunDelay(point) * crewReloadFactor());
             }
         }
         if (!fired.isEmpty())
@@ -3472,15 +3507,22 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             if (!creative)
                 consumeAmmo(selection);
         };
-        if (weapon == EnumWeaponType.BOMB)
+        if (isDropped(point, weapon, shootableType))
             ShootingHelper.dropWeapon(level(), fireable, shootableType, numShots, origin, direction, this, attacker, ShootableItem.getRoundsFired(selection.stack()), handler);
         else
             ShootingHelper.fireWeapon(level(), fireable, shootableType, numShots, origin, direction, this, attacker, ShootableItem.getRoundsFired(selection.stack()), handler);
-        if (selection.gunType() != null)
-            chargeGunBankReload(secondary, selection.gunType(), selection.stack());
-        else
+        if (selection.gunType() == null)
             countOrdnanceRound(secondary);
+        // Guns that fire independently have a belt each, and one that is through does not stop the others.
+        else if (!initializedType().firesIndependently(secondary))
+            chargeGunBankReload(secondary, selection.gunType(), selection.stack());
         return true;
+    }
+
+    /** Whether a round falls from a point rather than being fired: a bomb bank drops all it has, but for the rockets in a launcher that an attachment brings. */
+    private static boolean isDropped(ShootPoint point, EnumWeaponType weapon, ShootableType round)
+    {
+        return weapon == EnumWeaponType.BOMB && !(point.needsAttachment() && round instanceof BulletType bullet && bullet.getWeaponType() == EnumWeaponType.MISSILE);
     }
 
     /**
@@ -3649,6 +3691,8 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         int firstPilotSlot = type.getNumPassengerGunners();
         for (int slot = firstPilotSlot; slot < firstPilotSlot + type.getPilotGuns().size(); slot++)
         {
+            if (data.isAmmoSlotIdle(slot))
+                continue;
             ItemStack loaded = data.getAmmo(slot);
             GunType gunType = type.getGunTypeForAmmoSlot(slot);
             if (validGunAmmo(loaded, gunType))
@@ -4023,6 +4067,21 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             PacketHandler.sendToAllAround(new PacketDriveableShakePunch(position(), 0D, recoilPunch), position(), DriveableType.CANNON_RECOIL_RANGE, level().dimension());
     }
 
+    /** Plays the near and the distant shot of every kind of gun that fired, in a bank whose guns fire independently. */
+    private void playGunSounds(boolean secondary, List<FiredMuzzle> fired)
+    {
+        List<ShootPoint> points = initializedType().shootPoints(secondary);
+        fired.stream().map(muzzle -> points.get(muzzle.pointIndex()).getRootPos()).filter(PilotGun.class::isInstance).map(gun -> ((PilotGun) gun).getType()).filter(Objects::nonNull).distinct()
+            .forEach(gun ->
+            {
+                String shot = gun.getShootSound(null, false);
+                if (StringUtils.isNotBlank(shot))
+                    PacketPlaySound.sendSoundPacket(this, gun.getGunSoundRange(), shot, true);
+                if (StringUtils.isNotBlank(gun.getDistantShootSound()) && gun.getDistantSoundRange() > 0)
+                    PacketPlaySound.sendSoundPacket(this, gun.getDistantSoundRange(), gun.getDistantShootSound(), false);
+            });
+    }
+
     protected void playBankEffects(boolean secondary, List<FiredMuzzle> fired)
     {
         DriveableType type = initializedType();
@@ -4030,7 +4089,9 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         if (StringUtils.isNotBlank(distantSound) && type.getDistantSoundRange() > 0)
             PacketPlaySound.sendSoundPacket(this, type.getDistantSoundRange(), distantSound, false);
         ShotSound shot = shotSound(secondary);
-        if (StringUtils.isNotBlank(shot.name()))
+        if (type.firesIndependently(secondary))
+            playGunSounds(secondary, fired);
+        else if (StringUtils.isNotBlank(shot.name()))
         {
             if (!launchSoundPlayed[secondary ? 1 : 0])
                 playShotSound(secondary);
@@ -5458,7 +5519,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     @Nullable
     public Vec3 getDriverWeaponOrigin(boolean secondary)
     {
-        List<ShootPoint> points = configType == null ? List.of() : configType.shootPoints(secondary);
+        List<ShootPoint> points = mountedShootPoints(secondary);
         return points.isEmpty() ? null : getShootOrigin(points.get(0));
     }
 
@@ -5466,7 +5527,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     @Nullable
     public Vec3 getDriverWeaponDirection(boolean secondary)
     {
-        List<ShootPoint> points = configType == null ? List.of() : configType.shootPoints(secondary);
+        List<ShootPoint> points = mountedShootPoints(secondary);
         return points.isEmpty() ? null : getShootDirection(points.get(0), secondary);
     }
 
@@ -5483,7 +5544,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             return null;
         double gravity = ModPhysics.gravity(ShootableType.FALL_SPEED_COEFFICIENT * bullet.getFallSpeed(), level());
         double drag = ModPhysics.dragRetention(bullet.getDragInAir(), level());
-        if (weapon == EnumWeaponType.BOMB)
+        if (isDropped(mountedShootPoints(secondary).get(0), weapon, bullet))
             return new WeaponBallistics(0D, gravity, drag, true);
         FiredShot shot = new FiredShot(resolveFireableGun(selection, secondary), bullet, this, getOperator(), ShootableItem.getRoundsFired(selection.stack()));
         float speed = shot.getMuzzleVelocity(false);
@@ -5549,7 +5610,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
                 continue;
             armed = true;
             EnumWeaponType weapon = configType.weaponType(secondary);
-            if (configType.shootPoints(secondary).stream().filter(Objects::nonNull).anyMatch(point -> selectAmmo(point, weapon, secondary) != null))
+            if (mountedShootPoints(secondary).stream().anyMatch(point -> selectAmmo(point, weapon, secondary) != null))
                 return false;
         }
         return armed;
@@ -5559,9 +5620,12 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     private boolean takesAmmunition(boolean secondary)
     {
         DriveableType type = initializedType();
-        if (type.shootPoints(secondary).isEmpty())
+        List<ShootPoint> points = mountedShootPoints(secondary);
+        if (points.isEmpty())
             return false;
-        return isGunBank(secondary) ? !type.getPilotGuns().isEmpty() : isOrdnanceBank(secondary) && ordnanceSlotCount(ordnanceBankFor(type.weaponType(secondary))) > 0;
+        if (isGunBank(secondary))
+            return !type.getPilotGuns().isEmpty();
+        return points.stream().anyMatch(point -> point.needsAttachment() && point.getRootPos() instanceof PilotGun) || isOrdnanceBank(secondary) && ordnanceSlotCount(ordnanceBankFor(type.weaponType(secondary))) > 0;
     }
 
     /**
@@ -5570,7 +5634,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
      */
     public boolean isDriverWeaponHullFixed(boolean secondary)
     {
-        List<ShootPoint> points = configType == null ? List.of() : configType.shootPoints(secondary);
+        List<ShootPoint> points = mountedShootPoints(secondary);
         return !points.isEmpty() && !EnumDriveablePart.isTurretPart(points.get(0).getRootPos().getPart());
     }
 
@@ -5578,7 +5642,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     @Nullable
     protected AmmoSelection selectDriverWeaponAmmo(boolean secondary)
     {
-        List<ShootPoint> points = configType == null ? List.of() : configType.shootPoints(secondary);
+        List<ShootPoint> points = mountedShootPoints(secondary);
         EnumWeaponType weapon = configType == null ? EnumWeaponType.NONE : configType.weaponType(secondary);
         if (points.isEmpty() || weapon == EnumWeaponType.NONE || driveableData == null)
             return null;
@@ -6692,7 +6756,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     /** @return whether there is room in the tank, and fuel is needed at all */
     private boolean takesFuel()
     {
-        return driveableData != null && configType != null && FlansMod.teamsManager.isVehiclesNeedFuel() && configType.getFuelTankSize() > 0F && getFuel() < configType.getFuelTankSize();
+        return driveableData != null && configType != null && FlansMod.teamsManager.isVehiclesNeedFuel() && configType.getFuelTankSize() > 0F && getFuel() < getFuelCapacity();
     }
 
     /** Fills the tank from a container that is not its own, by the same rules as from its inventory. Server side. */
@@ -6789,7 +6853,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
 
         int drawn = Math.min(held.getAmount(), FluidFuel.BUCKET);
         float gain = drawn * fuelPerBucket / (float) FluidFuel.BUCKET;
-        if (getFuel() + gain > initializedType().getFuelTankSize())
+        if (getFuel() + gain > getFuelCapacity())
             return false;
 
         // Named explicitly so a multi-tank container cannot hand back a different liquid.
@@ -6844,7 +6908,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             container.setItem(slot, stack.isEmpty() ? ItemStack.EMPTY : stack);
             return false;
         }
-        int transfer = Math.min(stored, Math.max(1, Mth.ceil(initializedType().getFuelTankSize() - getFuel())));
+        int transfer = Math.min(stored, Math.max(1, Mth.ceil(getFuelCapacity() - getFuel())));
         setFuel(getFuel() + transfer);
         stack.setDamageValue(stack.getDamageValue() + transfer);
         if (stack.getDamageValue() >= capacity)
@@ -6856,7 +6920,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     private void refuelFromEnergyItems(@NotNull PartType engine, Container container)
     {
         int drawRate = Math.max(1, engine.getRfDrawRate());
-        float tankCapacity = Math.max(0F, initializedType().getFuelTankSize());
+        float tankCapacity = Math.max(0F, getFuelCapacity());
         for (int slot = 0; slot < container.getContainerSize() && getFuel() < tankCapacity; slot++)
         {
             ItemStack stack = container.getItem(slot);
@@ -7627,7 +7691,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     /** @return the share of the tank still full, where a type that carries no tank always has something to burn */
     private float fuelShare()
     {
-        float capacity = configType == null ? 0F : configType.getFuelTankSize();
+        float capacity = getFuelCapacity();
         return capacity <= 0F ? 1F : Mth.clamp(getFuel() / capacity, 0F, 1F);
     }
 

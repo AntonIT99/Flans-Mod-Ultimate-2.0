@@ -25,6 +25,8 @@ public final class ShootPoint
      * point fires from them in turn. Empty for a point with one barrel.
      */
     private final List<Vector3f> barrels;
+    /** The attachment that brings this point, by its short name; the point fires only while that is mounted. Empty for a point of the driveable itself. */
+    private final String attachment;
 
     public ShootPoint(@NotNull DriveablePosition rootPos, @NotNull Vector3f offPos)
     {
@@ -38,16 +40,39 @@ public final class ShootPoint
 
     public ShootPoint(@NotNull DriveablePosition rootPos, @NotNull Vector3f offPos, boolean debugOverride, @NotNull List<Vector3f> barrels)
     {
+        this(rootPos, offPos, debugOverride, barrels, "");
+    }
+
+    private ShootPoint(DriveablePosition rootPos, Vector3f offPos, boolean debugOverride, List<Vector3f> barrels, String attachment)
+    {
         this.rootPos = rootPos;
         this.offPos = new Vector3f(offPos.x, offPos.y, offPos.z);
         this.debugOverride = debugOverride;
         this.barrels = copyBarrels(barrels);
+        this.attachment = attachment;
+    }
+
+    /** This point as one that only exists while the driveable carries the attachment. */
+    public ShootPoint onAttachment(@NotNull String shortName)
+    {
+        return new ShootPoint(rootPos, offPos, debugOverride, barrels, shortName);
+    }
+
+    /** This point with its muzzle at another offset from its root. */
+    public ShootPoint movedTo(@NotNull Vector3f offset, boolean debug)
+    {
+        return new ShootPoint(rootPos, offset, debug, barrels, attachment);
+    }
+
+    public boolean needsAttachment()
+    {
+        return !attachment.isEmpty();
     }
 
     /** This point with the given barrel offsets, in blocks from its muzzle. */
     public ShootPoint withBarrels(@NotNull List<Vector3f> offsets)
     {
-        return new ShootPoint(rootPos, offPos, debugOverride, offsets);
+        return new ShootPoint(rootPos, offPos, debugOverride, offsets, attachment);
     }
 
     /** How many barrels this point fires from in turn, at least one. */

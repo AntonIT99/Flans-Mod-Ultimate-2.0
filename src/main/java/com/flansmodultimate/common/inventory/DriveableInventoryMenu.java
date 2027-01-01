@@ -35,6 +35,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.*;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /** One compact, scrollable menu for every driveable inventory and repair page. */
@@ -159,19 +160,19 @@ public final class DriveableInventoryMenu extends AbstractContainerMenu
         return passengerSeatIndex >= 0;
     }
 
-    /** First ammo index visible on the Guns page, relative to the driveable ammo range. */
-    public int getVisibleGunStart()
+    /** The ammunition slots on the Guns page, relative to the driveable ammo range; guns of attachments it does not carry have none. */
+    public List<Integer> getVisibleGunSlots()
     {
-        return isPassengerGunMenu() ? getPassengerGunAmmoIndex() : 0;
+        if (!(driveableInventory instanceof DriveableData data))
+            return List.of();
+        if (isPassengerGunMenu())
+            return getPassengerGunAmmoIndex() >= 0 ? List.of(getPassengerGunAmmoIndex()) : List.of();
+        return IntStream.range(0, data.getNumAmmoSlots()).filter(slot -> !data.isAmmoSlotIdle(slot)).boxed().toList();
     }
 
     public int getVisibleGunCount()
     {
-        if (!(driveableInventory instanceof DriveableData data))
-            return 0;
-        if (isPassengerGunMenu())
-            return getPassengerGunAmmoIndex() >= 0 ? 1 : 0;
-        return data.getNumAmmoSlots();
+        return getVisibleGunSlots().size();
     }
 
     private int getPassengerGunAmmoIndex()
@@ -197,11 +198,11 @@ public final class DriveableInventoryMenu extends AbstractContainerMenu
         return switch (candidate)
         {
             case MENU -> true;
-            case GUNS -> data.getNumAmmoSlots() > 0;
+            case GUNS -> getVisibleGunCount() > 0;
             case BOMBS -> data.getNumBombSlots() > 0;
             case MISSILES -> data.getNumMissileSlots() > 0;
             case CARGO -> data.getNumCargoSlots() > 0;
-            case FUEL -> driveable.getConfigType().getFuelTankSize() > 0F && driveable.getConfigType().isRefuelFromInventory();
+            case FUEL -> driveable.getFuelCapacity() > 0F && driveable.getConfigType().isRefuelFromInventory();
             case ADDONS -> data.getNumMechaSlots() > 0;
             case REPAIR -> getRepairParts().stream().anyMatch(part -> part.getMaxHealth() > 0F);
         };
@@ -286,7 +287,7 @@ public final class DriveableInventoryMenu extends AbstractContainerMenu
         switch (page)
         {
             case MENU -> DriveableAmmoLoader.loadAllDefaults(driveable.getConfigType(), data, replace);
-            case GUNS -> DriveableAmmoLoader.loadGunDefaults(driveable.getConfigType(), data, getVisibleGunStart(), getVisibleGunCount(), replace);
+            case GUNS -> getVisibleGunSlots().forEach(slot -> DriveableAmmoLoader.loadGunDefaults(driveable.getConfigType(), data, slot, 1, replace));
             case BOMBS, MISSILES -> DriveableAmmoLoader.loadBankDefaults(driveable.getConfigType(), data, page == Page.BOMBS, replace);
             default ->
             {
@@ -318,7 +319,7 @@ public final class DriveableInventoryMenu extends AbstractContainerMenu
         ShootableType round = item.getConfigType();
         int first = wholePage ? 0 : slot;
         int count = wholePage ? size : 1;
-        List<Integer> slots = page == Page.GUNS ? DriveableAmmoLoader.gunSlotsFor(driveable.getConfigType(), data, getVisibleGunStart() + first, count, round)
+        List<Integer> slots = page == Page.GUNS ? DriveableAmmoLoader.gunSlotsFor(driveable.getConfigType(), data, getVisibleGunSlots().subList(first, first + count), round)
             : DriveableAmmoLoader.bankSlotsFor(driveable.getConfigType(), data, page == Page.BOMBS, first, count, round);
         if (creative)
             DriveableAmmoLoader.loadRound(data, slots, round);
@@ -377,7 +378,8 @@ public final class DriveableInventoryMenu extends AbstractContainerMenu
     @Nullable
     public GunType getGunType(int slot)
     {
-        return driveable == null || driveable.getConfigType() == null ? null : driveable.getConfigType().getGunTypeForAmmoSlot(getVisibleGunStart() + slot);
+        List<Integer> slots = getVisibleGunSlots();
+        return driveable == null || driveable.getConfigType() == null || slot < 0 || slot >= slots.size() ? null : driveable.getConfigType().getGunTypeForAmmoSlot(slots.get(slot));
     }
 
     /** The rounds a player may pick for a slot of the open weapon page, counted from the first one of the page. */
@@ -441,7 +443,7 @@ public final class DriveableInventoryMenu extends AbstractContainerMenu
             case MENU -> -1;
             // Driver and passenger menus deliberately map onto the same DriveableData slot.
             // Server-side menu clicks are serialized, and each open menu broadcasts that shared state.
-            case GUNS -> data.getAmmoInventoryStart() + getVisibleGunStart();
+            case GUNS -> data.getAmmoInventoryStart();
             case BOMBS -> data.getBombInventoryStart();
             case MISSILES -> data.getMissileInventoryStart();
             case CARGO -> data.getCargoInventoryStart();
@@ -476,10 +478,11 @@ public final class DriveableInventoryMenu extends AbstractContainerMenu
             return;
         if (page == Page.GUNS)
         {
+            List<Integer> slots = getVisibleGunSlots();
             for (int visible = 0; visible < gunSlots.length; visible++)
             {
                 int relative = scrollRow + visible;
-                gunSlots[visible].mapTo(relative < count ? start + relative : -1);
+                gunSlots[visible].mapTo(relative < count ? start + slots.get(relative) : -1);
             }
             return;
         }
@@ -551,7 +554,7 @@ public final class DriveableInventoryMenu extends AbstractContainerMenu
             case SWAP -> viewer.getInventory().getItem(button);
             default -> ItemStack.EMPTY;
         };
-        return placed.isEmpty() || slot.mayPlace(placed) ? List.of() : refusal(placed, slot.getContainerSlot() - getPageStart());
+        return placed.isEmpty() || slot.mayPlace(placed) ? List.of() : refusal(placed, page == Page.GUNS ? getVisibleGunSlots().indexOf(slot.getContainerSlot() - getPageStart()) : slot.getContainerSlot() - getPageStart());
     }
 
     private Stream<DriveableMappedSlot> weaponSlots()

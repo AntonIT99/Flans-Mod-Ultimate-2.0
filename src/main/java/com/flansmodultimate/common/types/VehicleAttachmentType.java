@@ -25,7 +25,7 @@ import static com.flansmodultimate.util.TypeReaderUtils.readValuesInLines;
 /**
  * Something mounted on a vehicle, such as armour skirts or stowage. It goes to one named point of the vehicle and brings a model
  * of its own, whose parts are drawn as parts of the vehicle, in the skin of the vehicle. One with {@code SetupPart} lines also adds hitboxes with health and armour that the vehicle does not have without
- * it; one without them only changes the look.
+ * it; one without them only changes the look. Weapons it brings are {@code AttachmentShootPoint} lines of the vehicle, which knows where they sit.
  */
 @NoArgsConstructor
 public class VehicleAttachmentType extends InfoType
@@ -40,6 +40,12 @@ public class VehicleAttachmentType extends InfoType
     @Getter
     @Nullable
     protected Float massKg;
+    /** What its drag takes from the top speed of an aircraft, in km/h. */
+    @Getter
+    protected float speedLossKmh;
+    /** The fuel it holds on top of the tank of the vehicle, in the unit of {@code FuelTankSize}. */
+    @Getter
+    protected int fuelTankSize;
     /** The boxes it adds, with health in the unit of the vehicle's own {@code SetupPart} lines, which only tells their shares when the mass is known. */
     @Getter
     protected Map<EnumDriveablePart, CollisionBox> parts = Map.of();
@@ -67,6 +73,8 @@ public class VehicleAttachmentType extends InfoType
         RealWorldSpecReader.Result spec = RealWorldSpecReader.read(file);
         spec.warnings().forEach(warning -> logError(warning, file));
         massKg = spec.spec().massKg();
+        speedLossKmh = Math.max(0F, readValue("RealSpeedLossKmh", speedLossKmh, file));
+        fuelTankSize = Math.max(0, readValue("FuelTankSize", fuelTankSize, file));
         readParts(file);
     }
 
