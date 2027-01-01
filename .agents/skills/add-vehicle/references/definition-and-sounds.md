@@ -35,6 +35,9 @@ Wrong signs and forgotten offsets show at once. Mounted guns: the round leaves 2
   shield, or he sees only its inside; put the seat of the model below him.
 - Visible passengers sit **on** the cushion: what they sit on is 0.58 m above the point of the seat, and the arms reach 0.46 m to each side. Check both against
   the bench and the walls of the model, above all where a wall leans inwards, and stagger passengers who sit opposite each other.
+- A handheld machine gun on a fixed post: with the fork at P (units), the seat lies at P - (10.4, 15.92, 0) and its `GunOrigin` at the seat + (19.66, -4.92, 0). A round leaves 21.6 units above `GunOrigin`.
+- `SetPlayerInvisibleOnDoorClose` hides the occupants of **all** seats. If men ride outside, name the hidden ones with `SetPassengerInvisible` instead. A vehicle without a main gun
+  gets `ShellDelay 999` and `ShootDelay 999` and no `AddAmmo`.
 - Check with Focused validation: reference, language, icon, category and sound length tests of the pack.
 
 ## Sounds

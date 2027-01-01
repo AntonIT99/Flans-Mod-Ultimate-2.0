@@ -75,6 +75,11 @@ def camouflage(kind, M, shift=0.):
         return mix(mix(o * YEL, GRN, ramp(noise(q * A(1, .8, 1) + 8.3, 1.35) + .16 * noise(M + 9, 4.5), .56, 10)), BRN, ramp(noise(q * A(1, .8, 1) + 71.2, 1.3) + .16 * noise(M + 19, 4.5), .66, 10))
     if kind == "light_primer":
         return o * LIGHT_PRIMER
+    if kind == "bands":  # broad upright bands of yellow with narrower ones of brown over green, hard edges, 1945
+        x, z = M[..., 0], M[..., 2]
+        wave = x + .34 * y + .5 * z + .09 * np.sin(y * 5 + z * 2) + .05 * np.sin(y * 11 + x)
+        t = (wave / 1.16) % 1
+        return mix(mix(o * GRN, YEL, (t < .40) * 1.), BRN, ((t > .58) & (t < .82)) * 1.)
     if kind == "bmm_ambush":
         return bmm_ambush(M)
     if kind == "bmm_bands":  # dark ground with few thin, light and wavy bands, BMM from November 1944

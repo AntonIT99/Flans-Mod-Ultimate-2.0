@@ -3992,6 +3992,130 @@
         ]
     },
 
+    "Bergepanther Ausf. A (1943)": {
+        "properties": {
+            "IssueDate": "1943-09",
+            "RetirementDate": "1945-05",
+            "SquashMobs": "true",
+            "RealTurnRateDegPerSec": 18,
+            "RealMassKg": 43000,
+            "RealEnginePowerPS": 700,
+            "RealMaxSpeedKmh": 55,
+            "DriveType": "TRACKED",
+            "RealMaxReverseSpeedKmh": 4,
+            "ArmorFrontMm": "80 55",
+            "ArmorSideMm": "40 40",
+            "ArmorRearMm": "40 30",
+            "ArmorTopMm": 16,
+            "ArmorBottomMm": 16,
+            "PartArmorMm": [
+                "superstructure 8",
+                "leftTrack 20",
+                "rightTrack 20"
+            ],
+            "ClosedCrew": "false",
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "RoundsPerMinPrimary": 280,
+            "ReloadRoundsPrimary": 10,
+            "ReloadTimePrimary": 60,
+            "UseAmmoGroup": "20mm KwK 30/38"
+        },
+        "items": [
+            "wolffgermany_bergepantheraearly"
+        ]
+    },
+
+    "Bergepanther Ausf. A (1944)": {
+        "properties": {
+            "IssueDate": "1944-02",
+            "RetirementDate": "1945-05",
+            "SquashMobs": "true",
+            "RealTurnRateDegPerSec": 18,
+            "RealMassKg": 43000,
+            "RealEnginePowerPS": 600,
+            "RealMaxSpeedKmh": 46,
+            "DriveType": "TRACKED",
+            "RealMaxReverseSpeedKmh": 4,
+            "ArmorFrontMm": "80 55",
+            "ArmorSideMm": "40 40",
+            "ArmorRearMm": "40 30",
+            "ArmorTopMm": 16,
+            "ArmorBottomMm": 16,
+            "PartArmorMm": [
+                "superstructure 8",
+                "leftTrack 20",
+                "rightTrack 20"
+            ],
+            "ClosedCrew": "false",
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "wolffgermany_bergepantheralate"
+        ]
+    },
+
+    "Bergepanther Ausf. D": {
+        "properties": {
+            "IssueDate": "1943-06",
+            "RetirementDate": "1945-05",
+            "SquashMobs": "true",
+            "RealTurnRateDegPerSec": 18,
+            "RealMassKg": 43000,
+            "RealEnginePowerPS": 700,
+            "RealMaxSpeedKmh": 55,
+            "DriveType": "TRACKED",
+            "RealMaxReverseSpeedKmh": 4,
+            "ArmorFrontMm": "80 55",
+            "ArmorSideMm": "40 40",
+            "ArmorRearMm": "40 30",
+            "ArmorTopMm": 16,
+            "ArmorBottomMm": 16,
+            "PartArmorMm": [
+                "superstructure 8",
+                "leftTrack 20",
+                "rightTrack 20"
+            ],
+            "ClosedCrew": "false",
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "wolffgermany_bergepantherd"
+        ]
+    },
+
+    "Bergepanther Ausf. G": {
+        "properties": {
+            "IssueDate": "1944-10",
+            "RetirementDate": "1945-05",
+            "SquashMobs": "true",
+            "RealTurnRateDegPerSec": 18,
+            "RealMassKg": 43000,
+            "RealEnginePowerPS": 600,
+            "RealMaxSpeedKmh": 46,
+            "DriveType": "TRACKED",
+            "RealMaxReverseSpeedKmh": 4,
+            "ArmorFrontMm": "80 55",
+            "ArmorSideMm": "50 29",
+            "ArmorRearMm": "40 30",
+            "ArmorTopMm": 16,
+            "ArmorBottomMm": 16,
+            "PartArmorMm": [
+                "superstructure 8",
+                "leftTrack 20",
+                "rightTrack 20"
+            ],
+            "ClosedCrew": "false",
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "wolffgermany_bergepantherg"
+        ]
+    },
+
     "Berliet GBC 8 KT": {
         "properties": {
             "IssueDate": "~1961",
@@ -16403,21 +16527,21 @@
 
     "Jagdpanther": {
         "properties": {
-            "IssueDate": "1944-07",
+            "IssueDate": "1944-01",
             "RetirementDate": "1945-05",
             "SquashMobs": "true",
             "RealTurnRateDegPerSec": 18,
-            "RealMassKg": 46000,
-            "RealEnginePowerPS": 700,
-            "RealMaxSpeedKmh": 30,
+            "RealMassKg": 45500,
+            "RealEnginePowerPS": 600,
+            "RealMaxSpeedKmh": 46,
             "DriveType": "TRACKED",
             "ShootDelayPrimarySeconds": 9,
             "ArmorFrontMm": "80 55",
             "ArmorSideMm": "50 30",
-            "ArmorRearMm": "40 35",
+            "ArmorRearMm": "40 30",
             "ArmorTopMm": 25,
-            "ArmorBottomMm": 25,
-            "RealMaxReverseSpeedKmh": 3,
+            "ArmorBottomMm": 16,
+            "RealMaxReverseSpeedKmh": 4,
             "TurretArmorFrontMm": "80 55",
             "TurretArmorSideMm": 50,
             "TurretArmorRearMm": 40,
@@ -16444,6 +16568,8 @@
             ]
         },
         "items": [
+            "wolffgermany_jagdpantherg1",
+            "wolffgermany_jagdpantherg2",
             "ww2_vehicle_jagdpanther_1a",
             "taphip_ww2_vehicle_jagdpanther_1a"
         ]
