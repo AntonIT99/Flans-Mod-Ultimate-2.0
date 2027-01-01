@@ -10088,6 +10088,21 @@
         ]
     },
 
+    "88mm Gr.39/43 Hl": {
+        "properties": {
+            "AddToAmmoGroup": "88mm KwK/Pak 43",
+            "Mass": 7650,
+            "MuzzleVelocity": 600,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTKg": 1.1,
+            "PenetrationAt100m": 110,
+            "HEAT": "true"
+        },
+        "items": [
+            "wolffgermany_shell_german88mmkwk43heat"
+        ]
+    },
+
     "88mm Pzgr.39": {
         "properties": {
             "AddToAmmoGroup": "88mm KwK/Flak 36",
@@ -10125,6 +10140,7 @@
             "HasSubmunitions": "false"
         },
         "items": [
+            "wolffgermany_shell_german88mmkwk43ap",
             "ww2_shell_german88mmaplong",
             "taphip_ww2_shell_german88mmaplong",
             "ww2_shell_german88mmkwk43ap",
@@ -10162,6 +10178,7 @@
             "HasSubmunitions": "false"
         },
         "items": [
+            "wolffgermany_shell_german88mmkwk43apcr",
             "88mmapcrlong",
             "ww2_shell_german88mmkwk43apcr",
             "44_88apcrshelllong"
@@ -10219,13 +10236,14 @@
         "properties": {
             "AddToAmmoGroup": "88mm KwK/Pak 43",
             "Mass": 9400,
-            "MuzzleVelocity": 820,
+            "MuzzleVelocity": 750,
             "FallSpeed": 1.0,
             "ExplosiveMassTNTKg": 1.0,
             "PenetrationAt100m": 19,
             "FragType": "HE_SHELL"
         },
         "items": [
+            "wolffgermany_shell_german88mmkwk43he",
             "ww2_shell_german88mmhelong",
             "german88l71heshell",
             "88mmhe"

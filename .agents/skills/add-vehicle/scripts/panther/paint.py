@@ -43,7 +43,7 @@ SCHEMES = {
 }
 COATED = {"Superstructure", "Engine compartment", "Nose", "Sponsons", "Turret", "Cheeks of the turret front"}
 PLAIN = dict(steel=(80, 76, 70), gun=(50, 49, 50), rod=(40, 40, 42), hole=(16, 16, 17), dark=(44, 40, 36))
-RUNNING = {"tyre", "drum", "hub", "hub2", "sprocket", "idler"}
+RUNNING = {"tyre", "drum", "hub", "hub2", "sprocket", "idler", "steelwheel", "steelwheel2"}
 
 
 def zimmerit(C, M, X, N):
@@ -57,10 +57,14 @@ def zimmerit(C, M, X, N):
     return mix(C, C * .74 + A(24, 20, 15), chip * .8)
 
 
-def painter(p, name):
-    """The colour function for vehicle_kit.paint. p: the model of build()."""
+def painter(p, name, schemes=SCHEMES, coated=frozenset(COATED), shift=None, own=None):
+    """The colour function for vehicle_kit.paint. p: the model of build().
+
+    A vehicle with the same kind of parts can borrow it with schemes and coated plates of its own. own(C, part, X, V, M, N, e, r, th, flat) then paints
+    what differs and returns None for the rest, shift picks another part of the camouflage.
+    """
     U, G, kind = p.tank.U, p.tank.G, p.kind
-    state, digits, fill, outline, size, dust, amount, scheme, paste = SCHEMES[kind][name]
+    state, digits, fill, outline, size, dust, amount, scheme, paste = schemes[kind][name]
     dust, white, old = A(*dust), scheme == "winter", kind in "da"
     CX, _, CZ = p.cupola
     roof = 2.0  # parts above it belong to the turret
@@ -68,7 +72,7 @@ def painter(p, name):
     def camo(part, M):
         if kind == "f" and scheme == "primer" and part.sec in TURRET:
             return camouflage("plain_green", M)
-        return camouflage(scheme, M, .7 * "dagf".index(kind))
+        return camouflage(scheme, M, .7 * "dagf".index(kind) if shift is None else shift)
 
     def disc(part, X, N):
         D = X - part.cen
@@ -357,7 +361,7 @@ def painter(p, name):
         C = camo(part, M)
         C = C * (1 + .13 * (fbm(X + 13, .10) - .5) * 2 + .05 * grain)[..., None]
         C = C * (1 - .13 * np.clip((noise(X * A(1.5, .10, 1.5) + 3, 1.) - .52) * 4, 0, 1) if abs(ny) < .85 else 1 + .05 * (noise(X + 3, .5) - .5))[..., None]
-        if paste and note in COATED and abs(ny) < .8:
+        if paste and note in coated and abs(ny) < .8:
             C = zimmerit(C, M, X, N)
         if white and mt not in RUNNING and mt != "brake":  # whitewash, brushed on and rubbed off
             a = .95 - .18 * np.clip((noise(X * A(.5, 1.3, .5) + 3, 1.) - .55) * 4, 0, 1)
@@ -370,7 +374,11 @@ def painter(p, name):
             C = mix(C, np.ones(X.shape) * A(206, 207, 202) * (.95 + .08 * fbm(X + 51, .3) + .05 * grain)[..., None], np.clip(a, 0, 1))
         if round_ and not running:
             C = mix(C, C * 1.20, (flat & (np.abs(part.rad / U - r - PX * .6) < PX * .7)) * .9)
-        C = wheel(C, part, X, V, N, r, th, flat, grain) if running else details(C, part, X, M, N, e, r, th, flat)
+        special = own(C, part, X, V, M, N, e, r, th, flat) if own else None
+        if special is not None:
+            C = special
+        else:
+            C = wheel(C, part, X, V, N, r, th, flat, grain) if running else details(C, part, X, M, N, e, r, th, flat)
         if mt in ("cast", "mantlet", "exhaust", "cupola"):
             C = C * (.95 + .14 * (noise(X + 3, 1.3) - .5))[..., None]
         # ---------------- wear at the borders of a plate, dust, grime

@@ -28923,9 +28923,9 @@
             ],
             "AmmoMuzzleVelocity": [
                 "44_88apshelllong 1000",
-                "44_largeheshell 820",
+                "44_largeheshell 750",
                 "shell 1000",
-                "heshell 820"
+                "heshell 750"
             ],
             "AmmoExplosiveMassTNTg": [
                 "44_88apshelllong 109",

@@ -12,6 +12,7 @@ from types import SimpleNamespace
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from cat_parts import aa_mount, aa_ring, ball_mount, bow_gun, fan, spare_links, track_link, track_path, unit
 from vehicle_kit import Model, Part
 
 LR = (-1, 1)
@@ -23,10 +24,6 @@ TZ, TH = 1.31, .030  # middle of the track, half of the height of a link
 AX = [2.068 - .56 * i for i in range(8)]
 WY, WR = .476, .413
 SP, ID = (2.816, .80), (-2.492, .731)
-
-
-def unit(v):
-    return np.array(v, float) / np.linalg.norm(v)
 
 
 def build(kind):
@@ -47,15 +44,8 @@ def build(kind):
         q = [np.array(p, float) for p in quad]
         return add(P8([p + np.array(out) * t0 for p in q] + [p + np.array(out) * t1 for p in q], material), note, **extra)
 
-    def spare(c, along, out, n=2, wide=.66, step=.15, **extra):
-        """n spare links with the middle c: along is the direction of the row, out points away from the armour."""
-        c, along, out = np.array(c, float), unit(along), unit(out)
-        across = np.cross(along, out)
-        m = c + out * .035
-        rod(m - along * n * step / 2, m + along * n * step / 2, wide, "spare", "Spare links", up=out, h=.05, row=(m, along, across, n * step), **extra)
-        for t in (-.14, .14):
-            q = m + across * t
-            rod(q - along * (n * step / 2 - .03), q + along * (n * step / 2 - .03), .04, "sparehorn", up=out, h=.17, **extra)
+    def spare(c, along, out, **extra):
+        spare_links(tank, c, along, out, **extra)
 
     # ------------------------------------------------------------------ hull
     HW = .90  # half width of the lower hull
@@ -114,9 +104,7 @@ def build(kind):
         mg = np.array((2.47, 1.62, .49))
     else:
         c = at(2.44, .50 if kind == "a" else .52)
-        cyl(c - N * .03, c + N * .08, .275, .245, 10, "cast", "Ball mount of the bow MG")
-        cyl(c + N * .08, c + N * .16, .245, .15, 10, "cast")
-        mg = c + N * .11
+        mg = ball_mount(tank, c, N)
     lamps = ((-1.20, None), (1.20, EARLY)) if kind == "d" else ((-1.21, None),)
     for z, state in lamps:
         b = at(2.50, z) if old else np.array((2.70, 1.49, z - .04))
@@ -161,8 +149,7 @@ def build(kind):
                 cyl((FX, yy, s * FZ), (FX, yy + .012, s * FZ), .255, .255, 12, "fan", only=state, flat=1)
                 box(FX - .29, FX + .29, y, yy - .03, -.72, -.44, "paint", only=state)
         else:
-            cyl((FX, y - .01, s * FZ), (FX, y + .045, s * FZ), .31, .295, 12, "cast", "Fans")
-            cyl((FX, y + .045, s * FZ), (FX, y + .057, s * FZ), .25, .25, 12, "fan", flat=1)
+            fan(tank, FX, y, s * FZ)
     box(-2.475, -1.46, y - .01, y + .018, -.385, .385, "hatch", "Hatch above the engine")
     for s in LR:
         cyl((-2.08, y + .018, s * .19), (-2.08, y + .05, s * .19), .16, .155, 10, "cast", "Domes of the air intake", flat=1)
@@ -386,10 +373,7 @@ def build(kind):
             g = np.array((CX, top - .005, CZ))
             rod(g + e * .25, g + e * (.41 if f else .385), .17, "periscope", "Periscopes of the cupola", h=.09)
         if not f:
-            # ring of the anti-aircraft machine gun
-            p = [np.array((CX + np.cos(t) * .37, 2.97, CZ + np.sin(t) * .37)) for t in np.linspace(0, 2 * np.pi, 13)]
-            for a, b in zip(p, p[1:]):
-                rod(a, b, .035, "steel", "Ring of the anti-aircraft machine gun", h=.05)
+            aa_ring(tank, CX, 2.97, CZ)
     # roof: fan, hooks
     if kind != "f":
         t = roof(.19)
@@ -495,22 +479,9 @@ def build(kind):
     if kind == "d":
         rod(mg + (.06, 0, 0), mg + (.25, 0, 0), .045, "gun", "MG 34 behind its flap")
     else:
-        cyl(mg - (.02, 0, 0), mg + (.10, 0, 0), .12, .075, 8, "cast", "Ball")
-        rod(mg + (.09, 0, 0), mg + (.26, 0, 0), .055, "gun", "MG 34")
-        rod(mg + (.26, 0, 0), mg + (.33, 0, 0), .035, "gun")
+        bow_gun(tank, mg)
     # ------------------------------------------------------------------ mount of the machine gun on the ring of the cupola
-    pintle = None
-    if kind in "ag":
-        pintle = np.array((.03, 3.12, CZ))  # the fork in which the MG 34 pitches
-        tank.sections["mountModel"] = []
-        tank.section("mountModel")
-        box(CX + .33, CX + .42, 2.94, 3.0, CZ - .08, CZ + .08, "steel", "Mount of the MG 34 on the ring of the cupola")
-        for t in LR:
-            rod((CX + .40, 2.96, CZ + t * .06), (-.02, 2.96, CZ + t * .03), .03, "steel")
-        rod((-.03, 2.95, CZ), (.03, 3.06, CZ), .04, "steel", up=(0, 0, 1))
-        box(.005, .055, 3.055, 3.075, CZ - .035, CZ + .035, "steel")
-        for t in LR:
-            box(.015, .045, 3.07, 3.135, CZ + t * .031 - .005, CZ + t * .031 + .005, "steel")
+    pintle = aa_mount(tank, CX, 2.97, CZ) if kind in "ag" else None
 
     # ------------------------------------------------------------------ running gear
     def wheels(s):
@@ -540,43 +511,14 @@ def build(kind):
     # ------------------------------------------------------------------ track link, left side: inwards is +z, the wheels are at -y (see Model.links)
     tank.section("fancyTrackModel")
 
-    def link(corners, mat, note=""):
-        add(Part(corners, mat, 1), note)
-
-    w = 5.25
-    link([(-1.12, -.42, -w), (1.12, -.42, -w), (.95, .22, -w), (-.95, .22, -w), (-1.12, -.42, w), (1.12, -.42, w), (.95, .22, w), (-.95, .22, w)], "link", "Track link: plate, bar that grips the ground, two guide horns")
-    link([(-.45, .22, -w + .3), (.45, .22, -w + .3), (.28, .62, -w + .45), (-.28, .62, -w + .45), (-.45, .22, w - .3), (.45, .22, w - .3), (.28, .62, w - .45), (-.28, .62, w - .45)], "linkbar")
-    for z in (-2.2, 2.2):
-        link([(-.35, -1.75, z - .2), (.35, -1.75, z - .2), (.75, -.4, z - .3), (-.75, -.4, z - .3), (-.35, -1.75, z + .2), (.35, -1.75, z + .2), (.75, -.4, z + .3), (-.75, -.4, z + .3)], "horn")
+    track_link(tank, 5.25)
 
     return SimpleNamespace(kind=kind, tank=tank, parts=tank.parts(), pintle=pintle, mg=mg, cupola=(CX, top, CZ), hull=SimpleNamespace(on=on, out=out, up=up, wide=wide, front=front, rear=rear),
                            flank=flank, ring=ring, states=(EARLY, LATE) if kind != "f" else (None,), links=lambda: tank.links(TR, PITCH, TZ))
 
 
 # ------------------------------------------------------------------ track path, the same for all
-def path():
-    """From the sprocket round the front, over the ground to the idler and back on top of the road wheels."""
-    def arc(c, r, a0, a1, n):
-        return [(c[0] + r * np.cos(np.radians(a)), c[1] + r * np.sin(np.radians(a))) for a in np.linspace(a0, a1, n)]
-
-    def tan(c, r, p, sg):
-        """Angle at which a straight run to or from p touches the wheel."""
-        d = np.array(p) - c
-        return np.degrees(np.arctan2(d[1], d[0]) + sg * np.arccos(r / np.hypot(*d)))
-
-    gy = WY - WR - TH
-    g0, g1 = (AX[0] + .10, gy), (AX[-1] - .10, gy)
-    top = [(x, WY + WR + TH) for x in AX[1:7]]
-    r, i = .405, .30 + TH
-    pts = arc(SP, r, tan(SP, r, top[0], -1) % 360, (tan(SP, r, g0, 1) + 180) % 360 - 180, 12)
-    pts += [g0, g1]
-    pts += arc(ID, i, tan(ID, i, g1, -1) % 360 - 360, tan(ID, i, top[-1], 1) % 360 - 360, 11)
-    for a, b in zip(top[::-1], top[-2::-1]):
-        pts += [a, ((a[0] + b[0]) / 2, a[1] - .006)]
-    return pts + [top[0]]
-
-
-TR = path()
+TR = track_path(SP, .405, ID, .30 + TH, AX, WY + WR + TH, WY - WR - TH)
 
 if __name__ == "__main__":
     P = np.array(TR + TR[:1])

@@ -1,5 +1,6 @@
 """Writes the projectiles of the German tank guns of 8.8, 7.5, 5, 3.7 and 2 cm into the Germany pack: one model per calibre at real size and a skin for
-each kind of round. The KwK 42 fires the same 7.5 cm shells from a longer case and the KwK 37 from a shorter one, so that they only get icons of their own.
+each kind of round. The KwK 42 fires the same 7.5 cm shells from a longer case and the KwK 37 from a shorter one, and the KwK 43 those of the KwK 36 from a longer case, so
+that they only get icons of their own.
 
 Colours after the Tigerfibel: Pzgr. 39 black with a white tip, older Pzgr. and Pzgr. 40 black, Gr. 39 Hl grey, Sprgr. yellow. Those of the KwK 40 follow
 the icons that its rounds already have: Pzgr. 39 with a red ring, Sprgr. 34 green with a white tip; Gr. 38 Hl grey, Nbgr. green with a white ring.
@@ -252,6 +253,12 @@ def main():
     round_icon("wolffgermany_shell_75mmkwk37he", (104, 138, 70), TIP, short=True)
     round_icon("wolffgermany_shell_75mmkwk37heat", (134, 142, 142), short=True)
     round_icon("wolffgermany_shell_75mmkwk37smoke", (104, 138, 70), ring=TIP, short=True)
+    # case of 88 x 822 mm
+    size = (1130, 822, 100, 60, 88, 145)
+    round_icon("wolffgermany_shell_88mmkwk43ap", dark, TIP, size=size)
+    round_icon("wolffgermany_shell_88mmkwk43apcr", dark, core=True, size=size)
+    round_icon("wolffgermany_shell_88mmkwk43he", (230, 186, 62), size=size)
+    round_icon("wolffgermany_shell_88mmkwk43heat", (134, 142, 142), size=size)
     # cases of 37 x 249, 50 x 289 and 50 x 420 mm
     green_shell = (104, 138, 70)
     for name, size in (("37mmkwk36", (340, 249, 28, 14, 37, 50)), ("50mmkwk38", (455, 289, 42, 26, 50, 73)), ("50mmkwk39", (590, 420, 48, 34, 50, 73))):

@@ -11,6 +11,8 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
+from cat_parts import cast_cupola, light_brake, steel_wheel
+
 spec = importlib.util.spec_from_file_location("tiger_h1", HERE.parent / "tiger_ausf_h1/model.py")
 h1 = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(h1)
@@ -73,12 +75,7 @@ for t in (.42, .82):
 # ------------------------------------------------------------------ turret
 tank.section("turretModel")
 CX, CZ = -.40, -.54
-cyl((CX, R - .02, CZ), (CX, 2.735, CZ), .45, .40, 12, "cast", "Commander's cast cupola")
-cyl((CX, 2.735, CZ), (CX, 2.80, CZ), .295, .285, 12, "cast")
-for i in range(7):
-    t = np.radians(i * 360 / 7)
-    d = np.array((np.cos(t), 0, np.sin(t)))
-    rod(np.array((CX, 2.765, CZ)) + d * .27, np.array((CX, 2.765, CZ)) + d * .385, .17, "periscope", "Periscopes", h=.065)
+cast_cupola(tank, CX, R, CZ, 2.735 - R)
 box(-.18 - .25, -.18 + .25, R - .01, 2.65, .65 - .27, .65 + .27, note="Loader's hatch, old", only=MID)
 box(-.18 - .26, -.18 + .26, R - .01, 2.645, .635 - .31, .635 + .31, note="Loader's hatch, hinged", only=LATE)
 cyl((0, R - .01, .015), (0, 2.68, .015), .19, .17, 8, "paint", "Ventilator over the breech")
@@ -108,31 +105,22 @@ box(-.37, .01, 2.648, 2.655, .45, .85, "hole")
 
 # ------------------------------------------------------------------ gun: the lighter muzzle brake of the late tank
 tank.section("animBarrelModel")
-cyl((4.66, TY, 0), (4.80, TY, 0), .079, .079, 8, "brake", "Light muzzle brake", only=LATE)
-cyl((4.875, TY, 0), (4.935, TY, 0), .125, .120, 8, "brake", only=LATE)
-cyl((5.095, TY, 0), (5.19, TY, 0), .097, .088, 8, "brake", only=LATE)
-for t in LR:
-    for x0, x1, q, r in ((4.79, 4.88, .068, .102), (4.93, 5.10, .094, .084)):
-        side([(x0, TY + t * q - .018), (x1, TY + t * r - .018), (x1, TY + t * r + .018), (x0, TY + t * q + .018)], -.065, .065, "brake", only=LATE)
-box(4.79, 5.19, TY - .085, TY + .085, -.012, .012, "hole", only=LATE)
+light_brake(tank, 4.79, TY, LATE)
 
 # ------------------------------------------------------------------ running gear: steel wheels in four rows, smaller idler
 for name, s in zip(("leftTrackWheelModels", "rightTrackWheelModels"), LR):
     tank.section(name)
 
-    def wheel(c, z0, z1, r, n, mat, note=None):
-        cyl((c[0], c[1], s * z0), (c[0], c[1], s * z1), r, r, n, mat, note, up=(0, 1, 0), only=LATE)
-
     for i, x in enumerate(h1.AX):
         c = (x, h1.WY)
         if i % 2:
-            wheel(c, 1.60, 1.685, .40, 16, "steelwheel", "Steel wheels, outer rows")
-            wheel(c, 1.235, 1.325, .40, 8, "steelwheel2")
+            steel_wheel(tank, s, c, 1.60, 1.685, 16, note="Steel wheels, outer rows", only=LATE)
+            steel_wheel(tank, s, c, 1.235, 1.325, 8, "steelwheel2", only=LATE)
         else:
-            wheel(c, 1.475, 1.555, .40, 12, "steelwheel", "Steel wheels, inner rows")
-            wheel(c, 1.36, 1.44, .40, 8, "steelwheel2")
-    wheel(h1.ID, 1.47, 1.55, .30, 12, "idler2", "Idler of 600 mm")
-    wheel(h1.ID, 1.09, 1.17, .30, 8, "idler2")
+            steel_wheel(tank, s, c, 1.475, 1.555, 12, note="Steel wheels, inner rows", only=LATE)
+            steel_wheel(tank, s, c, 1.36, 1.44, 8, "steelwheel2", only=LATE)
+    steel_wheel(tank, s, h1.ID, 1.47, 1.55, 12, "idler2", "Idler of 600 mm", .30, only=LATE)
+    steel_wheel(tank, s, h1.ID, 1.09, 1.17, 8, "idler2", r=.30, only=LATE)
 
 # one track for both idlers: it lies between their radii
 TR = h1.path(.335)

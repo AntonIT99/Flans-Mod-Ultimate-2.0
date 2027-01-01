@@ -1,4 +1,4 @@
-"""Sounds of the Tiger, Panther, Panzer IV, Panzer III and SdKfz 251 of the Germany pack from War Thunder.
+"""Sounds of the Tigers, Panther, Panzer IV, Panzer III and SdKfz 251 of the Germany pack from War Thunder.
 
 usage: python war_thunder_sounds.py <folder with the recorded events as wav> <output folder>
 
@@ -77,6 +77,7 @@ smoke = event("smoke_grenade_launcher-001")
 s.save(OUT, "pzvi_smoke", s.fade(s.level(smoke, loudness=.15), .001, .2))
 # guns that several vehicles share carry the name of the gun
 gun("37mm_kwk36_fire", "37mm_kwk36", 3.2, .22)
+gun("88mm_kwk43_fire", "kwk43", 4.6, .29)
 gun("50mm_kwk38_fire", "50mm_kwk38", 3.6, .235)
 gun("50mm_kwk39_fire", "50mm_kwk39", 3.6, .245)
 quick_reload("37mm_kwk36_reload", "rel", 54, (.5, 1.3, .15), (3.1, 4.7, 1.05))
