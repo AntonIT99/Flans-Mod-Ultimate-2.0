@@ -8,16 +8,16 @@ in `src/wolffstarwarspack/docs/model-norms.md`. Finished models stay as they are
 Names and tooltips of real vehicles are historically accurate.
 
 - **Name**: the full official designation with its variant and, if it had one, its surname: "Panzerkampfwagen IV Ausf. H", "Panzerkampfwagen V Panther
-  Ausf. G". Write "Sd.Kfz." and "Ausf." with their dots.
+  Ausf. A". Panther and Tiger lost their number by an order of 27 February 1944, so later variants go without it: "Panzerkampfwagen Panther Ausf. G". Write "Sd.Kfz." and "Ausf." with their dots.
 - **Tooltip** (`Description`): `_` begins a new line, which should stay below about 60 characters.
   1. What it is and what sets this variant apart
   2. All other designations: short forms, Sd.Kfz. number, VK and factory designations, later renamings, and the name players search for, such as "Panzer IV"
-  3. When it was built and how many: "Built April 1943 to July 1944: about 2,300"
+  3. When it was built and how many: "Built May 1943 to February 1944: about 2,300"
 - Production figures differ between sources. Check at least two, write "about" where they disagree, and leave out what no source supports. Say
   "prototype", "design only" or "none finished" where that is the truth.
 - A designation belongs to its variant: Sd.Kfz. numbers changed with the gun, and VK numbers only fit what grew out of that project.
 
-Example: `Description Medium tank with the long 7.5 cm KwK 40 L/48_Pz.Kpfw. IV Ausf. H, Panzer IV, Sd.Kfz. 161/2_Built April 1943 to July 1944: about 2,300`
+Example: `Description Medium tank with the 7.5 cm KwK 40 L/48 and 80 mm front_Pz.Kpfw. IV Ausf. H, Panzer IV, 9./B.W., Sd.Kfz. 161/2_Built May 1943 to February 1944: about 2,300`
 
 ## Variants of one vehicle
 
