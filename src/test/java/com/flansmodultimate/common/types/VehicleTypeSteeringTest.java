@@ -24,6 +24,10 @@ class VehicleTypeSteeringTest
         assertEquals(400, vehicle("ShipRepairTime 400").getShipRepairTime());
         assertEquals(40, vehicle("RepairTime 40").getRepairTime());
         assertEquals(1, vehicle("RepairTime -20").getRepairTime());
+        assertEquals(0F, vehicle("Driver 0 0 0").getRepairRange());
+        assertEquals(8F, vehicle("RepairRange 8").getRepairRange());
+        assertEquals(0F, vehicle("RepairRange -3").getRepairRange());
+        assertEquals(32F, vehicle("RepairRange 500").getRepairRange());
     }
 
     @Test

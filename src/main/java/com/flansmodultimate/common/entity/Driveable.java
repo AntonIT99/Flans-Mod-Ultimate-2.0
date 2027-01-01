@@ -6496,12 +6496,36 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         repairs.tick(this, ticksRepairing > 0 && !configType.isEpicShip(), ticksRepairing > 0 && configType.isEpicShip());
         if (ticksRepairing > 0)
         {
-            if (ticksRepairing % 20 == 0 && getControllingEntity() instanceof ServerPlayer player)
-                player.displayClientMessage(Component.translatable("gui.flansmodultimate.driveable.repairing", (ticksRepairing + 19) / 20), true);
+            if (ticksRepairing % DriveableRepairs.SERVICE_TICKS == 0 && getControllingEntity() instanceof ServerPlayer player)
+            {
+                int others = repairNearby(player);
+                int seconds = (ticksRepairing + 19) / 20;
+                player.displayClientMessage(configType.getRepairRange() > 0F ? Component.translatable("gui.flansmodultimate.driveable.repairing_nearby", seconds, others)
+                    : Component.translatable("gui.flansmodultimate.driveable.repairing", seconds), true);
+            }
             if (--ticksRepairing == 0)
                 onRepairFinished();
         }
         setFlag(FLAG_REPAIR, ticksRepairing > 0);
+    }
+
+    /** A recovery vehicle repairs the damaged ones around it that its driver may use, and says how many there are. */
+    private int repairNearby(ServerPlayer driver)
+    {
+        float range = configType.getRepairRange();
+        if (range <= 0F)
+            return 0;
+        List<Driveable> others = level().getEntitiesOfClass(Driveable.class, getBoundingBox().inflate(range),
+            other -> other != this && other.acceptsFieldRepair() && other.canPlayerUseWithoutBinding(driver, DriveableUse.RIDE));
+        others.forEach(other -> other.repairs.service());
+        return others.size();
+    }
+
+    /** Whether it stands still with damage a field repair can mend. Ships have their own damage control, and destroyed parts must be rebuilt first. */
+    private boolean acceptsFieldRepair()
+    {
+        return driveableData != null && configType != null && configType.isCanRepair() && !configType.isEpicShip() && !isWreck() && isStoppedForRepair() && isGroundedForRepair()
+            && driveableData.getParts().values().stream().anyMatch(part -> !part.isDestroyed() && canRepairPart(part.getType()));
     }
 
     /** Called as a repair the driver started comes to its end. Server side. */

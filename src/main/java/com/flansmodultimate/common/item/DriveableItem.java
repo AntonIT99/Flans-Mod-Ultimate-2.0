@@ -211,6 +211,8 @@ public abstract class DriveableItem<T extends DriveableType, D extends Driveable
             if (data.getEngine() != null)
                 tooltip.add(Component.translatable(TooltipKeys.ENGINE, ModUtils.getDisplayName(data.getEngine())).withStyle(ChatFormatting.DARK_BLUE));
             appendCarrierLines(tooltip);
+            if (configType.getRepairRange() > 0F)
+                tooltip.add(Component.translatable(TooltipKeys.REPAIRS_NEARBY, IFlanItem.formatFloat(configType.getRepairRange())).withStyle(ChatFormatting.DARK_BLUE));
             VehicleAttachments.appendHoverText(data, tooltip);
 
             float totalHealth = 0F;

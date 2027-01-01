@@ -168,4 +168,36 @@ class DriveableRepairsTest
         assertTrue(part.isDestroyed());
         assertEquals(0F, part.getHealth());
     }
+
+    @Test
+    void aRecoveryVehicleRepairsAnotherAndDoublesTheWorkOfItsOwnCrew()
+    {
+        Driveable driveable = mock(Driveable.class);
+        DriveableData data = mock(DriveableData.class);
+        ServerLevel level = mock(ServerLevel.class);
+        when(driveable.level()).thenReturn(level);
+        when(driveable.getDriveableData()).thenReturn(data);
+        DriveablePart part = new DriveablePart(EnumDriveablePart.CORE, new CollisionBox(1000F, 0, 0, 0, 16, 16, 16));
+        part.damage(100F, false);
+        for (int tick = 0; tick < 100; ++tick)
+            part.tick();
+        when(data.getParts()).thenReturn(Map.of(EnumDriveablePart.CORE, part));
+        when(driveable.canRepairPart(EnumDriveablePart.CORE)).thenReturn(true);
+        when(driveable.repairPart(eq(EnumDriveablePart.CORE), anyFloat())).thenAnswer(invocation -> part.repair(invocation.getArgument(1)) > 0F);
+        DriveableRepairs repairs = new DriveableRepairs();
+        repairs.service();
+        repairs.service();
+        for (int tick = 0; tick < 60; ++tick)
+            repairs.tick(driveable, false, false);
+        assertEquals(915F, part.getHealth(), "one second of work, however many recovery vehicles there are");
+        repairs.service();
+        for (int tick = 0; tick < 20; ++tick)
+            repairs.tick(driveable, true, false);
+        assertEquals(945F, part.getHealth(), "both crews at work");
+        when(driveable.getThrottle()).thenReturn(0.5F);
+        repairs.service();
+        for (int tick = 0; tick < 20; ++tick)
+            repairs.tick(driveable, false, false);
+        assertEquals(945F, part.getHealth(), "driving off");
+    }
 }

@@ -17,6 +17,23 @@ a tool. Rebuilding consumes required materials and restores 10% of maximum HP,
 minimum 1 HP capped at maximum HP. ERA, ERA2, ERA3, APS and ADS return to full
 HP. Dependencies still apply.
 
+## Recovery vehicles
+
+A vehicle with RepairRange, such as the Bergepanther, also repairs others. While
+its driver runs a repair session (**I**, possible without damage of its own),
+every stationary vehicle and landed aircraft within that many blocks
+recovers at the rates of a field repair. They need no driver and can keep firing.
+The five-second delay after damage applies, and destroyed parts must be rebuilt
+first.
+
+A vehicle that runs a session of its own meanwhile recovers twice as fast.
+The distance counts between the collision boxes around the middle of both, at most
+4 blocks wide, so long hulls that meet end to end are close to the limit.
+
+Several recovery vehicles do not add up, and carrier servicing keeps its rate.
+Ships are left to their damage control, and locked vehicles to those who may use
+them.
+
 ## Ships and carriers
 
 Ship damage control restores 2.5% per pulse at intervals of 1-3 seconds.
@@ -46,6 +63,7 @@ uses before recharging; its recharge recipe remains three coal.
   its legacy alias.
 - RepairTime 200 sets vehicle/aircraft session duration in ticks.
 - ShipRepairTime 800 sets ship damage-control duration in ticks.
+- RepairRange 0 sets how far a recovery vehicle repairs others, in blocks up to 32.
 - Both durations have a minimum of one tick.
 
 Sessions and carrier servicing consume no materials or fuel. Mecha nanorepair

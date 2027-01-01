@@ -11,26 +11,44 @@ import java.util.Map;
 /** Server-owned repair clocks. The {@link ShipCrew} left aboard sets the pace of ship damage control and pumping. */
 public final class DriveableRepairs
 {
+    /** How often a recovery vehicle looks for others to repair, and how long each time lasts */
+    public static final int SERVICE_TICKS = 20;
+
     private final Map<EnumDriveablePart, Integer> clocks = new EnumMap<>(EnumDriveablePart.class);
     private int buoyancyClock;
     private int crewClock;
+    private int serviceTicks;
+
+    /** A recovery vehicle works on the driveable for the next second. Several at once are no faster than one. */
+    public void service()
+    {
+        serviceTicks = SERVICE_TICKS;
+    }
 
     public void tick(Driveable driveable, boolean repairing, boolean damageControl)
     {
         if (driveable.level().isClientSide || driveable.getDriveableData() == null)
             return;
         boolean carrier = servicedByCarrier(driveable);
+        boolean serviced = serviceTicks > 0;
+        if (serviced)
+            --serviceTicks;
         boolean idle = Math.abs(driveable.getThrottle()) < 0.1F;
         Collection<DriveablePart> parts = driveable.getDriveableData().getParts().values();
         if (idle && driveable.areWeaponBanksReady())
             replaceCrew(parts);
+        int crews = idle ? (repairing || carrier ? 1 : 0) + (serviced ? 1 : 0) : 0;
         float totalCrew = ShipCrew.share(ShipCrew.living(parts), ShipCrew.complement(parts));
         for (DriveablePart part : parts)
-            tickPart(driveable, part, carrier, idle && (repairing || carrier), idle && damageControl, totalCrew);
+            tickPart(driveable, part, carrier, crews, idle && damageControl, totalCrew);
         tickBuoyancy(driveable, totalCrew);
     }
 
-    private void tickPart(Driveable driveable, DriveablePart part, boolean carrier, boolean repairing, boolean damageControl, float totalCrew)
+    /**
+     * @param crews
+     *            how many work on it: its own, a carrier's or a recovery vehicle's
+     */
+    private void tickPart(Driveable driveable, DriveablePart part, boolean carrier, int crews, boolean damageControl, float totalCrew)
     {
         EnumDriveablePart type = part.getType();
         if (part.isDestroyed() || part.getRepairDelay() > 0 || !driveable.canRepairPart(type))
@@ -39,12 +57,12 @@ public final class DriveableRepairs
             return;
         }
         boolean ship = damageControl && type != EnumDriveablePart.BUOYANCY;
-        if (!(ship || repairing))
+        if (!ship && crews <= 0)
             return;
         int interval = ship ? ShipCrew.repairInterval(localCrew(part, totalCrew), totalCrew) : 20;
         int clock = clocks.getOrDefault(type, 0) + 1;
         if (clock >= interval)
-            driveable.repairPart(type, carrier ? DriveableRepairRules.carrierAmount(part.getMaxHealth()) : DriveableRepairRules.timedAmount(type, part.getMaxHealth(), ship));
+            driveable.repairPart(type, carrier ? DriveableRepairRules.carrierAmount(part.getMaxHealth()) : DriveableRepairRules.timedAmount(type, part.getMaxHealth(), ship) * (ship ? 1 : crews));
         clocks.put(type, clock >= interval ? 0 : clock);
     }
 

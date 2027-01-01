@@ -187,7 +187,8 @@ final class VehicleStatusLines
         DriveableType type = driveable.getConfigType();
         if (data == null || !type.isCanRepair() || driveable.isWreck() || !(driveable instanceof Vehicle || driveable instanceof Plane))
             return null;
-        boolean damaged = isDamaged(percent(data.getParts().values()));
+        // A recovery vehicle also repairs others, so its driver needs the key without damage of their own.
+        boolean damaged = type.getRepairRange() > 0F || isDamaged(percent(data.getParts().values()));
         Repair repair = Repair.of(driveable.isRepairing(), damaged, driveable.isStoppedForRepair(), driveable.isGroundedForRepair());
         if (repair == null)
             return null;

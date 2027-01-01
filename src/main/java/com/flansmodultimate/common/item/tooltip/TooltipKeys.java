@@ -63,6 +63,7 @@ public final class TooltipKeys
     public static final String DEPLETED = "tooltip.flansmodultimate.depleted";
     public static final String DURABILITY = "tooltip.flansmodultimate.durability";
     public static final String REPAIR_AMOUNT = "tooltip.flansmodultimate.repair_amount";
+    public static final String REPAIRS_NEARBY = "tooltip.flansmodultimate.repairs_nearby";
     public static final String TOOL_USES = "tooltip.flansmodultimate.tool_uses";
     public static final String TOOL_USES_UNLIMITED = "tooltip.flansmodultimate.tool_uses.unlimited";
     public static final String TREATS_LIGHT_BLEEDING = "tooltip.flansmodultimate.medicine.light";

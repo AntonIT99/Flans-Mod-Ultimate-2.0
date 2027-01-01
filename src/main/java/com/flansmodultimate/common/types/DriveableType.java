@@ -62,6 +62,7 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
     /** Legacy default rate applied when a weapon bank states neither a rate nor a delay. */
     private static final float DEFAULT_ROUNDS_PER_MIN = 60F;
     private static final float DEFAULT_WHEEL_GROUND_CLEARANCE = 0.375F;
+    private static final float MAX_REPAIR_RANGE = 32F;
     /** No driveable rests this far below its origin, in blocks: a deeper measurement is not a resting height. */
     private static final float MAX_MEASURED_CONTACT_DEPTH = 8F;
     /** How far, in blocks, a {@code cannonRecoil} punch reaches, as in the Labjac fork. */
@@ -333,6 +334,8 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
     protected boolean canRepair = true;
     protected int repairTime = 200;
     protected int shipRepairTime = 800;
+    /** How far from its collision box a recovery vehicle repairs others while its own repair session runs, in blocks; 0 for none */
+    protected float repairRange;
     protected float floatOffset;
     protected float bulletDetectionRadius = -1F;
     /**
@@ -1306,6 +1309,7 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
         canRepair = readValue("NewRepairSystem", canRepair, file);
         repairTime = Math.max(1, readValue("RepairTime", repairTime, file));
         shipRepairTime = Math.max(1, readValue("ShipRepairTime", shipRepairTime, file));
+        repairRange = Mth.clamp(readValue("RepairRange", repairRange, file), 0F, MAX_REPAIR_RANGE);
         floatOffset = readValue("FloatOffset", floatOffset, file);
         canMountEntity = readValue("CanMountEntity", canMountEntity, file);
         wheelStepHeight = aliasFloat(wheelStepHeight, file, "WheelRadius", "WheelStepHeight");
