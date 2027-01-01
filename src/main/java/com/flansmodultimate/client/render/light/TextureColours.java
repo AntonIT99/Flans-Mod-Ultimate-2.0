@@ -21,8 +21,8 @@ import java.util.*;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 final class TextureColours
 {
-    /** At most this many pixels are looked at along each side. */
-    private static final int SAMPLES = 64;
+    /** About this many pixels are looked at along each side. Glow textures often have only a few lit ones, which must not be missed. */
+    private static final int SAMPLES = 512;
     private static final Map<ResourceLocation, Optional<Vector3f>> files = new HashMap<>();
 
     /** An ABGR pixel. */

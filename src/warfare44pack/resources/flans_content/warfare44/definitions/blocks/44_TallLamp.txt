@@ -14,6 +14,7 @@ Icon 44_TallLamp
 Material Wood
 Hardness 1
 LightLevel 14
+LightColor None
 Hitbox 4 0 4 12 32 12
 Crushable True
 

@@ -27,7 +27,7 @@ public record LightColour(float red, float green, float blue)
     static LightColour read(TypeFile file)
     {
         String key = file.hasConfigLine(KEY) ? KEY : BRITISH_KEY;
-        if ("None".equalsIgnoreCase(readValue(key, "", file).trim()))
+        if ("None".equalsIgnoreCase(readValues(key, "", file).trim()))
             return NONE;
         return readFloatValues(key, file, 3).map(values -> new LightColour(values[0], values[1], values[2])).orElse(null);
     }
