@@ -434,6 +434,14 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
     protected int loudCannonLevel;
     /** Labjac {@code weightLimit}: the heaviest aircraft, in kilograms, that can land on this machine's aircraft spots. */
     protected int weightLimit = CarrierDocking.DEFAULT_WEIGHT_LIMIT;
+    /** {@code VehicleWeightLimit}: the heaviest ground vehicle, in kilograms, that its clamps and bays take. */
+    protected int vehicleWeightLimit = VehicleClamps.DEFAULT_WEIGHT_LIMIT;
+    /** {@code VehicleBaySize}: length, height and width, in blocks, of what goes into one of its bays; null for no limit. */
+    @Nullable
+    protected Vec3 vehicleBaySize;
+    /** {@code ClampPoint}: where an aircraft's clamp holds this vehicle, as its part boxes count; null for the middle of the core's top. */
+    @Nullable
+    protected Vec3 clampPoint;
     /** Labjac {@code centralControl}: the driver aims and fires the guns of seats nobody sits in, and can lock the passenger seats. */
     protected boolean centralControl;
     /** Labjac {@code canStab}: energy blades and thrown spears ({@code SwordEnergy}) strike this machine instead of passing through it to its crew. */
@@ -748,6 +756,8 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
         readSeatBooleanLines("carrier", file, SeatInfo::setCarrierSpot);
         readSeatBooleanLines("helipad", file, SeatInfo::setHelipad);
         readSeatBooleanLines("hardpoint", file, SeatInfo::setHardpoint);
+        readSeatBooleanLines("VehicleClamp", file, SeatInfo::setVehicleClamp);
+        readSeatBooleanLines("VehicleBay", file, SeatInfo::setVehicleBay);
         readSeatIntLines("hudColorR", file, (seat, value) -> seat.setHudColor(withChannel(seat.getHudColor(), 16, value)));
         readSeatIntLines("hudColorG", file, (seat, value) -> seat.setHudColor(withChannel(seat.getHudColor(), 8, value)));
         readSeatIntLines("hudColorB", file, (seat, value) -> seat.setHudColor(withChannel(seat.getHudColor(), 0, value)));
@@ -755,6 +765,7 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
         readSeatIntLines("SeatGuns", file, (seat, count) -> seat.setAuthoredBarrels(Math.max(1, Math.min(64, count))));
         readSeatBooleanLines("PassengerHasParticles", file, SeatInfo::setPassengerHasParticles);
         readSeatBooleanLines("SharedGun", file, SeatInfo::setSharedGun);
+        readSeatBooleanLines("SeparateGunMounts", file, SeatInfo::setSeparateGunMounts);
         for (String key : List.of("barrelSpread", "SeatGunSpread"))
             forEachLine(key, file, 2, values ->
             {
@@ -1228,6 +1239,11 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
         else if (readValue("loudCannon", false, file))
             loudCannonLevel = 1;
         weightLimit = Math.max(0, readValue("weightLimit", weightLimit, file));
+        vehicleWeightLimit = Math.max(0, readValue("VehicleWeightLimit", vehicleWeightLimit, file));
+        Vector3f baySize = scaledVector("VehicleBaySize", null, file);
+        vehicleBaySize = baySize == null ? vehicleBaySize : new Vec3(baySize.x, baySize.y, baySize.z);
+        Vector3f clamp = scaledVector("ClampPoint", null, file);
+        clampPoint = clamp == null ? clampPoint : LegacyDriveableCoordinates.toLocal(clamp);
         evilGolem = readValue("evilGolem", evilGolem, file);
         evilRange = Math.max(1, readValue("evilRange", evilRange, file));
         evilGravity = readValue("evilGravity", evilGravity, file);
@@ -1757,6 +1773,12 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
     public int countAircraftSpots()
     {
         return (int) seats.stream().filter(CarrierDocking::isSpot).count();
+    }
+
+    /** @return how many of this machine's seats are spots for ground vehicles */
+    public int countVehicleSpots()
+    {
+        return (int) seats.stream().filter(VehicleClamps::isSpot).count();
     }
 
     @Nullable

@@ -410,7 +410,7 @@ public final class ExternalProjectileSupport
             position = aimSeatGunPoint(position, LegacyDriveableCoordinates.toLocal(mount.getAxis()), 0F, new MountAim(seatAim.yaw(), 0F));
         }
         else if (aimed)
-            position = aimSeatGunPoint(position, LegacyDriveableCoordinates.toLocal(pivot), type instanceof PlaneType ? 180F : 0F, seatAim);
+            position = aimSeatGunPoint(position, info.mountOf(LegacyDriveableCoordinates.toLocal(pivot), position), type instanceof PlaneType ? 180F : 0F, seatAim);
         if (turretAim.yaw() != 0F && EnumDriveablePart.isTurretMounted(info.getPart()))
             position = aimTurretPoint(type, position, new MountAim(turretAim.yaw(), 0F));
         List<WeaponMuzzle.Particle> particles = type.getShootParticlesPassenger(seat).stream()

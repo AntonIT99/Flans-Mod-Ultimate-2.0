@@ -731,6 +731,12 @@ public class Seat extends FlanEntity implements IControllable, ISeat, SeatVisual
         return CarrierDocking.isSpot(seatInfo);
     }
 
+    /** @return whether this seat is a spot where the aircraft carries a ground vehicle */
+    public boolean isVehicleSpot()
+    {
+        return VehicleClamps.isSpot(seatInfo);
+    }
+
     private boolean isOpenAircraftSpot()
     {
         return isAircraftSpot() && getPassengers().isEmpty();
@@ -786,7 +792,7 @@ public class Seat extends FlanEntity implements IControllable, ISeat, SeatVisual
      */
     private boolean punchOut(DamageSource source)
     {
-        if (level().isClientSide || seatInfo == null || getPassengers().isEmpty() || isTroopHold() || seatInfo.isCarrierSpot() || seatInfo.isHelipad() || seatInfo.isHardpoint())
+        if (level().isClientSide || seatInfo == null || getPassengers().isEmpty() || isTroopHold() || isVehicleSpot() || seatInfo.isCarrierSpot() || seatInfo.isHelipad() || seatInfo.isHardpoint())
             return false;
         if (!(source.getEntity() instanceof Player player) || source.getDirectEntity() != player || hasPassenger(player))
             return false;
@@ -886,6 +892,9 @@ public class Seat extends FlanEntity implements IControllable, ISeat, SeatVisual
         // An aircraft parks only on a spot, of a machine that is not itself parked on another.
         if (passenger instanceof Plane plane)
             return getPassengers().isEmpty() && isAircraftSpot() && driveable != null && driveable != plane && !driveable.isWreck() && !driveable.isPassenger();
+        // A clamp and a bay take a ground vehicle and nobody else.
+        if (isVehicleSpot())
+            return passenger instanceof Vehicle && getPassengers().isEmpty() && driveable != null && !driveable.isWreck() && !driveable.isPassenger();
         // The troop hold takes soldiers, never players, while the hold has room beside the soldiers it counts.
         if (isTroopHold() && (passenger instanceof Player || driveable == null || !TroopHold.hasRoom(driveable)))
             return false;
@@ -901,6 +910,14 @@ public class Seat extends FlanEntity implements IControllable, ISeat, SeatVisual
     {
         if (!hasPassenger(passenger))
             return;
+        if (passenger instanceof Vehicle cargo && driveable != null && isVehicleSpot())
+        {
+            CargoHoist.hold(cargo, this, move);
+            cargo.setDeltaMovement(driveable.getDeltaMovement());
+            cargo.fallDistance = 0F;
+            cargo.updateProxyPositions();
+            return;
+        }
         // Legacy driveable seat coordinates already describe the rider anchor.
         // EntityPlayer 1.7.10 contributed a -0.35 Y offset here, whereas the
         // modern default mount offset raises the player by about 0.45 blocks.

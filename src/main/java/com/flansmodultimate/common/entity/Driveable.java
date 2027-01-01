@@ -1082,6 +1082,34 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         axes.setAngles(getYaw(), getPitch(), getRoll());
     }
 
+    /** Gives a vehicle the attitude of the aircraft it hangs on. A client shows it at once, as it also moves the aircraft by itself. */
+    void setCarriedOrientation(VehicleClamps.Attitude attitude)
+    {
+        if (level().isClientSide)
+        {
+            clientVisualYaw = Mth.wrapDegrees(attitude.yaw());
+            clientVisualPitch = Mth.clamp(attitude.pitch(), -89.9F, 89.9F);
+            clientVisualRoll = Mth.wrapDegrees(attitude.roll());
+            clientTransformLerpSteps = 0;
+            setYRot(getEntityFacingYaw(clientVisualYaw));
+            setXRot(getEntityFacingPitch(clientVisualPitch));
+            axes.setAngles(clientVisualYaw, clientVisualPitch, clientVisualRoll);
+        }
+        else
+            setOrientation(attitude.yaw(), attitude.pitch(), attitude.roll());
+    }
+
+    /** Whether someone fires from the vehicle this aircraft carries, from the aircraft that carries this vehicle, or from beside it in the same hold. */
+    public boolean isCarriedTogetherWith(@Nullable Entity shooter)
+    {
+        Driveable other = shooter == null ? null : ofRiddenEntity(shooter.getVehicle());
+        if (other == null || other == this)
+            return false;
+        Driveable carrier = CargoHoist.carrierOf(this);
+        Driveable otherCarrier = CargoHoist.carrierOf(other);
+        return carrier == other || otherCarrier == this || carrier != null && carrier == otherCarrier;
+    }
+
     protected void setThrottle(float throttle)
     {
         float reversePower = configType == null ? 1F : configType.getMaxNegativeThrottle();
@@ -1273,6 +1301,12 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     protected void toggleDocking(@NotNull Player player)
     {
         // Nothing but an aircraft parks on a carrier.
+    }
+
+    /** Lets go of the vehicles on its clamps and in its bays. Only aircraft carry any. */
+    protected void dropCarriedVehicles()
+    {
+        // Nothing but an aircraft carries vehicles.
     }
 
     /** Whether an afterburner is simulated, so its switch decides when afterburn exhaust shows. Only aircraft carry one. */
@@ -4347,6 +4381,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
      * <p>
      * Each barrel of a twin or quad gun sits at its own offset from GunOrigin
      * and turns round the same pivot, so the barrels keep their places as the gun aims.
+     * With {@code SeparateGunMounts} each turns in a mount of its own instead.
      * </p>
      */
     private Vec3 getPassengerShootOrigin(@NotNull Seat seat, @NotNull SeatInfo info, int barrel)
@@ -4363,6 +4398,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             pivot = gunOriginModelLocal(info.getGunOrigin());
         if (pivot == null)
             return modelLocalToWorld(muzzle);
+        pivot = info.mountOf(pivot, muzzle);
 
         // Aircraft draw seat guns turned half round from their rest pose
         // (ModelDriveable.registeredGunAngles), so an aircraft gun rests aiming aft.
@@ -4885,6 +4921,9 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
      */
     private void killCrewMember(Entity passenger)
     {
+        // A vehicle it carried comes off and falls.
+        if (passenger instanceof Vehicle)
+            return;
         if (!passenger.hurt(crewKillSource(), Float.MAX_VALUE))
             passenger.hurt(level().damageSources().generic(), Float.MAX_VALUE);
     }
@@ -7255,7 +7294,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     {
         for (Seat seat : seats)
         {
-            if (isUsableSeat(seat) && !seat.isAircraftSpot() && seat.getPassengers().isEmpty() && rider.startRiding(seat, true))
+            if (isUsableSeat(seat) && !seat.isAircraftSpot() && !seat.isVehicleSpot() && seat.getPassengers().isEmpty() && rider.startRiding(seat, true))
                 return true;
         }
         return false;
@@ -7338,6 +7377,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         restoreRiderVisibility();
         if (!level().isClientSide)
             killFeed.announce(this);
+        dropCarriedVehicles();
         // Read before the cargo is dropped: what was aboard decides the blast, how it burns and whether it cooks off.
         wreckLoad = currentLoad();
         explodeOnDeath();

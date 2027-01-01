@@ -3,6 +3,8 @@ package com.flansmodultimate.common.driveables;
 import com.flansmod.common.vector.Vector3f;
 import org.junit.jupiter.api.Test;
 
+import net.minecraft.world.phys.Vec3;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class SeatInfoAimLimitsTest
@@ -99,5 +101,17 @@ class SeatInfoAimLimitsTest
 
         assertEquals(10F, driver.clampPitch(60F), EPSILON);
         assertEquals(-20F, driver.clampPitch(-60F), EPSILON);
+    }
+
+    @Test
+    void barrelsWithSeparateMountsTurnInPlace()
+    {
+        SeatInfo wingTurrets = seat(-45F, 45F);
+        Vec3 pivot = new Vec3(0D, 2D, 1D);
+        Vec3 barrel = new Vec3(-9D, 2D, 0D);
+        assertEquals(pivot, wingTurrets.mountOf(pivot, barrel));
+
+        wingTurrets.setSeparateGunMounts(true);
+        assertEquals(new Vec3(-9D, 2D, 1D), wingTurrets.mountOf(pivot, barrel));
     }
 }

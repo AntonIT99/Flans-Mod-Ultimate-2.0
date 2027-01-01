@@ -17,6 +17,7 @@ public final class TooltipKeys
     {}
 
     public static final String AIRCRAFT_SPOTS = "tooltip.flansmodultimate.aircraft_spots";
+    public static final String VEHICLE_SPOTS = "tooltip.flansmodultimate.vehicle_spots";
     public static final String ARMOR_POINTS = "tooltip.flansmodultimate.armor_points";
     public static final String ATTACHMENTS = "tooltip.flansmodultimate.attachments";
     public static final String BARRELS = "tooltip.flansmodultimate.barrels";

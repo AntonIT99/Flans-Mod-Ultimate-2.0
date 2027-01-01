@@ -142,6 +142,9 @@ public abstract class DriveableItem<T extends DriveableType, D extends Driveable
         int aircraftSpots = configType.countAircraftSpots();
         if (aircraftSpots > 0)
             tooltip.add(Component.translatable(TooltipKeys.AIRCRAFT_SPOTS, aircraftSpots, configType.getWeightLimit()).withStyle(ChatFormatting.GOLD));
+        int vehicleSpots = configType.countVehicleSpots();
+        if (vehicleSpots > 0)
+            tooltip.add(Component.translatable(TooltipKeys.VEHICLE_SPOTS, vehicleSpots, configType.getVehicleWeightLimit()).withStyle(ChatFormatting.GOLD));
         if (configType instanceof PlaneType planeType && planeType.getDockingTraits().dockable())
             tooltip.add(Component.translatable(planeType.isCarrierLandable() ? TooltipKeys.CARRIER_AIRCRAFT : TooltipKeys.DECK_AIRCRAFT).withStyle(ChatFormatting.GOLD));
         if (configType instanceof PlaneType planeType && planeType.isCanReachOrbit())

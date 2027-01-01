@@ -29,6 +29,19 @@ class SpaceFlightTest
     }
 
     @Test
+    void anAircraftThatNeedsAirSinksSlowlyWhateverItsSpeedWas()
+    {
+        for (Vec3 start : new Vec3[]{Vec3.ZERO, new Vec3(5D, 3D, -4D), new Vec3(0D, -6D, 0D)})
+        {
+            Vec3 velocity = start;
+            for (int tick = 0; tick < 1200; tick++)
+                velocity = SpaceFlight.withoutAir(velocity);
+            assertEquals(0D, velocity.horizontalDistance(), 0.01D);
+            assertEquals(-SpaceFlight.SINKING_SPEED, velocity.y, 0.01D);
+        }
+    }
+
+    @Test
     void itStopsWithItsThrottleClosed()
     {
         double speed = 25D;

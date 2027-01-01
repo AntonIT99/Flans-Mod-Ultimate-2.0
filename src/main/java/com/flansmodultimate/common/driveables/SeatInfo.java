@@ -12,6 +12,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
@@ -73,6 +74,12 @@ public final class SeatInfo
     /** Labjac {@code hardpoint}: a mothership's spot where only parasite fighters can hang. */
     @Setter
     private boolean hardpoint;
+    /** {@code VehicleClamp}: a spot below an aircraft where a ground vehicle hangs by the top of its hull. */
+    @Setter
+    private boolean vehicleClamp;
+    /** {@code VehicleBay}: a spot in the hold of an aircraft where a small ground vehicle stands. */
+    @Setter
+    private boolean vehicleBay;
     /** A seat of the troop hold: hidden, shielded, closed to players, left at the deployment point. */
     @Setter
     private boolean troopHold;
@@ -105,6 +112,9 @@ public final class SeatInfo
     /** Whether the driver fires this seat's gun too: with a gunner in the seat where they point it, otherwise where the driver looks. */
     @Setter
     private boolean sharedGun;
+    /** Whether each barrel of this seat's gun turns in a mount of its own straight behind it, such as the turrets in both wings of a gunship. */
+    @Setter
+    private boolean separateGunMounts;
 
     /**
      * Where the seat gun turns round as it aims, in blocks in the same frame as {@link #gunOrigin}, measured off the model
@@ -191,6 +201,15 @@ public final class SeatInfo
     public int getGunBarrelCount()
     {
         return authoredBarrels > 0 ? authoredBarrels : Math.max(1, gunBarrels.size());
+    }
+
+    /**
+     * The point one barrel of this seat's gun turns round, both given sideways along X: the shared pivot, or the same point straight
+     * behind the barrel for a gun whose barrels have mounts of their own.
+     */
+    public Vec3 mountOf(Vec3 pivot, Vec3 barrel)
+    {
+        return separateGunMounts ? new Vec3(barrel.x, pivot.y, pivot.z) : pivot;
     }
 
     /** The rest-pose muzzle, in blocks, of one barrel of this seat's gun: {@link #gunOrigin} for a single gun. */

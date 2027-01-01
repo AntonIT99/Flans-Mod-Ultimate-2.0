@@ -298,6 +298,9 @@ public class Plane extends Driveable implements PlaneVisual
     private long nextDockRefusal;
     /** Whether the pilot has been told the dock key reaches a free spot, so the hint shows once per approach. Server side. */
     private boolean dockHintShown;
+    /** Whether the pilot knows that the engine gets no air here. */
+    private boolean toldAirless;
+    private final CargoHoist cargoHoist = new CargoHoist(this);
     /** Thrust a quadcopter drone's held sticks have built up. */
     private final QuadcopterPhysics.State quadcopterState = new QuadcopterPhysics.State();
     /** The player whose controller was linked to this remote drone last; only they can fly it. Server side, saved. */
@@ -1201,7 +1204,7 @@ public class Plane extends Driveable implements PlaneVisual
     private String hoverRefusal()
     {
         PlaneType type = getPlaneType();
-        if (type == null || !isUnbound(type))
+        if (type == null || !isUnbound(type) || lacksAir(type))
             return "refused";
         return isWet() ? "take_off" : null;
     }
@@ -2262,7 +2265,7 @@ public class Plane extends Driveable implements PlaneVisual
         if (previousSupport != null && wheelSupport == null)
             velocity = velocity.add(VehicleDeckContact.release(this, previousSupport));
         velocity = velocity.add(0D, nextClimbBoost(type, velocity.y), 0D);
-        moveWithCollisions(velocity);
+        moveWithCollisions(cargoHoist.clip(velocity));
         handleGroundImpact(type, impactVelocity);
         slideOnBelly(type);
         checkRotorStrike(type);
@@ -2322,6 +2325,28 @@ public class Plane extends Driveable implements PlaneVisual
         if (!level().isClientSide)
             entityData.set(DATA_CLIMB_BOOST, (float) climbBoost);
         return climbBoost;
+    }
+
+    /** @return whether the aircraft is not made for space and has no air where it is */
+    private boolean lacksAir(PlaneType type)
+    {
+        return !type.isCanReachOrbit() && !environment().air();
+    }
+
+    /** An aircraft that is not made for space: its engine and its rudders do nothing without air, and it sinks back to where there is some. */
+    private Vec3 airlessVelocity()
+    {
+        gLoad = 1F;
+        overspeed = false;
+        angularYaw = 0F;
+        angularPitch = 0F;
+        angularRoll = 0F;
+        if (!level().isClientSide && !toldAirless && getControllingEntity() instanceof Player)
+        {
+            toldAirless = true;
+            tellPilot(Component.translatable("message.flansmodultimate.plane.needs_air"));
+        }
+        return SpaceFlight.withoutAir(getDeltaMovement());
     }
 
     /** Flies where the nose points, without weight or lift, at the aircraft's speed in space. */
@@ -2479,6 +2504,7 @@ public class Plane extends Driveable implements PlaneVisual
     {
         if (level().isClientSide)
             return;
+        cargoHoist.tick();
         if (catapult > 0)
         {
             entityData.set(DATA_CATAPULT_TICKS, catapult - 1);
@@ -2553,6 +2579,8 @@ public class Plane extends Driveable implements PlaneVisual
             return;
         }
         CarrierDocking.Aircraft traits = type.getDockingTraits();
+        if (cargoHoist.toggle(player))
+            return;
         if (!traits.dockable())
         {
             player.displayClientMessage(Component.translatable("message.flansmodultimate.carrier.not_carrier_aircraft"), true);
@@ -2565,6 +2593,13 @@ public class Plane extends Driveable implements PlaneVisual
             player.displayClientMessage(tooHeavyMessage(traits, search.tooHeavy()), true);
         else
             player.displayClientMessage(Component.translatable("message.flansmodultimate.carrier.no_spot"), true);
+    }
+
+    @Override
+    protected void dropCarriedVehicles()
+    {
+        if (!level().isClientSide)
+            cargoHoist.dropAll();
     }
 
     private void park(Seat spot)
@@ -2694,7 +2729,7 @@ public class Plane extends Driveable implements PlaneVisual
             return crashFlight(type, crash);
         }
         crashRotation = Vec3.ZERO;
-        if (isFloatingOnWater() || isInWater() && !isWading())
+        if (isFloatingOnWater() || isInWater() && !isWading() || isHovering() && lacksAir(type))
             endHover();
         else if (isSupportedByGround())
             touchGround(type);
@@ -2707,8 +2742,9 @@ public class Plane extends Driveable implements PlaneVisual
         if (!environment().air())
         {
             endHover();
-            return spaceVelocity(type);
+            return lacksAir(type) ? airlessVelocity() : spaceVelocity(type);
         }
+        toldAirless = false;
         Vec3 velocity = switch (getPlaneMode())
         {
             case HELI, VTOL -> type.isQuadcopter() ? quadcopterPhysics(type) : helicopterPhysics(type);

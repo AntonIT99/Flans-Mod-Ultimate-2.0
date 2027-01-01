@@ -3,6 +3,7 @@ package com.flansmodultimate.common.entity;
 import com.flansmodultimate.FlansModEntities;
 import com.flansmodultimate.common.FlanParticles;
 import com.flansmodultimate.common.driveables.*;
+import com.flansmodultimate.common.driveables.collision.CollisionBox;
 import com.flansmodultimate.common.driveables.damage.AmmoDetonation;
 import com.flansmodultimate.common.driveables.damage.AmmoFire;
 import com.flansmodultimate.common.driveables.damage.AmmoFireEffects;
@@ -175,6 +176,38 @@ public class Vehicle extends Driveable implements VehicleVisual
         return true;
     }
 
+    /** @return whether an aircraft carries it on a clamp or in a bay */
+    public boolean isClamped()
+    {
+        return CargoHoist.carrierOf(this) != null;
+    }
+
+    /** The point of this vehicle that goes to a cargo spot, as an offset from its position: the top of its hull on a clamp, its feet in a bay. */
+    Vec3 cargoAnchor(SeatInfo spot)
+    {
+        return cargoAnchor(spot, new VehicleClamps.Attitude(getYaw(), getPitch(), getRoll()));
+    }
+
+    /** The same once the vehicle has this attitude. */
+    Vec3 cargoAnchor(SeatInfo spot, VehicleClamps.Attitude attitude)
+    {
+        VehicleType type = getVehicleType();
+        CollisionBox core = type == null ? null : type.getHealth().get(EnumDriveablePart.CORE);
+        Vec3 point = type == null ? null : type.getClampPoint();
+        if (point == null)
+            point = core == null ? new Vec3(0D, getBbHeight(), 0D) : new Vec3(core.getCentre().x, core.getY() + core.getHeight(), core.getCentre().z);
+        if (!spot.isVehicleClamp())
+            point = new Vec3(point.x, 0D, point.z);
+        return LegacyDriveableCoordinates.modelLocalToWorldDirection(partFrameToModelLocal(point), attitude.yaw(), attitude.pitch(), attitude.roll());
+    }
+
+    /** Length, height above the ground and width of all its parts, in blocks. */
+    Vec3 hullSize()
+    {
+        VehicleType type = getVehicleType();
+        return type == null ? new Vec3(getBbWidth(), getBbHeight(), getBbWidth()) : type.getBounds().map(box -> new Vec3(box.getZsize(), Math.max(0D, box.maxY), box.getXsize())).orElse(Vec3.ZERO);
+    }
+
     /** Animate completed movement, including observer interpolation and local prediction. */
     @Override
     public void tick()
@@ -188,7 +221,10 @@ public class Vehicle extends Driveable implements VehicleVisual
             return;
         float previousLeftPhase = leftTrackProgress;
         float previousRightPhase = rightTrackProgress;
-        advanceAnimations(type, getX() - previousX, getZ() - previousZ, Mth.wrapDegrees(getYaw() - previousYaw));
+        if (isClamped())
+            advanceAnimations(type, 0D, 0D, 0F);
+        else
+            advanceAnimations(type, getX() - previousX, getZ() - previousZ, Mth.wrapDegrees(getYaw() - previousYaw));
         tickWalkerStompSounds(type, previousLeftPhase, previousRightPhase);
         tickAmmoFireWarning();
         tickAmmoRackCookOff(type);
@@ -570,6 +606,12 @@ public class Vehicle extends Driveable implements VehicleVisual
     @Override
     protected void tickDriveable()
     {
+        if (isClamped())
+        {
+            // It hangs on its aircraft, which moves it. Its crew still aims and fires.
+            setThrottle(0F);
+            return;
+        }
         if (followTieDown())
             return;
         VehicleType type = getVehicleType();
@@ -873,7 +915,7 @@ public class Vehicle extends Driveable implements VehicleVisual
     @Override
     public boolean supportsClientPrediction()
     {
-        return !getFlag(FLAG_TIED_DOWN);
+        return !getFlag(FLAG_TIED_DOWN) && !isPassenger();
     }
 
     @Override
@@ -1148,7 +1190,7 @@ public class Vehicle extends Driveable implements VehicleVisual
             wheelAngle = Mth.wrapDegrees(wheelAngle + WheelAnimationPhysics.angularStepDegrees(displacementX, displacementZ, forward.x, forward.z));
         }
         trackTravelStep = TrackAnimationPhysics.travelStep(displacementX, displacementZ, forward.x, forward.z);
-        if (isLeaping())
+        if (isLeaping() || isClamped())
         {
             // The legs stay in mid-stride until they have ground under them again.
             leftTrackStep = 0F;

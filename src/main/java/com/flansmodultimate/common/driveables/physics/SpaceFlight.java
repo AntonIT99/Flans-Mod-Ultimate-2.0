@@ -22,6 +22,11 @@ public final class SpaceFlight
      * keeps the time to top speed the same.
      */
     public static final double THRUST_SHARE = 0.72D;
+    /** Speed with which an aircraft sinks whose engine needs air. */
+    public static final double SINKING_SPEED = 0.25D;
+    private static final double SINKING_ACCELERATION = 0.005D;
+    /** Share of its speed such an aircraft keeps in a tick. */
+    private static final double GLIDING = 0.99D;
     /** Ticks in which an aircraft without a real-world profile reaches 95 % of its top speed. */
     private static final double LEGACY_TICKS = 160D;
     /** Inverse hyperbolic tangent of 95 %: how many times speed over acceleration that takes against a drag that grows with the square. */
@@ -65,6 +70,13 @@ public final class SpaceFlight
         Vec3 swung = current.scale(1D - ALIGNMENT).add(nose.scale(ALIGNMENT * speed));
         double length = swung.length();
         return length < 1.0E-7D ? nose.scale(speed) : swung.scale(speed / length);
+    }
+
+    /** @return the velocity of an aircraft whose engine needs air: it glides on for a while and sinks slowly, back to where there is some */
+    public static Vec3 withoutAir(Vec3 current)
+    {
+        double sinking = current.y > -SINKING_SPEED ? Math.max(-SINKING_SPEED, current.y - SINKING_ACCELERATION) : Math.min(-SINKING_SPEED, current.y * GLIDING);
+        return new Vec3(current.x * GLIDING, sinking, current.z * GLIDING);
     }
 
     /** @return the turn rate of the two that turns faster, in the direction asked for */

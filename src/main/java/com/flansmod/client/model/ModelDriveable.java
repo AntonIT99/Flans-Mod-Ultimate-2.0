@@ -385,7 +385,8 @@ public class ModelDriveable extends ModelBase implements IFlanTypeModel<Driveabl
         float driverYaw = turretMounted && seat.isDriverSeat() ? interpolatedYaw(driverSeat, partialTick, turretYaw) : 0F;
         float[] angles = registeredGunAngles(seat, partialTick, turretYaw, driverYaw, this instanceof ModelPlane ? GunYawConvention.PLANE : GunYawConvention.VEHICLE);
 
-        Vec3 aimed = rotatePartOffset(muzzle.subtract(pivot.scale(16D)), angles[0], angles[1]).add(pivot.scale(16D));
+        Vec3 mount = seatInfo.isSeparateGunMounts() ? new Vec3(pivot.x * 16D, pivot.y * 16D, muzzle.z) : pivot.scale(16D);
+        Vec3 aimed = rotatePartOffset(muzzle.subtract(mount), angles[0], angles[1]).add(mount);
         return turretMounted ? toTurretPose(driveable, aimed, turretYaw) : aimed;
     }
 
