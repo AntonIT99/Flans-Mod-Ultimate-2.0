@@ -35,6 +35,7 @@ and the `AGENTS.md` of the pack. This skill holds the way of working and does no
 | `scripts/jagdpanzer_38t/` | A tank destroyer on parts of the Panzer 38(t): gun in the hull with limits of its own to both sides, sloped casemate, roof mount for a handheld machine gun, three production states in one model (`only` may name several) |
 | `scripts/guns.py` | Gun barrels that several vehicles share |
 | `scripts/stug_iv/` | Two finished vehicles joined: hull of the Panzer IV and superstructure of the StuG III, each painted by its own painter. Four production states in one model, shown by the skins |
+| `scripts/sturmpanzer_iv/`, `scripts/stuh43.py` | An armoured box with sloped sides on the hull of the Panzer IV: early and late fighting compartment, five production states in two models. `stuh43.py` holds ball, sleeve and barrel of the howitzer, which shares shells and sounds with the sIG 33 |
 | `scripts/flammpanzer_iii/`, `scripts/flame_guns.py` | Panzer III Ausf. M with a flame gun. `sounds.py` cuts short overlapping pieces of a roar, since a vehicle's gun has no sound loop; `fuel.py` draws the drum |
 | `scripts/panther/` | Four variants from one `build(kind)`, each with an early and a late state. The pattern for a family of vehicles that appears together |
 | `scripts/jagdpanther/` | A casemate on the hull of the Panther, with the mantlet collar and four production states in two vehicles. It removes the turret and takes hull, tracks, skirts and rear of the finished Ausf. A and G |

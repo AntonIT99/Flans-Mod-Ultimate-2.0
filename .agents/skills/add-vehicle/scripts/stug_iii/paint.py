@@ -162,7 +162,8 @@ def painter(v, name):
     kind = v.kind
     text, fill, outline, dust, amount, _, paste = SCHEMES[kind][name][1:8]
     as_iii = copy.copy(v)
-    as_iii.kind, as_iii.cupola = "stug " + kind, v.cupola or (9, 9)
+    as_iii.kind = as_iii.version = "stug " + kind
+    as_iii.cupola = v.cupola or (9, 9)
     III.SCHEMES[as_iii.kind], III.SHIFT[as_iii.kind] = SCHEMES[kind], SHIFT[kind]
     base = III.painter(as_iii, name)
     cx, cz = as_iii.cupola

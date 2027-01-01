@@ -35479,6 +35479,34 @@
         ]
     },
 
+    "Sturmpanzer IV": {
+        "properties": {
+            "IssueDate": "1943-04",
+            "RetirementDate": "1945-05",
+            "SquashMobs": "true",
+            "RealTurnRateDegPerSec": 11,
+            "RealMassKg": 28200,
+            "RealEnginePowerPS": 300,
+            "RealMaxSpeedKmh": 40,
+            "DriveType": "TRACKED",
+            "ShootDelayPrimarySeconds": 15,
+            "ArmorFrontMm": "100 40",
+            "ArmorSideMm": 30,
+            "ArmorRearMm": 20,
+            "ArmorTopMm": 20,
+            "ArmorBottomMm": 10,
+            "RealMaxReverseSpeedKmh": 7,
+            "PartArmorMm": ["leftTrack 15", "rightTrack 15"],
+            "UseAmmoGroup": "150mm sIG 33",
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "wolffgermany_sturmpanzer4",
+            "wolffgermany_sturmpanzer4late"
+        ]
+    },
+
     "Sturmmörserwagen 606/4 mit 38 cm RW 61": {
         "properties": {
             "IssueDate": "1944-08",
