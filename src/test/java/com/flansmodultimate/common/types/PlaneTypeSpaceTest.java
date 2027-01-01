@@ -1,5 +1,6 @@
 package com.flansmodultimate.common.types;
 
+import com.flansmodultimate.common.driveables.AccessPoint;
 import com.flansmodultimate.common.driveables.DriveableData;
 import com.flansmodultimate.config.Category;
 import com.flansmodultimate.content.ContentPack;
@@ -16,6 +17,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.phys.Vec3;
 
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -52,6 +54,19 @@ class PlaneTypeSpaceTest
         assertEquals(0.5F, ship.getHyperdriveClass());
         assertEquals(75F, ship.getSpaceSpeedMglt());
         assertEquals(2F, read(file("ship", "HyperdriveClass 2")).getHyperdriveClass(), "counts without an orbit too");
+    }
+
+    @Test
+    void aDefinitionNamesTheRoomsInsideAndTheWayIn()
+    {
+        PlaneType ship = read(file("ship", "RoomsPlan fury", "AccessPoint -216 -22 0 -160 18 0"));
+        assertEquals("fury", ship.getRoomsPlan());
+        assertEquals(new AccessPoint(new Vec3(-13.5D, -1.375D, 0D), new Vec3(-10D, 1.125D, 0D)), ship.getAccessPoint());
+
+        assertEquals("", read(file("jet")).getRoomsPlan());
+        assertNull(read(file("jet")).getAccessPoint());
+        assertNull(read(file("ship", "AccessPoint a b c d e f")).getAccessPoint());
+        assertNull(read(file("ship", "AccessPoint 0 0 0 0 16 0")).getAccessPoint(), "nobody could walk up there");
     }
 
     @Test

@@ -264,6 +264,11 @@ public class PlaneType extends DriveableType
     protected float walkSpeedKmh;
     /** Whether it comes to its owner, follows and defends them while nobody sits in it, for which it has to walk and to have an autopilot. */
     protected boolean companion;
+    /** Name of the plan of the rooms inside, or empty. Nothing here uses this and the entrance below; mods that build such rooms do. */
+    protected String roomsPlan = "";
+    /** The way into these rooms, or null. */
+    @Nullable
+    protected AccessPoint accessPoint;
     /** Whether it can leave the atmosphere. Nothing here uses this and the three values below; mods with a space of their own do. */
     protected boolean canReachOrbit;
     /** Whether it gets to orbit by itself. One that does not is carried there, and only comes down from it. */
@@ -592,6 +597,10 @@ public class PlaneType extends DriveableType
             FlansLog.log.warn("Ignoring IsCompanion of {}: it needs HasAutopilot and WalkSpeedKmh to come to its owner", getOriginalShortName());
             companion = false;
         }
+        roomsPlan = readValue("RoomsPlan", roomsPlan, file);
+        readValues("AccessPoint", file, 6).ifPresent(values -> accessPoint = AccessPoint.read(values, getOriginalShortName()));
+        if (roomsPlan.isEmpty() != (accessPoint == null))
+            FlansLog.log.warn("{} needs both RoomsPlan and AccessPoint to have rooms inside", getOriginalShortName());
         canReachOrbit = readValue("CanReachOrbit", canReachOrbit, file);
         canClimbToOrbit = readValue("CanClimbToOrbit", canClimbToOrbit, file);
         spaceSpeedMglt = readPositive("SpaceSpeedMglt", file);
