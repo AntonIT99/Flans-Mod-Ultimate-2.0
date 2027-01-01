@@ -41,6 +41,7 @@ use(SCHEMES)
 
 
 COATED = {"Superstructure", "Engine compartment", "Nose", "Lower hull", "Turret"}
+FLAT = .7  # faces whose normal points up more than this stay without Zimmerit
 
 
 def zimmerit(C, X, N):
@@ -159,7 +160,7 @@ def fn(name, schemes=None, shift=0., spokes=7, mark=lambda s: (.69, 1.43)):
         C = camouflage(kind, M, shift)
         C = C * (1 + .13 * (fbm(X + 13, .10) - .5) * 2 + .05 * grain)[..., None]
         C = C * (1 - .13 * np.clip((noise(X * A(1.5, .10, 1.5) + 3, 1.) - .52) * 4, 0, 1) if abs(ny) < .85 else 1 + .05 * (noise(X + 3, .5) - .5))[..., None]
-        if paste and note in COATED and abs(ny) < .7 and not (note == "Lower hull" and abs(nz) > .5 and y.max() < 1.0):
+        if paste and note in COATED and abs(ny) < FLAT and not (note == "Lower hull" and abs(nz) > .5 and y.max() < 1.0):
             C = zimmerit(C, X, N)
         if white and mt not in RUNNING and mt != "brake":  # whitewash, brushed on and rubbed off
             a = .95 - .18 * np.clip((noise(X * A(.5, 1.3, .5) + 3, 1.) - .55) * 4, 0, 1)

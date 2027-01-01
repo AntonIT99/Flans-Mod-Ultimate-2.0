@@ -16479,25 +16479,106 @@
         ]
     },
 
+    "Jagdpanzer IV L/48 (60 mm front)": {
+        "properties": {
+            "IssueDate": "1944-01",
+            "RetirementDate": "1945",
+            "SquashMobs": "true",
+            "RealTurnRateDegPerSec": 12,
+            "RealMassKg": 24000,
+            "RealEnginePowerPS": 265,
+            "RealMaxSpeedKmh": 40,
+            "RealMaxReverseSpeedKmh": 7,
+            "DriveType": "TRACKED",
+            "ShootDelayPrimarySeconds": 6,
+            "ArmorFrontMm": "60 50",
+            "ArmorSideMm": "40 30",
+            "ArmorRearMm": 20,
+            "ArmorTopMm": 20,
+            "ArmorBottomMm": 10,
+            "PartArmorMm": ["leftTrack 15", "rightTrack 15"],
+            "UseAmmoGroup": "75mm KwK/PaK 40",
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "wolffgermany_jagdpanzer4early"
+        ]
+    },
+
+    "Jagdpanzer IV L/48 (80 mm front)": {
+        "properties": {
+            "IssueDate": "1944-05",
+            "RetirementDate": "1945",
+            "SquashMobs": "true",
+            "RealTurnRateDegPerSec": 12,
+            "RealMassKg": 24000,
+            "RealEnginePowerPS": 265,
+            "RealMaxSpeedKmh": 40,
+            "RealMaxReverseSpeedKmh": 7,
+            "DriveType": "TRACKED",
+            "ShootDelayPrimarySeconds": 6,
+            "ArmorFrontMm": "80 50",
+            "ArmorSideMm": "40 30",
+            "ArmorRearMm": 20,
+            "ArmorTopMm": 20,
+            "ArmorBottomMm": 10,
+            "PartArmorMm": ["leftTrack 15", "rightTrack 15"],
+            "UseAmmoGroup": "75mm KwK/PaK 40",
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "wolffgermany_jagdpanzer4late"
+        ]
+    },
+
+    "Panzer IV/70 (A)": {
+        "properties": {
+            "IssueDate": "1944-08",
+            "RetirementDate": "1945",
+            "SquashMobs": "true",
+            "RealTurnRateDegPerSec": 12,
+            "RealMassKg": 28000,
+            "RealEnginePowerPS": 265,
+            "RealMaxSpeedKmh": 37,
+            "RealMaxReverseSpeedKmh": 7,
+            "DriveType": "TRACKED",
+            "ShootDelayPrimarySeconds": 6,
+            "ArmorFrontMm": "80 10",
+            "ArmorSideMm": "40 18",
+            "ArmorRearMm": 20,
+            "ArmorTopMm": 20,
+            "ArmorBottomMm": 10,
+            "PartArmorMm": ["leftTrack 15", "rightTrack 15"],
+            "UseAmmoGroup": "75mm KwK/PaK 42",
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "wolffgermany_panzer4l70a"
+        ]
+    },
+
     "Jagdpanzer IV/70 (V)": {
         "properties": {
             "IssueDate": "1944-08",
             "RetirementDate": "1945",
             "SquashMobs": "true",
             "RealTurnRateDegPerSec": 12,
-            "RealMassKg": 25500,
+            "RealMassKg": 25800,
             "RealEnginePowerPS": 265,
             "RealMaxSpeedKmh": 35,
             "DriveType": "TRACKED",
             "ShootDelayPrimarySeconds": 6,
             "ArmorFrontMm": "80 50",
             "ArmorTopMm": 20,
-            "ArmorBottomMm": 20,
+            "ArmorBottomMm": 10,
             "RealMaxReverseSpeedKmh": 7,
-            "ArmorSideMm": 40,
+            "ArmorSideMm": "40 30",
             "ArmorRearMm": 20,
             "TurretArmorFrontMm": "80 50",
-            "TurretArmorSideMm": 40,
+            "TurretArmorSideMm": "40 30",
             "TurretArmorRearMm": 20,
             "TurretArmorTopMm": 20,
             "PartArmorMm": ["leftTrack 15", "rightTrack 15"],
@@ -16506,6 +16587,7 @@
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
+            "wolffgermany_panzer4l70v",
             "ww2_vehicle_jagdpanzeriv_1a",
             "tapmk5_ww2_vehicle_jagdpanzeriv_1a"
         ]

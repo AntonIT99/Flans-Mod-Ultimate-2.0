@@ -25,7 +25,8 @@
 - Canisters, boxes and tools beside a **sloped plate**: check their whole height, not only the foot. The plate widens downwards, so a part that is clear at the
   top may stand in it below. Measure from outside how far the plate reaches at each corner of the part.
 - Hatches: `turretDoorCloseModel` and `turretDoorOpenModel`, two poses of the same hatch.
-- Doors: `bodyDoorCloseModel` and `bodyDoorOpenModel`, also two poses of the same part.
+- Doors: `bodyDoorCloseModel` and `bodyDoorOpenModel`, also two poses of the same part. The hatches of a vehicle without a turret are doors too. With
+  `SetPlayerInvisibleOnDoorClose true` a commander with his head out is seen only while they are open.
 - Parts that turn about a point of their own, such as steered front wheels and the steering wheel, carry it as `pivot`.
 - A part in a wheel section that is no `cyl`, such as a rib or spoke, needs `pivot` too: the axle in units. Without it `write_class` fails.
 - A whole line of variants: put the dimensions that differ into tables, and let one function build hull, running gear and turret from them. New versions keep the order
@@ -47,6 +48,7 @@ Two states of one variant can share a model and a definition, such as the Tiger 
 
 - Set `only` of a part to the name of its state. `paint(…, variant)` leaves the parts of the other state fully transparent, and the game does not show them, neither
   in the world nor in the hand. `scene(…, variant=…)` and `compare_reference.py --variant` show one state.
+- A part of several states takes a tuple: `only=("early", "spring")`.
 - It fits wheels, hatches, muzzle brakes and stowage. All paintjobs share armour, hitboxes, seats, muzzle and tracks: if these differ, make a second definition.
 - Hidden boxes still cost performance and count towards the limit. Skins without the transparent areas show both states at once, so every paintjob needs its own.
 

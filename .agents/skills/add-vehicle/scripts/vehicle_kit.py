@@ -25,7 +25,7 @@ class Part:
     def __init__(self, corners, material, density=1, note=""):
         P = np.array(corners, float)
         self.mat, self.note = material, note
-        self.only = None  # name of the variant that has this part, None for all; the skins of the others leave it transparent
+        self.only = None  # name of the variant that has this part or a tuple of them, None for all; the skins of the others leave it transparent
         if np.dot(np.cross(P[1] - P[0], P[3] - P[0]), P[4] - P[0]) < 0:
             P = P[[4, 5, 6, 7, 0, 1, 2, 3]]
         self.P = P.round(3)
@@ -34,6 +34,10 @@ class Part:
             return max(1, int(round(max(np.linalg.norm(P[a] - P[b]) for a, b in edges) * density)))
 
         self.w, self.h, self.d = size((0, 1), (3, 2), (4, 5), (7, 6)), size((0, 3), (1, 2), (4, 7), (5, 6)), size((0, 4), (1, 5), (2, 6), (3, 7))
+
+    def shown(self, variant):
+        """Whether this variant has the part. Without a variant all parts count."""
+        return not variant or self.only is None or variant in ((self.only,) if isinstance(self.only, str) else self.only)
 
 
 def frame(centre, normal, up):
@@ -164,7 +168,7 @@ class Model:
         """What is seen of the placed vehicle with the named attachments; with a variant without the parts of the others."""
         hidden = ["fancyTrackModel", *(CLOSED if open_hatches else OPEN)]
         hidden += [k for name, arrays in self.attachments.items() if name not in attached for k in arrays]
-        return [p for k in self.sections if k not in hidden for p in self.sections[k] if not variant or p.only in (None, variant)] + list(links)
+        return [p for k in self.sections if k not in hidden for p in self.sections[k] if p.shown(variant)] + list(links)
 
     def report(self, ignore=()):
         """Boxes per section and size in metres. ignore: materials that do not count for the size, such as an aerial."""
@@ -222,7 +226,7 @@ def paint(parts, width, height, colour, variant=None):
     """
     T = np.zeros((height * PIXELS, width * PIXELS, 4), np.uint8)
     for p in parts:
-        if variant and p.only not in (None, variant):
+        if not p.shown(variant):
             continue
         for (_, idx), (u1, v1, u2, v2) in zip(FACES, rects(p.w, p.h, p.d, *p.uv)):
             nu, nv = (u2 - u1) * PIXELS, (v2 - v1) * PIXELS
