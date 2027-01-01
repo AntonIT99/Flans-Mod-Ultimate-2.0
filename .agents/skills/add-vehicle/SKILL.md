@@ -49,7 +49,7 @@ They need Python with numpy and Pillow, and ffmpeg for sounds. Run them in the r
 6. **Sounds**: engine, drive, turret, gun, shot, reload. From War Thunder, otherwise Gates of Hell, otherwise Forgotten Hope 2, whose version always goes into the
    resource pack "FH2 sounds" too. Check first which files may be published.
 7. **Definition** and category, with the same researched armour in both, and every kind of ammunition the gun really fired. Name, description and lang
-   files in step.
+   files in step: full historical name, and a tooltip with all designations, the time of production and the number built (`docs/vehicle-norms.md`).
 8. **Check in the game**, if the user asked for a test. The compiler and the unit tests do not see a tank in pieces.
 9. **Finish**: changelog, Focused validation on both versions, static analysis once at the end, commits of pack and main repository.
 

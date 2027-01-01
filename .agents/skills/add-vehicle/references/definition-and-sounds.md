@@ -44,6 +44,8 @@ Wrong signs and forgotten offsets show at once. Mounted guns: the round leaves 2
 The Forgotten Hope 2 version of every sound **always** goes into the built-in resource pack as well (`resources/resourcepacks/FH2 sounds/` of the pack), so
 that players can compare the sets. Leave out only what that game does not have. Name in the report the source of each sound.
 
+Vehicles with the same engine share its sounds, and the same gun sounds the same on every vehicle. Look for both in the pack before making new ones.
+
 | Sound | How |
 | --- | --- |
 | Idle, drive | `loop`, 60-120 ticks, no single click or bark that would repeat audibly |
