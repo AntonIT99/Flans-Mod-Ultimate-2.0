@@ -1,4 +1,4 @@
-"""Sounds of the Tigers, Panther, Panzer IV, Panzer III and SdKfz 251 of the Germany pack from War Thunder.
+"""Sounds of the Tigers, Panther, Panzer IV, Panzer III, StuH 42 and SdKfz 251 of the Germany pack from War Thunder.
 
 usage: python war_thunder_sounds.py <folder with the recorded events as wav> <output folder>
 
@@ -54,6 +54,13 @@ def quick_reload(name, source, ticks, *strokes):
     s.save(OUT, name, s.fit(s.fade(s.level(mix, peak=.85)), ticks))
 
 
+def howitzer_reload(name, ticks):
+    """Case thrown out, then the shell and after it the cartridge, which the howitzer takes one by one."""
+    parts = ((s.cut(event("eje"), .45, 1.3), .05, .6), (s.cut(event("cas"), .55, 2.2), .55, .4), (s.fade(s.cut(event("relh"), .8, 3.3)), 2.6, .7), (s.cut(event("rel"), .5, 5.5), 4.3, 1))
+    mix = s.layer(ticks * .05, *((x / np.abs(x).max(), when, volume) for x, when, volume in parts))
+    s.save(OUT, name, s.fit(s.fade(s.level(mix, peak=.85)), ticks))
+
+
 def turning(name, source, loudness):
     s.save(OUT, name, s.fade(s.level(s.loop(event(source), 3, 40, .4), loudness=loudness), .012, .012))
 
@@ -78,6 +85,8 @@ s.save(OUT, "pzvi_smoke", s.fade(s.level(smoke, loudness=.15), .001, .2))
 # guns that several vehicles share carry the name of the gun
 gun("37mm_kwk36_fire", "37mm_kwk36", 3.2, .22)
 gun("88mm_kwk43_fire", "kwk43", 4.6, .29)
+gun("105mm_stuh42_fire", "stuh42", 4., .285)
+howitzer_reload("105mm_stuh42_reload", 190)
 gun("50mm_kwk38_fire", "50mm_kwk38", 3.6, .235)
 gun("50mm_kwk39_fire", "50mm_kwk39", 3.6, .245)
 quick_reload("37mm_kwk36_reload", "rel", 54, (.5, 1.3, .15), (3.1, 4.7, 1.05))

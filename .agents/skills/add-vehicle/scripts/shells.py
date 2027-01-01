@@ -1,9 +1,10 @@
-"""Writes the projectiles of the German tank guns of 8.8, 7.5, 5, 3.7 and 2 cm into the Germany pack: one model per calibre at real size and a skin for
+"""Writes the projectiles of the German tank guns of 10.5, 8.8, 7.5, 5, 3.7 and 2 cm into the Germany pack: one model per calibre at real size and a skin for
 each kind of round. The KwK 42 fires the same 7.5 cm shells from a longer case and the KwK 37 from a shorter one, and the KwK 43 those of the KwK 36 from a longer case, so
 that they only get icons of their own.
 
 Colours after the Tigerfibel: Pzgr. 39 black with a white tip, older Pzgr. and Pzgr. 40 black, Gr. 39 Hl grey, Sprgr. yellow. Those of the KwK 40 follow
-the icons that its rounds already have: Pzgr. 39 with a red ring, Sprgr. 34 green with a white tip; Gr. 38 Hl grey, Nbgr. green with a white ring.
+the icons that its rounds already have: Pzgr. 39 with a red ring, Sprgr. 34 green with a white tip; Gr. 38 Hl grey, Nbgr. green with a white ring. Those of the
+howitzer: Pzgr. rot with a red tip, hollow charges green with a red ring and the letter of their version on the shell.
 The armour piercing rounds have a tracer, a glowing tail that the skins of the others leave transparent.
 Run it in the root of the main repository: python .agents/skills/add-vehicle/scripts/shells.py
 """
@@ -28,6 +29,8 @@ GUNS = {
                                       "he": ((92, 120, 62), TIP, False, None), "smoke": ((92, 120, 62), None, False, TIP)}),
     "50": ("5 cm KwK 38 and KwK 39", 50 / 88, {"ap": (BLACK, TIP, True, None), "ap_early": (BLACK, None, True, None), "apcr": ((34, 36, 42), None, True, None),
                                                "apcr_heavy": ((34, 36, 42), (104, 108, 116), True, None), "he": ((92, 120, 62), None, False, None)}),
+    "105": ("10.5 cm StuH 42", 105 / 88, {"ap": (BLACK, (164, 40, 32), True, None), "ap_early": (BLACK, None, False, None), "heat": ((92, 120, 62), None, False, (164, 40, 32)),
+                                          "he": ((92, 120, 62), (168, 170, 166), False, None), "smoke": ((92, 120, 62), None, False, TIP)}),
     # the Czechoslovak guns: D 435/3 gives black shells for the KwK 34(t) and a red tip to those of the stronger cartridge for the KwK 38(t); the first ones had no tracer
     "37": ("3.7 cm KwK 36, KwK 34(t) and KwK 38(t)", 37 / 88, {"ap": (BLACK, None, True, None), "ap_plain": (BLACK, None, False, None), "ap_red": (BLACK, (164, 40, 32), True, None),
                                                               "ap_red_plain": (BLACK, (164, 40, 32), False, None),
@@ -120,10 +123,14 @@ def white_ring(a):
     a[y[ring], x[ring], :3] = a[y[ring], x[ring], :3].mean(-1, keepdims=True) * 2.1 + 20
 
 
-def round_icon(target, body, tip=None, ring=None, core=False, short=False, size=None):
+LETTERS = {"A": ("0110", "1001", "1111", "1001", "1001"), "B": ("1110", "1001", "1110", "1001", "1110"), "C": ("0111", "1000", "1000", "1000", "0111")}
+
+
+def round_icon(target, body, tip=None, ring=None, core=False, short=False, size=None, ogive=.80, letter=None):
     """Icon of a round with the bottle-necked case of 75 x 640 mm, in the diagonal and the colours of the others. core: the slim shell with a hard core.
     short: the straight case of 75 x 243 mm, drawn larger, so that the round fills the icon as well.
-    size: any other round in mm: whole length, length of the case, of its neck and of its shoulder, diameter of the shell and of the case."""
+    size: any other round in mm: whole length, length of the case, of its neck and of its shoulder, diameter of the shell and of the case.
+    ogive: pointed part of the shell in front of the case. letter: stencilled on the shell."""
     S, N = 8, 64
     along, width = np.meshgrid((np.arange(N * S) + .5) / S, (np.arange(N * S) + .5) / S)
     # a from the tip to the base, b across
@@ -141,7 +148,7 @@ def round_icon(target, body, tip=None, ring=None, core=False, short=False, size=
         K = 76 / whole
         nose, neck, shoulder, base, R0, R1 = (whole - case) * K, (whole - case + neck) * K, (whole - case + neck + shoulder) * K, 76., shell_width * K / 2, case_width * K / 2
         r = np.select([a < 0, a < nose, a < neck, a < shoulder, a < base - 2, a <= base], [
-            -1, (R0 - .45) * np.clip(a / (nose * (.80 if not core else .95)), 0, 1) ** (.62 if not core else 1.1) + .5, R0 + .25, R0 + .25 + (a - neck) / (shoulder - neck) * (R1 - R0 - .25), R1, R1 + .6], -1)
+            -1, (R0 - .45) * np.clip(a / (nose * (ogive if not core else .95)), 0, 1) ** (.62 if not core else 1.1) + .5, R0 + .25, R0 + .25 + (a - neck) / (shoulder - neck) * (R1 - R0 - .25), R1, R1 + .6], -1)
     elif core:
         r = np.where((a > nose * .62) & (a < nose * .74), 3.9, r)
     inside = np.abs(b) < r
@@ -160,6 +167,10 @@ def round_icon(target, body, tip=None, ring=None, core=False, short=False, size=
     out = np.zeros((N, N, 4))
     out[small] = np.c_[C[small], np.full(small.sum(), 255)]
     out[edge] = (18, 18, 22, 255)
+    if letter:
+        m = np.array([[c == "1" for c in row] for row in LETTERS[letter]])
+        y = int((nose * .80 * 2 ** .5 + 4) / 2) - 3
+        out[y:y + 5, y:y + 4][m] = (232, 230, 220, 255)
     Image.fromarray(out.clip(0, 255).astype("uint8")).save(ASSETS / f"item/{target}.png", optimize=True)
 
 
@@ -259,6 +270,14 @@ def main():
     round_icon("wolffgermany_shell_88mmkwk43apcr", dark, core=True, size=size)
     round_icon("wolffgermany_shell_88mmkwk43he", (230, 186, 62), size=size)
     round_icon("wolffgermany_shell_88mmkwk43heat", (134, 142, 142), size=size)
+    # case of 105 x 155 mm, loaded after the shell
+    howitzer = dict(size=(600, 155, 1, 1, 105, 118), ogive=.58)
+    round_icon("wolffgermany_shell_105mmstuh42ap", dark, (206, 46, 38), **howitzer)
+    round_icon("wolffgermany_shell_105mmstuh42apearly", dark, **howitzer)
+    round_icon("wolffgermany_shell_105mmstuh42he", (104, 138, 70), (176, 178, 174), **howitzer)
+    round_icon("wolffgermany_shell_105mmstuh42smoke", (104, 138, 70), ring=TIP, **howitzer)
+    for version in "ABC":
+        round_icon(f"wolffgermany_shell_105mmstuh42heat{version.lower()}", (104, 138, 70), ring=(206, 46, 38), letter=version, **howitzer)
     # cases of 37 x 249, 50 x 289 and 50 x 420 mm
     green_shell = (104, 138, 70)
     for name, size in (("37mmkwk36", (340, 249, 28, 14, 37, 50)), ("50mmkwk38", (455, 289, 42, 26, 50, 73)), ("50mmkwk39", (590, 420, 48, 34, 50, 73))):

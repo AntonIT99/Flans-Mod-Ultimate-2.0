@@ -11199,6 +11199,112 @@
         ]
     },
 
+    "105mm F.H.Gr. 38 HE (StuH 42)": {
+        "properties": {
+            "AddToAmmoGroup": "105mm StuH 42",
+            "Mass": 14810,
+            "MuzzleVelocity": 470,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTg": 1380,
+            "PenetrationAt100m": 20,
+            "FragType": "HE_SHELL"
+        },
+        "items": [
+            "wolffgermany_shell_german105mmstuh42he"
+        ]
+    },
+
+    "105mm F.H.Gr. Nb. Smoke (StuH 42)": {
+        "properties": {
+            "AddToAmmoGroup": "105mm StuH 42",
+            "Mass": 14000,
+            "MuzzleVelocity": 470,
+            "FallSpeed": 1.0,
+            "SmokeTime": 900,
+            "SmokeRadius": 8,
+            "ExplosiveMassTNTg": 150,
+            "FragType": "LOW_FRAG"
+        },
+        "items": [
+            "wolffgermany_shell_german105mmstuh42smoke"
+        ]
+    },
+
+    "105mm Pzgr. rot AP (StuH 42)": {
+        "properties": {
+            "AddToAmmoGroup": "105mm StuH 42",
+            "Mass": 15600,
+            "MuzzleVelocity": 460,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTg": 238,
+            "PenetrationAt100m": 82,
+            "HasSubmunitions": "false"
+        },
+        "items": [
+            "wolffgermany_shell_german105mmstuh42ap"
+        ]
+    },
+
+    "105mm Pzgr. AP (StuH 42)": {
+        "properties": {
+            "AddToAmmoGroup": "105mm StuH 42",
+            "Mass": 14000,
+            "MuzzleVelocity": 470,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTg": 238,
+            "PenetrationAt100m": 63,
+            "HasSubmunitions": "false"
+        },
+        "items": [
+            "wolffgermany_shell_german105mmstuh42apearly"
+        ]
+    },
+
+    "105mm Gr.39 rot Hl/A (StuH 42)": {
+        "properties": {
+            "AddToAmmoGroup": "105mm StuH 42",
+            "Mass": 12300,
+            "MuzzleVelocity": 495,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTKg": 1.5,
+            "PenetrationAt100m": 80,
+            "HEAT": "true"
+        },
+        "items": [
+            "wolffgermany_shell_german105mmstuh42heata"
+        ]
+    },
+
+    "105mm Gr.39 rot Hl/B (StuH 42)": {
+        "properties": {
+            "AddToAmmoGroup": "105mm StuH 42",
+            "Mass": 12100,
+            "MuzzleVelocity": 495,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTKg": 1.5,
+            "PenetrationAt100m": 90,
+            "HEAT": "true"
+        },
+        "items": [
+            "wolffgermany_shell_german105mmstuh42heatb"
+        ]
+    },
+
+    "105mm Gr.39 rot Hl/C (StuH 42)": {
+        "properties": {
+            "AddToAmmoGroup": "105mm StuH 42",
+            "Mass": 12350,
+            "MuzzleVelocity": 495,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTKg": 1.49,
+            "PenetrationAt100m": 100,
+            "HEAT": "true"
+        },
+        "items": [
+            "wolffgermany_shell_german105mmstuh42heatc"
+        ]
+    },
+
     "105mm Type 74 APDS (Generic)": {
         "properties": {
             "Mass": 4000.0,

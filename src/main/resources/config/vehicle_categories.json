@@ -35014,6 +35014,33 @@
         ]
     },
 
+    "Sturmhaubitze 42": {
+        "properties": {
+            "IssueDate": "1943-03",
+            "RetirementDate": "1945-05",
+            "SquashMobs": "true",
+            "RealTurnRateDegPerSec": 18,
+            "RealMassKg": 23900,
+            "RealEnginePowerPS": 300,
+            "RealMaxSpeedKmh": 40,
+            "DriveType": "TRACKED",
+            "ShootDelayPrimarySeconds": 10,
+            "ArmorFrontMm": "80 21",
+            "ArmorSideMm": 30,
+            "ArmorRearMm": 50,
+            "ArmorTopMm": 10,
+            "ArmorBottomMm": 15,
+            "RealMaxReverseSpeedKmh": 6,
+            "PartArmorMm": ["leftTrack 15", "rightTrack 15"],
+            "UseAmmoGroup": "105mm StuH 42",
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "wolffgermany_stuh42"
+        ]
+    },
+
     "Sturmgeschütz IV": {
         "properties": {
             "IssueDate": "~1943",

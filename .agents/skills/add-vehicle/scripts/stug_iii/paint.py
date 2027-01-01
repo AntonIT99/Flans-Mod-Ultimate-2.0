@@ -188,7 +188,11 @@ def painter(v, name):
             rims = [np.abs(x - p.rims[1])] if abs(N[0]) < .7 else []
             rims += [np.abs(np.abs(z) - .945)] if abs(N[2]) < .6 else [np.abs(y - 1.82)]
             e = np.where(np.min(rims, 0) < .04, e, 9 * U)
-        C = base(q, X, N, e)
+        Y = X
+        if mt == "skirt" and SCHEMES[kind][name][6] == "ambush":  # the dots are little spheres: move the thin plate into the middle of a layer, or it cuts none
+            Y = X.copy()
+            Y[..., 2] = ((np.floor((z + SHIFT[kind]) / .125) + .5) * .125 - SHIFT[kind]) * U
+        C = base(q, Y, N, e)
         e = e / U
         nx, ny, nz = N
         az, top, s, flank = np.abs(z), ny > .7, 1 if nz > 0 else -1, abs(nz) > .6
