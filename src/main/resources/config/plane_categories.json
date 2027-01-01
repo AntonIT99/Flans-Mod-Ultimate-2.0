@@ -8838,6 +8838,96 @@
         ]
     },
 
+    "LAAT/c Gunship (Fictional)": {
+        "properties": {
+            "IssueDate": "Future",
+            "RealMassKg": 40000,
+            "RealEngineThrustKn": 900,
+            "RealMaxSpeedKmh": 620,
+            "RealTurnRateDegPerSec": 19,
+            "RealWingSpanM": 35,
+            "RealWingAreaM2": 230,
+            "RealClimbRateMs": 40,
+            "UseRealisticVehicleHealth": "true",
+            "ClosedCrew": "true"
+        },
+        "items": [
+            "laatc"
+        ]
+    },
+
+    "LAAT/i Gunship (Fictional)": {
+        "properties": {
+            "IssueDate": "Future",
+            "RealMassKg": 28000,
+            "RealEngineThrustKn": 500,
+            "RealMaxSpeedKmh": 620,
+            "RealTurnRateDegPerSec": 27,
+            "RealWingSpanM": 23,
+            "RealWingAreaM2": 110,
+            "RealClimbRateMs": 55,
+            "UseRealisticVehicleHealth": "true",
+            "ClosedCrew": "true"
+        },
+        "items": [
+            "laati"
+        ]
+    },
+
+    "LAAT/le Gunship (Fictional)": {
+        "properties": {
+            "IssueDate": "Future",
+            "RealMassKg": 9000,
+            "RealEngineThrustKn": 220,
+            "RealMaxSpeedKmh": 620,
+            "RealTurnRateDegPerSec": 42,
+            "RealWingSpanM": 6,
+            "RealWingAreaM2": 30,
+            "RealClimbRateMs": 75,
+            "UseRealisticVehicleHealth": "true",
+            "ClosedCrew": "true"
+        },
+        "items": [
+            "laatle"
+        ]
+    },
+
+    "LAAT/s Gunship (Fictional)": {
+        "properties": {
+            "IssueDate": "Future",
+            "RealMassKg": 28000,
+            "RealEngineThrustKn": 500,
+            "RealMaxSpeedKmh": 620,
+            "RealTurnRateDegPerSec": 29,
+            "RealWingSpanM": 23,
+            "RealWingAreaM2": 110,
+            "RealClimbRateMs": 55,
+            "UseRealisticVehicleHealth": "true",
+            "ClosedCrew": "true"
+        },
+        "items": [
+            "laats"
+        ]
+    },
+
+    "LAAT/v Gunship (Fictional)": {
+        "properties": {
+            "IssueDate": "Future",
+            "RealMassKg": 28000,
+            "RealEngineThrustKn": 500,
+            "RealMaxSpeedKmh": 620,
+            "RealTurnRateDegPerSec": 27,
+            "RealWingSpanM": 23,
+            "RealWingAreaM2": 110,
+            "RealClimbRateMs": 55,
+            "UseRealisticVehicleHealth": "true",
+            "ClosedCrew": "true"
+        },
+        "items": [
+            "laatv"
+        ]
+    },
+
     "Lavochkin La-5F Service Period": {
         "properties": {
             "IssueDate": "~1943"

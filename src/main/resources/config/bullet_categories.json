@@ -21303,6 +21303,69 @@
         ]
     },
 
+    "LAAT Air-to-Air Rocket (Fictional)": {
+        "properties": {
+            "Mass": 3000,
+            "MuzzleVelocity": 200,
+            "FallSpeed": 0,
+            "ExplosiveMassTNTg": 600,
+            "PenetrationAt100m": 90
+        },
+        "items": [
+            "laatrocket"
+        ]
+    },
+
+    "LAAT Composite Beam (Fictional)": {
+        "properties": {
+            "Damage": 20,
+            "MuzzleVelocity": 900,
+            "FallSpeed": 0,
+            "PenetrationAt100m": 110
+        },
+        "items": [
+            "laatbeamcharge"
+        ]
+    },
+
+    "LAAT Laser Bolt (Fictional)": {
+        "properties": {
+            "Damage": 45,
+            "MuzzleVelocity": 300,
+            "FallSpeed": 0,
+            "PenetrationAt100m": 45
+        },
+        "items": [
+            "laatlasercharge"
+        ]
+    },
+
+    "LAAT Mass-Driver Missile (Fictional)": {
+        "properties": {
+            "Mass": 9000,
+            "MuzzleVelocity": 130,
+            "FallSpeed": 0,
+            "ExplosiveMassTNTg": 1800,
+            "PenetrationAt100m": 320
+        },
+        "items": [
+            "laatmissile"
+        ]
+    },
+
+    "LAAT/c Rocket (Fictional)": {
+        "properties": {
+            "Mass": 12000,
+            "MuzzleVelocity": 150,
+            "FallSpeed": 0,
+            "ExplosiveMassTNTg": 3000,
+            "PenetrationAt100m": 200
+        },
+        "items": [
+            "laatcrocket"
+        ]
+    },
+
     "LAHAT ATGM": {
         "properties": {
             "Mass": 12500.0,

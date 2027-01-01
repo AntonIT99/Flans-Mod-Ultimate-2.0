@@ -32512,6 +32512,68 @@
         ]
     },
 
+    "LAAT Composite Beam Turret (Fictional)": {
+        "properties": {
+            "IssueDate": "Future",
+            "Recoil": 0,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0,
+            "RandomRecoilYawRange": 0,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "Damage": 1,
+            "MuzzleVelocity": 900,
+            "RoundsPerMin": 600,
+            "Dispersion": 0,
+            "ReloadTime": 120,
+            "EjectCasings": "false"
+        },
+        "items": [
+            "laatbeamturret"
+        ]
+    },
+
+    "LAAT Laser Turret (Fictional)": {
+        "properties": {
+            "IssueDate": "Future",
+            "Recoil": 0.7,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.07,
+            "RandomRecoilYawRange": 0.21,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "Damage": 1,
+            "MuzzleVelocity": 300,
+            "RoundsPerMin": 300,
+            "Dispersion": 0.6,
+            "ReloadTime": 80,
+            "EjectCasings": "false"
+        },
+        "items": [
+            "laatlaserturret"
+        ]
+    },
+
     "LK-103 Rocket Launcher (Fictional)": {
         "properties": {
             "Recoil": 0.3,
