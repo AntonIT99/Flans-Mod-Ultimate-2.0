@@ -13339,6 +13339,68 @@
         ]
     },
 
+    "Grille Ausf. H (Sd.Kfz. 138/1)": {
+        "properties": {
+            "IssueDate": "1943-02",
+            "RetirementDate": "1945",
+            "SquashMobs": "true",
+            "RealTurnRateDegPerSec": 26,
+            "RealMassKg": 11500,
+            "RealEnginePowerPS": 150,
+            "RealMaxSpeedKmh": 42,
+            "DriveType": "TRACKED",
+            "RealMaxReverseSpeedKmh": 8,
+            "ShootDelayPrimarySeconds": 15,
+            "ArmorFrontMm": "50 15",
+            "ArmorSideMm": 15,
+            "ArmorRearMm": "15 16",
+            "ArmorTopMm": 8,
+            "ArmorBottomMm": 8,
+            "TurretArmorFrontMm": 15,
+            "TurretArmorSideMm": 15,
+            "TurretArmorRearMm": 15,
+            "PartArmorMm": ["superstructure 15", "leftTrack 10", "rightTrack 10"],
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "UseAmmoGroup": "150mm sIG 33",
+            "ClosedCrew": "false"
+        },
+        "items": [
+            "wolffgermany_grilleh"
+        ]
+    },
+
+    "Grille Ausf. K (Sd.Kfz. 138/1)": {
+        "properties": {
+            "IssueDate": "1943-12",
+            "RetirementDate": "1945",
+            "SquashMobs": "true",
+            "RealTurnRateDegPerSec": 26,
+            "RealMassKg": 11500,
+            "RealEnginePowerPS": 150,
+            "RealMaxSpeedKmh": 42,
+            "DriveType": "TRACKED",
+            "RealMaxReverseSpeedKmh": 8,
+            "ShootDelayPrimarySeconds": 15,
+            "ArmorFrontMm": "20 15",
+            "ArmorSideMm": 15,
+            "ArmorRearMm": "15 15",
+            "ArmorTopMm": 8,
+            "ArmorBottomMm": 8,
+            "TurretArmorFrontMm": 10,
+            "TurretArmorSideMm": 10,
+            "TurretArmorRearMm": 10,
+            "PartArmorMm": ["superstructure 10", "leftTrack 10", "rightTrack 10"],
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "UseAmmoGroup": "150mm sIG 33",
+            "ClosedCrew": "false"
+        },
+        "items": [
+            "wolffgermany_grillek"
+        ]
+    },
+
     "GTK Boxer": {
         "properties": {
             "IssueDate": "2011",

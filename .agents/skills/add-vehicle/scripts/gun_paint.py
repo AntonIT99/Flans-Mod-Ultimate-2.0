@@ -4,17 +4,17 @@ from copy import copy
 import numpy as np
 
 from camouflage import A, mix
-from markings import bolts, cross, lines, number
+from markings import bolts, cross, lines, number, word
 from vehicle_kit import fbm, noise
 
 PX = .0156  # a texture pixel in metres
 RING = (206, 200, 184)
-SHELL, BRASS = A(52, 54, 60), A(176, 142, 82)
+SHELL, HIGH_EXPLOSIVE, BRASS = A(52, 54, 60), A(78, 84, 66), A(176, 142, 82)
 
 
 def painter(v, base, clean, scheme):
     """Colour for the parts of v. base: the painter of the tank; clean: the same without whitewash, for what lies inside. scheme: number, its colour, its outline, and the
-    number of rings painted round the barrel. v.crosses and v.numbers place the marks: side, x, y, size. v.face: side and height of a number on the rear."""
+    number of rings painted round the barrel. A tuple instead of the number is a name, one word per line. v.crosses and v.numbers place the marks: side, x, y, size. v.face: side and height of a number on the rear."""
     U, G = v.units, v.tank.G
     text, fill, outline, rings = scheme
 
@@ -47,8 +47,8 @@ def painter(v, base, clean, scheme):
         if mt == "case":
             C = o * BRASS * (.86 + .22 * fbm(X, .5) + .08 * grain)[..., None]
             return mix(C, C * .62, (np.minimum(np.abs(x - x.mean()), 9) * 0 + (E < .008)) * .7)
-        if mt == "shell":
-            return o * SHELL * (.9 + .2 * fbm(X, .6))[..., None] * g
+        if mt in ("shell", "shellhe"):
+            return o * (SHELL if mt == "shell" else HIGH_EXPLOSIVE) * (.9 + .2 * fbm(X, .6))[..., None] * g
         if mt == "leather":
             C = o * A(104, 72, 46) * (.78 + .36 * fbm(X, .5))[..., None] * g
             if flat:  # perforated seat
@@ -114,9 +114,12 @@ def painter(v, base, clean, scheme):
                         if k == s:
                             C = cross(C, x - a, y - b, size)
                     for k, a, b, size in getattr(v, "numbers", ()):
-                        if k == s and text:
+                        if k == s and isinstance(text, tuple):
+                            for i, t in enumerate(text):
+                                C = word(C, t, fill, s * (x - a), y - b - ((len(text) - 1) / 2 - i) * size * .42, size * .30)
+                        elif k == s and text:
                             C = number(C, text, fill, outline, s * (x - a), y - b, size)
-                if mt == "door" and text and getattr(v, "face", None):
+                if mt == "door" and text and not isinstance(text, tuple) and getattr(v, "face", None):
                     C = number(C, text, fill, outline, z - v.face[0], y - v.face[1], v.face[2])
                 if getattr(p, "louvre", 0) and nz > .7:  # slots for the cooling air
                     on = (np.abs(x + 1.70) < .36) & (np.abs(y - 1.345) < .10)
