@@ -24,13 +24,15 @@ import java.util.Set;
  * @param types
  *            the attachments in the order they went on
  * @param boxes
- *            the boxes they add, with health scaled like that of the vehicle. A part the vehicle has itself keeps its own box
+ *            the boxes they add, with their own health on top of that of the vehicle. A part the vehicle has itself keeps its own box
  * @param armor
  *            the armour of the vehicle with that of its attachments, or null when they add no box
+ * @param massKg
+ *            what they weigh together, which the vehicle carries on top of its own mass
  */
-public record MountedAttachments(List<VehicleAttachmentType> types, Map<EnumDriveablePart, CollisionBox> boxes, @Nullable ResolvedVehicleArmor armor)
+public record MountedAttachments(List<VehicleAttachmentType> types, Map<EnumDriveablePart, CollisionBox> boxes, @Nullable ResolvedVehicleArmor armor, float massKg)
 {
-    public static final MountedAttachments NONE = new MountedAttachments(List.of(), Map.of(), null);
+    public static final MountedAttachments NONE = new MountedAttachments(List.of(), Map.of(), null, 0F);
 
     public static MountedAttachments of(DriveableType vehicle, List<VehicleAttachmentType> types)
     {
@@ -40,23 +42,35 @@ public record MountedAttachments(List<VehicleAttachmentType> types, Map<EnumDriv
         VehicleArmorSpec own = vehicle.getArmorSpec();
         Map<EnumDriveablePart, ArmorPlate> plates = new EnumMap<>(EnumDriveablePart.class);
         plates.putAll(own.partOverrides());
+        float massKg = 0F;
         for (VehicleAttachmentType attachment : types)
         {
-            attachment.getParts().forEach((part, box) ->
+            if (attachment.getMassKg() != null)
+                massKg += attachment.getMassKg();
+            vehicle.fitAttachmentBoxes(attachment).forEach((part, box) ->
             {
                 if (vehicle.getHealth().containsKey(part) || boxes.containsKey(part))
                     return;
-                boxes.put(part, vehicle.fitAttachmentBox(box));
+                boxes.put(part, box);
                 // Without a plate of its own a skirt must not inherit that of the hull behind it.
                 plates.put(part, attachment.getPlates().getOrDefault(part, ArmorPlate.UNARMOURED));
             });
         }
         if (boxes.isEmpty())
-            return new MountedAttachments(List.copyOf(types), Map.of(), null);
+            return new MountedAttachments(List.copyOf(types), Map.of(), null, massKg);
         Set<EnumDriveablePart> parts = EnumSet.copyOf(boxes.keySet());
         parts.addAll(vehicle.getHealth().keySet());
         ResolvedVehicleArmor armor = VehicleArmorResolver.resolve(new VehicleArmorSpec(own.hull(), own.turret(), plates), parts);
-        return new MountedAttachments(List.copyOf(types), Collections.unmodifiableMap(boxes), armor);
+        return new MountedAttachments(List.copyOf(types), Collections.unmodifiableMap(boxes), armor, massKg);
+    }
+
+    /** @return the health of the boxes they add */
+    public float totalHp()
+    {
+        float total = 0F;
+        for (CollisionBox box : boxes.values())
+            total += box.getHealth();
+        return total;
     }
 
     /** @return the box of a part on the vehicle with its attachments, or null when neither has it */

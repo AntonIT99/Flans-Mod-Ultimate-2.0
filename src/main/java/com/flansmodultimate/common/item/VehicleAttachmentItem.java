@@ -1,5 +1,6 @@
 package com.flansmodultimate.common.item;
 
+import com.flansmodultimate.common.item.tooltip.DriveablePhysicsTooltip;
 import com.flansmodultimate.common.item.tooltip.TooltipKeys;
 import com.flansmodultimate.common.types.VehicleAttachmentType;
 import com.flansmodultimate.platform.item.FlanItem;
@@ -30,6 +31,8 @@ public class VehicleAttachmentItem extends FlanItem implements IFlanItem<Vehicle
     protected void appendTooltip(@NotNull ItemStack stack, @NotNull HolderLookup.Provider registries, @NotNull List<Component> tooltipComponents, @NotNull TooltipFlag isAdvanced)
     {
         appendContentPackNameAndItemDescription(stack, tooltipComponents);
+        if (configType.getMassKg() != null)
+            tooltipComponents.add(IFlanItem.statLine(Component.translatable(TooltipKeys.PHYSICS_MASS), DriveablePhysicsTooltip.formatMass(configType.getMassKg())));
         tooltipComponents.add(Component.translatable(TooltipKeys.VEHICLE_ATTACHMENT_ATTACHABLE).withStyle(ChatFormatting.GRAY));
     }
 }

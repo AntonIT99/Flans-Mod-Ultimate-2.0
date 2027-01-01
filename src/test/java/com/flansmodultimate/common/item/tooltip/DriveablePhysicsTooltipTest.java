@@ -1,5 +1,6 @@
 package com.flansmodultimate.common.item.tooltip;
 
+import com.flansmodultimate.common.driveables.attachments.MountedAttachments;
 import com.flansmodultimate.common.driveables.armor.ArmorPlate;
 import com.flansmodultimate.common.driveables.armor.EnumArmorFacing;
 import com.flansmodultimate.common.types.*;
@@ -46,7 +47,7 @@ class DriveablePhysicsTooltipTest
         type.readDefinition(new TypeFile("synthetic", EnumType.VEHICLE, pack, List.of("Driver 0 0 0", "SetupPart core 1000 0 0 0 16 16 16", "SetupPart turret 250 0 16 0 16 16 16")));
 
         List<Component> tooltip = new ArrayList<>();
-        DriveablePhysicsTooltip.append(type, tooltip);
+        DriveablePhysicsTooltip.append(type, MountedAttachments.NONE, tooltip);
 
         assertTrue(tooltip.stream().map(Component::getString).anyMatch(line -> line.equals(TooltipKeys.PHYSICS_TOTAL_HP + ": 1250")));
     }

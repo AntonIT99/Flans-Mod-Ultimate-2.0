@@ -1,6 +1,7 @@
 package com.flansmodultimate.common.item.tooltip;
 
 import com.flansmodultimate.common.driveables.armor.*;
+import com.flansmodultimate.common.driveables.attachments.MountedAttachments;
 import com.flansmodultimate.common.driveables.physics.*;
 import com.flansmodultimate.common.item.IFlanItem;
 import com.flansmodultimate.common.types.*;
@@ -35,7 +36,8 @@ public final class DriveablePhysicsTooltip
     private DriveablePhysicsTooltip()
     {}
 
-    public static void append(DriveableType type, List<Component> tooltip)
+    /** @param attachments what the vehicle carries: its mass and health are told with them */
+    public static void append(DriveableType type, MountedAttachments attachments, List<Component> tooltip)
     {
         if (type == null)
             return;
@@ -49,22 +51,22 @@ public final class DriveablePhysicsTooltip
         tooltip.add(IFlanItem.statLine(Component.translatable(TooltipKeys.PHYSICS_HEADER), Component.translatable(PREFIX + "mode." + resolved.mode().translationSuffix()).getString()));
 
         if (resolved.hasGroundPropulsion() || resolved.hasAircraftProfile())
-            appendProfile(type, resolved, speedScale, aircraftReferenceSpeedScale, tooltip);
+            appendProfile(type, resolved, attachments.massKg(), speedScale, aircraftReferenceSpeedScale, tooltip);
         else
             appendLegacyPropulsion(type, tooltip);
 
         appendIndependentOverrides(resolved, tooltip);
         appendSpeedScale(speedScale, resolved, tooltip);
-        appendArmorAndHealth(type, tooltip);
+        appendArmorAndHealth(type, attachments, tooltip);
     }
 
-    private static void appendArmorAndHealth(DriveableType type, List<Component> tooltip)
+    private static void appendArmorAndHealth(DriveableType type, MountedAttachments attachments, List<Component> tooltip)
     {
         VehicleArmorSpec armor = type.getArmorSpec();
 
         if (armor != null && !armor.isEmpty() && hasAnyArmour(armor))
             appendArmorSummary(armor, tooltip);
-        tooltip.add(IFlanItem.statLine(Component.translatable(TooltipKeys.PHYSICS_TOTAL_HP), IFlanItem.formatFloat(type.getTotalHp(), 1)));
+        tooltip.add(IFlanItem.statLine(Component.translatable(TooltipKeys.PHYSICS_TOTAL_HP), IFlanItem.formatFloat(type.getTotalHp() + attachments.totalHp(), 1)));
     }
 
     private static void appendArmorSummary(VehicleArmorSpec armor, List<Component> tooltip)
@@ -99,7 +101,7 @@ public final class DriveablePhysicsTooltip
 
     // ------------------------------------------------------- real-world path
 
-    private static void appendProfile(DriveableType type, ResolvedVehiclePhysics resolved, double speedScale, double aircraftReferenceSpeedScale, List<Component> tooltip)
+    private static void appendProfile(DriveableType type, ResolvedVehiclePhysics resolved, float attachedMassKg, double speedScale, double aircraftReferenceSpeedScale, List<Component> tooltip)
     {
         RealWorldVehicleSpec source = resolved.source();
 
@@ -109,7 +111,7 @@ public final class DriveablePhysicsTooltip
         // which the wing carries the whole aircraft, not a floor below which
         // flight stops: below it lift falls off with the square of speed and the
         // aircraft sinks and mushes, so the number is an advisory, not a limit.
-        tooltip.add(IFlanItem.statLine(Component.translatable(TooltipKeys.PHYSICS_MASS), formatMass(resolved.massKg())));
+        tooltip.add(IFlanItem.statLine(Component.translatable(TooltipKeys.PHYSICS_MASS), formatMass(resolved.massKg() + attachedMassKg)));
         if (resolved.baselineThrustKn() > 0F)
             tooltip.add(IFlanItem.statLine(Component.translatable(TooltipKeys.PHYSICS_ENGINE_THRUST), IFlanItem.formatFloat(resolved.baselineThrustKn(), 1) + " kN"));
         if (resolved.baselinePowerKw() > 0F)
@@ -207,7 +209,7 @@ public final class DriveablePhysicsTooltip
     /**
      * Masses above 1 t read easier in tons; lighter driveables stay in kg.
      */
-    private static String formatMass(float massKg)
+    public static String formatMass(float massKg)
     {
         return massKg > 1000F ? IFlanItem.formatFloat(massKg / 1000F, 1) + " t" : IFlanItem.formatFloat(massKg, 0) + " kg";
     }

@@ -641,7 +641,8 @@ public class Vehicle extends Driveable implements VehicleVisual
         // Downhill its driver holds it back on the engine instead, so that it does not take a steep descent at road speed.
         if (derivedPhysics)
         {
-            targetSpeed *= GroundSlopePhysics.propulsionFactor(getPitch(), Math.signum(normalizedThrottle), physics.powerToWeightKwPerKg(), physics.driveType(), surface.grip());
+            float powerToWeight = physics.powerToWeightKwPerKg() * physics.massKg() / (physics.massKg() + getMountedAttachments().massKg());
+            targetSpeed *= GroundSlopePhysics.propulsionFactor(getPitch(), Math.signum(normalizedThrottle), powerToWeight, physics.driveType(), surface.grip());
             targetSpeed *= GroundSlopePhysics.descentFactor(getPitch(), Math.signum(normalizedThrottle));
         }
         boolean steeringHeld = isPartIntact(EnumDriveablePart.STEERING) && axis(getInputMask(), DriveableInput.RIGHT, DriveableInput.LEFT) != 0F;
@@ -1040,6 +1041,7 @@ public class Vehicle extends Driveable implements VehicleVisual
 
         double terminal = physics.maxSpeedBlocksPerTick(speedScale);
         double power = physics.effectivePowerWatts();
+        double massKg = (double) physics.massKg() + getMountedAttachments().massKg();
         // Demand against the direction still being travelled finds the gearbox
         // in neutral: the vehicle sheds its momentum before the opposite gear
         // engages, and that gear's clutch then takes up gradually.
@@ -1056,9 +1058,9 @@ public class Vehicle extends Driveable implements VehicleVisual
         // The surface limits what both the drive and the brakes can put down: launching and stopping lengthen on ice.
         double surface = Mth.clamp(surfaceGrip, 0F, 1F);
         double tractionFactor = physics.driveType().tractionFactor() * (isInWater() ? 0.35D : 1D) * Math.max(0F, traction) * surface;
-        double acceleration = GroundPropulsionPhysics.accelerationBlocksPerTickSquared(forwardSpeed, power, physics.massKg(), terminal, tractionFactor, ModCommonConfig.dragFactor(level()))
+        double acceleration = GroundPropulsionPhysics.accelerationBlocksPerTickSquared(forwardSpeed, power, massKg, terminal, tractionFactor, ModCommonConfig.dragFactor(level()))
             * transmission;
-        double deceleration = GroundPropulsionPhysics.decelerationBlocksPerTickSquared(forwardSpeed, power, physics.massKg(), terminal, brakeFraction * surface, ModCommonConfig.dragFactor(level()));
+        double deceleration = GroundPropulsionPhysics.decelerationBlocksPerTickSquared(forwardSpeed, power, massKg, terminal, brakeFraction * surface, ModCommonConfig.dragFactor(level()));
         double newForwardSpeed = GroundPropulsionPhysics.approach(forwardSpeed, targetSpeed, acceleration, deceleration);
         newForwardSpeed = GroundPropulsionPhysics.applyTurningLoss(newForwardSpeed, yawDelta);
 

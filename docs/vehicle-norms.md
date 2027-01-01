@@ -26,6 +26,8 @@ Example: `Description Medium tank with the 7.5 cm KwK 40 L/48 and 80 mm front_Pz
   what the pack already has.
 - Side skirts (Schürzen) and similar plates are vehicle attachments with their own hitboxes, as on the Panzer IV and the Panther, and the creative
   tab lists the vehicle with and without them. Give them only to variants that carried them.
+- Every set of skirts has its `RealMassKg`, which its health comes from: a published value, else the area of the modelled plates × their real
+  thickness × 7,850 kg/m³, with the rails and holders.
 
 ## Scale
 

@@ -4,9 +4,11 @@ import com.flansmodultimate.common.driveables.EnumDriveablePart;
 import com.flansmodultimate.common.driveables.armor.ArmorPlate;
 import com.flansmodultimate.common.driveables.armor.VehicleArmorSpecReader;
 import com.flansmodultimate.common.driveables.collision.CollisionBox;
+import com.flansmodultimate.common.driveables.physics.RealWorldSpecReader;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -34,7 +36,11 @@ public class VehicleAttachmentType extends InfoType
     /** The point of the vehicle it goes to, in lower case. */
     @Getter
     protected String point = StringUtils.EMPTY;
-    /** The boxes it adds, with health in the unit of the vehicle's own {@code SetupPart} lines. */
+    /** What all its pieces weigh together, in kilograms, or null when its definition does not tell. The vehicle carries that weight, and the boxes get their health from it. */
+    @Getter
+    @Nullable
+    protected Float massKg;
+    /** The boxes it adds, with health in the unit of the vehicle's own {@code SetupPart} lines, which only tells their shares when the mass is known. */
     @Getter
     protected Map<EnumDriveablePart, CollisionBox> parts = Map.of();
     /** Armour of those boxes. */
@@ -58,6 +64,9 @@ public class VehicleAttachmentType extends InfoType
         vehicleModelNames = Map.copyOf(vehicleModels);
         if (vehicleModelNames.isEmpty() && StringUtils.isBlank(modelName))
             logError("A vehicle attachment needs a Model or a ModelOnVehicle to be seen", file);
+        RealWorldSpecReader.Result spec = RealWorldSpecReader.read(file);
+        spec.warnings().forEach(warning -> logError(warning, file));
+        massKg = spec.spec().massKg();
         readParts(file);
     }
 

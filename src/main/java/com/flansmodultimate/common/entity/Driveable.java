@@ -8881,7 +8881,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     @Override
     public double getImpulseMassKg()
     {
-        return configType == null ? ModCommonConfig.fallbackImpulseMassKg(null) : configType.getImpulseMass().massKg();
+        return configType == null ? ModCommonConfig.fallbackImpulseMassKg(null) : configType.getImpulseMass().massKg() + getMountedAttachments().massKg();
     }
 
     @Override
@@ -8973,7 +8973,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         // the hull is the authored collision points meeting blocks, which
         // sweepCollisionPointImpacts resolves against each part's own health.
         boolean squash = shouldSquashEntities();
-        double squashMassKg = squash ? configType.getImpulseMass().massKg() : 0D;
+        double squashMassKg = squash ? getImpulseMassKg() : 0D;
         AABB impactBox = getBoundingBox().inflate(Math.min(1.5D, horizontalSpeed + 0.25D), 0.25D, Math.min(1.5D, horizontalSpeed + 0.25D));
         for (Entity entity : level().getEntities(this, impactBox, candidate -> candidate.isAlive() && !isPartOfThis(candidate)))
         {

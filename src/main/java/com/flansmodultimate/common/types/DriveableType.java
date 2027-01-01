@@ -951,16 +951,31 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
             parseLegacyFloat(values[start + 5]), parseLegacyFloat(values[start + 6]), parseLegacyFloat(values[start + 7]), resistance, crew);
     }
 
-    /** @return a box an attachment adds, in the frame of this vehicle and with its health scaled like that of the vehicle's own parts */
-    public CollisionBox fitAttachmentBox(CollisionBox authored)
+    /**
+     * The boxes an attachment adds, in the frame of this vehicle. When this vehicle derives its health from its mass, they derive theirs from the mass of the attachment
+     * in the same way. Without that mass their health is scaled like that of the vehicle's own parts. The parts of the vehicle stay as they are in both cases.
+     */
+    public Map<EnumDriveablePart, CollisionBox> fitAttachmentBoxes(VehicleAttachmentType attachment)
     {
-        CollisionBox box = this instanceof PlaneType ? applyPlaneModelFacing(authored) : authored;
-        float total = 0F;
-        for (CollisionBox own : authoredHealth.values())
-            total += own.getHealth();
-        float scale = resolvedHealth.enabled() && total > 0F ? resolvedHealth.totalHp() / total : 1F;
-        return CollisionBox.inWorldUnits(box.getHealth() * scale, box.getX(), box.getY(), box.getZ(), box.getWidth(), box.getHeight(), box.getDepth(), box.getPenetrationResistance(),
-            box.getCrewDamageMultiplier());
+        Map<EnumDriveablePart, CollisionBox> authored = attachment.getParts();
+        float scale = 1F;
+        if (resolvedHealth.enabled() && attachment.getMassKg() != null)
+            authored = VehicleHealthScaler.resolve(true, attachment.getMassKg(), authored, ModCommonConfig.realisticVehicleHealthScale()).boxes();
+        else if (resolvedHealth.enabled())
+        {
+            float total = 0F;
+            for (CollisionBox own : authoredHealth.values())
+                total += own.getHealth();
+            scale = total > 0F ? resolvedHealth.totalHp() / total : 1F;
+        }
+        Map<EnumDriveablePart, CollisionBox> fitted = new EnumMap<>(EnumDriveablePart.class);
+        for (Map.Entry<EnumDriveablePart, CollisionBox> entry : authored.entrySet())
+        {
+            CollisionBox box = this instanceof PlaneType ? applyPlaneModelFacing(entry.getValue()) : entry.getValue();
+            fitted.put(entry.getKey(), CollisionBox.inWorldUnits(box.getHealth() * scale, box.getX(), box.getY(), box.getZ(), box.getWidth(), box.getHeight(), box.getDepth(),
+                box.getPenetrationResistance(), box.getCrewDamageMultiplier()));
+        }
+        return fitted;
     }
 
     private void readAttachments(TypeFile file)

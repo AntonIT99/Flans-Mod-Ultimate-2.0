@@ -220,7 +220,7 @@ public abstract class DriveableItem<T extends DriveableType, D extends Driveable
         else
         {
             tooltip.add(Component.empty());
-            DriveablePhysicsTooltip.append(configType, tooltip);
+            DriveablePhysicsTooltip.append(configType, data.getMountedAttachments(), tooltip);
             DriveableWeaponTooltip.append(configType, tooltip);
         }
     }
