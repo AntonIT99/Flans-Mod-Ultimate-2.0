@@ -48,6 +48,8 @@ def camouflage(kind, M, shift=0.):
         return mix(o * YEL, GRN, ramp(stripe(14.1, 1.75), .66, 7))
     if kind == "plain_green":
         return o * GRN
+    if kind == "brown_stripes":
+        return mix(o * YEL, BRN, ramp(stripe(47.3, 1.65), .66, 7))
     if kind == "net":
         return mix(o * YEL, GRN, ramp(np.abs(stripe(31.7, 1.35) - .62), .09, -16))
     if kind == "patches":
@@ -56,6 +58,8 @@ def camouflage(kind, M, shift=0.):
     m = noise(q * A(.9, 1, 1) + 66.1, 1.2) + .12 * noise(M + 7, 3.6)
     if kind == "primer":  # red primer with a few hard fields of yellow, as delivered from September 1944
         return mix(o * PRIMER, YEL, ramp(n, .64, 45))
+    if kind == "primer_three":  # all three colours in hard fields, with the primer showing between them
+        return mix(mix(mix(o * PRIMER, YEL, ramp(n, .47, 45)), GRN, ramp(m, .56, 45)), BRN, ramp(noise(q * A(1, .8, 1) + 91.4, 1.3) + .12 * noise(M + 13, 3.6), .68, 45))
     if kind == "green":  # green over the whole tank with hard fields of yellow and brown
         return mix(mix(o * GRN, BRN, ramp(n, .64, 45)), YEL, ramp(m, .70, 45))
     # ambush: hard fields with dots of the neighbouring colours

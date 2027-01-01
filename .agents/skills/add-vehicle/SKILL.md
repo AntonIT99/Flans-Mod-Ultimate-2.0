@@ -33,6 +33,8 @@ and the `AGENTS.md` of the pack. This skill holds the way of working and does no
 | `scripts/jagdpanzer_iv/` | Casemates on the hull of the Panzer IV: three versions with a new sharp bow and one on the old hull. `build(kind)` keeps the parts named in `KEPT`, and the hatches in the hull are doors |
 | `scripts/panzer_38t/`, `scripts/panzer_35t/` | Riveted light tanks: rows of rivets by edge in `paint.py`, a bow gun, and eight versions from one `build(kind)`. `czech_parts.py` holds their shared machine gun and spare links |
 | `scripts/panther/` | Four variants from one `build(kind)`, each with an early and a late state. The pattern for a family of vehicles that appears together |
+| `scripts/tiger_ausf_b/` | Two turrets on one hull, each a vehicle of its own with two production states. Sloped plates, turrets lofted from rings of points, side guards as attachment |
+| `scripts/cat_parts.py` | What Panther and Tigers share: track path and link, steel wheel, cupola, ball mount, bow gun, fans, light muzzle brake, spare links, ring and mount of the anti-aircraft gun |
 | `scripts/markings.py` | Balkenkreuz, tactical numbers, bolts and seams for `paint.py` |
 | `scripts/sdkfz_251_ausf_d/` | An open half-track: interior, doors, steered front wheels, steering wheel and two mounts for handheld machine guns. `sounds.py` makes its engine sounds |
 | `scripts/camouflage.py` | The patterns that several vehicles share |

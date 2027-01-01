@@ -29023,6 +29023,7 @@
             "AmmoExplosiveMassTNTKg": "heshell 1"
         },
         "items": [
+            "wolffgermany_tigerb",
             "tigerdos",
             "44_tiger2",
             "tigerii",
@@ -29031,6 +29032,40 @@
             "tiger2",
             "tapmk4_ww2_vehicle_tigerii_1a",
             "tapmk5_ww2_vehicle_tigerii_1a"
+        ]
+    },
+
+    "Panzerkampfwagen Tiger Ausf. B (Early Turret)": {
+        "properties": {
+            "IssueDate": "1944",
+            "RetirementDate": "1945-05",
+            "SquashMobs": "true",
+            "RealTurnRateDegPerSec": 12,
+            "RealMassKg": 68500,
+            "RealEnginePowerPS": 600,
+            "RealMaxSpeedKmh": 35,
+            "DriveType": "TRACKED",
+            "ShootDelayPrimarySeconds": 9,
+            "ArmorFrontMm": "150 50",
+            "ArmorSideMm": "80 25",
+            "ArmorRearMm": "80 30",
+            "ArmorTopMm": 40,
+            "ArmorBottomMm": 25,
+            "TurretArmorFrontMm": "100 13",
+            "TurretArmorSideMm": "80 30",
+            "TurretArmorRearMm": "80 20",
+            "TurretArmorTopMm": 40,
+            "RealMaxReverseSpeedKmh": 9,
+            "PartArmorMm": [
+                "leftTrack 20",
+                "rightTrack 20"
+            ],
+            "UseAmmoGroup": "88mm KwK/Pak 43",
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "wolffgermany_tigerbearly"
         ]
     },
 
