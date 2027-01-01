@@ -28,6 +28,10 @@ def camouflage(kind, M, shift=0.):
     stripe = lambda s, f: noise(q * A(1, .35, .8) + s, f) + .20 * noise(M + s * 2, 4.2)
     if kind in ("grey", "grey_winter"):
         return o * GRY
+    if kind == "colourful":  # Buntfarbenanstrich: earth yellow, green and brown in large fields, until 1937
+        g = noise(q * A(1, .8, 1) + 12.9, 1.15) + .14 * noise(M + 3, 3.6)
+        b = noise(q * A(.9, 1, 1) + 57.3, 1.1) + .14 * noise(M + 11, 3.6)
+        return mix(mix(o * A(160, 134, 84), (78, 88, 62), ramp(g, .55, 16)), (96, 68, 50), ramp(b, .60, 16))
     if kind == "grey_brown":  # dark grey and a third of dark brown with blurred borders, 1937 to 1940
         return mix(o * GRY, (78, 66, 56), ramp(stripe(21.4, 1.05), .66, 5))
     if kind == "africa41":  # yellow brown with a third of grey green, March 1941
