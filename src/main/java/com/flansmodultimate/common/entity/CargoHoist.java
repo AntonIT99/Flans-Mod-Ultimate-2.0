@@ -31,8 +31,13 @@ final class CargoHoist
     private static final double HULL_SHARE = 0.8D;
 
     /** What is near, and why the nearest of it stays there. */
-    private record Search(@Nullable Vehicle vehicle, @Nullable Seat spot, Fit fit)
+    private record Search(@Nullable Vehicle vehicle, @Nullable Seat spot, Fit fit, double distanceSqr)
     {
+        /** One that fits comes before a nearer one that does not. */
+        boolean isBetterThan(Search other)
+        {
+            return (fit == Fit.FITS) == (other.fit == Fit.FITS) ? distanceSqr < other.distanceSqr : fit == Fit.FITS;
+        }
     }
 
     private final Plane carrier;
@@ -153,13 +158,12 @@ final class CargoHoist
     private Search search(Player player)
     {
         DriveableType type = carrier.getConfigType();
-        Search best = new Search(null, null, Fit.NO_SPOT);
+        Search best = new Search(null, null, Fit.NO_SPOT, Double.MAX_VALUE);
         if (type == null)
             return best;
-        double bestDistance = Double.MAX_VALUE;
         for (Seat seat : carrier.getSeats())
         {
-            if (seat == null || !seat.isAlive() || !seat.isVehicleSpot() || !seat.getPassengers().isEmpty())
+            if (!isFreeSpot(seat))
                 continue;
             SeatInfo info = seat.getSeatInfo();
             Vec3 place = carrier.getSeatWorldPosition(seat.getSeatIndex());
@@ -170,16 +174,17 @@ final class CargoHoist
                 if (!VehicleClamps.reaches(info, offset))
                     continue;
                 Fit fit = VehicleClamps.fit(info, type.getVehicleWeightLimit(), type.getVehicleBaySize(), mass(vehicle), vehicle.hullSize());
-                // One that fits comes before a nearer one that does not.
-                boolean better = (fit == Fit.FITS) == (best.fit() == Fit.FITS) ? offset.lengthSqr() < bestDistance : fit == Fit.FITS;
-                if (better)
-                {
-                    best = new Search(vehicle, seat, fit);
-                    bestDistance = offset.lengthSqr();
-                }
+                Search found = new Search(vehicle, seat, fit, offset.lengthSqr());
+                if (found.isBetterThan(best))
+                    best = found;
             }
         }
         return best;
+    }
+
+    private static boolean isFreeSpot(@Nullable Seat seat)
+    {
+        return seat != null && seat.isAlive() && seat.isVehicleSpot() && seat.getPassengers().isEmpty();
     }
 
     private boolean mayTake(Player player, Vehicle vehicle)
@@ -193,9 +198,10 @@ final class CargoHoist
         return vehicle.isAlive() && !vehicle.isWreck() && !vehicle.isPassenger() && !vehicle.isHeld() && !vehicle.isCarried() && vehicle.getConfigType() != null && !vehicle.getConfigType().isEpicShip();
     }
 
+    /** What the vehicle weighs with its attachments. */
     private static double mass(Vehicle vehicle)
     {
-        return vehicle.getConfigType() == null ? 0D : vehicle.getConfigType().getImpulseMass().massKg();
+        return vehicle.getImpulseMassKg();
     }
 
     // Every tick
