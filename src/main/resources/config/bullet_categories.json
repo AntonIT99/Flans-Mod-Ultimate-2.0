@@ -5309,6 +5309,33 @@
         }
     },
 
+    "20x138mmB Pzgr. 40 APCR (KwK 30/38)": {
+        "properties": {
+            "AddToAmmoGroup": "20mm KwK 30/38",
+            "Mass": 100,
+            "MuzzleVelocity": 1050,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 54
+        },
+        "items": [
+            "wolffgermany_shell_german20mmkwk30apcr"
+        ]
+    },
+
+    "20x138mmB Sprgr. 39 HE (KwK 30/38)": {
+        "properties": {
+            "AddToAmmoGroup": "20mm KwK 30/38",
+            "Mass": 120,
+            "MuzzleVelocity": 900,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTg": 6,
+            "PenetrationAt100m": 5
+        },
+        "items": [
+            "wolffgermany_shell_german20mmkwk30he"
+        ]
+    },
+
     "20x138mmB Pzgr. Lspur AP-T": {
         "properties": {
             "Mass": 148,
@@ -5318,7 +5345,8 @@
             "AddToAmmoGroup": "20mm KwK 30/38"
         },
         "items": [
-            "pz.2f_shell_ap_"
+            "pz.2f_shell_ap_",
+            "wolffgermany_shell_german20mmkwk30ap"
         ]
     },
 

@@ -1,4 +1,4 @@
-"""Writes the projectiles of the German tank guns of 8.8, 7.5, 5 and 3.7 cm into the Germany pack: one model per calibre at real size and a skin for
+"""Writes the projectiles of the German tank guns of 8.8, 7.5, 5, 3.7 and 2 cm into the Germany pack: one model per calibre at real size and a skin for
 each kind of round. The KwK 42 fires the same 7.5 cm shells from a longer case and the KwK 37 from a shorter one, so that they only get icons of their own.
 
 Colours after the Tigerfibel: Pzgr. 39 black with a white tip, older Pzgr. and Pzgr. 40 black, Gr. 39 Hl grey, Sprgr. yellow. Those of the KwK 40 follow
@@ -21,6 +21,8 @@ BLACK, TIP = (40, 42, 48), (226, 226, 220)
 GUNS = {
     "88": ("8.8 cm KwK 36", 1., {"ap": (BLACK, TIP, True, None), "ap_early": (BLACK, None, True, None), "apcr": ((34, 36, 42), None, True, None),
                                  "heat": ((122, 130, 130), None, False, None), "he": ((206, 164, 54), None, False, None)}),
+    # 2 cm after the German marks: armour piercing with tracer black with a yellow ring, Pzgr. 40 black, high explosive yellow
+    "20": ("2 cm KwK 30 and KwK 38", 20 / 88, {"ap": (BLACK, None, True, (214, 176, 52)), "apcr": ((34, 36, 42), None, True, None), "he": ((206, 164, 54), None, False, None)}),
     "75": ("7.5 cm KwK 40", 75 / 88, {"ap": (BLACK, TIP, True, (150, 40, 34)), "apcr": ((34, 36, 42), None, True, None), "heat": ((122, 130, 130), None, False, None),
                                       "he": ((92, 120, 62), TIP, False, None), "smoke": ((92, 120, 62), None, False, TIP)}),
     "50": ("5 cm KwK 38 and KwK 39", 50 / 88, {"ap": (BLACK, TIP, True, None), "ap_early": (BLACK, None, True, None), "apcr": ((34, 36, 42), None, True, None),
@@ -157,6 +159,52 @@ def round_icon(target, body, tip=None, ring=None, core=False, short=False, size=
     Image.fromarray(out.clip(0, 255).astype("uint8")).save(ASSETS / f"item/{target}.png", optimize=True)
 
 
+def magazine_icon(target, body, ring=None, slim=False):
+    """Icon of the ten-round box magazine of the 2 cm KwK 30 and 38, seen from the side with two rounds on top. slim: the rounds with a hard core."""
+    S, N = 8, 64
+    x, y = np.meshgrid((np.arange(N * S) + .5) / S, (np.arange(N * S) + .5) / S)
+    C, inside, lines = np.zeros((N * S, N * S, 3)), np.zeros((N * S, N * S), bool), np.zeros((N * S, N * S), bool)
+
+    def put(mask, colour, light):
+        C[mask] = (np.array(colour) * light[..., None])[mask]
+        inside[mask] = True
+
+    # box with a pressed rim, two ribs and the grip at the bottom, leaning a little like the real one
+    lean = (y - 20) * .07
+    u = x - 4.5 - lean
+    box = (u > 0) & (u < 53) & (y > 17) & (y < 57)
+    light = .80 + .28 * np.clip(1 - u / 53, 0, 1)
+    for a in (14, 36):
+        light = np.where((u > a) & (u < a + 2.2), light * 1.28, np.where((u >= a + 2.2) & (u < a + 3.6), light * .66, light))
+    light = np.where((y > 52) | (y < 19.5), light * 1.18, light)
+    put(box, (78, 84, 92), light)
+    put((u > 18) & (u < 35) & (y >= 57) & (y < 62) & ~((u > 22) & (u < 31) & (y < 60)), (66, 70, 78), np.ones_like(u))
+    for row, top in ((1, 9.6), (0, 2.2)):
+        a, b = x - 2 - row * .6, y - top - 3.7  # a from the tip to the base of the cartridge
+        r = np.select([a < 0, a < 20, a < 25, a < 30, a < 55, a < 58], [
+            -1, 2.5 * np.clip(a / (18 if slim else 14), 0, 1) ** (1.1 if slim else .62) + .35, 2.7, 2.7 + (a - 25) / 5 * .8, 3.5, 3.7], -1)
+        t = np.clip(b / np.maximum(r, .1), -1, 1)
+        light = .62 + .52 * np.clip(1 - np.abs(t + .45) / 1.3, 0, 1) ** 1.2
+        colour = np.where((a < 20)[..., None], np.array(body) * 1., np.array((226, 180, 88)))
+        if ring:
+            colour = np.where(((a > 11) & (a < 14))[..., None], np.array(ring), colour)
+        colour = np.where(((a > 17.5) & (a < 20))[..., None], np.array((206, 120, 58)), colour)
+        m = np.abs(b) < r
+        C[m] = (colour * light[..., None])[m]
+        inside[m] = True
+        lines |= (np.abs(b - r - .2) < .55) & (r > 0)
+    C[lines & inside] *= .35
+    small = inside.reshape(N, S, N, S).mean((1, 3)) > .5
+    weight = inside.reshape(N, S, N, S).sum((1, 3))[..., None].clip(1)
+    C = (C * inside[..., None]).reshape(N, S, N, S, 3).sum((1, 3)) / weight
+    pad = np.pad(small, 1)
+    edge = (pad[:-2, 1:-1] | pad[2:, 1:-1] | pad[1:-1, :-2] | pad[1:-1, 2:]) & ~small
+    out = np.zeros((N, N, 4))
+    out[small] = np.c_[C[small], np.full(small.sum(), 255)]
+    out[edge] = (18, 18, 22, 255)
+    Image.fromarray(out.clip(0, 255).astype("uint8")).save(ASSETS / f"item/{target}.png", optimize=True)
+
+
 def main():
     for calibre in GUNS:
         write(calibre)
@@ -181,6 +229,9 @@ def main():
         if long:
             round_icon(f"wolffgermany_shell_{name}apearly", dark, size=size)
     round_icon("wolffgermany_shell_50mmkwk39apcrheavy", dark, (122, 126, 136), core=True, size=(590, 420, 48, 34, 50, 73))
+    magazine_icon("wolffgermany_shell_20mmkwk30ap", dark, (224, 184, 56))
+    magazine_icon("wolffgermany_shell_20mmkwk30apcr", dark, slim=True)
+    magazine_icon("wolffgermany_shell_20mmkwk30he", (230, 186, 62))
 
 
 if __name__ == "__main__":
