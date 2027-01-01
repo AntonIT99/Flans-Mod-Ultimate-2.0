@@ -17451,6 +17451,80 @@
         ]
     },
 
+    "AT-RT Cannon Bolt (Fictional)": {
+        "properties": {
+            "Damage": 40,
+            "MuzzleVelocity": 280,
+            "FallSpeed": 0,
+            "PenetrationAt100m": 35
+        },
+        "items": [
+            "atrtcannoncharge"
+        ]
+    },
+
+    "AT-RT Heavy Bolt (Fictional)": {
+        "properties": {
+            "Damage": 120,
+            "MuzzleVelocity": 200,
+            "FallSpeed": 0,
+            "PenetrationAt100m": 80
+        },
+        "items": [
+            "atrtheavycharge"
+        ]
+    },
+
+    "AT-ST Cannon Bolt (Fictional)": {
+        "properties": {
+            "Damage": 80,
+            "MuzzleVelocity": 280,
+            "FallSpeed": 0,
+            "PenetrationAt100m": 60
+        },
+        "items": [
+            "atstcannoncharge"
+        ]
+    },
+
+    "AT-ST Concussion Grenade (Fictional)": {
+        "properties": {
+            "Mass": 3000,
+            "MuzzleVelocity": 60,
+            "FallSpeed": 1,
+            "ExplosiveMassTNTg": 500,
+            "PenetrationAt100m": 40
+        },
+        "items": [
+            "atstgrenade"
+        ]
+    },
+
+    "AT-TE Heavy Laser Bolt (Fictional)": {
+        "properties": {
+            "Damage": 100,
+            "MuzzleVelocity": 320,
+            "FallSpeed": 0,
+            "PenetrationAt100m": 95
+        },
+        "items": [
+            "attelasercharge"
+        ]
+    },
+
+    "AT-TE Mass-Driver Shell (Fictional)": {
+        "properties": {
+            "Mass": 14000,
+            "MuzzleVelocity": 950,
+            "FallSpeed": 1,
+            "ExplosiveMassTNTg": 900,
+            "PenetrationAt100m": 240
+        },
+        "items": [
+            "attemassdrivershell"
+        ]
+    },
+
     "B2-HA Homing Rocket (Fictional)": {
         "properties": {
             "Mass": 4000,
@@ -23954,6 +24028,31 @@
         },
         "items": [
             "ammopowerpackxx9"
+        ]
+    },
+
+    "TX-130 Homing Missile (Fictional)": {
+        "properties": {
+            "Mass": 7000,
+            "MuzzleVelocity": 110,
+            "FallSpeed": 0,
+            "ExplosiveMassTNTg": 1300,
+            "PenetrationAt100m": 220
+        },
+        "items": [
+            "tx130missile"
+        ]
+    },
+
+    "TX-130 Laser Bolt (Fictional)": {
+        "properties": {
+            "Damage": 80,
+            "MuzzleVelocity": 300,
+            "FallSpeed": 0,
+            "PenetrationAt100m": 75
+        },
+        "items": [
+            "tx130cannoncharge"
         ]
     },
 
