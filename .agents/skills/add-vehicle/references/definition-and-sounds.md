@@ -33,6 +33,12 @@ Wrong signs and forgotten offsets show at once. Mounted guns: the round leaves 2
 - Lower the eyes of a crewman behind a sight until no part of the hull stands in the picture: the seat height is not that of the real man.
 - Anti-aircraft gun: draw the gunner's view at -5, 0, 20, 45, 65 and 85° before the definition is written. The guns pitch and the seat does not, so a wall, a shield
   or the box of the sight that is harmless at 0° can cover the target higher up. Put the eye over the edge of the armour and the sight of the model below it.
+- If the shield is higher than the eye at the sight, widen its opening up to the upper edge, and put the camera of the sight just in front of the shield with `HasGunsightPos true` and
+  `GunsightPos x y z` (units like a seat; it turns with the turret, but does not pitch).
+- A gun that stands on the ground: `MaxThrottle 0`, `MaxNegativeThrottle 0`, no `PushSpeedKmh`, and four `WheelPosition` under its feet. Two arms of a cross get boxes of their own (`leftArm`, `rightArm`),
+  because one box around the cross would be hit in the empty corners.
+- Shell with a time fuze: `VehicleProximityTrigger` with a `Fuse` of a few ticks. The distance is measured once a tick, and a shell of 820 m/s flies 41 m in that time: with a radius of 12 m about half of the near misses
+  burst. `PrimeDelay` keeps it from bursting beside the gun.
 - Several barrels: `AlternatePrimary false` fires all shoot points at once with one sound, `true` takes them in turn. `RoundsPerMinPrimary` counts these events and
   `ReloadRoundsPrimary` the rounds, so four guns of 450 rounds a minute with magazines of 20 are 450 and 80.
 - Open fighting compartment: `superstructure` is the fixed part and `turret` the shield that turns with the gun, with their own thin armour, and `ClosedCrew false`. Do not use `frontalArmor` or the

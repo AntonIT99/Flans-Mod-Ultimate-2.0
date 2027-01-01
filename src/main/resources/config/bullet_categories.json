@@ -10918,6 +10918,22 @@
         ]
     },
 
+
+    "88mm Sprgr. L/4.5 Zt.Z. S/30 (Flak 18/36/37)": {
+        "properties": {
+            "AddToAmmoGroup": "88mm Flak 18/36/37",
+            "Mass": 9000,
+            "MuzzleVelocity": 820,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTg": 900,
+            "PenetrationAt100m": 18,
+            "FragType": "HE_SHELL"
+        },
+        "items": [
+            "wolffgermany_shell_german88mmflak36hetime"
+        ]
+    },
+
     "88.9mm M28A2 HEAT Rocket": {
         "properties": {
             "Mass": 4080.0,

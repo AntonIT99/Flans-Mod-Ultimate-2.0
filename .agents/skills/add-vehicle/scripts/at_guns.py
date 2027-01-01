@@ -36,6 +36,10 @@ class Mount:
     def side(self, outline, z0, z1, material="paint", note=None, **extra):
         return self.hexa([(x, y, z0) for x, y in outline] + [(x, y, z1) for x, y in outline], material, note, **extra)
 
+    def plan(self, outline, y0, y1, material="paint", note=None, **extra):
+        """A flat piece from its outline seen from above."""
+        return self.hexa([(x, y0, z) for x, z in outline] + [(x, y1, z) for x, z in outline], material, note, **extra)
+
     def pair(self, outline, z0, z1, material="paint", note=None, **extra):
         """The same piece on both sides, z measured outwards from the middle."""
         for s in LR:

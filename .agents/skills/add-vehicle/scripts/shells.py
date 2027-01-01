@@ -23,7 +23,9 @@ BLACK, TIP = (40, 42, 48), (226, 226, 220)
 # name of the gun, size relative to the 8.8 cm shell, rounds: colour, colour of the tip, tracer, colour of a ring
 GUNS = {
     "88": ("8.8 cm KwK 36", 1., {"ap": (BLACK, TIP, True, None), "ap_early": (BLACK, None, True, None), "apcr": ((34, 36, 42), None, True, None),
-                                 "heat": ((122, 130, 130), None, False, None), "he": ((206, 164, 54), None, False, None)}),
+                                 "heat": ((122, 130, 130), None, False, None), "he": ((206, 164, 54), None, False, None),
+                                 # the anti-aircraft shell of the 8.8 cm Flak with its clockwork fuze of bare aluminium
+                                 "he_time": ((206, 164, 54), (176, 178, 174), False, None)}),
     # 2 cm after the German marks: armour piercing with tracer black with a yellow ring, Pzgr. 40 black, high explosive yellow
     "20": ("2 cm KwK 30 and KwK 38", 20 / 88, {"ap": (BLACK, None, True, (214, 176, 52)), "apcr": ((34, 36, 42), None, True, None), "he": ((206, 164, 54), None, False, None),
                                               # more rounds of the Flak 30 and 38: yellow high explosive with the red band of a day tracer, blue for incendiary, a white
@@ -441,6 +443,8 @@ def main():
     round_icon("wolffgermany_shell_88mmskc35ap", dark, TIP, size=size)
     round_icon("wolffgermany_shell_88mmskc35he", (230, 186, 62), size=size)
     round_icon("wolffgermany_shell_88mmskc35incendiary", (230, 186, 62), ring=(206, 46, 38), size=size)
+    # case of 88 x 571 mm, clockwork fuze of aluminium
+    round_icon("wolffgermany_shell_88mmflak36hetime", (230, 186, 62), (176, 178, 174), size=(932, 571, 95, 50, 88, 112))
     # case of 105 x 155 mm, loaded after the shell
     howitzer = dict(size=(600, 155, 1, 1, 105, 118), ogive=.58)
     round_icon("wolffgermany_shell_105mmstuh42ap", dark, (206, 46, 38), **howitzer)

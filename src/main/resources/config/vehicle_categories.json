@@ -76,6 +76,32 @@
         ]
     },
 
+
+    "2 cm Flak 38 (Germany Pack)": {
+        "properties": {
+            "IssueDate": "1940",
+            "RetirementDate": "1945-05",
+            "RealMassKg": 420,
+            "RoundsPerMinPrimary": 450,
+            "ReloadTimePrimary": 69,
+            "ReloadRoundsPrimary": 20,
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0,
+            "TurretArmorFrontMm": 5,
+            "TurretArmorSideMm": 0,
+            "TurretArmorRearMm": 0,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "UseAmmoGroup": "20mm Flak 38"
+        },
+        "items": [
+            "wolffgermany_flak38"
+        ]
+    },
+
     "2 cm Flakvierling 38": {
         "properties": {
             "IssueDate": "1940",
@@ -572,6 +598,33 @@
         ]
     },
 
+
+    "8.8 cm Flak 36 (Germany Pack)": {
+        "properties": {
+            "IssueDate": "1937",
+            "RetirementDate": "1945-05",
+            "RealMassKg": 5000,
+            "ShootDelayPrimarySeconds": 4,
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0,
+            "TurretArmorFrontMm": 10,
+            "TurretArmorSideMm": 0,
+            "TurretArmorRearMm": 0,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "UseAmmoGroup": [
+                "88mm KwK/Flak 36",
+                "88mm Flak 18/36/37"
+            ]
+        },
+        "items": [
+            "wolffgermany_flak36"
+        ]
+    },
+
     "8.8 cm FlaK 37": {
         "properties": {
             "RealMassKg": 5150,
@@ -607,7 +660,10 @@
             ],
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true",
-            "UseAmmoGroup": "88mm KwK/Flak 36",
+            "UseAmmoGroup": [
+                "88mm KwK/Flak 36",
+                "88mm Flak 18/36/37"
+            ],
             "IssueDate": "1937",
             "RetirementDate": "1945"
         },

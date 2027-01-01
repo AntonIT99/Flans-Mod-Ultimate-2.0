@@ -3,8 +3,9 @@ carriages.
 
 Each gun is made of functions of its own: gun and magazine, cradle (both elevate) and mount with seat, handwheels and sight (turns). They take a Mount of at_guns.py, a
 frame with its origin on the axis of the trunnions: real metres, x forward, y up, z to the right. The single gun lies on that axis, its turntable turns on the axis
-at FLAK38["turntable"]. Shapes were measured on reference meshes and checked against published lengths: barrel of 1.30 m, 2.25 m from the rear to the flash hider of the
-Flak 38; barrel of 2.11 m, 3.30 m in all of the Flak 43; 2.34 m from the rear to the muzzle brake of the MK 103.
+at FLAK38["turntable"]. Its base and its trailer Sd.Ah. 51 know the stances "firing" and "travelling". Shapes were measured on reference meshes and checked against
+published lengths: barrel of 1.30 m, 2.25 m from the rear to the flash hider of the Flak 38; barrel of 2.11 m, 3.30 m in all of the Flak 43; 2.34 m from the rear to
+the muzzle brake of the MK 103.
 """
 import numpy as np
 
@@ -69,16 +70,20 @@ def flak38_net(m):
     m.side([(-.17, -.35), (.17, -.35), (.22, -.20), (-.24, -.20)], .20, .42, "mesh")
 
 
-def flak38_shield(m):
-    """The shield of the single gun: two wings that slope back to the sides and the narrow plate between them, with the slot for the barrel. It turns with the mount."""
+def flak38_shield(m, sight=False, **extra):
+    """The shield of the single gun: two wings that slope back to the sides and the narrow plate between them, with the slot for the barrel. It turns with the mount.
+
+    sight: the right wing ends lower, so that the gunner sees over it, as on the towed gun. extra: attributes of the boxes, such as only.
+    """
     m.section("turretModel")
     for s in LR:
+        x, y, z = (.17, .38, .60) if s < 0 or not sight else (.34, .20, .625)  # upper edge
         m.hexa([(.34, -.47, s * .13), (.52, .02, s * .13), (.52, .02, s * .66), (.34, -.47, s * .66),
-                (.325, -.465, s * .13), (.505, .02, s * .13), (.505, .02, s * .66), (.325, -.465, s * .66)], "shield", "Shield of the 2 cm Flak 38", wing=1)
-        m.hexa([(.52, .02, s * .13), (.17, .38, s * .13), (.17, .38, s * .60), (.52, .02, s * .66),
-                (.505, .01, s * .13), (.155, .37, s * .13), (.155, .37, s * .60), (.505, .01, s * .66)], "shield", wing=1)
-        m.rod((.05, .02, s * .15), (.44, .07, s * .15), .025, "steel")
-    m.box(.44, .455, -.47, -.11, -.13, .13, "shield", wing=1)
+                (.325, -.465, s * .13), (.505, .02, s * .13), (.505, .02, s * .66), (.325, -.465, s * .66)], "shield", "Shield of the 2 cm Flak 38", wing=1, **extra)
+        m.hexa([(.52, .02, s * .13), (x, y, s * .13), (x, y, s * z), (.52, .02, s * .66),
+                (.505, .01, s * .13), (x - .015, y - .01, s * .13), (x - .015, y - .01, s * z), (.505, .01, s * .66)], "shield", wing=1, **extra)
+        m.rod((.05, .02, s * .15), (.44, .07, s * .15), .025, "steel", **extra)
+    m.box(.44, .455, -.47, -.11, -.13, .13, "shield", wing=1, **extra)
 
 
 def flak38_rack(m, side=-1, n=3):
@@ -88,7 +93,8 @@ def flak38_rack(m, side=-1, n=3):
 
 
 def flak38_mount(m, seat=True):
-    """Turntable with the two cheeks of the single gun, the gunner's seat on the right, handwheels and the sight on its arm."""
+    """Turntable with the two cheeks of the single gun, the gunner's seat on the right, handwheels and the sight on its arm. seat: False for none, or the height of its top
+    above the trunnions if a player has to see over the shield from it."""
     c, low = FLAK38["turntable"], FLAK38["floor"]
     m.section("turretModel")
     m.cyl((c, low, 0), (c, low + .035, 0), .46, .46, 12, "cast", "Turntable of the 2 cm Flak 38")
@@ -102,11 +108,54 @@ def flak38_mount(m, seat=True):
     handwheel(m, (-.49, -.09, .29), (0, 0, 1), .11)
     handwheel(m, (-.83, -.28, .09), (0, 1, 0), .11)
     flak_sight(m, -.60, .25, .36, arm=(-.82, .22, .14))
-    if seat:
+    if seat is not True and seat is not False:
+        m.rod((-.62, low + .075, .42), (-.40, low + .075, .42), .07, "paint", "Seat of the gunner")
+        m.rod((-.64, low + .06, .42), (-.80, seat - .045, .42), .05, "steel")
+        m.box(-.97, -.65, seat - .04, seat, .27, .57, "leather", "Seat of the gunner")
+        m.side([(-1.04, seat + .09), (-1.01, seat + .09), (-1.05, seat + .27), (-1.08, seat + .27)], .29, .55, "leather")
+        m.rod((-.96, seat - .01, .42), (-1.04, seat + .12, .42), .03, "steel")
+        m.rod((-.40, low + .10, .35), (-.18, low + .16, .35), .08, "steel", "Pedals", h=.02)
+    elif seat:
         m.rod((-.64, low + .075, .42), (-.40, low + .075, .42), .07, "paint", "Seat of the gunner")
         m.rod((-.66, low + .075, .42), (-.80, low + .15, .42), .04, "steel")
         m.box(-.96, -.64, low + .125, low + .155, .27, .57, "leather")
         m.side([(-1.03, -.22), (-1.00, -.22), (-1.04, -.06), (-1.07, -.06)], .29, .55, "leather")
+
+
+def flak38_details(m, **extra):
+    """What is only worth drawing on a gun that stands alone: gears, springs of the balance, toothed arc, hoops of the net, frame of the shield. extra: as for the shield."""
+    low = FLAK38["floor"]
+    m.section("turretModel")
+    for s in LR:
+        z = lambda a, b: sorted((s * a, s * b))
+        m.cyl((-.27, -.27, s * .130), (-.27, -.27, s * .175), .105, .095, 8, "cast", "Gears of the laying drives")
+        m.cyl((-.27, -.27, s * .175), (-.27, -.27, s * .190), .035, .030, 6, "steel")
+        m.rod((.06, -.46, s * .155), (.30, -.26, s * .155), .045, "paint", "Springs of the balance")
+        m.rod((.30, -.26, s * .155), (.36, -.21, s * .155), .025, "steel")
+        m.side([(-.70, low + .035), (-.64, low + .035), (-.56, -.18), (-.61, -.18)], *z(.130, .145), "paint", "Ribs of the cheeks")
+        m.side([(.16, low + .035), (.23, low + .035), (.10, -.17), (.05, -.17)], *z(.130, .145), "paint")
+        m.box(-.72, .24, low + .035, low + .060, *z(.130, .165), "cast", "Feet of the cheeks")
+        # angle irons that stiffen the shield from behind
+        for a in (.19, .60):
+            m.rod((.325, -.44, s * a), (.492, .0, s * a), .022, "paint", "Frame of the shield", h=.014, **extra)
+        m.rod((.402, -.25, s * .15), (.402, -.25, s * .64), .022, "paint", h=.014, **extra)
+        m.rod((.20, -.46, s * .15), (.335, -.40, s * .30), .025, "steel", "Stays of the shield", **extra)
+    m.rod((-.56, -.09, .18), (-.56, -.27, .18), .022, "steel", "Shaft of the elevating gear")
+    m.rod((-.72, .09, .18), (-.58, .22, .30), .018, "steel", "Linkage of the sight")
+    m.rod((-.90, .10, .05), (-.90, .10, -.12), .020, "steel", "Handles of the sight column")
+    m.box(-.90, -.74, .02, .12, -.03, .05, "gun", "Battery of the sight")
+    m.box(-.24, .06, low + .035, low + .25, -.40, -.16, "ammobin", "Chest for magazines")
+    m.box(-.25, .07, low + .25, low + .27, -.41, -.15, "ammolid")
+    m.section("barrelModel")
+    a = np.radians([212, 238, 264, 290])
+    for p, q in zip(a, a[1:]):
+        f = lambda t, r: (r * np.cos(t), -.084 + r * np.sin(t))
+        m.side([f(p, .26), f(q, .26), f(q, .21), f(p, .21)], -.055, -.030, "steel", "Toothed arc")
+    for x in (-.25, .215):
+        m.box(x, x + .018, -.21, .21, .125, .140, "steel", "Hoops of the net")
+        m.box(x, x + .018, -.21, .21, .350, .365, "steel", "Hoops of the net")
+        m.box(x, x + .018, .195, .210, .125, .365, "steel", "Hoops of the net")
+    m.rod((.0, -.09, .09), (.0, .0, .15), .020, "steel", "Arm of the net")
 
 
 def flak_sight(m, x, y, z, arm=None, section="turretModel"):
@@ -117,6 +166,55 @@ def flak_sight(m, x, y, z, arm=None, section="turretModel"):
     m.box(x - .02, x + .09, y + .07, y + .17, z - .004, z + .075, "gun")
     if arm:
         m.rod(arm, (x - .04, y - .03, z), .045, "paint", "Arm of the sight")
+
+
+STANCES = ("firing", "travelling")
+LIFT38 = {"firing": 0., "travelling": .36}  # how high the trailer lifts the carriage
+
+
+def flak38_carriage(m, stance="firing"):
+    """The three-legged base of the single gun, which lies flat on the ground. m: a Mount with its origin on the ground below the axis of the turntable."""
+    m.section("bodyModel")
+    m.cyl((0, .055, 0), (0, .128, 0), .50, .50, 12, "cast", "Base with three feet")
+    m.plan([(-.94, -.075), (-.30, -.27), (-.30, .27), (-.94, .075)], .060, .122, "paint", "Base with three feet")
+    for s in LR:
+        m.plan([(.06, s * .47), (.78, s * .78), (.93, s * .68), (.44, s * .20)], .062, .118, "paint", "Base with three feet")
+        for a, b in (((-.72, s * .15), (-.72, s * .30)), ((-.72, s * .30), (-.50, s * .30)), ((-.50, s * .30), (-.50, s * .22))):
+            m.rod((a[0], .095, a[1]), (b[0], .095, b[1]), .026, "steel", "Handles")
+    m.box(.60, .70, .065, .125, -.66, .66, "paint", "Cross beam with the lugs of the trailer")
+    for s in LR:
+        m.box(.56, .74, .118, .175, *sorted((s * .58, s * .65)), "steel", "Cross beam with the lugs of the trailer")
+    low = .0 if stance == "firing" else .045  # feet screwed up for the road
+    for x, z in ((-.84, 0.), (.86, .74), (.86, -.74)):
+        m.cyl((x, low, z), (x, low + .024, z), .115, .105, 8, "cast", "Foot plates")
+        m.cyl((x, low + .024, z), (x, low + .205, z), .022, .022, 6, "steel", "Spindles of the feet")
+        m.rod((x - .06, low + .19, z), (x + .06, low + .19, z), .020, "steel")
+    m.side([(-1.12, .0), (-1.04, .0), (-.90, .115), (-.96, .125)], -.11, .11, "steel", "Spade")
+
+
+def sdah51(m):
+    """Trailer Sd.Ah. 51: a tube bent to a U that takes the base of the gun between its two wheels. It pulls at the rear of the gun, whose barrel points backwards on the
+    road. m: as for the base, but on the ground in both stances."""
+    m.section("bodyModel")
+    r, z = .44, .735
+    for s in LR:
+        m.cyl((0, r, s * (z + .02)), (0, r, s * (z + .215)), r, r, 16, "tyre", "Wheels of the Sd.Ah. 51")
+        m.cyl((0, r, s * (z + .20)), (0, r, s * (z + .228)), r * .64, r * .60, 12, "rim", "Wheels of the Sd.Ah. 51")
+        m.cyl((0, r, s * (z + .228)), (0, r, s * (z + .26)), .07, .06, 8, "cast", "Hubs")
+        t = np.radians([15, 52, 90, 128, 168])
+        for a, b in zip(t, t[1:]):
+            f = lambda q, d: (d * np.cos(q), r + d * np.sin(q))
+            m.side([f(a, r + .045), f(b, r + .045), f(b, r + .062), f(a, r + .062)], *sorted((s * (z + .005), s * (z + .235))), "paint", "Mudguards")
+        m.rod((-.70, .60, s * .66), (.62, .60, s * .66), .075, "paint", "Frame of the Sd.Ah. 51")
+        m.rod((.62, .60, s * .66), (.66, .50, s * .62), .060, "steel", "Hooks")
+        m.rod((-.70, .60, s * .66), (-.98, .60, s * .42), .075, "paint", "Frame of the Sd.Ah. 51")
+        m.rod((0, r, s * .76), (0, .58, s * .66), .085, "cast", "Cranks of the axle", h=.10)
+        m.rod((-1.02, .60, s * .20), (-1.45, .58, s * .06), .050, "paint", "Drawbar")
+    m.rod((-.98, .60, -.43), (-.98, .60, .43), .075, "paint", "Frame of the Sd.Ah. 51")
+    m.box(-.99, -.90, .46, .58, -.13, .13, "steel", "Lock of the spade")
+    m.rod((-1.40, .58, 0), (-1.58, .58, 0), .055, "steel", "Drawbar")
+    m.cyl((-1.63, .555, 0), (-1.63, .605, 0), .060, .060, 8, "steel", "Towing eye")
+    m.rod((-1.22, .57, .12), (-1.22, .12, .12), .040, "steel", "Prop")
 
 
 # ------------------------------------------------------------------ 2 cm Flakvierling 38
