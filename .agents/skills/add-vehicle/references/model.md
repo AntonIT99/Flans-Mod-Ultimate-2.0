@@ -23,6 +23,8 @@
 - Keep parts closed towards the player and leave the inside empty.
 - Wheels go into `leftTrackWheelModels` and `rightTrackWheelModels`, each with its axle as rotation point, or they wobble when they turn.
 - Hatches: `turretDoorCloseModel` and `turretDoorOpenModel`, two poses of the same hatch.
+- Doors: `bodyDoorCloseModel` and `bodyDoorOpenModel`, also two poses of the same part.
+- Parts that turn about a point of their own, such as steered front wheels and the steering wheel, carry it as `pivot`.
 - A bow gun is `registerGunModel("PassengerGun1", …)`. The ball belongs to the gun, its armoured collar to the hull.
 
 ## Tracks
@@ -54,7 +56,9 @@ Two states of one variant can share a model and a definition, such as the Tiger 
 
 - The weapon itself is not modelled again: the definition places it with the `HandheldGun` keys (wiki, `ConfigReference.md`). The model holds only the mount.
 - `write_class(…, mount=(<name of the seat gun>, <point of the traverse axis in metres>))` and the section `mountModel` for what turns with the weapon, such as
-  the ring and the fork on a cupola.
+  the ring and the fork on a cupola. For several mounts use `mounts={section: (seat gun, point, name of the array)}`.
+- The rest pose of a mount looks forward (+x), also for a gunner who aims to the rear: the game turns it by the yaw of the seat, 180 degrees at rest. Model a
+  long arm with the hull and let only the fork turn, or the arm swings out of the vehicle.
 - The fork point is where the weapon rests, the grip the same point in pixels of the weapon's model. Take both from the finished model, not by eye.
 
 ## Class file
@@ -67,5 +71,7 @@ writer that always used index 0 compiled, passed all tests, and would have drawn
 `compare_reference.py model.py reference.npz out --cut side=0 --cut top=2.2` prints how much of the silhouettes overlaps, and writes pictures and sections.
 
 - The Tiger reaches 0.97 from above and 0.90 from the front and side, where aerial, tools and the missing links of the reference count as differences.
+- `--skip <section or material>` leaves out what the reference does not have, such as an aerial or a gun shield.
 - Look at the pictures too. Overlap hides a wrong hatch, and sections show plate angles that silhouettes do not.
+- In an open vehicle, check the view from the eyes of every seat as well, about 18 units above its y value: roof and visors must not block it.
 - Then compare with photos: the reference may be another month of production.

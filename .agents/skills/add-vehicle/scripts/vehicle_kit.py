@@ -14,6 +14,7 @@ PIXELS = 4  # texture pixels per model unit, see docs/vehicle-norms.md
 FACES = [("left", (5, 1, 2, 6)), ("right", (0, 4, 7, 3)), ("top", (5, 4, 0, 1)), ("bottom", (2, 3, 7, 6)), ("front", (1, 0, 3, 2)), ("back", (4, 5, 6, 7))]
 SECTIONS = ("bodyModel", "turretModel", "turretDoorCloseModel", "turretDoorOpenModel", "barrelModel", "animBarrelModel",
             "leftTrackWheelModels", "rightTrackWheelModels", "fancyTrackModel", "gunModel")
+CLOSED, OPEN = ("turretDoorCloseModel", "bodyDoorCloseModel"), ("turretDoorOpenModel", "bodyDoorOpenModel")
 SIDES = (-1, 1)
 
 
@@ -161,14 +162,14 @@ class Model:
 
     def scene(self, links=(), open_hatches=False, variant=None, attached=()):
         """What is seen of the placed vehicle with the named attachments; with a variant without the parts of the others."""
-        hidden = ["fancyTrackModel", "turretDoorCloseModel" if open_hatches else "turretDoorOpenModel"]
+        hidden = ["fancyTrackModel", *(CLOSED if open_hatches else OPEN)]
         hidden += [k for name, arrays in self.attachments.items() if name not in attached for k in arrays]
         return [p for k in self.sections if k not in hidden for p in self.sections[k] if not variant or p.only in (None, variant)] + list(links)
 
     def report(self, ignore=()):
         """Boxes per section and size in metres. ignore: materials that do not count for the size, such as an aerial."""
-        drawn = sum(len(v) for k, v in self.sections.items() if k not in ("fancyTrackModel", "turretDoorOpenModel"))
-        Q = np.concatenate([p.P for k in self.sections if k not in ("fancyTrackModel", "turretDoorOpenModel") for p in self.sections[k] if p.mat not in ignore])
+        drawn = sum(len(v) for k, v in self.sections.items() if k not in ("fancyTrackModel", *OPEN))
+        Q = np.concatenate([p.P for k in self.sections if k not in ("fancyTrackModel", *OPEN) for p in self.sections[k] if p.mat not in ignore])
         print({k: len(v) for k, v in self.sections.items()})
         print("boxes drawn", drawn, "+ link of", len(self.sections["fancyTrackModel"]))
         print("size in m", ((Q.max(0) - Q.min(0)) / self.U).round(3), "top", round((Q[:, 1].max() - self.G) / self.U, 3))
@@ -357,29 +358,34 @@ def read_back(arguments):
                      (X + e[6][0], Y + e[6][1], Z + e[6][2]), (x - e[7][0], Y + e[7][1], Z + e[7][2])])
 
 
-def write_class(model, path, name, package, doc, texture, trunnion, methods, bow_gun=None, links=(), mount=None):
+def write_class(model, path, name, package, doc, texture, trunnion, methods, bow_gun=None, links=(), mount=None, mounts=None):
     """Writes the ModelVehicle class and checks every box against the numbers written.
 
-    texture: width and height in units; trunnion: x and y in metres; methods: section -> name of its init method;
+    texture: width and height in units; trunnion: x and y in metres, None without a main gun; methods: section -> name of its init method;
     bow_gun: pivot in metres of the gun in section gunModel, registered as PassengerGun1;
     links: the placed track links, on whose underside the vehicle rests;
-    mount: name of the seat gun and a point in metres of the vertical axis, for an open mount in section mountModel that carries a handheld weapon.
+    mount: name of the seat gun and a point in metres of the vertical axis, for an open mount in section mountModel that carries a handheld weapon;
+    mounts: the same for several mounts, section -> (name of the seat gun, point in metres, name of the array).
+    A part with the attribute pivot, a point in units, turns about it. Wheels that steer and a steering wheel need one for all their parts.
     """
     U, G = model.U, model.G
-    pivot = np.array([trunnion[0] * U, trunnion[1] * U + G, 0.])
+    pivot = np.array([trunnion[0] * U, trunnion[1] * U + G, 0.]) if trunnion else None
     seat_guns = {}  # section -> name of the seat gun, pivot, name of the array
     if bow_gun is not None:
         seat_guns["gunModel"] = "PassengerGun1", model.units([bow_gun])[0], "bowGunModel"
-    if mount is not None:
-        seat_guns["mountModel"] = mount[0], model.units([mount[1]])[0], "roofMountModel"
+    mounts = mounts or ({} if mount is None else {"mountModel": (*mount, "roofMountModel")})
+    for k, (gun, point, array) in mounts.items():
+        seat_guns[k] = gun, model.units([point])[0], array
     o = [f"package {package};", "", "import com.flansmod.client.model.ModelVehicle;", "import com.flansmod.client.tmt.ModelRendererTurbo;",
-         "import com.flansmod.common.vector.Vector3f;", "", "/**"] + [" * " + line for line in doc] + [" */", f"public class {name} extends ModelVehicle", "{",
-         f"    private static final int TEXTURE_X = {texture[0]};", f"    private static final int TEXTURE_Y = {texture[1]};", "",
-         "    /** Trunnions of the main gun, about which mantlet and barrel pitch. */", f"    private static final float TRUNNION_X = {number(pivot[0])};",
-         f"    private static final float TRUNNION_Y = {number(pivot[1])};", "", f"    public {name}()", "    {"]
+         *(["import com.flansmod.common.vector.Vector3f;"] if trunnion else []), "", "/**"] + [" * " + line for line in doc] + [" */", f"public class {name} extends ModelVehicle", "{",
+         f"    private static final int TEXTURE_X = {texture[0]};", f"    private static final int TEXTURE_Y = {texture[1]};", ""]
+    if trunnion:
+        o += ["    /** Trunnions of the main gun, about which mantlet and barrel pitch. */", f"    private static final float TRUNNION_X = {number(pivot[0])};",
+              f"    private static final float TRUNNION_Y = {number(pivot[1])};", ""]
+    o += [f"    public {name}()", "    {"]
     for k, method in methods.items():
         o += ([] if k in seat_guns else [f"        {k} = new ModelRendererTurbo[{len(model.sections[k])}];"]) + [f"        {method}();"]
-    o += ["", "        barrelAttach = new Vector3f(TRUNNION_X / 16F, TRUNNION_Y / 16F, 0F);",
+    o += ["", *(["        barrelAttach = new Vector3f(TRUNNION_X / 16F, TRUNNION_Y / 16F, 0F);"] if trunnion else []),
           "        // The horns of a link are not in its middle, so the right track needs the links turned round.", "        flipLeftFancyTrack = true;", "    }"]
     if len(links):
         depth = round(-min(p.P[:, 1].min() for p in links), 2)
@@ -392,7 +398,7 @@ def write_class(model, path, name, package, doc, texture, trunnion, methods, bow
         if k in seat_guns:
             o.append(f"        ModelRendererTurbo[] {array} = new ModelRendererTurbo[{len(model.sections[k])}];")
         for i, p in enumerate(model.sections[k]):
-            origin = pivot if k in ("barrelModel", "animBarrelModel") else p.cen if "Wheel" in k else seat_guns[k][1] if k in seat_guns \
+            origin = p.pivot if hasattr(p, "pivot") else pivot if k in ("barrelModel", "animBarrelModel") else p.cen if "Wheel" in k else seat_guns[k][1] if k in seat_guns \
                 else np.zeros(3) if k == "fancyTrackModel" else p.P.min(0).round(3)
             origin = np.round(origin, 3)
             q = copy.copy(p)
@@ -410,7 +416,7 @@ def write_class(model, path, name, package, doc, texture, trunnion, methods, bow
         if k == "gunModel":
             o += ["", "        // The base is part of the hull; the ball turns and pitches as a whole.",
                   f'        registerGunModel("{seat_guns[k][0]}", new ModelRendererTurbo[][]{{new ModelRendererTurbo[0], {array}}});']
-        if k == "mountModel":
+        if k in mounts:
             o += ["", "        // The arm only traverses; the weapon it carries is the handheld one, placed by HandheldGun in the definition.",
                   f'        registerGunModel("{seat_guns[k][0]}", new ModelRendererTurbo[][]{{{array}}});']
         o.append("    }")

@@ -10,6 +10,7 @@ of boxes, and a new scheme needs no new layout.
 - 4 pixels per unit, markings may be finer. No smooth gradients: noise with visible pixels, as on `ModelSdKfz251D`.
 - Keep contrast low between neighbouring pixels: the game adds its own light. Check at a distance of 10 and 30 blocks.
 - `pack` lays out all boxes. One layout serves all schemes, so paintjobs only exchange the texture.
+- `camouflage.py` holds the patterns. Adjust scale and `shift` until the three colours have the intended shares, and measure them on the finished skin.
 
 ## Schemes
 

@@ -1,8 +1,8 @@
 """Compares a vehicle with a reference mesh: overlap of the silhouettes, both surfaces side by side, and cross-sections.
 
-    python compare_reference.py <model.py> <reference.npz> <output folder> [--raise 0.035] [--variant late] [--cut side=0 --cut top=2.2 --cut front=-1.0]
+    python compare_reference.py <model.py> <reference.npz> <output folder> [--raise 0.035] [--variant late] [--skip rod] [--cut side=0 --cut top=2.2 --cut front=-1.0]
 
-The model file must define `tank` (a vehicle_kit.Model). The reference holds the array T, triangles of shape (n, 3, 3) in metres with the axes of
+The model file must define one vehicle_kit.Model. The reference holds the array T, triangles of shape (n, 3, 3) in metres with the axes of
 the model: x forward, y up from the ground, z to the right. Reference pictures: grey is one surface each, red the reference, blue ours.
 --raise lifts the reference if its ground is not at 0. A cut is a plane: side = at this z, top = at this height, front = at this x.
 Keep reference meshes and these pictures out of the repository.
@@ -16,20 +16,24 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
+from vehicle_kit import Model
+
 QUADS = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (3, 7, 6, 2), (0, 4, 7, 3), (1, 2, 6, 5)]
 VIEWS = {"side": (0, 1, 2, 1), "left": (0, 1, 2, -1), "top": (0, 2, 1, 1), "front": (2, 1, 0, 1), "rear": (2, 1, 0, -1)}  # across, up, depth, near side
 PLANES = {"side": (2, 0, 1), "top": (1, 0, 2), "front": (0, 2, 1)}  # cut axis, across, up
 
 
-def load_model(path, variant=None):
+def load_model(path, variant=None, skip=()):
     sys.path.insert(0, str(path.resolve().parent))
     spec = importlib.util.spec_from_file_location("model", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    tank = module.tank
+    tank = next(v for v in vars(module).values() if isinstance(v, Model))
     links = module.links() if hasattr(module, "links") else ()
     T = []
     for p in tank.scene(links, variant=variant):
+        if p.mat in skip or p.sec in skip:
+            continue
         for q in QUADS:
             a = p.P[list(q)]
             T += [a[[0, 1, 2]], a[[0, 2, 3]]]
@@ -120,9 +124,10 @@ def main():
     a.add_argument("--raise", dest="lift", type=float, default=0)
     a.add_argument("--cut", action="append", default=[])
     a.add_argument("--variant")
+    a.add_argument("--skip", action="append", default=[], help="section or material of ours that the reference lacks")
     a = a.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
-    M, R = load_model(a.model, a.variant), np.load(a.reference)["T"].astype(float)
+    M, R = load_model(a.model, a.variant, a.skip), np.load(a.reference)["T"].astype(float)
     R[..., 1] += a.lift
     for name, T in (("reference", R), ("ours", M)):
         q = T.reshape(-1, 3)
