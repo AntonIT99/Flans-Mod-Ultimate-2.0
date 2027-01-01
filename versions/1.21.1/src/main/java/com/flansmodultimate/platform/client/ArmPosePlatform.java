@@ -22,6 +22,10 @@ public final class ArmPosePlatform
     public static final EnumProxy<HumanoidModel.ArmPose> ONE_ARM_THROW = new EnumProxy<>(HumanoidModel.ArmPose.class, false, (IArmPoseTransformer) ModClient::poseOneArmThrow);
     /** Constructor arguments {@code (twoHanded, transformer)} of the {@code FLANSMODULTIMATE_BOW_SUPPORT} constant. */
     public static final EnumProxy<HumanoidModel.ArmPose> BOW_SUPPORT = new EnumProxy<>(HumanoidModel.ArmPose.class, false, (IArmPoseTransformer) ModClient::poseBowSupport);
+    /** Constructor arguments {@code (twoHanded, transformer)} of the {@code FLANSMODULTIMATE_GUARD} constant. */
+    public static final EnumProxy<HumanoidModel.ArmPose> GUARD = new EnumProxy<>(HumanoidModel.ArmPose.class, false, (IArmPoseTransformer) ModClient::poseGuard);
+    /** Constructor arguments {@code (twoHanded, transformer)} of the {@code FLANSMODULTIMATE_GUARD_SUPPORT} constant. */
+    public static final EnumProxy<HumanoidModel.ArmPose> GUARD_SUPPORT = new EnumProxy<>(HumanoidModel.ArmPose.class, false, (IArmPoseTransformer) ModClient::poseGuardSupport);
 
     private ArmPosePlatform()
     {}
@@ -48,5 +52,17 @@ public final class ArmPosePlatform
     public static HumanoidModel.ArmPose bowSupport()
     {
         return BOW_SUPPORT.getValue();
+    }
+
+    /** Holds a blocking weapon across the chest. */
+    public static HumanoidModel.ArmPose guard()
+    {
+        return GUARD.getValue();
+    }
+
+    /** Reaches with the free arm for the grip of the weapon the other arm blocks with. */
+    public static HumanoidModel.ArmPose guardSupport()
+    {
+        return GUARD_SUPPORT.getValue();
     }
 }

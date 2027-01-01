@@ -90,7 +90,7 @@ public final class ProneArmPoses
             case NONE, RELAXED -> null;
             case THROW -> new Rotation(headPitch - Mth.PI, headYaw, 0F);
             case BOTH -> new Rotation(-Mth.HALF_PI, right ? -BOTH_ARMS_YAW : BOTH_ARMS_YAW, 0F);
-            case ONE_ARM, BOW, SUPPORT -> new Rotation(headPitch - Mth.HALF_PI, headYaw, 0F);
+            case ONE_ARM, BOW, SUPPORT, GUARD, GUARD_SUPPORT -> new Rotation(headPitch - Mth.HALF_PI, headYaw, 0F);
         };
     }
 }

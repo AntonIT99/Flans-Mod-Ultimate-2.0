@@ -46,6 +46,11 @@ import java.util.WeakHashMap;
  * had while the throwable was merely held, so a shield stays up and a free arm that supported the raised
  * throwable keeps pointing ahead.
  * </p>
+ *
+ * <p>
+ * A melee block holds the weapon across the chest instead of aiming it, with the free hand at the grip unless the weapon
+ * needs no support arm.
+ * </p>
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class GunArmPoses
@@ -82,7 +87,11 @@ public final class GunArmPoses
         /** This arm draws a throw back over the shoulder while the other arm keeps its own pose. */
         THROW,
         /** The free arm keeps reaching across as in the bow pose while the other arm charges a throw. */
-        SUPPORT
+        SUPPORT,
+        /** This arm holds a blocking weapon across the chest; see {@link GuardPose}. */
+        GUARD,
+        /** The free arm reaches for the grip of the weapon the other arm blocks with. */
+        GUARD_SUPPORT
     }
 
     public record Result(Arm mainHand, Arm offHand)
@@ -124,6 +133,18 @@ public final class GunArmPoses
         return throwingHand == InteractionHand.MAIN_HAND ? new Result(Arm.THROW, other) : new Result(other, Arm.THROW);
     }
 
+    /** The arm poses while the weapon in the given hand is raised in a melee block, from those the hands would have otherwise. */
+    public static Result guarding(Result held, InteractionHand guardingHand)
+    {
+        InteractionHand otherHand = guardingHand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
+        Arm other = held.get(otherHand);
+        if (held.get(guardingHand) == Arm.BOW)
+            other = Arm.GUARD_SUPPORT;
+        else if (other == Arm.BOTH)
+            other = Arm.ONE_ARM;
+        return guardingHand == InteractionHand.MAIN_HAND ? new Result(Arm.GUARD, other) : new Result(other, Arm.GUARD);
+    }
+
     private static Arm arm(HandItem held, boolean raised, HandItem other, boolean otherRaised)
     {
         if (!raised)
@@ -160,6 +181,9 @@ public final class GunArmPoses
         Result held = resolve(main, off, isDynamic(entity), aiming || isActive(entity, InteractionHand.MAIN_HAND) || forcesAimPose(main, mainStack),
             aiming || isActive(entity, InteractionHand.OFF_HAND) || forcesAimPose(off, offStack));
         held = new Result(withoutSupport(held.mainHand(), mainStack), withoutSupport(held.offHand(), offStack));
+        InteractionHand guardingHand = MeleeBlocking.blockingHand(entity).orElse(null);
+        if (guardingHand != null)
+            held = guarding(held, guardingHand);
         Result base = throwingHand == null ? held : charging(held, throwingHand);
         return new Result(override(entity, InteractionHand.MAIN_HAND, main, off, enabled ? base.mainHand() : Arm.NONE),
             override(entity, InteractionHand.OFF_HAND, off, main, enabled ? base.offHand() : Arm.NONE));

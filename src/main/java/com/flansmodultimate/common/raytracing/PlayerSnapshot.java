@@ -6,6 +6,7 @@ import com.flansmodultimate.api.equipment.IEquipmentPolicy;
 import com.flansmodultimate.common.driveables.physics.DriveableRiderRotation;
 import com.flansmodultimate.common.entity.ProneSupport;
 import com.flansmodultimate.common.guns.BowDraw;
+import com.flansmodultimate.common.guns.GuardPose;
 import com.flansmodultimate.common.guns.GunArmPoses;
 import com.flansmodultimate.common.guns.HeldItemPresentation;
 import com.flansmodultimate.common.guns.MeleeBlocking;
@@ -345,6 +346,8 @@ public class PlayerSnapshot
             case BOTH -> ArmPose.BOTH_AIM;
             case THROW -> ArmPose.THROW;
             case SUPPORT -> ArmPose.SUPPORT;
+            case GUARD -> ArmPose.GUARD;
+            case GUARD_SUPPORT -> ArmPose.GUARD_SUPPORT;
         };
     }
 
@@ -508,6 +511,11 @@ public class PlayerSnapshot
                 // ModClient.bowSupport: the free arm of the bow pose alone
                 arm.yRot = -side * 0.5F + head.yRot;
                 arm.xRot = -Mth.PI / 2F + head.xRot;
+            }
+            case GUARD, GUARD_SUPPORT -> {
+                // ModClient.guard and ModClient.guardSupport
+                arm.xRot = GuardPose.armPitch(head.xRot, pose == ArmPose.GUARD_SUPPORT);
+                arm.yRot = GuardPose.armYaw(head.yRot, side, pose == ArmPose.GUARD_SUPPORT);
             }
             case THROW_SPEAR, THROW -> {
                 arm.xRot = arm.xRot * 0.5F - Mth.PI;
@@ -772,7 +780,7 @@ public class PlayerSnapshot
     /** Vanilla arm poses plus this mod's gun aiming poses (AIM also covers drawing a bow) */
     private enum ArmPose
     {
-        EMPTY(false), ITEM(false), BLOCK(false), AIM(true), ONE_AIM(false), BOTH_AIM(true), THROW_SPEAR(false), THROW(false), SUPPORT(false), CROSSBOW_CHARGE(true), CROSSBOW_HOLD(true), SPYGLASS(
+        EMPTY(false), ITEM(false), BLOCK(false), AIM(true), ONE_AIM(false), BOTH_AIM(true), THROW_SPEAR(false), THROW(false), SUPPORT(false), GUARD(false), GUARD_SUPPORT(false), CROSSBOW_CHARGE(true), CROSSBOW_HOLD(true), SPYGLASS(
             false), TOOT_HORN(false), BRUSH(false);
 
         private final boolean twoHanded;

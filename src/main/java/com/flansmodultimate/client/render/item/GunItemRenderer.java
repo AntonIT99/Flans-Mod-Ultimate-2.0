@@ -619,8 +619,8 @@ public final class GunItemRenderer
     }
 
     /**
-     * Holds the weapon across the view while blocking, tip to the far side. The default guard leans it back over the shoulder, which
-     * looks right from outside but takes it out of the holder's own view. A stance of the pack's own is used as it is.
+     * Holds the weapon across the view while blocking, tip to the far side. The default guard is made for the
+     * arm pose seen from outside, which the holder's own view does not have. A stance of the pack's own is used as it is.
      */
     private static void renderFirstPersonGuard(GunType gunType, GunAnimations animations, boolean gripHeld, PoseStack poseStack)
     {

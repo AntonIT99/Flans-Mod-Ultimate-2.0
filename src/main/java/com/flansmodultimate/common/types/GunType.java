@@ -732,12 +732,13 @@ public class GunType extends PaintableType implements IScope, IAmmoGroupUser, IA
     @Getter
     protected String deflectSound;
     /**
-     * Held weapon translation and rotation, in blocks and degrees, of the guard stance while blocking
+     * Held weapon translation and rotation, in blocks and degrees, of the guard stance while blocking. The default tilts an
+     * upright blade across the chest, towards the other arm, from where {@code GuardPose} holds the hand.
      */
     @Getter
-    protected Vector3f blockStanceTranslate = new Vector3f(-0.1F, 0.1F, -0.1F);
+    protected Vector3f blockStanceTranslate = new Vector3f(0F, 0F, 0F);
     @Getter
-    protected Vector3f blockStanceRotate = new Vector3f(0F, -25F, 55F);
+    protected Vector3f blockStanceRotate = new Vector3f(-17F, 0F, 0F);
     /** Whether the definition sets a guard stance of its own, which then also applies in first person */
     @Getter
     protected boolean customBlockStance;

@@ -51,6 +51,16 @@ class GunArmPosesTest
     }
 
     @Test
+    void aMeleeBlockHoldsTheWeaponAcrossTheChest()
+    {
+        // A two-handed sword, a lightsaber, one in each hand, and a lightsaber beside a shield
+        assertEquals(new Result(Arm.GUARD, Arm.GUARD_SUPPORT), GunArmPoses.guarding(new Result(Arm.BOW, Arm.NONE), InteractionHand.MAIN_HAND));
+        assertEquals(new Result(Arm.NONE, Arm.GUARD), GunArmPoses.guarding(new Result(Arm.NONE, Arm.ONE_ARM), InteractionHand.OFF_HAND));
+        assertEquals(new Result(Arm.GUARD, Arm.ONE_ARM), GunArmPoses.guarding(new Result(Arm.BOTH, Arm.BOTH), InteractionHand.MAIN_HAND));
+        assertEquals(new Result(Arm.GUARD, Arm.ONE_ARM), GunArmPoses.guarding(new Result(Arm.ONE_ARM, Arm.ONE_ARM), InteractionHand.MAIN_HAND));
+    }
+
+    @Test
     void onlyTheEmptyArmBesideAStrikingWeaponWithoutSupportArmStaysSteady()
     {
         ItemStack saber = weapon(false);

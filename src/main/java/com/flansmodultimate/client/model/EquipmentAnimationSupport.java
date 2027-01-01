@@ -6,6 +6,7 @@ import com.flansmodultimate.api.equipment.IEquipmentPolicy;
 import com.flansmodultimate.client.abilities.AbilityPoses;
 import com.flansmodultimate.common.entity.ProneSupport;
 import com.flansmodultimate.common.guns.BowDraw;
+import com.flansmodultimate.common.guns.GuardPose;
 import com.flansmodultimate.common.guns.GunArmPoses;
 import com.flansmodultimate.common.guns.HeldItemPresentation;
 import com.flansmodultimate.common.guns.ProneArmPoses;
@@ -120,6 +121,12 @@ public final class EquipmentAnimationSupport
         arm.xRot = model.head.xRot - (pose == GunArmPoses.Arm.THROW ? Mth.PI : Mth.HALF_PI);
         arm.yRot = model.head.yRot;
         arm.zRot = 0F;
+        if (pose == GunArmPoses.Arm.GUARD || pose == GunArmPoses.Arm.GUARD_SUPPORT)
+        {
+            boolean supporting = pose == GunArmPoses.Arm.GUARD_SUPPORT;
+            arm.xRot = GuardPose.armPitch(model.head.xRot, supporting);
+            arm.yRot = GuardPose.armYaw(model.head.yRot, right ? 1F : -1F, supporting);
+        }
         if (pose == GunArmPoses.Arm.BOTH)
         {
             arm.xRot = -Mth.HALF_PI;

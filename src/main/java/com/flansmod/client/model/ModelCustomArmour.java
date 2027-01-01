@@ -328,13 +328,13 @@ public class ModelCustomArmour extends HumanoidModel<LivingEntity> implements IF
         return pose != GunArmPoses.Arm.NONE && pose != GunArmPoses.Arm.RELAXED || wearer.isUsingItem() && wearer.getUsedItemHand() == hand;
     }
 
-    /** Whether this arm is free and reaches across to support the gun raised in the other hand. */
+    /** Whether this arm is free and reaches across to support the gun or blocking weapon raised in the other hand. */
     protected static boolean isArmSupporting(LivingEntity wearer, HumanoidArm side)
     {
         InteractionHand hand = side == wearer.getMainArm() ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
         InteractionHand other = hand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
         GunArmPoses.Result poses = GunArmPoses.resolve(wearer);
-        return poses.get(hand) == GunArmPoses.Arm.SUPPORT || poses.get(other) == GunArmPoses.Arm.BOW;
+        return poses.get(hand) == GunArmPoses.Arm.SUPPORT || poses.get(hand) == GunArmPoses.Arm.GUARD_SUPPORT || poses.get(other) == GunArmPoses.Arm.BOW;
     }
 
     /**

@@ -18,6 +18,10 @@ public final class ArmPosePlatform
         HumanoidModel.ArmPose.create("one_arm_throw", false, ModClient::poseOneArmThrow);
     private static final HumanoidModel.ArmPose BOW_SUPPORT =
         HumanoidModel.ArmPose.create("bow_support", false, ModClient::poseBowSupport);
+    private static final HumanoidModel.ArmPose GUARD =
+        HumanoidModel.ArmPose.create("guard", false, ModClient::poseGuard);
+    private static final HumanoidModel.ArmPose GUARD_SUPPORT =
+        HumanoidModel.ArmPose.create("guard_support", false, ModClient::poseGuardSupport);
 
     private ArmPosePlatform() {}
 
@@ -43,5 +47,17 @@ public final class ArmPosePlatform
     public static HumanoidModel.ArmPose bowSupport()
     {
         return BOW_SUPPORT;
+    }
+
+    /** Holds a blocking weapon across the chest. */
+    public static HumanoidModel.ArmPose guard()
+    {
+        return GUARD;
+    }
+
+    /** Reaches with the free arm for the grip of the weapon the other arm blocks with. */
+    public static HumanoidModel.ArmPose guardSupport()
+    {
+        return GUARD_SUPPORT;
     }
 }

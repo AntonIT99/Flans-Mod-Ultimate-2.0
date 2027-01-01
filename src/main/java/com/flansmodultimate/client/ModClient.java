@@ -21,6 +21,7 @@ import com.flansmodultimate.common.PlayerData;
 import com.flansmodultimate.common.driveables.EnumWeaponType;
 import com.flansmodultimate.common.entity.*;
 import com.flansmodultimate.common.guns.BowDraw;
+import com.flansmodultimate.common.guns.GuardPose;
 import com.flansmodultimate.common.guns.GunRecoil;
 import com.flansmodultimate.common.guns.GunSoundPermissions.Kind;
 import com.flansmodultimate.common.guns.ViewRecoil;
@@ -69,6 +70,8 @@ public class ModClient
     public static final HumanoidModel.ArmPose oneArmAim = ArmPosePlatform.oneArmAim();
     public static final HumanoidModel.ArmPose oneArmThrow = ArmPosePlatform.oneArmThrow();
     public static final HumanoidModel.ArmPose bowSupport = ArmPosePlatform.bowSupport();
+    public static final HumanoidModel.ArmPose guard = ArmPosePlatform.guard();
+    public static final HumanoidModel.ArmPose guardSupport = ArmPosePlatform.guardSupport();
 
     /**
      * Arm transform of {@link #bothArmsAim}: both arms straight forward, independent of head pitch.
@@ -119,6 +122,35 @@ public class ModClient
             poseBowSupport(model, entity, otherArm);
         part.xRot = swing * 0.5F - Mth.PI;
         part.yRot = 0F;
+    }
+
+    /**
+     * Arm transform of {@link #guard}: the arm holds a blocking weapon across the chest. The server-side hitbox pose
+     * {@code PlayerSnapshot.ArmPose.GUARD} mirrors it.
+     */
+    // Signature of IArmPoseTransformer, which the pose is registered as.
+    @SuppressWarnings("java:S1172")
+    public static void poseGuard(HumanoidModel<?> model, LivingEntity entity, HumanoidArm arm)
+    {
+        poseGuardArm(model, arm, false);
+    }
+
+    /**
+     * Arm transform of {@link #guardSupport}: the free arm reaches for the grip of the blocking weapon. The server-side
+     * hitbox pose {@code PlayerSnapshot.ArmPose.GUARD_SUPPORT} mirrors it.
+     */
+    // Signature of IArmPoseTransformer, which the pose is registered as.
+    @SuppressWarnings("java:S1172")
+    public static void poseGuardSupport(HumanoidModel<?> model, LivingEntity entity, HumanoidArm arm)
+    {
+        poseGuardArm(model, arm, true);
+    }
+
+    private static void poseGuardArm(HumanoidModel<?> model, HumanoidArm arm, boolean supporting)
+    {
+        ModelPart part = arm == HumanoidArm.RIGHT ? model.rightArm : model.leftArm;
+        part.xRot = GuardPose.armPitch(model.head.xRot, supporting);
+        part.yRot = GuardPose.armYaw(model.head.yRot, arm == HumanoidArm.RIGHT ? 1F : -1F, supporting);
     }
 
     /**

@@ -510,6 +510,8 @@ public final class ClientEventHandler
             case BOTH -> ModClient.bothArmsAim;
             case THROW -> ModClient.oneArmThrow;
             case SUPPORT -> ModClient.bowSupport;
+            case GUARD -> ModClient.guard;
+            case GUARD_SUPPORT -> ModClient.guardSupport;
         };
     }
 
