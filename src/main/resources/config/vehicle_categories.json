@@ -28609,6 +28609,37 @@
         ]
     },
 
+    "Panzerkampfwagen III Ausf. J with the long gun": {
+        "properties": {
+            "IssueDate": "1941",
+            "RetirementDate": "1944",
+            "SquashMobs": "true",
+            "RealTurnRateDegPerSec": 18,
+            "RealMassKg": 21500,
+            "RealEnginePowerPS": 300,
+            "RealMaxSpeedKmh": 40,
+            "DriveType": "TRACKED",
+            "RealMaxReverseSpeedKmh": 6,
+            "ShootDelayPrimarySeconds": 4,
+            "ArmorFrontMm": "50 9",
+            "ArmorSideMm": 30,
+            "ArmorRearMm": 50,
+            "ArmorTopMm": 17,
+            "ArmorBottomMm": 16,
+            "TurretArmorFrontMm": 50,
+            "TurretArmorSideMm": 30,
+            "TurretArmorRearMm": 30,
+            "TurretArmorTopMm": 10,
+            "PartArmorMm": ["leftTrack 15", "rightTrack 15"],
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "UseAmmoGroup": "50mm KwK 39"
+        },
+        "items": [
+            "wolffgermany_panzer3j1"
+        ]
+    },
+
     "Panzerkampfwagen III Ausf. L": {
         "properties": {
             "IssueDate": "1942",

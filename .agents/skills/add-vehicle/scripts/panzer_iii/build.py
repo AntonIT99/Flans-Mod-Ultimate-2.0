@@ -27,7 +27,7 @@ METHODS = {"bodyModel": "initHull", "turretModel": "initTurret", "turretDoorClos
            "barrelModel": "initMantlet", "animBarrelModel": "initGun", "leftTrackWheelModels": "initLeftWheels", "rightTrackWheelModels": "initRightWheels",
            "fancyTrackModel": "initTrackLink", "gunModel": "initBowGun"}
 MONTHS = {"a": "August 1937", "b": "November 1937", "c": "January 1938", "d": "August 1938", "e": "June 1939", "f": "April 1940", "g": "October 1940", "h": "January 1941",
-          "j": "September 1941", "k": "January 1943", "l": "July 1942", "m": "January 1943", "n": "September 1942 and May 1943"}
+          "j": "September 1941", "j1": "March 1942", "k": "January 1943", "l": "July 1942", "m": "January 1943", "n": "September 1942 and May 1943"}
 
 
 def first(kind):
@@ -48,7 +48,7 @@ def link_points(p):
 
 
 def scene(p, name, skirts=True):
-    return p.tank.scene(p.links(), variant=SCHEMES[p.kind][name][0], attached=[PLATES] if skirts and p.kind in SKIRTED else [])
+    return p.tank.scene(p.links(), variant=SCHEMES[p.version][name][0], attached=[PLATES] if skirts and p.version in SKIRTED else [])
 
 
 def preview(kind, name, out):
@@ -81,7 +81,8 @@ def main():
         pool.starmap(images, jobs, 1)
     for kind in kinds:
         p, K = vehicle(kind), kind.upper()
-        doc = [f"Pz.Kpfw. III Ausf. {K} as built in {MONTHS[kind]}, at its real size: 16 units are one metre and the ground lies at y = -10."]
+        label = "J with the long gun" if kind == "j1" else K
+        doc = [f"Pz.Kpfw. III Ausf. {label} as built in {MONTHS[kind]}, at its real size: 16 units are one metre and the ground lies at y = -10."]
         if kind in SKIRTED:
             doc.append(f"The skirts are an attachment, see ModelPanzer3{K}Skirts.")
         if p.states[0]:
@@ -90,7 +91,7 @@ def main():
                     suppress=("java:S9133", "Coordinates, not approximations of constants"))
         if kind in SKIRTED:
             write_attachment(p.tank, PLATES, JAVA / f"ModelPanzer3{K}Skirts.java", f"ModelPanzer3{K}Skirts", PACKAGE,
-                             [f"Armour skirts of the Pz.Kpfw. III Ausf. {K}, 5 mm plates on hull and turret. They use the skin of the tank."], (W, p.height))
+                             [f"Armour skirts of the Pz.Kpfw. III Ausf. {label}, 5 mm plates on hull and turret. They use the skin of the tank."], (W, p.height))
         definition = PACK / f"resources/flans_content/wolffgermany/definitions/vehicles/Panzer III Ausf {K}.txt"
         text = definition.read_bytes().decode("utf8")
         text = re.sub(r"(?:(?:Left|Right)LinkPoint \[[^\n]*\n)+", lambda _: link_points(p) + "\n", text, count=1)

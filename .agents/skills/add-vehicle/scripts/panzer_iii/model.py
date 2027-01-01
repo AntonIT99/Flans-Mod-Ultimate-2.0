@@ -15,7 +15,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from vehicle_kit import Model, Part
 
-KINDS = ("a", "b", "c", "d", "e", "f", "g", "h", "j", "k", "l", "m", "n")
+KINDS = ("a", "b", "c", "d", "e", "f", "g", "h", "j", "j1", "k", "l", "m", "n")  # j1: the Ausf. J with the long gun, also called J1 today
 LR = (-1, 1)
 PITCH = 1.92  # length of a track link in units, 120 mm
 PLATES = "plates"
@@ -25,7 +25,7 @@ TX, TY = 1.18, 1.85  # trunnions
 CX = -.14  # cupola
 TZ, TH = 1.215, .031  # middle of the track, half its thickness
 GUNS = {"37": "3.7 cm KwK 36 L/46.5", "50": "5 cm KwK 38 L/42", "50l": "5 cm KwK 39 L/60", "75": "7.5 cm KwK 37 L/24"}
-SKIRTED = ("j", "l", "m", "n")
+SKIRTED = ("j", "j1", "l", "m", "n")
 EARLY, LATE = "early", "late"  # states of the Ausf. N: on the hull of the L, and on that of the M with its muffler for deep water
 U, G, CZ, TZ0, parts = 16., -10., 0., 0., []  # the painters of the older tanks expect these; the parts of each version come from build
 
@@ -38,7 +38,8 @@ def build(kind):
     t = Model(units=16., ground=-10.)
     U = t.U
     add, P8, box, side, rod, cyl = t.add, t.corners, t.box, t.side, t.rod, t.cyl
-    gun = gun_of(kind)
+    gun, version = gun_of(kind), kind
+    kind = kind[0]  # only the gun of the j1 differs from the j
     first, bolted, thick = kind in "ef", kind == "h", kind in "jklmn"  # 30 mm plates, 30 + 30 mm, 50 mm
     wide = kind not in "abcdefg"  # 400 mm track with its sprocket and idler
     spaced = kind in "klmn"  # 20 mm plate in front of the superstructure, on the L and M also in front of the mantlet
@@ -723,7 +724,7 @@ def build(kind):
     add(Part([(-.42, .25, -w + .3), (.42, .25, -w + .3), (.26, .70, -w + .5), (-.26, .70, -w + .5), (-.42, .25, w - .3), (.42, .25, w - .3), (.26, .70, w - .5), (-.26, .70, w - .5)], "linkbar", 1))
     add(Part([(-.22, -1.95, -.16), (.22, -1.95, -.16), (.55, -.45, -.32), (-.55, -.45, -.32), (-.22, -1.95, .16), (.22, -1.95, .16), (.55, -.45, .32), (-.55, -.45, .32)], "horn", 1))
     path = track(AX, WY, WHEEL, ROLLERS, .155, SP, RS + .02, ID, RI + TH)
-    return SimpleNamespace(kind=kind, tank=t, parts=t.parts(), gun=gun, mg=mg, muzzle=muzzle, gun_z=gun_z, trunnion=trunnion, cupola=cupola, states=(EARLY, LATE) if kind == "n" else (None,), path=path, links=lambda: t.links(path, PITCH, TZ))
+    return SimpleNamespace(version=version, kind=kind, tank=t, parts=t.parts(), gun=gun, mg=mg, muzzle=muzzle, gun_z=gun_z, trunnion=trunnion, cupola=cupola, states=(EARLY, LATE) if kind == "n" else (None,), path=path, links=lambda: t.links(path, PITCH, TZ))
 
 
 def track(axles, wy, wheel, rollers, roller, sprocket, rs, idler, ri):

@@ -62,6 +62,12 @@ SCHEMES = {
         "winter": (None, "131", RED, WHITE, MUD, .40, "grey_winter", False),
         "yellow": (None, "324", BLACK, WHITE, DUST, .45, "yellow", False),
     },
+    "j1": {
+        "grey": (None, "432", WHITE, None, EARTH, .45, "grey", False),
+        "desert": (None, "812", RED, WHITE, SAND, .55, "africa42", False),
+        "winter": (None, "521", RED, WHITE, MUD, .40, "grey_winter", False),
+        "yellow": (None, "613", BLACK, WHITE, DUST, .45, "yellow", False),
+    },
     "k": {
         "yellow": (None, "II01", BLACK, WHITE, DUST, .45, "yellow", False),
         "grey": (None, "I01", RED, WHITE, EARTH, .45, "grey", False),
@@ -89,7 +95,7 @@ SCHEMES = {
         "winter": (EARLY, "112", RED, WHITE, MUD, .40, "grey_winter", False),
     },
 }
-SHIFT = dict(zip(SCHEMES, (5.3, 9.1, 13.7, 18.9, 1.4, 6.6, 11.2, 21.5, 27.3, 33.1, 3.9, 8.2, 15.8)))  # another part of the pattern for every version
+SHIFT = dict(zip(SCHEMES, (5.3, 9.1, 13.7, 18.9, 1.4, 6.6, 11.2, 21.5, 27.3, 24.4, 33.1, 3.9, 8.2, 15.8)))  # another part of the pattern for every version
 # material here -> the one whose drawing of the Panzer IV fits, and the radius that the drawing is made for
 WHEELS = {"tyre": ("tyre", .235), "drum": ("drum", .235), "roller": ("roller", .121), "sprocket6": ("sprocket", .335), "sprocket8": ("sprocket", .335),
           "idler": ("idler", .323), "idler8": ("idler", .323)}
@@ -98,8 +104,8 @@ OWN = {"door", "door1", "mantlet", "cupola", "periscope", "hatch", "barrel", "fi
 
 def painter(v, name):
     """Colour for the parts of version v: surfaces by the painter of the Panzer IV, then the details of the Panzer III."""
-    kind, schemes = v.kind, SCHEMES[v.kind]
-    base = h.fn(name, schemes, SHIFT[kind], 8)
+    kind, schemes = v.kind, SCHEMES[v.version]
+    base = h.fn(name, schemes, SHIFT[v.version], 8)
     dust, amount = schemes[name][4:6]
     text, fill, outline = schemes[name][1:4]
     oldest, later = kind in "abcd", kind in "klmn"
