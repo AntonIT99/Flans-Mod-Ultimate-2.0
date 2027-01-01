@@ -238,6 +238,15 @@ class HoverFlightTest
         assertFalse(HoverFlight.passesHold(0.6F, 0.7F));
     }
 
+    @ParameterizedTest
+    @EnumSource(State.class)
+    void onlyOnTheGroundDoesTheThrottleStartTheEngine(State state)
+    {
+        assertEquals(state == State.LANDED, HoverFlight.startsEngine(state, 1));
+        assertFalse(HoverFlight.startsEngine(state, 0));
+        assertFalse(HoverFlight.startsEngine(state, -1));
+    }
+
     @Test
     void anAircraftHasLandedOnceItStandsWithItsThrottleClosed()
     {

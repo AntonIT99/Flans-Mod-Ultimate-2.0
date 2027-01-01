@@ -3310,6 +3310,8 @@ public class Plane extends Driveable implements PlaneVisual
             updateHoverThrottle(0F);
             return;
         }
+        if (isPlayerAtLever() && HoverFlight.startsEngine(getHoverState(), ThrottleLeverRamp.direction(getInputMask(), DriveableInput.FORWARD, DriveableInput.BACKWARD)))
+            engineRequested = true;
         // In autorotation the collective still works: it is blade pitch, and the windmilling rotor gives it something to bite on.
         // In hover the lever sets the climb, and keeps doing so without an engine to sink with.
         boolean hoverLever = isHovering() && hoverLeverManned && isPlayerAtLever();

@@ -179,6 +179,15 @@ public final class HoverFlight
         return state.isHovering() && canFly ? State.STARTING : hoveringFrom(state);
     }
 
+    /**
+     * @param direction the way the throttle keys move the lever, positive to open it
+     * @return whether that starts an engine that is off, as the autopilot leaves it after a landing
+     */
+    public static boolean startsEngine(State state, int direction)
+    {
+        return state == State.LANDED && direction > 0;
+    }
+
     /** @return what the state is once nobody flies the aircraft any more */
     public static State afterLeaving(State state)
     {
