@@ -142,10 +142,11 @@ class StarWarsLightsaberRecipesTest
         for (List<String> definition : definitions("blocks", "Opens PartWorkbench"))
             wanted.add("flansmod:" + value(definition, "ShortName"));
 
-        // Raw coaxium is mined, then crafted into vials.
+        // Raw coaxium is mined, then crafted into vials. Stormglass and kyber crystals are found on planets.
         Set<String> mined = new HashSet<>();
-        for (List<String> ore : definitions("blocks", "ShortName coaxiumOre"))
-            mined.add("flansmod:" + value(ore, "Drops").split(" ")[0]);
+        for (String source : List.of("coaxiumOre", "stormglass", "kyberCrystalBlue", "kyberCrystalGreen", "kyberCrystalPurple", "kyberCrystalRed"))
+            for (List<String> block : definitions("blocks", "ShortName " + source))
+                mined.add("flansmod:" + value(block, "Drops").split(" ")[0]);
         Set<String> made = new HashSet<>(mined);
         while (modern.values().stream().anyMatch(recipe -> ingredients(recipe).stream().allMatch(choices -> choices.stream().anyMatch(item -> isObtainable(item, made))) && made.add(result(recipe))))
             assertTrue(made.size() <= modern.size() + mined.size());
