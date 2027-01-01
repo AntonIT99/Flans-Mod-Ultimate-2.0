@@ -26,6 +26,8 @@ one that no finished vehicle uses: unknown keys are ignored without a message.
   class from the texture of the tank (`Model.attachment` and `write_attachment`), `AttachmentPoint` and `DefaultAttachment` in the tank. Their boxes lie
   outside of the track boxes. Paint them in every scheme and make each icon a second time without them (`flansmod:bare` in the item model).
 - Lower the eyes of a crewman behind a sight until no part of the hull stands in the picture: the seat height is not that of the real man.
+- Visible passengers sit **on** the cushion: what they sit on is 0.58 m above the point of the seat, and the arms reach 0.46 m to each side. Check both against
+  the bench and the walls of the model, above all where a wall leans inwards, and stagger passengers who sit opposite each other.
 - Check with Focused validation: reference, language, icon, category and sound length tests of the pack.
 
 ## Sounds

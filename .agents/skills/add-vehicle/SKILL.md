@@ -25,7 +25,7 @@ and the `AGENTS.md` of the pack. This skill holds the way of working and does no
 | `scripts/tiger_ausf_h1/` | The example: `model.py` geometry, `paint.py` six schemes, `build.py` writes class, skins, icons and track points |
 | `scripts/tiger_ausf_e/` | Two production states in one model: built on the H1, with parts that only the skins of their state show |
 | `scripts/panzer_iv_ausf_h/`, `scripts/panzer_iv_ausf_j/` | A medium tank with skirts, some of them wire mesh, `sounds.py`, and on the J a mount for a handheld machine gun |
-| `scripts/sdkfz_251_ausf_d/` | An open half-track: interior, doors, steered front wheels, steering wheel and two mounts for handheld machine guns |
+| `scripts/sdkfz_251_ausf_d/` | An open half-track: interior, doors, steered front wheels, steering wheel and two mounts for handheld machine guns. `sounds.py` makes its engine sounds |
 | `scripts/camouflage.py` | The patterns that several vehicles share |
 | `scripts/shells.py` | Projectile models with a glowing tracer, a skin for each kind of round, one entry in `GUNS` per calibre |
 | `scripts/compare_reference.py` | Overlap of the silhouettes with a reference mesh, and cross-sections of both |

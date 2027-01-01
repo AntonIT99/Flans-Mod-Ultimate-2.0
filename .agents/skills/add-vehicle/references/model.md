@@ -22,6 +22,8 @@
 - Raise flat details at least 0.01 m above the plate below, or both flicker.
 - Keep parts closed towards the player and leave the inside empty.
 - Wheels go into `leftTrackWheelModels` and `rightTrackWheelModels`, each with its axle as rotation point, or they wobble when they turn.
+- Canisters, boxes and tools beside a **sloped plate**: check their whole height, not only the foot. The plate widens downwards, so a part that is clear at the
+  top may stand in it below. Measure from outside how far the plate reaches at each corner of the part.
 - Hatches: `turretDoorCloseModel` and `turretDoorOpenModel`, two poses of the same hatch.
 - Doors: `bodyDoorCloseModel` and `bodyDoorOpenModel`, also two poses of the same part.
 - Parts that turn about a point of their own, such as steered front wheels and the steering wheel, carry it as `pivot`.

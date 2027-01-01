@@ -13,10 +13,11 @@ Only on the user's request. Follow the skill `flans-game-testing` and `docs/test
 | Shot | Hold the mouse button, picture each tick | Flash beside the muzzle, no recoil |
 | Coaxial and bow gun | Fire, second seat | Ball does not turn with the gun |
 | Projectile | `summon flansmodultimate:bullet` with `type`, a small `Motion` and `NoGravity:1b`; for the impact 9 blocks per tick at a wall | Skin of another round, tail first |
-| Driving | Hold `key.flansmodultimate.vehicle.forward`, pictures from the side | Wheels wobble or stand still, tracks run backwards |
+| Driving | Hold `key.flansmodultimate.vehicle.forward`, pictures from a fixed point 16 blocks ahead beside its path | Wheels wobble or stand still, tracks run backwards |
 | Smoke dischargers | `key.flansmodultimate.driveable.flare`, pictures after 1 and 3 s | Cloud at the turret instead of ahead of it |
 | Skirts | Fire a machine gun, an anti-tank rifle and a shell at the side; take them off in the inventory, mount them on the placed tank | Shell stops at the skirt, skirt in another paintjob |
 | Roof machine gun | Aim it fully up, down and round, `ui_capture` each | Butt or receiver before the eyes |
+| Every seat | Board, picture from outside on both sides | Arms or legs of the crew reach through the hull |
 | Damage | Summon with `driveable_data` and a low `health_fraction` | Smoke at the wrong place |
 | Paintjobs and icons | One vehicle per paintjob in a row, inventory | Missing override, wrong texture |
 
@@ -27,7 +28,8 @@ Only on the user's request. Follow the skill `flans-game-testing` and `docs/test
   `driveable_data` and not inside it, where it is ignored.
 - To summon a tank with ammunition, put `items` into `driveable_data` with `slot`, `id` and `Count`, and `ammo_layout:1`.
 - Wait about 50 ticks after turning a slow seat such as a hand-cranked turret, or the picture shows it on its way.
-- `run_action` for `turn_seat`: `name` and `parameters` with `yaw` and `pitch`. Change the seat with `key.flansmodultimate.driveable.change_seat`.
+- `run_action` for `turn_seat`: `name` and `parameters` with `yaw` and `pitch`. Change the seat with `key.flansmodultimate.driveable.change_seat`, or its key `keypad.enter` over HTTP.
+  Check with the HUD in a `ui_capture` that the seat really changed.
 - Wait 10 ticks between `take_picture` and `ui_capture`, or the view from the seat is taken from a wrong place, for example inside the turret.
 - A picture takes about 15 ticks. For flash and short puffs start it in one thread and fire in another.
 - Try particles without a restart: `/particle flansmod:<name> x y z vx vy vz 1 0 force`.
