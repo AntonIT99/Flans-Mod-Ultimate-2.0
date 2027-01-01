@@ -1,4 +1,4 @@
-"""Writes the projectiles of the German guns of 15, 12.8, 10.5, 8.8, 7.5, 5, 3.7 and 2 cm into the Germany pack: one model per calibre at real size and a skin for
+"""Writes the projectiles of the German guns of 38, 15, 12.8, 10.5, 8.8, 7.5, 5, 3.7 and 2 cm into the Germany pack: one model per calibre at real size and a skin for
 each kind of round. The KwK 42 fires the same 7.5 cm shells from a longer case and the KwK 37 from a shorter one, and the KwK 43 those of the KwK 36 from a longer case, so
 that they only get icons of their own.
 
@@ -45,7 +45,20 @@ GUNS = {
     "37": ("3.7 cm KwK 36, KwK 34(t) and KwK 38(t)", 37 / 88, {"ap": (BLACK, None, True, None), "ap_plain": (BLACK, None, False, None), "ap_red": (BLACK, (164, 40, 32), True, None),
                                                               "ap_red_plain": (BLACK, (164, 40, 32), False, None),
                                                               "apcr": ((34, 36, 42), (104, 108, 116), True, None), "he": ((92, 120, 62), None, False, None)}),
+    # the rocket of the Sturmtiger: the "tracer" is the fire of its motor. No colour plate was found: olive like the 15 cm shells, grey for the hollow charge like Gr. 39 Hl
+    "380": ("38 cm RW 61", 380 / 88, {"he": ((84, 96, 58), (168, 170, 166), True, None), "heat": ((122, 130, 130), (168, 170, 166), True, None)}),
 }
+
+
+def rocket(k):
+    """The round of the 38 cm RW 61, 1.49 m long: blunt body with the nozzles in its base and a short flame that widens behind them."""
+    m, r = Model(16., 0.), .0435 * k
+    m.cyl((0, -.172 * k, 0), (0, .050 * k, 0), r, r, 12, "body", "Rocket")
+    m.cyl((0, .050 * k, 0), (0, .135 * k, 0), r, .026 * k, 12, "body")
+    m.cyl((0, .135 * k, 0), (0, .172 * k, 0), .026 * k, .009 * k, 12, "tip", "Fuze")
+    m.cyl((0, -.28 * k, 0), (0, -.173 * k, 0), .030 * k, .036 * k, 6, "tracer", "Fire of the motor: glows")
+    m.cyl((0, -.62 * k, 0), (0, -.28 * k, 0), .006, .030 * k, 6, "tracer")
+    return m.parts()
 
 
 def shell(k):
@@ -77,7 +90,7 @@ def colour(k, body, tip, ring):
 
 def write(calibre):
     gun, k, rounds = GUNS[calibre]
-    parts = shell(k)
+    parts = rocket(k) if calibre == "380" else shell(k)
     height = -(-pack(parts, W) // 32) * 32
     for name, (body, tip, tracer, ring) in rounds.items():
         T = paint(parts, W, height, colour(k, body, tip, ring))
@@ -136,7 +149,7 @@ def white_ring(a):
 LETTERS = {"A": ("0110", "1001", "1111", "1001", "1001"), "B": ("1110", "1001", "1110", "1001", "1110"), "C": ("0111", "1000", "1000", "1000", "0111")}
 
 
-def round_icon(target, body, tip=None, ring=None, core=False, short=False, size=None, ogive=.80, letter=None):
+def round_icon(target, body, tip=None, ring=None, core=False, short=False, size=None, ogive=.80, letter=None, case_colour=(226, 180, 88)):
     """Icon of a round with the bottle-necked case of 75 x 640 mm, in the diagonal and the colours of the others. core: the slim shell with a hard core.
     short: the straight case of 75 x 243 mm, drawn larger, so that the round fills the icon as well.
     size: any other round in mm: whole length, length of the case, of its neck and of its shoulder, diameter of the shell and of the case.
@@ -164,7 +177,7 @@ def round_icon(target, body, tip=None, ring=None, core=False, short=False, size=
     inside = np.abs(b) < r
     t = np.clip(b / np.maximum(r, .1), -1, 1)  # light from the upper right
     light = (.62 + .50 * np.clip(1 - np.abs(t - .5) / 1.3, 0, 1) ** 1.2)[..., None]
-    C = np.where((a < nose)[..., None], np.array(tip if tip else body) * 1., np.array((226, 180, 88)))
+    C = np.where((a < nose)[..., None], np.array(tip if tip else body) * 1., np.array(case_colour))
     C = np.where(((a > nose * .28) & (a < nose))[..., None], np.array(body), C)
     if ring:
         C = np.where(((a > nose * .62) & (a < nose * .74))[..., None], np.array(ring), C)
@@ -336,6 +349,10 @@ def main():
     round_icon("wolffgermany_shell_150mmsig33he", olive, fuze, **infantry)
     round_icon("wolffgermany_shell_150mmsig33smoke", olive, fuze, TIP, **infantry)
     round_icon("wolffgermany_shell_150mmsig33heat", olive, fuze, letter="A", size=(685, 113, 1, 1, 149, 158), ogive=.50)
+    # rocket of 380 x 1489 mm; what is the case of the others is its ring of nozzles
+    rocket_size = dict(size=(1489, 130, 1, 1, 372, 372), ogive=.50, case_colour=(104, 106, 108))
+    round_icon("wolffgermany_shell_380mmrw61he", olive, fuze, **rocket_size)
+    round_icon("wolffgermany_shell_380mmrw61heat", (134, 142, 142), fuze, letter="A", **rocket_size)
     # case of 128 x 869 mm, loaded after the shell
     size = (1300, 869, 118, 62, 128, 192)
     round_icon("wolffgermany_shell_128mmpak44ap", dark, TIP, size=size)

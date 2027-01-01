@@ -68,6 +68,20 @@ def heavy_reload(name, ticks):
     s.save(OUT, name, s.fit(s.fade(s.level(mix, peak=.85)), ticks))
 
 
+def rocket_mortar(name):
+    """Shot of the 38 cm RW 61: the bang of the launch and the motor of the rocket, which howls away."""
+    near = s.layer(6., (near_end(event("stum_near"), .02), 0, 1), (near_end(event("rw61_near"), .02), .15, .7))
+    s.save(OUT, name, s.fade(s.level(near, loudness=.32), .001, .8))
+    s.save(OUT, name + "_far", s.fade(s.level(near_end(event("stum_far"), .004)[:int(3.5 * s.RATE)], loudness=.26), .001, .6))
+
+
+def rocket_reload(name, ticks):
+    """A round of 350 kg comes from the rack on the loading tray, is pushed in and the breech closes. It has no case to throw out."""
+    parts = ((s.fade(s.cut(event("rel"), .5, 5.5)), .2, .7), (s.fade(s.cut(event("relh"), .5, 5.6)), 4.6, .9), (s.fade(s.cut(event("relh"), .5, 5.6)), 8.8, 1))
+    mix = s.layer(ticks * .05, *((x / np.abs(x).max(), when, volume) for x, when, volume in parts))
+    s.save(OUT, name, s.fit(s.fade(s.level(mix, peak=.85)), ticks))
+
+
 def turning(name, source, loudness):
     s.save(OUT, name, s.fade(s.level(s.loop(event(source), 3, 40, .4), loudness=loudness), .012, .012))
 
@@ -94,6 +108,8 @@ gun("37mm_kwk36_fire", "37mm_kwk36", 3.2, .22)
 gun("88mm_kwk43_fire", "kwk43", 4.6, .29)
 gun("105mm_stuh42_fire", "stuh42", 4., .285)
 howitzer_reload("105mm_stuh42_reload", 190)
+rocket_mortar("380mm_rw61_fire")
+rocket_reload("380mm_rw61_reload", 285)
 gun("128mm_pak44_fire", "pak44", 5., .30)
 heavy_reload("128mm_pak44_reload", 240)
 gun("50mm_kwk38_fire", "50mm_kwk38", 3.6, .235)

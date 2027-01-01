@@ -15350,7 +15350,8 @@
 
     "380mm RW 61 Raketen-Hohlladung": {
         "properties": {
-            "Mass": 345000,
+            "AddToAmmoGroup": "380mm RW 61",
+            "Mass": 351000,
             "MuzzleVelocity": 250,
             "FallSpeed": 1.0,
             "ExplosiveMassTNTKg": 50,
@@ -15358,19 +15359,22 @@
             "HEAT": "true"
         },
         "items": [
+            "wolffgermany_shell_german380mmrw61heat",
             "38cmrocketheat"
         ]
     },
 
     "380mm RW 61 Raketen-Sprenggranate": {
         "properties": {
-            "Mass": 351000,
+            "AddToAmmoGroup": "380mm RW 61",
+            "Mass": 345000,
             "MuzzleVelocity": 250,
             "FallSpeed": 1.0,
-            "ExplosiveMassTNTKg": 118,
+            "ExplosiveMassTNTKg": 125,
             "PenetrationAt100m": 60
         },
         "items": [
+            "wolffgermany_shell_german380mmrw61he",
             "38cmrocket",
             "38cmrockethe",
             "38cmtest",

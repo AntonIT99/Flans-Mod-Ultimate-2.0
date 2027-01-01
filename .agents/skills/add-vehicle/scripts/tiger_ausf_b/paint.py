@@ -54,11 +54,10 @@ def marks(C, kind, name, s, x, y):
 COATED = {"Superstructure", "Engine compartment", "Nose", "Sponsons", "Turret", "Front of the turret", "Bulge below the cupola"}
 
 
-def painter(p, name):
-    """The colour function for vehicle_kit.paint. p: the model of build()."""
+def details(p, name, schemes, teeth):
+    """Colours of the parts that differ from those of the Panther, for the painter of that tank. A vehicle on the same hull can borrow it with schemes of its own. teeth: of the sprocket."""
     U, old = p.tank.U, p.kind == "p"
-    state, digits, fill, outline, size = SCHEMES[p.kind][name][:5]
-    teeth = 9 if state == LATE else 18
+    state, digits, fill, outline = schemes[p.kind][name][:4]
     hull = p.hull
     CX, _, CZ = p.cupola
 
@@ -130,7 +129,7 @@ def painter(p, name):
                 C = mix(steel_wheel_face(C, r, th, V, U), iron, (r > .378) * .85) if flat else iron
                 return C * (.66 if mt == "steelwheel2" else 1)
             if mt == "sprocket":
-                tooth = np.abs(((th / (2 * np.pi) * teeth) % 1) - .5) >= (.36 if state == LATE else .25)
+                tooth = np.abs(((th / (2 * np.pi) * teeth) % 1) - .5) >= (.36 if teeth == 9 else .25)
                 if not flat:
                     return mix(C * 0 + A(66, 62, 58), (24, 22, 20), ~tooth * .9)
                 C = mix(C, (24, 22, 20), ((r > .375) & ~tooth) * .9)
@@ -184,7 +183,12 @@ def painter(p, name):
             return mix(C, (20, 19, 18), (r < .046) * 1.)
         return None
 
-    return cat.painter(p, name, SCHEMES, COATED, 2.9 if old else 4.3, own)
+    return own
+
+
+def painter(p, name):
+    """The colour function for vehicle_kit.paint. p: the model of build()."""
+    return cat.painter(p, name, SCHEMES, COATED, 2.9 if p.kind == "p" else 4.3, details(p, name, SCHEMES, 9 if SCHEMES[p.kind][name][0] == LATE else 18))
 
 
 BUILT = {}

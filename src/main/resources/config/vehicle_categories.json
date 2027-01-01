@@ -16746,7 +16746,7 @@
             "ArmorTopMm": 40,
             "ArmorBottomMm": 25,
             "TurretArmorFrontMm": "250 15",
-            "TurretArmorSideMm": "150 15",
+            "TurretArmorSideMm": "80 25",
             "TurretArmorRearMm": 80,
             "TurretArmorTopMm": 40,
             "PartArmorMm": ["leftTrack 25", "rightTrack 25"],
@@ -16755,9 +16755,41 @@
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
+            "wolffgermany_jagdtiger",
             "redemption_ww2_vehicle_jagdtiger_1a",
             "ww2_vehicle_jagdtiger_1a",
             "tapmk5_ww2_vehicle_jagdtiger_1a"
+        ]
+    },
+
+    "Jagdtiger (Porsche running gear)": {
+        "properties": {
+            "IssueDate": "1944-02",
+            "RetirementDate": "1945-05",
+            "SquashMobs": "true",
+            "RealTurnRateDegPerSec": 12,
+            "RealMassKg": 73400,
+            "RealEnginePowerPS": 600,
+            "RealMaxSpeedKmh": 34.6,
+            "RealMaxReverseSpeedKmh": 10,
+            "DriveType": "TRACKED",
+            "ShootDelayPrimarySeconds": 15,
+            "ArmorFrontMm": "150 50",
+            "ArmorSideMm": "80 25",
+            "ArmorRearMm": 80,
+            "ArmorTopMm": 40,
+            "ArmorBottomMm": 25,
+            "TurretArmorFrontMm": "250 15",
+            "TurretArmorSideMm": "80 25",
+            "TurretArmorRearMm": 80,
+            "TurretArmorTopMm": 40,
+            "PartArmorMm": ["leftTrack 25", "rightTrack 25"],
+            "UseAmmoGroup": "128mm KwK/Pak 44",
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "wolffgermany_jagdtigerporsche"
         ]
     },
 
@@ -35514,30 +35546,65 @@
             "SquashMobs": "true",
             "RealTurnRateDegPerSec": 12,
             "RealMassKg": 65000,
-            "RealEnginePowerPS": 650,
-            "RealMaxSpeedKmh": 37.5,
+            "RealEnginePowerPS": 700,
+            "RealMaxSpeedKmh": 40,
             "DriveType": "TRACKED",
-            "ArmorFrontMm": 150,
+            "ArmorFrontMm": "100 25",
             "ArmorSideMm": 80,
             "ArmorRearMm": 80,
             "ArmorTopMm": 40,
             "ArmorBottomMm": 25,
             "RealMaxReverseSpeedKmh": 8,
-            "TurretArmorFrontMm": 150,
-            "TurretArmorSideMm": 80,
+            "TurretArmorFrontMm": "150 47",
+            "TurretArmorSideMm": "80 20",
             "TurretArmorRearMm": 80,
             "TurretArmorTopMm": 40,
             "PartArmorMm": [
                 "leftTrack 20",
                 "rightTrack 20"
             ],
+            "UseAmmoGroup": "380mm RW 61",
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
+            "wolffgermany_sturmtiger",
             "sturmtiger",
             "sturmtigerop",
             "spg_sturmtiger"
+        ]
+    },
+
+    "Sturmmörserwagen 606/4 mit 38 cm RW 61 (1943 prototype)": {
+        "properties": {
+            "IssueDate": "1943-10",
+            "RetirementDate": "1945-05",
+            "SquashMobs": "true",
+            "RealTurnRateDegPerSec": 12,
+            "RealMassKg": 65000,
+            "RealEnginePowerPS": 700,
+            "RealMaxSpeedKmh": 40,
+            "DriveType": "TRACKED",
+            "ArmorFrontMm": "150 25",
+            "ArmorSideMm": 80,
+            "ArmorRearMm": 80,
+            "ArmorTopMm": 35,
+            "ArmorBottomMm": 25,
+            "RealMaxReverseSpeedKmh": 8,
+            "TurretArmorFrontMm": "128 47",
+            "TurretArmorSideMm": "68 20",
+            "TurretArmorRearMm": 68,
+            "TurretArmorTopMm": 35,
+            "PartArmorMm": [
+                "leftTrack 20",
+                "rightTrack 20"
+            ],
+            "UseAmmoGroup": "380mm RW 61",
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "wolffgermany_sturmtigerprototype"
         ]
     },
 
