@@ -23,18 +23,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
- * Wolff's Germany Pack works without the Classic Packs, which are only an optional dependency. These are the names it still
- * takes from them, as extra ammunition that may be missing. Do not add new ones.
+ * Wolff's Germany Pack works without the Classic Packs, which are only an optional dependency, so it uses nothing of theirs.
  */
 class GermanyPackReferencesTest
 {
     /** The packs have repositories of their own, so a checkout may lack one. */
     private static final Path PACK = Path.of("src/wolffgermanypack/resources");
     private static final Path CLASSIC_PACKS = Path.of("src/officialpacks/resources");
-
-    private static final Set<String> CLASSIC_ITEMS = Set.of(
-        // Accepted by the pack's own guns besides its own ammunition
-        "mg42ammo50", "mg42ammo250");
 
     /** Lines of free text, names of the pack's own, and {@code Primary}, {@code Secondary} and {@code Category}, which name a kind of weapon or part. */
     private static final Set<String> OTHER_KEYS = Set.of("shortname", "name", "namesuffix", "description", "replaces", "primary", "secondary", "category");
@@ -50,7 +45,7 @@ class GermanyPackReferencesTest
     }
 
     @Test
-    void onlyTheListedClassicItemsAreUsed() throws IOException
+    void noClassicItemIsUsed() throws IOException
     {
         Set<String> own = shortNames(PACK);
         Set<String> classic = shortNames(CLASSIC_PACKS);
@@ -62,7 +57,7 @@ class GermanyPackReferencesTest
             definition.stream().filter(line -> !OTHER_KEYS.contains(line[0]) && !TEAM_LINK.equals(line[0]) && !isSound(line)).flatMap(line -> Arrays.stream(line).skip(1)).flatMap(value -> Arrays.stream(value.split("[+=,:]")))
                 .filter(name -> classic.contains(name) && !own.contains(name)).forEach(used::add);
         }
-        assertEquals(new TreeSet<>(CLASSIC_ITEMS), used);
+        assertEquals(Set.of(), used);
     }
 
     @Test
