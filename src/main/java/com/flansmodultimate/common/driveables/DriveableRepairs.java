@@ -5,6 +5,7 @@ import com.flansmodultimate.common.entity.Driveable;
 import com.flansmodultimate.common.entity.Plane;
 
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.Map;
 
@@ -13,16 +14,25 @@ public final class DriveableRepairs
 {
     /** How often a recovery vehicle looks for others to repair, and how long each time lasts */
     public static final int SERVICE_TICKS = 20;
+    /** How long a recovery vehicle takes to rebuild one destroyed part */
+    public static final int REBUILD_TICKS = 200;
 
     private final Map<EnumDriveablePart, Integer> clocks = new EnumMap<>(EnumDriveablePart.class);
     private int buoyancyClock;
     private int crewClock;
     private int serviceTicks;
+    private int rebuildClock;
 
     /** A recovery vehicle works on the driveable for the next second. Several at once are no faster than one. */
     public void service()
     {
         serviceTicks = SERVICE_TICKS;
+    }
+
+    /** Whether a recovery vehicle can rebuild this part: it is destroyed, what it hangs on is not, and no fresh hit holds the crew up. */
+    public static boolean canRebuild(Driveable driveable, DriveablePart part)
+    {
+        return part.isDestroyed() && part.getRepairDelay() <= 0 && !DriveableRepairRules.isUsedUp(part.getType()) && driveable.canRepairPart(part.getType());
     }
 
     public void tick(Driveable driveable, boolean repairing, boolean damageControl)
@@ -42,6 +52,22 @@ public final class DriveableRepairs
         for (DriveablePart part : parts)
             tickPart(driveable, part, carrier, crews, idle && damageControl, totalCrew);
         tickBuoyancy(driveable, totalCrew);
+        if (idle && serviced)
+            tickRebuild(driveable, parts);
+    }
+
+    /** Destroyed parts are rebuilt one after another, the running gear first. */
+    private void tickRebuild(Driveable driveable, Collection<DriveablePart> parts)
+    {
+        DriveablePart next = parts.stream().filter(part -> canRebuild(driveable, part))
+            .min(Comparator.comparing((DriveablePart part) -> !DriveableRepairRules.isRunningGear(part.getType())).thenComparing(DriveablePart::getType)).orElse(null);
+        if (next == null)
+            return;
+        if (++rebuildClock >= REBUILD_TICKS)
+        {
+            rebuildClock = 0;
+            driveable.repairPart(next.getType(), DriveableRepairRules.rebuildHealth(next.getType(), next.getMaxHealth()));
+        }
     }
 
     /**

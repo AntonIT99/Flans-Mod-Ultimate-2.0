@@ -6521,11 +6521,11 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         return others.size();
     }
 
-    /** Whether it stands still with damage a field repair can mend. Ships have their own damage control, and destroyed parts must be rebuilt first. */
+    /** Whether it stands still with damage a field repair can mend. Ships have their own damage control. */
     private boolean acceptsFieldRepair()
     {
         return driveableData != null && configType != null && configType.isCanRepair() && !configType.isEpicShip() && !isWreck() && isStoppedForRepair() && isGroundedForRepair()
-            && driveableData.getParts().values().stream().anyMatch(part -> !part.isDestroyed() && canRepairPart(part.getType()));
+            && driveableData.getParts().values().stream().anyMatch(part -> part.isDestroyed() ? DriveableRepairs.canRebuild(this, part) : canRepairPart(part.getType()));
     }
 
     /** Called as a repair the driver started comes to its end. Server side. */

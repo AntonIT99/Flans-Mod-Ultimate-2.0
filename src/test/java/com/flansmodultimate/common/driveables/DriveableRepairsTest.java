@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 
 import net.minecraft.server.level.ServerLevel;
 
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
@@ -199,5 +200,51 @@ class DriveableRepairsTest
         for (int tick = 0; tick < 20; ++tick)
             repairs.tick(driveable, false, false);
         assertEquals(945F, part.getHealth(), "driving off");
+    }
+
+    @Test
+    void aRecoveryVehicleRebuildsLostPartsOneByOneStartingWithTheRunningGear()
+    {
+        Driveable driveable = mock(Driveable.class);
+        DriveableData data = mock(DriveableData.class);
+        ServerLevel level = mock(ServerLevel.class);
+        when(driveable.level()).thenReturn(level);
+        when(driveable.getDriveableData()).thenReturn(data);
+        Map<EnumDriveablePart, DriveablePart> parts = new EnumMap<>(EnumDriveablePart.class);
+        for (EnumDriveablePart type : List.of(EnumDriveablePart.TURRET, EnumDriveablePart.LEFT_TRACK, EnumDriveablePart.ERA))
+        {
+            DriveablePart part = new DriveablePart(type, new CollisionBox(1000F, 0, 0, 0, 16, 16, 16));
+            part.damage(1000F, false);
+            parts.put(type, part);
+        }
+        when(data.getParts()).thenReturn(parts);
+        when(driveable.canRepairPart(any())).thenAnswer(invocation -> parts.get(invocation.<EnumDriveablePart>getArgument(0)).getHealth() < 1000F);
+        when(driveable.repairPart(any(), anyFloat())).thenAnswer(invocation -> parts.get(invocation.<EnumDriveablePart>getArgument(0)).repair(invocation.getArgument(1)) > 0F);
+        DriveableRepairs repairs = new DriveableRepairs();
+        work(repairs, driveable, DriveableRepairs.REBUILD_TICKS);
+        assertTrue(parts.get(EnumDriveablePart.LEFT_TRACK).isDestroyed(), "a fresh hit holds the work up");
+        for (int tick = 0; tick < 100; ++tick)
+            parts.values().forEach(DriveablePart::tick);
+        work(repairs, driveable, DriveableRepairs.REBUILD_TICKS - 1);
+        assertTrue(parts.get(EnumDriveablePart.LEFT_TRACK).isDestroyed());
+        work(repairs, driveable, 1);
+        assertEquals(100F, parts.get(EnumDriveablePart.LEFT_TRACK).getHealth());
+        assertTrue(parts.get(EnumDriveablePart.TURRET).isDestroyed());
+        for (int tick = 0; tick < 400; ++tick)
+            repairs.tick(driveable, true, false);
+        assertTrue(parts.get(EnumDriveablePart.TURRET).isDestroyed(), "the vehicle's own crew rebuilds nothing");
+        work(repairs, driveable, DriveableRepairs.REBUILD_TICKS);
+        assertEquals(100F, parts.get(EnumDriveablePart.TURRET).getHealth());
+        work(repairs, driveable, 2 * DriveableRepairs.REBUILD_TICKS);
+        assertTrue(parts.get(EnumDriveablePart.ERA).isDestroyed(), "used up, so it is replaced in the menu");
+    }
+
+    private static void work(DriveableRepairs repairs, Driveable driveable, int ticks)
+    {
+        for (int tick = 0; tick < ticks; ++tick)
+        {
+            repairs.service();
+            repairs.tick(driveable, false, false);
+        }
     }
 }

@@ -14,17 +14,28 @@ public final class DriveableRepairRules
 
     public static float rebuildHealth(EnumDriveablePart type, float maximum)
     {
+        return isUsedUp(type) ? maximum : Math.min(maximum, Math.max(1F, maximum * 0.1F));
+    }
+
+    /** Armour and launchers that go off once and are replaced rather than repaired. */
+    public static boolean isUsedUp(EnumDriveablePart type)
+    {
         return switch (type)
         {
-            case ERA, ERA_1, ERA_2, ERA_3, APS, ADS -> maximum;
-            default -> Math.min(maximum, Math.max(1F, maximum * 0.1F));
+            case ERA, ERA_1, ERA_2, ERA_3, APS, ADS -> true;
+            default -> false;
         };
+    }
+
+    /** Tracks, wheels and engines, which get a driveable moving again and are repaired faster. */
+    public static boolean isRunningGear(EnumDriveablePart type)
+    {
+        return type.name().contains("TRACK") || type.name().contains("WHEEL") || type.name().startsWith("ENGINE");
     }
 
     public static float timedAmount(EnumDriveablePart type, float maximum, boolean ship)
     {
-        boolean fast = type.name().contains("TRACK") || type.name().contains("WHEEL") || type.name().startsWith("ENGINE");
-        return Math.max(0.25F, maximum * (ship || fast ? 0.025F : 0.015F));
+        return Math.max(0.25F, maximum * (ship || isRunningGear(type) ? 0.025F : 0.015F));
     }
 
     public static int shipInterval(float localCrew, float totalCrew)

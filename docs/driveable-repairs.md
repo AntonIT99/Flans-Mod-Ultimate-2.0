@@ -12,8 +12,8 @@ least 0.25 HP. All repairable parts heal simultaneously. A damaged part must
 go five seconds without further damage before automatic repairs resume.
 Damage restarts its repair clock rather than banking an immediate pulse.
 
-Destroyed parts must first be rebuilt through the Repair menu or restored with
-a tool. Rebuilding consumes required materials and restores 10% of maximum HP,
+Destroyed parts must first be rebuilt through the Repair menu, restored with a
+tool or rebuilt by a recovery vehicle. Rebuilding consumes required materials and restores 10% of maximum HP,
 minimum 1 HP capped at maximum HP. ERA, ERA2, ERA3, APS and ADS return to full
 HP. Dependencies still apply.
 
@@ -23,8 +23,13 @@ A vehicle with RepairRange, such as the Bergepanther, also repairs others. While
 its driver runs a repair session (**I**, possible without damage of its own),
 every stationary vehicle and landed aircraft within that many blocks
 recovers at the rates of a field repair. They need no driver and can keep firing.
-The five-second delay after damage applies, and destroyed parts must be rebuilt
-first.
+The five-second delay after damage applies.
+
+It also rebuilds destroyed parts without using materials: one part of a vehicle at
+a time, each in 10 seconds of work, tracks, wheels and engines first. They come
+back with 10% of their HP and heal on from there. Dependencies apply, so a part is
+rebuilt after the one it is attached to. ERA, APS and ADS are used up when they go
+off and still need the Repair menu.
 
 A vehicle that runs a session of its own meanwhile recovers twice as fast.
 The distance counts between the collision boxes around the middle of both, at most
