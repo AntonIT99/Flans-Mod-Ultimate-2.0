@@ -23,7 +23,8 @@ only leaves a gap to report. Tests that exist in one version run only there.
 
 `-Files`, `-Tests`, `-SourceSets`, `-Versions` and `-Artifacts` accept semicolon/comma separated values. Quote paths
 and patterns. Source sets are inferred from Java paths and module descriptors; use `-SourceSets` for
-resource-only changes that need compilation/artifact checks. Focused, Analysis and Deep require test
+resource-only changes that need compilation/artifact checks, and when test files of a nested pack are among
+the files (`Invalid source set: <pack>/test`): `-SourceSets <pack>` covers them. Focused, Analysis and Deep require test
 filters or a specific `-NoTestsReason`. A reason records a validation gap; it does not replace useful tests.
 
 Data checks JSON syntax and PowerShell parsing, applies/checks Markdown and `.gitignore` formatting,
