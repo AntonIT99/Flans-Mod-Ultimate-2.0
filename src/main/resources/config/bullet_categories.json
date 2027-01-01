@@ -16760,6 +16760,43 @@
         ]
     },
 
+    "AAT Energized Shell (Fictional)": {
+        "properties": {
+            "Mass": 9000,
+            "MuzzleVelocity": 160,
+            "FallSpeed": 1,
+            "ExplosiveMassTNTg": 1500,
+            "PenetrationAt100m": 130
+        },
+        "items": [
+            "aatshell"
+        ]
+    },
+
+    "AAT Heavy Laser Bolt (Fictional)": {
+        "properties": {
+            "Damage": 420,
+            "MuzzleVelocity": 420,
+            "FallSpeed": 0,
+            "PenetrationAt100m": 210
+        },
+        "items": [
+            "aatcannoncharge"
+        ]
+    },
+
+    "AAT Lateral Laser Bolt (Fictional)": {
+        "properties": {
+            "Damage": 60,
+            "MuzzleVelocity": 300,
+            "FallSpeed": 0,
+            "PenetrationAt100m": 55
+        },
+        "items": [
+            "aatlasercharge"
+        ]
+    },
+
     "AB24 Intermediate-Rifle Bolt (Fictional)": {
         "properties": {
             "Damage": 10,
