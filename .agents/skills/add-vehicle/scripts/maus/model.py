@@ -1,6 +1,7 @@
 """Panzerkampfwagen Maus in metres: x forward from the turret axis, y above the ground, z to the right.
 
-The second prototype with its armament, which is the turret of 1944 on the hull 205/2. Run this file to print the box count, size and links.
+The armed tank as it was planned in November 1943 (drawing K3632): both guns, a periscope in front of each hatch and open grilles on both sides. The only armed one that
+was built, the second prototype, had no periscope for the loader and a partly closed left grille. Run this file to print the box count, size and links.
 """
 import sys
 from pathlib import Path
@@ -40,7 +41,7 @@ def on_rear(u):
     return DECK - (STERN[0] - u) * (DECK - TAIL[1]) / (STERN[0] - TAIL[0])
 
 
-def build(kind="v2"):
+def build():
     tank = Tank(units=16., ground=-10.)
     hull(tank)
     deck(tank)
@@ -49,7 +50,7 @@ def build(kind="v2"):
     turret(tank)
     guns(tank)
     path = track(IDLER, IR + .05, SPROCKET, SR, (4.25, -1.95), INNER - .05, [(4.15, 1.0), (2.2, .985), (.2, .985), (-1.75, 1.0)])
-    return SimpleNamespace(kind=kind, tank=tank, parts=tank.parts(), TR=path, trunnion=(FRONT, FY), mg=MG, muzzle=GUN, muzzle75=GUN75, links=lambda: tank.links(path, PITCH, TZ))
+    return SimpleNamespace(tank=tank, parts=tank.parts(), TR=path, trunnion=(FRONT, FY), mg=MG, muzzle=GUN, muzzle75=GUN75, links=lambda: tank.links(path, PITCH, TZ))
 
 
 def hull(tank):
@@ -103,13 +104,11 @@ def deck(tank):
          "periscope", "Periscope of the driver")
     cyl((4.42, Y - .01, .41), (4.42, Y + .05, .41), .11, .09, 8, "cast", "Periscope of the radio operator")
     box(4.39, 4.45, Y + .04, Y + .10, .36, .46, "periscope")
-    # bullet deflector in front of the turret: a flat middle and two wings that grow lower to the rear
-    a, t, lean = .535, .03, .17
-    H = .27
-    hexa([(3.56, Y, -a), (3.56, Y, a), (3.56 - lean, Y + H, a), (3.56 - lean, Y + H, -a)], [(3.56 - t, Y, -a), (3.56 - t, Y, a), (3.56 - lean - t, Y + H, a), (3.56 - lean - t, Y + H, -a)], "paint", "Bullet deflector")
+    # bullet deflector in front of the turret: a pointed middle and two wings that grow lower to the rear
+    a, t, lean, H = .535, .03, .25, .28
     for s in LR:
-        q = [(3.56, Y, s * a), (2.35, Y, s * 1.075), (2.33, Y + .03, s * 1.06), (3.56 - lean, Y + H, s * a)]
-        hexa(q, [(x - t * .6, y, z - s * t) for x, y, z in q], "paint", "Bullet deflector")
+        for q in ([(3.67, Y, 0), (3.38, Y, s * a), (3.38 - lean, Y + H, s * a), (3.67 - lean, Y + H, 0)], [(3.38, Y, s * a), (2.42, Y, s * 1.115), (2.40, Y + .03, s * 1.10), (3.38 - lean, Y + H, s * a)]):
+            hexa(q, [(x - t, y, z - s * t * (z != 0)) for x, y, z in q], "paint", "Bullet deflector")
         for x0, x1, z0, z1 in ((3.53, 3.53, .97, 1.30), (3.53, 3.30, 1.30, 1.56)):  # small ones in front of the round covers at the sides
             q = [(x0, Y, s * z0), (x1, Y, s * z1), (x1 - .13, Y + .17, s * (z1 - .02)), (x0 - .13, Y + .17, s * z0)]
             hexa(q, [(x - t, y, z) for x, y, z in q], "paint", "Side deflectors")
@@ -121,15 +120,15 @@ def deck(tank):
         box(2.22, 3.40, Y + .005, Y + .055, z - .018, z + .018, "slat")
     for s in LR:
         sbox(s, 1.564, 3.004, Y - .01, Y + .018, 1.02, 1.60, "grille", "Side grilles")
-        sbox(s, -2.456, -1.556, Y - .01, Y + .018, .95, 1.55, "grille", "Rear grilles")
+        sbox(s, -2.53, -1.556, Y - .01, Y + .018, .95, 1.55, "grille", "Rear grilles")
         # exhaust: a low hood whose mouth lies above the side plate
         hexa([(2.20, Y, s * 1.42), (2.42, Y, s * 1.42), (2.42, Y, s * 1.80), (2.20, Y, s * 1.80)], [(2.25, Y + .11, s * 1.48), (2.37, Y + .11, s * 1.48), (2.39, Y + .11, s * 1.82), (2.23, Y + .11, s * 1.82)],
              "exhaust", "Exhaust hoods")
         sbox(s, 2.235, 2.385, Y + .015, Y + .09, 1.79, 1.822, "hole")
         cyl((3.27, Y - .01, s * 1.20), (3.27, Y + .025, s * 1.20), .15, .14, 10, "lid", "Round covers of the deck")
         cyl((2.40, Y - .01, s * .80), (2.40, Y + .012, s * .80), .075, .075, 8, "lid", "Fillers")
-    cyl((3.86, Y - .01, .80), (3.86, Y + .022, .80), .19, .18, 10, "lid", "Round covers of the deck")
-    cyl((2.84, Y - .01, -1.31), (2.84, Y + .032, -1.31), .20, .19, 10, "lid", "Cover in the left grille")
+    box(-2.53, -2.38, Y - .01, Y + .018, -.27, .27, "grille", "Rear grilles")
+    cyl((3.44, Y - .01, -.82), (3.44, Y + .022, -.82), .19, .18, 10, "lid", "Round covers of the deck")
 
 
 def fittings(tank):
@@ -144,6 +143,8 @@ def fittings(tank):
         rod((-2.62, on_rear(-2.62) + .01, s * .55), (-2.98, 2.36, s * .55), .05, "steel", "Straps of the fuel drum", h=.02)
         rod((-3.13, on_rear(-3.13), s * .55), (-3.34, 1.555, s * .55), .05, "steel", "Straps of the fuel drum", h=.02)
         rod((-2.80, on_rear(-2.80) - .02, s * .55), (-2.93, on_rear(-2.93) + .13, s * .55), .09, "steel", "Brackets of the fuel drum")
+    hexa([(-2.58, DECK - .03, -.15), (-2.58, DECK - .03, .15), (-2.58, DECK + .05, .15), (-2.58, DECK + .05, -.15)],
+         [(-2.84, DECK - .02, -.06), (-2.84, DECK - .02, .06), (-2.84, DECK + .05, .06), (-2.84, DECK + .05, -.06)], "steel", "Brackets of the fuel drum")
     cyl(c + (0, R - .01, -.15), c + (0, R + .05, -.15), .06, .05, 8, "steel", "Filler of the fuel drum")
     cyl(c + (.20, .36, .62), c + (.22, .42, .62), .035, .035, 6, "steel", "Tap of the fuel drum")
     tank.rope([c + (.22, .42, .62), (-2.72, 2.33, .74), (-2.58, 2.20, .86), (-2.45, 2.145, .88)], .03, "steel", "Fuel pipe")
@@ -225,17 +226,17 @@ def turret(tank):
     x, z = .96, -.495
     cyl((x, ROOF - .01, z), (x, ROOF + .22, z), .205, .105, 12, "cast", "Dome of the gun sight")
     box(x + .03, x + .115, ROOF + .09, ROOF + .19, z - .055, z + .055, "periscope", "Dome of the gun sight")
-    x, z = .25, .625
-    cyl((x, ROOF - .01, z), (x, ROOF + .075, z), .20, .145, 12, "cast", "Periscope of the commander")
-    box(x - .05, x + .06, ROOF + .06, ROOF + .145, z - .075, z + .075, "periscope", "Periscope of the commander")
-    for dx, r in ((-.07, .085), (.11, .06)):
-        cyl((.25 + dx, ROOF - .01, -.625), (.25 + dx, ROOF + .016, -.625), r, r, 8, "lid", "Closed openings of the second periscope")
+    for x, z in ((.25, .625), (.25, -.625)):
+        cyl((x, ROOF - .01, z), (x, ROOF + .075, z), .20, .145, 12, "cast", "Periscopes of commander and loader")
+        box(x - .05, x + .06, ROOF + .06, ROOF + .145, z - .075, z + .075, "periscope", "Periscopes of commander and loader")
     for s in LR:
         cyl((-.18, ROOF - .01, s * .445), (-.18, ROOF + .004, s * .445), .235, .235, 10, "hole", "Openings below the hatches", flat=1)
     for x in (.12, -1.19):
         cyl((x, ROOF - .01, 0), (x, ROOF + .022, 0), .205, .195, 12, "lid", "Fans in the roof")
         cyl((x, ROOF + .022, 0), (x, ROOF + .065, 0), .145, .075, 10, "cast", "Fans in the roof")
-    cyl((-1.58, ROOF - .01, 0), (-1.58, ROOF + .018, 0), .17, .165, 10, "lid", "Cover in the roof")
+    cyl((-1.58, ROOF - .01, 0), (-1.58, ROOF + .018, 0), .17, .165, 10, "lid", "Close-defence weapon in the roof")
+    cyl((-1.55, ROOF + .01, 0), (-1.52, ROOF + .045, 0), .075, .065, 8, "cast", "Close-defence weapon in the roof")
+    cyl((-1.525, ROOF + .04, 0), (-1.517, ROOF + .05, 0), .042, .042, 8, "hole", "Close-defence weapon in the roof", flat=1)
     for x, z in ((1.40, .60), (1.40, -.72), (-1.85, .44), (-1.85, -.44)):
         cyl((x, ROOF - .01, z), (x, ROOF + .035, z), .045, .035, 6, "steel", "Lifting eyes")
     # openings for pistols in the sides, hatch with its plug in the rear
@@ -243,7 +244,8 @@ def turret(tank):
         y, x = 2.98, .0
         n = unit((0, np.tan(np.radians(30)), s))
         c = np.array((x, y, s * half_width(y)))
-        cyl(c - n * .01, c + n * .035, .075, .055, 8, "cast", "Plugs of the pistol ports")
+        cyl(c - n * .01, c + n * .03, .095, .075, 10, "cast", "Ball mounts of the pistol ports")
+        cyl(c + n * .025, c + n * .034, .04, .04, 8, "hole", "Ball mounts of the pistol ports", flat=1)
     N = unit((-1, np.tan(np.radians(15)), 0))
     c = np.array((back(2.81), 2.81, 0))
     cyl(c - N * .01, c + N * .045, .21, .20, 12, "lid", "Hatch in the rear of the turret")

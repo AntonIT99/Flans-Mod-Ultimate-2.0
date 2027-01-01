@@ -1,7 +1,7 @@
-"""Paint of the Maus by position in metres. Neither prototype carried crosses or numbers.
+"""Paint of the Maus by position in metres. None of them has crosses or numbers, like the prototypes.
 
 The second one drove in dark primer in June 1944 and got thin winding lines on dark yellow afterwards. The first one was dark yellow in January 1944 and had broad upright
-stripes from February on. In 1945 the Red Army put the turret of the second on the hull of the first, each in its own paint.
+stripes from February on. In 1945 the Red Army put the turret of the second on the hull of the first, each in its own paint: the tank in Kubinka.
 """
 import numpy as np
 
@@ -18,7 +18,6 @@ SCHEMES = {
     "winding": ("winding", "winding", EARTH, .40),
     "primer": ("dark_primer", "dark_primer", DUST, .30),
     "yellow": ("yellow", "yellow", EARTH, .36),
-    "stripes": ("upright", "upright", EARTH, .36),
     "kubinka": ("upright", "winding", MUD, .48),
 }
 HULL = ("bodyModel", "leftTrackWheelModels", "rightTrackWheelModels", "fancyTrackModel")

@@ -26,7 +26,7 @@ DEFINITION = PACK / "resources/flans_content/wolffgermany/definitions/vehicles/P
 METHODS = {"bodyModel": "initHull", "turretModel": "initTurret", "turretDoorCloseModel": "initClosedHatches", "turretDoorOpenModel": "initOpenHatches",
            "barrelModel": "initMantlet", "animBarrelModel": "initGun", "leftTrackWheelModels": "initLeftWheels", "rightTrackWheelModels": "initRightWheels",
            "fancyTrackModel": "initTrackLink", "gunModel": "initTurretMachineGun"}
-DOC = ["Panzerkampfwagen Maus: the second prototype, which got its turret with the 12.8 cm KwK 44 and the 7.5 cm KwK 44 in June 1944.",
+DOC = ["Panzerkampfwagen Maus with the 12.8 cm KwK 44 and the 7.5 cm KwK 44, as it was planned in November 1943.",
        "At its real size: 16 units are one metre and the ground lies at y = -10."]
 
 
