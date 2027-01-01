@@ -35511,6 +35511,33 @@
         ]
     },
 
+    "Sturm-Infanteriegeschütz 33B": {
+        "properties": {
+            "IssueDate": "1942-10",
+            "RetirementDate": "1943",
+            "SquashMobs": "true",
+            "RealTurnRateDegPerSec": 18,
+            "RealMassKg": 21000,
+            "RealEnginePowerPS": 300,
+            "RealMaxSpeedKmh": 20,
+            "DriveType": "TRACKED",
+            "ShootDelayPrimarySeconds": 15,
+            "ArmorFrontMm": "80 10",
+            "ArmorSideMm": 30,
+            "ArmorRearMm": 30,
+            "ArmorTopMm": 15,
+            "ArmorBottomMm": 15,
+            "RealMaxReverseSpeedKmh": 6,
+            "PartArmorMm": ["leftTrack 15", "rightTrack 15"],
+            "UseAmmoGroup": "150mm sIG 33",
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "wolffgermany_stuig33b"
+        ]
+    },
+
     "Sturmpanzer IV": {
         "properties": {
             "IssueDate": "1943-04",
