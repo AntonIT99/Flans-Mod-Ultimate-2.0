@@ -148,6 +148,9 @@ public class PackBlockType extends BlockType
     private float hardness = 2F;
     private float blastResistance = 2F;
     private int lightLevel;
+    /** Colour of the light, or {@code null} to take it from the textures. */
+    @Nullable
+    private LightColour lightColour;
     private boolean solid = true;
 
     private Tool tool = Tool.NONE;
@@ -245,6 +248,7 @@ public class PackBlockType extends BlockType
         hardness = readValue("Hardness", hardness, file);
         blastResistance = Math.max(0F, readValue("BlastResistance", Math.max(0F, hardness), file));
         lightLevel = Mth.clamp(readValue("LightLevel", lightLevel, file), 0, 15);
+        lightColour = LightColour.read(file);
         solid = readValue("Solid", solid, file);
 
         tool = readValue("Tool", defaultTool(material), Tool.class, file);

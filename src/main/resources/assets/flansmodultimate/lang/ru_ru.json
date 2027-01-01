@@ -1787,7 +1787,7 @@
   "options.flansmodultimate.classSpeciesChoice": "Выбор расы в меню классов",
   "options.flansmodultimate.classSpeciesChoice.tooltip": "Игроки могут выбрать одну из рас своего класса в меню классов. Если выключено, раса выбирается случайно при каждом появлении. Выбор сохраняется и снова действует после включения.",
   "options.flansmodultimate.colouredLights": "Цветной свет",
-  "options.flansmodultimate.colouredLights.tooltip": "Выстрелы бластеров, светящиеся клинки, фонари и светящиеся блоки этого мода освещают окружение своим цветом. Не действует, пока включён набор шейдеров.",
+  "options.flansmodultimate.colouredLights.tooltip": "Светящиеся снаряды и гранаты, светящиеся клинки, фонари и светящиеся блоки этого мода освещают окружение своим цветом. Не действует, пока включён набор шейдеров.",
   "options.flansmodultimate.combineAmmoOnReload": "Объединять боеприпасы при перезарядке",
   "options.flansmodultimate.defaultADSSpreadMultiplier": "Множитель разброса при прицеливании по умолчанию",
   "options.flansmodultimate.defaultADSSpreadMultiplierShotgun": "Разброс при прицеливании по умолчанию (дробовик)",

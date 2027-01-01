@@ -1,9 +1,7 @@
 package com.flansmodultimate.platform.render;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.ByteBufferBuilder;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.*;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
@@ -98,6 +96,23 @@ public final class VertexPlatform
     public static Matrix3f poseToWorld()
     {
         return new Matrix3f();
+    }
+
+    /** Whether the pose stack of the hands in first person is in view space rather than in world axes: since 1.20.5 the camera rotation is in the model-view matrix, and the pose keeps world axes. */
+    public static boolean isHandPoseInView()
+    {
+        return false;
+    }
+
+    /** Draws a quad over the whole screen with the shader and state that are set. */
+    public static void drawScreenQuad()
+    {
+        BufferBuilder builder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
+        position(builder, -1F, -1F, 0F);
+        position(builder, 1F, -1F, 0F);
+        position(builder, 1F, 1F, 0F);
+        position(builder, -1F, 1F, 0F);
+        BufferUploader.draw(builder.buildOrThrow());
     }
 
     /** Multiplies the pose stack by the matrix. */

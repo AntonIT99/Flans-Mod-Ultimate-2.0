@@ -693,7 +693,7 @@ public class ModClient
 
     private static void handleShootableLight(Shootable shootable, Long2ByteMap requested)
     {
-        if (shootable.isRemoved() || !shootable.getConfigType().isHasDynamicLight())
+        if (shootable.isRemoved() || !shootable.getConfigType().isHasDynamicLight() || ColouredLights.covers(shootable.getConfigType()))
             return;
 
         BlockPos pos = shootable.blockPosition();

@@ -1,19 +1,23 @@
 package com.flansmodultimate.client.render.light;
 
 import com.flansmodultimate.FlansMod;
+import com.flansmodultimate.common.block.IFlanBlock;
+import com.flansmodultimate.common.types.LightColour;
+import com.flansmodultimate.common.types.PackBlockType;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
@@ -139,39 +143,39 @@ final class BlockLights
 
     private static boolean glows(BlockState state)
     {
+        if (state.getBlock() instanceof IFlanBlock<?> flanBlock && flanBlock.getConfigType() instanceof PackBlockType type && type.getLightColour() != null && !type.getLightColour().visible())
+            return false;
         return state.getLightEmission() > 0 && BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace().startsWith(FlansMod.FLANSMOD_ID);
     }
 
-    /** The colour of the block's texture, in which bright and colourful pixels count most: a lamp shines like its glass, not like its frame. */
     private static Vector3f colour(BlockState state)
     {
-        TextureAtlasSprite sprite = Minecraft.getInstance().getBlockRenderer().getBlockModelShaper().getParticleIcon(state);
-        Vector3f sum = new Vector3f();
-        for (int x = 0; x < sprite.contents().width(); x++)
+        if (state.getBlock() instanceof IFlanBlock<?> flanBlock && flanBlock.getConfigType() instanceof PackBlockType type)
         {
-            for (int y = 0; y < sprite.contents().height(); y++)
-            {
-                int abgr = sprite.getPixelRGBA(0, x, y);
-                if (abgr >>> 24 < 128)
-                    continue;
-                Vector3f pixel = new Vector3f((abgr & 255) / 255F, (abgr >> 8 & 255) / 255F, (abgr >> 16 & 255) / 255F);
-                sum.add(pixel.mul(weight(pixel)));
-            }
+            LightColour own = type.getLightColour();
+            if (own != null)
+                return new Vector3f(own.red(), own.green(), own.blue());
+            Vector3f glow = glowColour(type);
+            if (glow != null)
+                return glow;
         }
-        return normalise(sum);
+        return TextureColours.of(Minecraft.getInstance().getBlockRenderer().getBlockModelShaper().getParticleIcon(state));
     }
 
-    static float weight(Vector3f pixel)
+    /** The colour of the pixels that shine in the dark, if the block has textures for them. */
+    @Nullable
+    private static Vector3f glowColour(PackBlockType type)
     {
-        float brightness = Math.max(pixel.x, Math.max(pixel.y, pixel.z));
-        float saturation = brightness <= 0F ? 0F : 1F - Math.min(pixel.x, Math.min(pixel.y, pixel.z)) / brightness;
-        return brightness * brightness * (0.05F + saturation * saturation);
+        if (type.getGlowTexture() != null)
+            return TextureColours.of(type.getGlowTexture());
+        String name = StringUtils.firstNonBlank(type.getSideGlowTextureName(), type.getFrontGlowTextureName(), type.getBottomGlowTextureName(), type.getTopGlowTextureName());
+        return name == null ? null : TextureColours.of(ResourceLocation.fromNamespaceAndPath(FlansMod.FLANSMOD_ID, "textures/block/" + name + ".png"));
     }
 
-    /** Scales the colour to full brightness; without any, the light is white. */
-    static Vector3f normalise(Vector3f colour)
+    /** Colours and block definitions may have changed with the resource packs. */
+    static void clear()
     {
-        float brightness = Math.max(colour.x, Math.max(colour.y, colour.z));
-        return brightness <= 0F ? new Vector3f(1F) : new Vector3f(colour).div(brightness);
+        colours.clear();
+        sections.clear();
     }
 }

@@ -35,6 +35,7 @@ import com.flansmodultimate.client.render.layer.ArmorLayers;
 import com.flansmodultimate.client.render.layer.LateArmorGlow;
 import com.flansmodultimate.client.render.layer.PlayerSkinOverrides;
 import com.flansmodultimate.client.render.layer.PosedArmorModel;
+import com.flansmodultimate.client.render.light.ColouredLightRenderer;
 import com.flansmodultimate.client.render.thermal.ThermalHotParticles;
 import com.flansmodultimate.client.render.thermal.VehicleThermalRenderer;
 import com.flansmodultimate.client.teams.TeamFlagTextures;
@@ -377,6 +378,7 @@ public final class ClientEventHandler
         }
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES)
             return;
+        ColouredLightRenderer.render(event.getModelViewMatrix(), event.getProjectionMatrix(), event.getCamera().getPosition(), ClientPlatform.partialTick(event));
         LateArmorGlow.drawAfterWater();
         WeaponShotEffects.captureWorldView(event.getModelViewMatrix(), event.getProjectionMatrix());
         float partialTick = ClientPlatform.partialTick(event);

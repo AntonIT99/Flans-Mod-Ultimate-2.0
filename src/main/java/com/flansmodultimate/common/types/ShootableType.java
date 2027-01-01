@@ -123,6 +123,10 @@ public abstract class ShootableType extends PaintableType
     /** Controls if it lights up the area around it */
     @Getter
     protected boolean hasDynamicLight;
+    /** Colour of the light, or {@code null} to take it from its beam, sparks or texture. */
+    @Nullable
+    @Getter
+    protected LightColour lightColour;
     /** Labjac {@code missileRadarVisible}: whether the radar of a driveable shows this round in flight as a missile. */
     @Getter
     protected boolean missileRadarVisible;
@@ -409,6 +413,7 @@ public abstract class ShootableType extends PaintableType
         bounciness = readValue("Bounciness", bounciness, file);
         hasLight = readValue("HasLight", hasLight, file);
         hasDynamicLight = readValue("HasDynamicLight", hasDynamicLight, file);
+        lightColour = LightColour.read(file);
         missileRadarVisible = readValue("missileRadarVisible", missileRadarVisible, file);
 
         // Detonation conditions etc

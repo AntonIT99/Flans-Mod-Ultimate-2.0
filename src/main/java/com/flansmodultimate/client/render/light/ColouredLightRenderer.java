@@ -1,21 +1,15 @@
-package com.flansmodultimate.platform.render;
+package com.flansmodultimate.client.render.light;
 
-import com.flansmodultimate.FlansMod;
-import com.flansmodultimate.client.render.light.ColouredLight;
-import com.flansmodultimate.client.render.light.ColouredLights;
 import com.flansmodultimate.client.render.thermal.ThermalVision;
 import com.flansmodultimate.config.ModClientConfig;
-import com.flansmodultimate.platform.client.ClientPlatform;
-import com.flansmodultimate.util.FlansLog;
+import com.flansmodultimate.platform.render.ShaderPlatform;
+import com.flansmodultimate.platform.render.VertexPlatform;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.*;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import net.minecraftforge.client.event.RegisterShadersEvent;
-import net.minecraftforge.client.event.RenderLevelStageEvent;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
@@ -25,9 +19,8 @@ import org.lwjgl.opengl.GL30;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ShaderInstance;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.phys.Vec3;
 
-import java.io.IOException;
 import java.util.List;
 
 /**
@@ -43,18 +36,11 @@ public final class ColouredLightRenderer
     @Nullable
     private static RenderTarget copy;
 
-    public static void register(RegisterShadersEvent event)
+    /** Takes up the shader whenever the resources are loaded, or {@code null} without one: everything then keeps its white light. */
+    public static void setShader(@Nullable ShaderInstance value)
     {
-        shader = null;
-        try
-        {
-            event.registerShader(new ShaderInstance(event.getResourceProvider(), ResourceLocation.fromNamespaceAndPath(FlansMod.MOD_ID, "coloured_light"), DefaultVertexFormat.POSITION),
-                value -> shader = value);
-        }
-        catch (IOException | RuntimeException exception)
-        {
-            FlansLog.log.warn("Coloured light shader unavailable; bolts, blades and flashlights keep their white light", exception);
-        }
+        shader = value;
+        ColouredLights.clearColours();
     }
 
     /** Shader mods replace the world's pipeline and light it themselves; thermal sights show heat, not light. */
@@ -63,22 +49,24 @@ public final class ColouredLightRenderer
         return shader != null && ModClientConfig.get().colouredLights && !ShaderPlatform.isShaderPackInUse() && !ShaderPlatform.isOptiFineLoaded() && !ThermalVision.active();
     }
 
-    /** Draws the lights once the solid world, water and particles are on screen. */
-    public static void render(RenderLevelStageEvent event)
+    /**
+     * Draws the lights once the solid world, water and particles are on screen.
+     *
+     * @param view turns directions from the camera in world axes to view space
+     */
+    public static void render(Matrix4f view, Matrix4f projection, Vec3 camera, float partialTick)
     {
         Minecraft mc = Minecraft.getInstance();
         boolean usable = usable() && mc.level != null;
         ColouredLights.setActive(usable);
         if (!usable)
             return;
-        float partialTick = ClientPlatform.partialTick(event);
-        Matrix4f view = event.getPoseStack().last().pose();
-        List<ColouredLight> lights = ColouredLights.collect(mc.level, event.getCamera().getPosition(), new Matrix3f(view).invert(), partialTick);
+        List<ColouredLight> lights = ColouredLights.collect(mc.level, camera, new Matrix3f(view).invert(), partialTick);
         if (lights.isEmpty())
             return;
 
         RenderTarget main = mc.getMainRenderTarget();
-        Matrix4f viewProjection = new Matrix4f(event.getProjectionMatrix()).mul(view);
+        Matrix4f viewProjection = new Matrix4f(projection).mul(view);
         try
         {
             copyPicture(main);
@@ -152,13 +140,7 @@ public final class ColouredLightRenderer
         RenderSystem.enableBlend();
         RenderSystem.blendFuncSeparate(tint > 0F ? GlStateManager.SourceFactor.DST_COLOR : GlStateManager.SourceFactor.ONE, tint > 0F ? GlStateManager.DestFactor.ZERO : GlStateManager.DestFactor.ONE,
             GlStateManager.SourceFactor.ZERO, GlStateManager.DestFactor.ONE);
-        BufferBuilder builder = Tesselator.getInstance().getBuilder();
-        builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
-        builder.vertex(-1D, -1D, 0D).endVertex();
-        builder.vertex(1D, -1D, 0D).endVertex();
-        builder.vertex(1D, 1D, 0D).endVertex();
-        builder.vertex(-1D, 1D, 0D).endVertex();
-        BufferUploader.draw(builder.end());
+        VertexPlatform.drawScreenQuad();
     }
 
     private static void set(ShaderInstance program, String uniform, Vector3f value)

@@ -1787,7 +1787,7 @@
   "options.flansmodultimate.classSpeciesChoice": "クラスメニューで種族を選択",
   "options.flansmodultimate.classSpeciesChoice.tooltip": "プレイヤーはクラスメニューで自分のクラスの種族を選べます。オフの場合は出撃のたびに抽選されます。選択は保存され、オンにすると再び有効になります。",
   "options.flansmodultimate.colouredLights": "色付きの光",
-  "options.flansmodultimate.colouredLights.tooltip": "ブラスターの光弾、光る刃、フラッシュライト、このMODの光るブロックが周囲をそれぞれの色で照らします。シェーダーパックの使用中は効果がありません。",
+  "options.flansmodultimate.colouredLights.tooltip": "光る弾や手榴弾、光る刃、フラッシュライト、このMODの光るブロックが周囲をそれぞれの色で照らします。シェーダーパックの使用中は効果がありません。",
   "options.flansmodultimate.combineAmmoOnReload": "リロード時に弾薬をまとめる",
   "options.flansmodultimate.defaultADSSpreadMultiplier": "照準時の既定拡散倍率",
   "options.flansmodultimate.defaultADSSpreadMultiplierShotgun": "ショットガン照準時の既定拡散倍率",

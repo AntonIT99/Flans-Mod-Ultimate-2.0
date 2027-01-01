@@ -1787,7 +1787,7 @@
   "options.flansmodultimate.classSpeciesChoice": "在职业菜单中选择种族",
   "options.flansmodultimate.classSpeciesChoice.tooltip": "玩家可在职业菜单中选择其职业的某个种族。关闭时，每次出生都会随机抽取。已作的选择会保留，重新开启后继续生效。",
   "options.flansmodultimate.colouredLights": "彩色光照",
-  "options.flansmodultimate.colouredLights.tooltip": "爆能束、发光刀刃、手电筒和本模组的发光方块会以自身颜色照亮周围环境。启用光影包时无效。",
+  "options.flansmodultimate.colouredLights.tooltip": "发光的弹药和手雷、发光刀刃、手电筒和本模组的发光方块会以自身颜色照亮周围环境。启用光影包时无效。",
   "options.flansmodultimate.combineAmmoOnReload": "换弹时合并弹药",
   "options.flansmodultimate.defaultADSSpreadMultiplier": "默认开镜散布倍率",
   "options.flansmodultimate.defaultADSSpreadMultiplierShotgun": "默认开镜散布（霰弹枪）",

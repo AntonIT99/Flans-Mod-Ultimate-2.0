@@ -97,6 +97,24 @@ public final class VertexPlatform
         return new Matrix3f(RenderSystem.getInverseViewRotationMatrix());
     }
 
+    /** Whether the pose stack of the hands in first person is in view space rather than in world axes: 1.20.1 draws the hand in view space. */
+    public static boolean isHandPoseInView()
+    {
+        return true;
+    }
+
+    /** Draws a quad over the whole screen with the shader and state that are set. */
+    public static void drawScreenQuad()
+    {
+        BufferBuilder builder = Tesselator.getInstance().getBuilder();
+        builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
+        position(builder, -1F, -1F, 0F);
+        position(builder, 1F, -1F, 0F);
+        position(builder, 1F, 1F, 0F);
+        position(builder, -1F, 1F, 0F);
+        BufferUploader.draw(builder.end());
+    }
+
     /** Multiplies the pose stack by the matrix. */
     public static void mulPose(PoseStack poseStack, Matrix4f matrix)
     {

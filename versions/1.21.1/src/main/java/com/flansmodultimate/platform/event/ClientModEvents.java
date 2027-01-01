@@ -12,6 +12,7 @@ import com.flansmodultimate.common.item.ICustomRendereredItem;
 import com.flansmodultimate.content.SelectableSoundPacks;
 import com.flansmodultimate.hooks.ClientHooks;
 import com.flansmodultimate.platform.client.HudOverlayPlatform;
+import com.flansmodultimate.platform.render.ColouredLightShader;
 import com.flansmodultimate.platform.render.ImpostorShaders;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -93,6 +94,7 @@ public final class ClientModEvents
     {
         GpuModelCache.registerShader(event);
         ImpostorShaders.register(event);
+        ColouredLightShader.register(event);
     }
 
     /** Forge has no atlas registration hook, so it adds the item icon atlas from a {@code ModelManager} mixin instead. */

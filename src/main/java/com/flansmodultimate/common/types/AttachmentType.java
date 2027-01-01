@@ -41,6 +41,10 @@ public class AttachmentType extends PaintableType implements IScope
     /** Flashlight strength between 0 and 15 */
     @Getter
     protected int flashlightStrength = 12;
+    /** Colour of the flashlight, or {@code null} for that of an ordinary lamp */
+    @Nullable
+    @Getter
+    protected LightColour lightColour;
     /** If true, the gun's toggle key switches this attachment on and off. Flashlights are toggleable by default */
     @Getter
     protected boolean toggleable;
@@ -184,6 +188,7 @@ public class AttachmentType extends PaintableType implements IScope
         flashlight = readValue("Flashlight", flashlight, file);
         flashlightRange = readValue("FlashlightRange", flashlightRange, file);
         flashlightStrength = readValue("FlashlightStrength", flashlightStrength, file);
+        lightColour = LightColour.read(file);
 
         // Toggle settings
         toggleable = readValue("Toggleable", flashlight, file);
