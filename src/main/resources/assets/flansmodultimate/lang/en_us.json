@@ -1673,6 +1673,7 @@
   "message.flansmodultimate.teams.next_wave": "Next respawn wave in %s seconds",
   "message.flansmodultimate.teams.no_lives": "You have no lives left this round.",
   "message.flansmodultimate.teams.no_room_for_horse": "There is no room for your horse here, so you start on foot.",
+  "message.flansmodultimate.teams.no_room_for_mount": "There is no room for your %s here, so you start on foot.",
   "message.flansmodultimate.teams.out_of_bounds": "Return to the combat area! Time left: %s",
   "message.flansmodultimate.teams.out_of_bounds_killed": "You left the combat area",
   "message.flansmodultimate.teams.overtime": "Overtime!",

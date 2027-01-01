@@ -1675,6 +1675,7 @@
   "message.flansmodultimate.teams.next_wave": "下一重生波次将在 %s 秒后到来",
   "message.flansmodultimate.teams.no_lives": "你在本回合中的生命已耗尽。",
   "message.flansmodultimate.teams.no_room_for_horse": "这里没有足够的空间容纳你的马，因此你将步行出发。",
+  "message.flansmodultimate.teams.no_room_for_mount": "这里没有足够的空间容纳你的载具（%s），因此你将步行出发。",
   "message.flansmodultimate.teams.out_of_bounds": "返回战斗区域！剩余时间：%s",
   "message.flansmodultimate.teams.out_of_bounds_killed": "你离开了战斗区域",
   "message.flansmodultimate.teams.overtime": "加时！",

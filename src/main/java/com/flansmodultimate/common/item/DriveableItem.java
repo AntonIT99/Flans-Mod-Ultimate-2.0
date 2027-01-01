@@ -38,6 +38,7 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.*;
 
 import java.util.List;
+import java.util.function.Consumer;
 
 /** Common, server-authoritative placement item for every driveable family. */
 public abstract class DriveableItem<T extends DriveableType, D extends Driveable> extends FlanItem implements IPaintableItem<T>, ICustomRendereredItem<T>
@@ -106,6 +107,16 @@ public abstract class DriveableItem<T extends DriveableType, D extends Driveable
     @Nullable
     public D spawnDriveable(Level level, double x, double y, double z, float yaw, @Nullable Player placer, ItemStack sourceStack, @Nullable Team roundTeam)
     {
+        return spawnDriveable(level, x, y, z, yaw, placer, sourceStack, roundTeam, driveable ->
+        {});
+    }
+
+    /** @param preparation gets the driveable right before it joins the world, for marks that have to be on it by then */
+    @SuppressWarnings("java:S107") // The overload without the preparation, and what has to be done before the driveable joins
+    @Nullable
+    public D spawnDriveable(Level level, double x, double y, double z, float yaw, @Nullable Player placer, ItemStack sourceStack, @Nullable Team roundTeam,
+        Consumer<? super D> preparation)
+    {
         if (level.isClientSide)
             return null;
         ItemStack entityStack = sourceStack == null || sourceStack.isEmpty() ? new ItemStack(this) : sourceStack.copyWithCount(1);
@@ -127,6 +138,7 @@ public abstract class DriveableItem<T extends DriveableType, D extends Driveable
         }
         if (placer != null)
             EraEntities.tagIfBypassing(driveable, placer);
+        preparation.accept(driveable);
         if (level.addFreshEntity(driveable))
             return driveable;
         limits.placementFailed(driveable);

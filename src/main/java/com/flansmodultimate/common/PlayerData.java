@@ -147,6 +147,9 @@ public class PlayerData
     /** The horse the player's class put them on, null for none. See {@code ClassHorses}. */
     @Getter @Setter @Nullable
     private UUID classHorse;
+    /** The vehicle the player's class brought along, null for none. See {@code ClassMounts}. */
+    @Getter @Setter @Nullable
+    private UUID classMount;
     /** Ticks a Teams respawn leaves the player unharmed for; 0 when unprotected. See {@code TeamsSpawnProtection}. */
     @Getter @Setter
     private int spawnProtectionTicks;

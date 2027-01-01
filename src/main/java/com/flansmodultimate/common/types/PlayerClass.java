@@ -82,6 +82,8 @@ public class PlayerClass extends InfoType implements IPlayerClass
     /** The horse the class rides, or null for a class on foot. */
     @Nullable
     private HorseDefinition horse;
+    /** Short name of the vehicle the class arrives in, or an empty string for none. */
+    private String mount = StringUtils.EMPTY;
     /** What {@code AddAbility} lines grant, by the names they use */
     private List<ClassAbility> grantedAbilities = List.of();
     private ClassSpecies species = ClassSpecies.NONE;
@@ -152,6 +154,7 @@ public class PlayerClass extends InfoType implements IPlayerClass
         startingItems = List.copyOf(parsed);
         previewItems = null;
         horse = HorseDefinition.read(file, originalShortName);
+        mount = readValue("Mount", mount, file).trim();
         species = ClassSpecies.read(file, contentPack);
         grantedAbilities = readValuesInLines("AddAbility", file, 1).orElse(List.of()).stream().map(values -> new ClassAbility(values[0], Math.max(1, parsePositive(values, 1, 1)))).toList();
     }
@@ -194,6 +197,23 @@ public class PlayerClass extends InfoType implements IPlayerClass
     public Optional<ClassHorse> getHorse()
     {
         return Optional.ofNullable(horse).map(definition -> definition.resolve(originalShortName));
+    }
+
+    @Override
+    public Optional<String> getMount()
+    {
+        return getMountType().map(InfoType::getShortName);
+    }
+
+    /** The vehicle the class arrives in, if the definition names one that exists. */
+    public Optional<DriveableType> getMountType()
+    {
+        if (mount.isEmpty())
+            return Optional.empty();
+        if (InfoType.getInfoType(mount, contentPack) instanceof DriveableType type)
+            return Optional.of(type);
+        FlansLog.log.warn("Unknown vehicle '{}' as the mount of player class {}", mount, originalShortName);
+        return Optional.empty();
     }
 
     @Override
@@ -286,7 +306,7 @@ public class PlayerClass extends InfoType implements IPlayerClass
     }
 
     /**
-     * What keeps someone from using the class: the items it grants that are not allowed and, when none of its uniforms
+     * What keeps someone from using the class: the items it grants and the vehicle it arrives in that are not allowed and, when none of its uniforms
      * is allowed either, the pieces of the first one that are not. The same goes for species that are a worn armor.
      */
     public List<InfoType> getBlockedTypes(Predicate<InfoType> allowed)
@@ -296,6 +316,7 @@ public class PlayerClass extends InfoType implements IPlayerClass
         if (variants.isEmpty() || variants.stream().noneMatch(variant -> isUniformAllowed(variant.name(), allowed)))
             blocked.addAll(getArmourTypes(getDefaultUniform()));
         blocked.addAll(getSpecies().getBlockedTypes(allowed));
+        getMountType().ifPresent(blocked::add);
         blocked.removeIf(allowed);
         return List.copyOf(blocked);
     }

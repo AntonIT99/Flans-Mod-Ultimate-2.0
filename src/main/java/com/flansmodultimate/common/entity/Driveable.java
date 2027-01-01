@@ -36,6 +36,7 @@ import com.flansmodultimate.common.physics.ModPhysics;
 import com.flansmodultimate.common.raytracing.RotatedAxes;
 import com.flansmodultimate.common.raytracing.hits.BulletHit;
 import com.flansmodultimate.common.raytracing.hits.DriveableHit;
+import com.flansmodultimate.common.teams.ClassMounts;
 import com.flansmodultimate.common.types.*;
 import com.flansmodultimate.config.ForeignMappings;
 import com.flansmodultimate.config.ModCommonConfig;
@@ -1810,6 +1811,9 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             prevRoll = getRoll();
             prevTurretYaw = getTurretYaw();
             prevTurretPitch = getTurretPitch();
+            ClassMounts.tick(this);
+            if (isRemoved())
+                return;
         }
 
         DriveableType type = getConfigType();

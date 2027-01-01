@@ -1675,6 +1675,7 @@
   "message.flansmodultimate.teams.next_wave": "Следующая волна через %s сек.",
   "message.flansmodultimate.teams.no_lives": "В этом раунде у вас не осталось жизней.",
   "message.flansmodultimate.teams.no_room_for_horse": "Здесь нет места для вашей лошади, поэтому вы начинаете пешим.",
+  "message.flansmodultimate.teams.no_room_for_mount": "Здесь нет места для вашей машины (%s), поэтому вы начинаете пешим.",
   "message.flansmodultimate.teams.out_of_bounds": "Вернитесь в зону боя! Осталось: %s",
   "message.flansmodultimate.teams.out_of_bounds_killed": "Вы покинули зону боя",
   "message.flansmodultimate.teams.overtime": "Дополнительное время!",

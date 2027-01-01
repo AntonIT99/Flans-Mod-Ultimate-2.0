@@ -18444,6 +18444,18 @@
         ]
     },
 
+    "Blaster Bolt, Basilisk War Droid Worn (Fictional)": {
+        "properties": {
+            "Damage": 26,
+            "MuzzleVelocity": 280,
+            "FallSpeed": 0.0,
+            "RoundsPerItem": 60
+        },
+        "items": [
+            "basiliskcannoncell"
+        ]
+    },
+
     "Blaster Bolt, Full-Power (Fictional)": {
         "properties": {
             "Damage": 24,
@@ -21325,6 +21337,31 @@
         },
         "items": [
             "laatbeamcharge"
+        ]
+    },
+
+    "Basilisk War Droid Laser Bolt (Fictional)": {
+        "properties": {
+            "Damage": 45,
+            "MuzzleVelocity": 280,
+            "FallSpeed": 0,
+            "PenetrationAt100m": 45
+        },
+        "items": [
+            "basiliskcannoncharge"
+        ]
+    },
+
+    "Basilisk War Droid Shatter Missile (Fictional)": {
+        "properties": {
+            "Mass": 9000,
+            "MuzzleVelocity": 110,
+            "FallSpeed": 0,
+            "ExplosiveMassTNTg": 1800,
+            "PenetrationAt100m": 300
+        },
+        "items": [
+            "shattermissile"
         ]
     },
 

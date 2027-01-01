@@ -1675,6 +1675,7 @@
   "message.flansmodultimate.teams.next_wave": "Nächste Respawn-Welle in %s Sekunden",
   "message.flansmodultimate.teams.no_lives": "Du hast in dieser Runde keine Leben mehr.",
   "message.flansmodultimate.teams.no_room_for_horse": "Hier ist kein Platz für dein Pferd, deshalb startest du zu Fuß.",
+  "message.flansmodultimate.teams.no_room_for_mount": "Hier ist kein Platz für dein Fahrzeug (%s), deshalb startest du zu Fuß.",
   "message.flansmodultimate.teams.out_of_bounds": "Kehre ins Kampfgebiet zurück! Verbleibende Zeit: %s",
   "message.flansmodultimate.teams.out_of_bounds_killed": "Du hast das Kampfgebiet verlassen",
   "message.flansmodultimate.teams.overtime": "Verlängerung!",

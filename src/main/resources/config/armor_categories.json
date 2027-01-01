@@ -7913,6 +7913,21 @@
         ]
     },
 
+    "Star Wars Basilisk War Droid Chassis": {
+        "properties": {
+            "IssueDate": "Future",
+            "Defence": "0.45",
+            "BulletDefence": "0.45",
+            "PenetrationResistance": "4.00",
+            "ArmorPoints": 16,
+            "Toughness": 4,
+            "MoveSpeedModifier": "0.85"
+        },
+        "items": [
+            "basiliskdroidchassis"
+        ]
+    },
+
     "Star Wars Beskar Armour (Chest)": {
         "properties": {
             "IssueDate": "Future",

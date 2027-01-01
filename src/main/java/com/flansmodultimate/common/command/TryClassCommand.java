@@ -6,6 +6,7 @@ import com.flansmodultimate.common.species.SpeciesArmors;
 import com.flansmodultimate.common.species.SpeciesChoice;
 import com.flansmodultimate.common.species.SpeciesChoices;
 import com.flansmodultimate.common.teams.ClassHorses;
+import com.flansmodultimate.common.teams.ClassMounts;
 import com.flansmodultimate.common.teams.TeamsManager;
 import com.flansmodultimate.common.types.ArmorType;
 import com.flansmodultimate.common.types.PlayerClass;
@@ -42,7 +43,7 @@ import static com.flansmodultimate.common.command.TryCommandSupport.*;
  * It does what the respawn loadout does for a spawning player, minus the parts only a round
  * can supply: the carried items are emptied, the class armour is worn, the starting items are
  * handed over, the class is recorded on the player so its SkinOverride is broadcast, its abilities
- * stand in for the player's own, and a mounted class gets its horse. No team is joined, so ranked loadout pools are deliberately left out of it.
+ * stand in for the player's own, and a mounted class gets its horse or vehicle. No team is joined, so ranked loadout pools are deliberately left out of it.
  * </p>
  *
  * <p>
@@ -127,8 +128,12 @@ public final class TryClassCommand
         int abilities = applyClass(player, playerClass);
         PlayerData.getInstance(player).setClassSpecies(species);
         ClassHorses.remove(player);
+        ClassMounts.remove(player);
         if (!player.isPassenger())
+        {
             playerClass.getHorse().ifPresent(horse -> ClassHorses.give(player, horse));
+            playerClass.getMountType().ifPresent(mount -> ClassMounts.give(player, mount));
+        }
 
         Component equipped = describeEquipped(playerClass, given, worn, abilities);
         context.getSource().sendSuccess(() -> equipped, true);
@@ -168,6 +173,7 @@ public final class TryClassCommand
         clearCarriedItems(player);
         applyClass(player, null);
         ClassHorses.remove(player);
+        ClassMounts.remove(player);
         send(context, ChatFormatting.GREEN, "Class cleared and carried items emptied; your armour was left on. Use /tryteam clear to take it off");
         return 1;
     }

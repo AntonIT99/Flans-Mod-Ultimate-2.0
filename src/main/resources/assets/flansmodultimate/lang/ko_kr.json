@@ -1675,6 +1675,7 @@
   "message.flansmodultimate.teams.next_wave": "%s초 후 다음 리스폰 웨이브",
   "message.flansmodultimate.teams.no_lives": "이번 라운드의 목숨을 모두 잃었습니다.",
   "message.flansmodultimate.teams.no_room_for_horse": "여기에는 말이 설 공간이 없어 걸어서 시작합니다.",
+  "message.flansmodultimate.teams.no_room_for_mount": "여기에는 탈것(%s)을 놓을 공간이 없어 걸어서 시작합니다.",
   "message.flansmodultimate.teams.out_of_bounds": "전투 지역으로 돌아가십시오! 남은 시간: %s",
   "message.flansmodultimate.teams.out_of_bounds_killed": "전투 지역을 이탈했습니다",
   "message.flansmodultimate.teams.overtime": "연장전!",

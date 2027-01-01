@@ -10,6 +10,7 @@ import com.flansmodultimate.common.types.ArmorAttachmentType;
 import com.flansmodultimate.common.types.ArmourOption;
 import com.flansmodultimate.common.types.ClassAttachment;
 import com.flansmodultimate.common.types.EnumType;
+import com.flansmodultimate.common.types.DriveableType;
 import com.flansmodultimate.common.types.HorseDefinition;
 import com.flansmodultimate.common.types.InfoType;
 import com.flansmodultimate.common.types.PaintedType;
@@ -91,6 +92,12 @@ public final class EditedPlayerClass extends PlayerClass
             patch.has(HorseFields.MARKINGS) ? HorseDefinition.markings(patch.get(HorseFields.MARKINGS).getAsString()) : base.markings(),
             patch.has(HorseFields.ARMOUR) ? HorseDefinition.armour(patch.get(HorseFields.ARMOUR).getAsString(), uniqueShortName) : base.armour().copy(),
             number(HorseFields.HEALTH, base.health()).doubleValue(), number(HorseFields.SPEED, base.speed()).doubleValue(), number(HorseFields.JUMP, base.jumpHeight()).doubleValue()));
+    }
+
+    @Override
+    public Optional<DriveableType> getMountType()
+    {
+        return original == null ? Optional.empty() : original.getMountType();
     }
 
     @Override

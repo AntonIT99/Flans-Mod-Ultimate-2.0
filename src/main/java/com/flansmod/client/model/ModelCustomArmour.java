@@ -279,8 +279,8 @@ public class ModelCustomArmour extends HumanoidModel<LivingEntity> implements IF
             poseUpperBody(wearer);
     }
 
-    /** Lets every limb with a joint of its own follow the wearer's body part rigidly. */
-    public final void resetOwnPose()
+    /** Lets every limb with a joint of its own follow the wearer's body part rigidly. A model that keeps more of its pose than that takes it back here as well. */
+    public void resetOwnPose()
     {
         for (ModelPart part : new ModelPart[]{leftForearm, rightForearm, leftShin, rightShin, leftFoot, rightFoot, hips})
             part.loadPose(PartPose.ZERO);

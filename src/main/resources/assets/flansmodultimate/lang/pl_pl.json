@@ -1673,6 +1673,7 @@
   "message.flansmodultimate.teams.next_wave": "Następna fala odrodzeń za %s s",
   "message.flansmodultimate.teams.no_lives": "Nie masz już żyć w tej rundzie.",
   "message.flansmodultimate.teams.no_room_for_horse": "Nie ma tu miejsca dla twojego konia, więc zaczynasz pieszo.",
+  "message.flansmodultimate.teams.no_room_for_mount": "Nie ma tu miejsca dla twojego pojazdu (%s), więc zaczynasz pieszo.",
   "message.flansmodultimate.teams.out_of_bounds": "Wróć do obszaru walki! Pozostały czas: %s",
   "message.flansmodultimate.teams.out_of_bounds_killed": "Opuszczono obszar walki",
   "message.flansmodultimate.teams.overtime": "Dogrywka!",

@@ -1675,6 +1675,7 @@
   "message.flansmodultimate.teams.next_wave": "Prochaine vague dans %s secondes",
   "message.flansmodultimate.teams.no_lives": "Vous n’avez plus de vies pour cette manche.",
   "message.flansmodultimate.teams.no_room_for_horse": "Il n’y a pas assez de place ici pour votre cheval : vous commencez à pied.",
+  "message.flansmodultimate.teams.no_room_for_mount": "Il n’y a pas assez de place ici pour votre monture (%s) : vous commencez à pied.",
   "message.flansmodultimate.teams.out_of_bounds": "Retournez dans la zone de combat ! Temps restant : %s",
   "message.flansmodultimate.teams.out_of_bounds_killed": "Vous avez quitté la zone de combat",
   "message.flansmodultimate.teams.overtime": "Prolongation !",

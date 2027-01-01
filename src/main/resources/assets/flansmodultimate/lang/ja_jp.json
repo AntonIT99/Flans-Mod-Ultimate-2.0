@@ -1675,6 +1675,7 @@
   "message.flansmodultimate.teams.next_wave": "次のリスポーンまで %s 秒",
   "message.flansmodultimate.teams.no_lives": "このラウンドの残機がありません。",
   "message.flansmodultimate.teams.no_room_for_horse": "ここには馬を出せる場所がないため、徒歩で開始します。",
+  "message.flansmodultimate.teams.no_room_for_mount": "ここには乗り物（%s）を出せる場所がないため、徒歩で開始します。",
   "message.flansmodultimate.teams.out_of_bounds": "戦闘エリアに戻ってください！残り時間: %s",
   "message.flansmodultimate.teams.out_of_bounds_killed": "戦闘エリアを離れました",
   "message.flansmodultimate.teams.overtime": "延長戦！",

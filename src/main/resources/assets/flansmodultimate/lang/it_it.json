@@ -1675,6 +1675,7 @@
   "message.flansmodultimate.teams.next_wave": "Prossima ondata tra %s secondi",
   "message.flansmodultimate.teams.no_lives": "Non hai più vite in questo round.",
   "message.flansmodultimate.teams.no_room_for_horse": "Qui non c'è spazio per il tuo cavallo, quindi inizi a piedi.",
+  "message.flansmodultimate.teams.no_room_for_mount": "Qui non c'è spazio per il tuo mezzo (%s), quindi inizi a piedi.",
   "message.flansmodultimate.teams.out_of_bounds": "Torna nell'area di combattimento! Tempo rimasto: %s",
   "message.flansmodultimate.teams.out_of_bounds_killed": "Hai lasciato l'area di combattimento",
   "message.flansmodultimate.teams.overtime": "Supplementari!",

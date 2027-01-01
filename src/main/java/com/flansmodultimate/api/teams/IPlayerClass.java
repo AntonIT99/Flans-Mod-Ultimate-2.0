@@ -164,6 +164,17 @@ public interface IPlayerClass extends IContentType
     }
 
     /**
+     * The vehicle or aircraft a class brings along. Players of the class take the field at its controls once a round is live,
+     * where there is room for it. Readable on either side after content loading.
+     *
+     * @return the short name of the vehicle, or empty for a class without one
+     */
+    default Optional<String> getMount()
+    {
+        return Optional.empty();
+    }
+
+    /**
      * The abilities the class grants, in the order of the slots they go into. In a round players of the class have these in
      * place of their own. Readable on either side after content loading.
      *
