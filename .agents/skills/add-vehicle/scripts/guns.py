@@ -18,3 +18,10 @@ def barrel_pak44(t, muzzle, y, z, root, note="Barrel of the 12.8 cm Pak 44 L/55"
     t.cyl((max(thin, root), y, z), (muzzle - .17, y, z), .119, .087, 10, "barrel", note)
     t.cyl((muzzle - .17, y, z), (muzzle, y, z), .094, .094, 10, "barrel")
     t.cyl((muzzle, y, z), (muzzle + .003, y, z), .064, .064, 8, "hole", flat=1)
+
+
+def barrel_kwk44_l36(t, muzzle, y, z, root, note="7.5 cm KwK 44 L/36.5"):
+    """Barrel of the 7.5 cm KwK 44 L/36.5 from root to the muzzle in metres: rifled up to L/32, the rest a smooth extension that is screwed on."""
+    joint = round(muzzle - .34, 3)
+    t.cyl((root, y, z), (joint, y, z), .070, .064, 8, "barrel", note)
+    t.cyl((joint, y, z), (muzzle, y, z), .068, .066, 8, "barrel", muzzle=1)

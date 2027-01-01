@@ -74,6 +74,14 @@ def camouflage(kind, M, shift=0.):
         return mix(o * YEL, GRN, ramp(np.abs(stripe(31.7, 1.35) - .62), .09, -16))
     if kind == "patches":
         return mix(mix(o * YEL, GRN, ramp(noise(q * A(1, .8, 1) + 8.3, 1.35) + .16 * noise(M + 9, 4.5), .56, 10)), BRN, ramp(noise(q * A(1, .8, 1) + 71.2, 1.3) + .16 * noise(M + 19, 4.5), .66, 10))
+    if kind == "winding":  # thin, soft lines of green and brown that wind over the whole vehicle, second Maus in 1944
+        line = lambda s, f, w: ramp(-np.abs(noise(M * A(1, .9, 1) + s, f) + .08 * noise(M + s * 2, 4.2) - .54), -w, 20)
+        return mix(mix(o * YEL, GRN, line(23.1, 1.15, .046) * .95), BRN, line(61.7, 1.05, .040) * .95)
+    if kind == "upright":  # broad, clear stripes that stand upright and have a yellow gap between them, first Maus in 1944
+        t = (M[..., 0] + .30 * M[..., 2] + .16 * np.sin(y * 2.3 + M[..., 0]) + 1.1 * noise(M * A(1, .5, 1) + 4.7, .8)) % 2.2
+        return mix(mix(o * YEL, GRN, ramp(.30 - np.abs(t - .40), 0, 30)), BRN, ramp(.26 - np.abs(t - 1.50), 0, 30))
+    if kind == "dark_primer":
+        return o * PRIMER * .78
     if kind == "light_primer":
         return o * LIGHT_PRIMER
     if kind == "bands":  # broad upright bands of yellow with narrower ones of brown over green, hard edges, 1945

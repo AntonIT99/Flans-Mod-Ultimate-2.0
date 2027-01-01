@@ -29877,17 +29877,17 @@
             "SquashMobs": "true",
             "RealTurnRateDegPerSec": 8,
             "RealMassKg": 188000,
-            "RealEnginePowerPS": 1540,
+            "RealEnginePowerPS": 1200,
             "RealMaxSpeedKmh": 20,
             "DriveType": "TRACKED",
             "ArmorFrontMm": "200 55",
             "ArmorSideMm": 180,
-            "ArmorRearMm": 180,
+            "ArmorRearMm": "150 38",
             "ArmorTopMm": 50,
             "ArmorBottomMm": 50,
             "TurretArmorFrontMm": 220,
             "TurretArmorSideMm": "200 30",
-            "TurretArmorRearMm": 200,
+            "TurretArmorRearMm": "200 15",
             "TurretArmorTopMm": 60,
             "RealMaxReverseSpeedKmh": 20,
             "PartArmorMm": [
@@ -29903,7 +29903,8 @@
             "pz8",
             "tapmk4_pz8",
             "pz8hd",
-            "superheavytank_pz.8maus"
+            "superheavytank_pz.8maus",
+            "wolffgermany_panzermaus"
         ]
     },
 

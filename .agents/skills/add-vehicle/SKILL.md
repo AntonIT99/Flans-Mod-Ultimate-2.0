@@ -52,6 +52,7 @@ and the `AGENTS.md` of the pack. This skill holds the way of working and does no
 | `scripts/markings.py` | Balkenkreuz, tactical numbers, words, stencils, bolts and seams for `paint.py` |
 | `scripts/sdkfz_251_ausf_d/` | An open half-track: interior, doors, steered front wheels, steering wheel and two mounts for handheld machine guns. `sounds.py` makes its engine sounds |
 | `scripts/neubaufahrzeug/` | Two main turrets with two cannons each on one hull, and small turrets that aim with a seat of their own (`turrets.py`) |
+| `scripts/maus/` | A large, plain hull with side plates in front of the running gear, a round turret front cut by slanted sides, and two cannons in one mantlet. Two patterns on hull and turret in one scheme |
 | `scripts/tank_paint.py` | `Painter`, the part of `paint.py` that every tank shares: steel, tools, track links, wear, dust. Start new tanks from it |
 | `scripts/cannon_icons.py` | Icons of tank guns that are items, because they are the second cannon of a turret |
 | `scripts/camouflage.py` | The patterns that several vehicles share |
