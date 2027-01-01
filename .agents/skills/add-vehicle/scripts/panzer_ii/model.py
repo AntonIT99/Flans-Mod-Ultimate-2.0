@@ -23,9 +23,9 @@ FY, RY, HW = 1.15, 1.48, .75  # track guards, roof, half width of the lower hull
 OLD = "abcf"  # five large wheels on leaf springs
 
 
-def shell():
+def shell(units=U):
     """An empty model with short names for its methods."""
-    t = Model(units=U, ground=G)
+    t = Model(units=units, ground=G)
 
     def sbox(s, x0, x1, y0, y1, z0, z1, material="paint", note=None, **extra):
         """A box of side s, z0 and z1 measured outwards from the middle."""
@@ -211,7 +211,7 @@ def link(k, half, wheel, f=1., pad=False):
         k.add(Part([(x * f, y, z) for x, y, z in ((x0, y0, z0), (x1, y0, z0), (u1, y1, z0 if v0 is None else v0), (u0, y1, z0 if v0 is None else v0),
                                                   (x0, y0, z1), (x1, y0, z1), (u1, y1, z1 if v1 is None else v1), (u0, y1, z1 if v1 is None else v1))], mat, 1), note)
 
-    w, h = half * U, wheel * U
+    w, h = half * k.t.U, wheel * k.t.U
     part(-.68, .68, -.42, -.56, .56, .10, -w, w, None, None, "link", "Track link: plate, bar that grips the ground, guide horns")
     if pad:
         part(-.44, .44, .10, -.34, .34, .42, -w + .3, w - .3, None, None, "linkbar")
@@ -452,8 +452,8 @@ def old_turret(k, kind):
     machine_gun(k, 1.13, TZ0 + .325, 1.70)
 
 
-def gun(k, x, z, y, end, long=False):
-    """2 cm KwK from the mantlet at x to its muzzle. The KwK 38 of the Luchs has the whole barrel of the anti-aircraft gun."""
+def gun(k, x, z, y, end):
+    """2 cm KwK from the mantlet at x to its muzzle."""
     k.sec("barrelModel")
     k.cyl((x - .04, y, z), (x + .03, y, z), .062, .055, 8, "cast", "2 cm KwK")
     k.sec("animBarrelModel")
@@ -530,19 +530,26 @@ def old_fittings(k, kind):
         cyl(c + n * .13, c + n * .15, .10, .07, 6, "roadhub")
 
 
-FAMILY = {"a": "old", "b": "old", "c": "old", "d": "la138", "e": "la138", "f": "old"}
+FAMILY = {"a": "old", "b": "old", "c": "old", "d": "la138", "e": "la138", "f": "old", "g": "new", "h": "new", "j": "new", "l": "new", "m": "new"}
 
 
 def build(kind):
-    k = shell()
-    old = FAMILY[kind] == "old"
-    (old_hull if old else la138_hull)(k, kind)
-    TR, pitch, tz = (old_suspension if old else la138_suspension)(k, kind)
-    link(k, .145 if old else .155, .075, pitch / 1.44, kind == "e")
-    old_turret(k, kind)
-    (old_fittings if old else la138_fittings)(k, kind)
+    family = FAMILY[kind]
+    if family == "new":
+        import late  # it builds on the helpers above
+        k = shell(late.UNITS)
+        TR, pitch, tz = late.build(k, kind)
+        gun_at = late.TURRET[kind]["mantlet"][:1] if kind != "j" else (1.745,)
+        trunnion = (.62 if kind != "j" else .66, gun_at[0])
+    else:
+        k, old, trunnion = shell(), family == "old", (TX, TY)
+        (old_hull if old else la138_hull)(k, kind)
+        TR, pitch, tz = (old_suspension if old else la138_suspension)(k, kind)
+        link(k, .145 if old else .155, .075, pitch / 1.44, kind == "e")
+        old_turret(k, kind)
+        (old_fittings if old else la138_fittings)(k, kind)
     t = k.t
-    return SimpleNamespace(kind=kind, tank=t, parts=t.parts(), TR=TR, pitch=pitch, tz=tz, trunnion=(TX, TY), links=lambda: t.links(TR, pitch, tz))
+    return SimpleNamespace(kind=kind, tank=t, units=t.U, parts=t.parts(), TR=TR, pitch=pitch, tz=tz, trunnion=trunnion, links=lambda: t.links(TR, pitch, tz))
 
 
 if __name__ == "__main__":

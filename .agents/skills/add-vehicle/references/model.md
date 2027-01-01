@@ -27,6 +27,9 @@
 - Hatches: `turretDoorCloseModel` and `turretDoorOpenModel`, two poses of the same hatch.
 - Doors: `bodyDoorCloseModel` and `bodyDoorOpenModel`, also two poses of the same part.
 - Parts that turn about a point of their own, such as steered front wheels and the steering wheel, carry it as `pivot`.
+- A part in a wheel section that is no `cyl`, such as a rib or spoke, needs `pivot` too: the axle in units. Without it `write_class` fails.
+- A whole line of variants: put the dimensions that differ into tables, and let one function build hull, running gear and turret from them. New versions keep the order
+  of the parts of finished ones, or the texture layout of these changes.
 - A bow gun is `registerGunModel("PassengerGun1", …)`. The ball belongs to the gun, its armoured collar to the hull.
 
 ## Tracks
@@ -76,4 +79,5 @@ writer that always used index 0 compiled, passed all tests, and would have drawn
 - `--skip <section or material>` leaves out what the reference does not have, such as an aerial or a gun shield.
 - Look at the pictures too. Overlap hides a wrong hatch, and sections show plate angles that silhouettes do not.
 - In an open vehicle, check the view from the eyes of every seat as well, about 18 units above its y value: roof and visors must not block it.
+- Meshes of games have their own scale. Check length, width and height against published figures before taking coordinates, each axis by itself.
 - Then compare with photos: the reference may be another month of production.

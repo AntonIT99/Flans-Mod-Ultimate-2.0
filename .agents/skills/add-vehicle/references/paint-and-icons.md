@@ -23,5 +23,6 @@ of boxes, and a new scheme needs no new layout.
 
 - `build.py <folder>` draws nine views per scheme. Judge shape and paint there before the game.
 - `icon()` draws the item from the painted model: side view, outline, few shades. Leave out the aerial. All paintjobs share the view.
+- The barrel of a small gun breaks up into single pixels. Draw it twice as thick for the icon only, and leave out headlights (`drawn` in `panzer_ii/build.py`).
 - Compare the icons at 16, 32 and 64 pixels with three relatives of the pack: `docs/icon-norms.md`.
 - Paintjob icons need an override in the item model besides their picture.

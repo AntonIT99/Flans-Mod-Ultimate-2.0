@@ -36,6 +36,8 @@ def camouflage(kind, M, shift=0.):
         return mix(o * GRY, (78, 66, 56), ramp(stripe(21.4, 1.05), .66, 5))
     if kind == "africa41":  # yellow brown with a third of grey green, March 1941
         return mix(o * A(160, 132, 84), (124, 112, 80), ramp(stripe(14.1, 1.0), .66, 5))
+    if kind == "tropen":  # yellow brown alone, as delivered in 1941
+        return o * A(160, 132, 84)
     if kind == "africa42":  # brown with a third of grey, March 1942
         return mix(o * A(166, 142, 104), (122, 116, 102), ramp(stripe(37.9, 1.0), .66, 5))
     if kind in ("yellow", "winter"):

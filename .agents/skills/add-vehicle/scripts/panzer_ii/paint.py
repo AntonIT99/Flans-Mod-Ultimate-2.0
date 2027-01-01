@@ -6,7 +6,8 @@ import numpy as np
 
 from camouflage import A, mix
 from markings import bolts, cross, lines, number
-from model import CX, CZ, G, HW, TZ0, U, build  # of this folder; the painter of the H takes its positions from it
+from late import DIM
+from model import CX, CZ, G, HW, TZ0, build  # of this folder; the painter of the H takes its positions from it
 from vehicle_kit import fbm, pack, paint
 
 spec = importlib.util.spec_from_file_location("panzer_iv_h_paint", Path(__file__).resolve().parents[1] / "panzer_iv_ausf_h/paint.py")
@@ -47,8 +48,30 @@ SCHEMES = {
         "winter": (None, "115", RED, WHITE, MUD, .40, "grey_winter", False),
         "stripes": (None, "633", RED, WHITE, DUST, .42, "stripes", False),
     },
+    "g": {
+        "tropen": (None, None, WHITE, None, EARTH, .40, "tropen", False),
+        "grey": (None, None, WHITE, None, EARTH, .42, "grey", False),
+    },
+    "h": {
+        "grey": (None, None, WHITE, None, EARTH, .30, "grey", False),
+        "tropen": (None, None, WHITE, None, EARTH, .30, "tropen", False),
+    },
+    "j": {
+        "tropen": (None, None, WHITE, None, EARTH, .45, "tropen", False),
+        "stripes": (None, None, WHITE, None, DUST, .42, "stripes", False),
+        "winter": (None, None, WHITE, None, MUD, .42, "winter", False),
+    },
+    "l": {
+        "yellow": (None, "4114", RED, WHITE, DUST, .45, "yellow", False),
+        "patches": (None, "4121", RED, WHITE, DUST, .42, "patches", False),
+        "winter": (None, "4133", RED, WHITE, MUD, .42, "winter", False),
+    },
+    "m": {
+        "grey": (None, None, WHITE, None, EARTH, .30, "grey", False),
+        "tropen": (None, None, WHITE, None, EARTH, .30, "tropen", False),
+    },
 }
-SHIFT = dict(zip("abcdefghjlm", (5.3, 9.1, 13.7, 21.3, 26.9, 33.1, 2.9, 7.3, 18.1, 40.7, 11.3)))  # another part of the pattern for every version
+SHIFT = dict(zip("abcdefghjlm", (5.3, 9.1, 13.7, 21.3, 26.9, 33.1, 2.9, 7.3, 18.1, 24.2, 11.3)))  # another part of the pattern for every version
 
 
 def frame(axis):
@@ -65,6 +88,7 @@ def openings(r, th, n, r0, r1, share):
 def painter(v, name):
     """Colour for the parts of version v."""
     kind, schemes = v.kind, SCHEMES[v.kind]
+    U = h.U = h.h1.U = v.units  # the older versions have another unit
     base = h.fn(name, schemes, SHIFT[kind])
     text, fill, outline = schemes[name][1:4]
     white = schemes[name][6].endswith("winter")
@@ -148,7 +172,43 @@ def painter(v, name):
             return mix(C, C * .5, (np.abs(r - .262) < .008) * .9)
         if mt == "spring":  # leaves
             return lines(C * .82, (np.abs((y + .16 * x) / .03) % 1 - .5) * .03, .007) if abs(nz) > .7 else C * .8
+        if mt in ("star6", "oval6", "dish"):  # the overlapping wheels: open spokes, pressed discs with holes, smooth discs of the Luchs
+            if not flat:
+                return rubber
+            R = p.rad / U
+            C = C * (.76 + .24 * np.clip((r - .09) / .15, 0, 1))[..., None]
+            if mt == "star6":
+                C = mix(C, C * .26, openings(r, th, 6, .125, R - .085, .62) * .97)
+            elif mt == "oval6":
+                C = mix(C, C * .26, (np.hypot(r - .185, (((th / (2 * np.pi) * 6) % 1) - .5) * 2 * np.pi / 6 * .185) < .045) * .97)
+            else:
+                C = mix(C, C * .62, (np.abs(r - .165) < .008) * .8)
+                C = bolts(C, th * .125, r - .125, .125 * 2 * np.pi / 8, 0, .011)
+            C = mix(C, C * 1.2, (np.abs(r - R + .068) < .009) * .9)
+            C = mix(C, C * .45, (np.abs(r - R + .050) < .008) * 1.)
+            C = mix(C, rubber, (r > R - .043) * 1.)
+            return mix(C, rubber * .72, (np.abs(r - R + .020) < .006) * .8)
+        if mt in ("drive3", "idler3"):
+            R = p.rad / U
+            if mt == "idler3":
+                if not flat:
+                    return iron * .75
+                C = mix(C, C * .28, openings(r, th, 12 if kind == "l" else 8, .10, R - .055, .60 if kind == "l" else .66) * .97)
+                C = mix(C, C * 1.2, (np.abs(r - R + .045) < .008) * .9)
+                return mix(C, iron, (r > R - .022) * .5)
+            tooth = np.abs(((th / (2 * np.pi) * 19) % 1) - .5) >= .25
+            if not flat:
+                return mix(np.ones(C.shape) * A(66, 62, 58), gap, ~tooth * .9)
+            n = 6 if kind == "l" else 11
+            C = mix(C, C * .26, openings(r, th, n, .15, R - .105, .56 if kind == "l" else .68) * .97)
+            if kind == "l":  # each spoke is double
+                C = mix(C, C * .4, openings(r, th + np.pi / n, n, .16, R - .11, .10) * .9)
+            C = mix(C, gap, ((r > R - .05) & ~tooth) * .92)
+            C = mix(C, iron, ((r > R - .05) & tooth) * .6)
+            return mix(C, C * .5, (np.abs(r - R + .060) < .008) * .9)
         # ---------------- hull
+        if kind in DIM:
+            C = late(C, p, M, N, e, r, th, flat)
         if mt == "hull":
             if abs(nz) > .7:
                 return bolts(C, x, y - 1.10, .18, 0, .012) * .62
@@ -253,7 +313,7 @@ def painter(v, name):
             C = lines(C, e - .024, .007)
         if mt == "mantlet2":
             C = C * (.95 + .14 * (fbm(X, 1.3) - .5))[..., None]
-            C = lines(C, np.abs(z - TZ0) - .33, .008) if kind in "abcdef" else C
+            C = lines(C, np.abs(z - TZ0) - .33, .008)
             if nx > .3:
                 C = bolts(C, z - TZ0 - .05, y - y.mean(), .20, 0, .012) if abs(ny) < .5 else C
         if mt == "muzzle2" and flat and nx > .8:
@@ -273,7 +333,7 @@ def painter(v, name):
             C = mix(C, (120, 92, 62), ((np.sin(x * 9) * np.sin(x * 23 + 1) > .45) & (e < .03)) * .7)
             C = lines(C, (x + .4) % .62 - .31, .010)
         if mt == "extinguisher" and r is not None and not flat:
-            C = lines(C, np.abs(x + 1.435) - .10, .009)
+            C = lines(C, np.abs(x + 1.435) - .10, .009) if kind not in DIM else C
         if mt == "lamp2" and nx < -.5:
             C = mix(C, (120, 34, 30), ((np.abs(y - y.mean()) < .018) & (np.abs(z - z.mean()) < .06)) * .9)
         if mt == "smoke2":
@@ -284,7 +344,112 @@ def painter(v, name):
             C = mix(C, WHITE, (((u < .035) & (w < a)) | ((w < .035) & (u < a))) * (.95 if kind == "a" or abs(nz) > .99 else 0))
         return C
 
+    def late(C, p, M, N, e, r, th, flat):
+        """Plates and marks of the versions with overlapping wheels."""
+        mt, D = p.mat, DIM[kind]
+        x, y, z = M[..., 0], M[..., 1], M[..., 2]
+        nx, ny, nz = N
+        top, s, hw, sw, ry, fy = ny > .7, 1 if nz > 0 else -1, D["hw"], D["sw"], D["ry"], D["fy"]
+        if mt == "hull3":
+            if abs(nz) > .7:
+                return bolts(C, x, y - fy + .09, .18, 0, .012) * .62
+            if nx < -.5:
+                C = lines(C, np.abs(z) - hw + .02, .009)
+                C = bolts(C, z - .05, y - y.max() + .05, .24, 0, .013)
+        if mt in ("nose3", "spaced"):
+            if abs(nz) > .7:
+                C = C * .62
+            elif nx > .8:
+                C = lines(C, np.abs(z) - hw + .035, .008)
+                C = bolts(C, np.abs(z) - hw + .012, y - .56, 9., .13, .012)
+                if mt == "spaced":
+                    C = bolts(C, np.abs(z) - .45, y - .72, 9., .36, .022)
+            elif ny > .5:
+                C = lines(C, np.abs(z) - hw + .03, .008)
+                C = bolts(C, np.abs(z) - hw + .012, x - .06, 9., .15, .012)
+                C = lines(C, x - 1.72, .007, .4)
+        if mt == "super3":
+            if top:
+                C = C * (1 - .32 * np.clip((.74 - np.hypot(x, z)) / .08, 0, 1))[..., None]
+                C = lines(C, np.abs(z) - sw + .05, .007, .4) if x.mean() > -.9 else C
+                C = bolts(C, x, np.abs(z) - sw + .022, .22, 0, .011) if kind != "j" else C
+                C = lines(C, x - D["se"] - .04, .008)
+            elif max(abs(nx), abs(nz)) > .5:
+                C = C * (1 - .24 * np.clip((fy + .05 - y) / .05, 0, 1))[..., None]
+                C = mix(C, C * 1.16, (np.abs(y - ry + .02) < .007) * .8)
+                if abs(nz) > .7:
+                    C = lines(C, x - D["sx"], .007, .5)
+                    if kind in "gh":
+                        C = cross(C, x - .42, y - (fy + ry) / 2 - .01, .10)
+                    if kind == "m":
+                        C = cross(C, x - .30, y - (fy + ry) / 2 - .01, .10)
+                elif nx > .5 and kind != "j":
+                    C = bolts(C, np.abs(z) - .22, y - ry + .035, .42, 0, .012)
+        if mt == "deck3":
+            if top:
+                C = lines(C, np.abs(z) - .62, .008)
+                C = bolts(C, x, np.abs(z) - .665, .2, 0, .011)
+                C = lines(C, z, .007, .4)
+            elif abs(nz) > .7:
+                C = bolts(C, x, y - fy - .04, .2, 0, .011)
+            elif nx < -.5:
+                C = bolts(C, z - .1, y - y.max() + .05, .24, 0, .013)
+        if mt in ("visor3", "hatch5"):
+            C = mix(C, C * 1.16, (e < .016) * .8)
+            C = lines(C, e - .024, .006, .35)
+            if max(abs(nx), abs(nz)) > .6 and mt == "hatch5":
+                C = bolts(C, z - z.mean(), y - y.mean(), .80 * np.ptp(z), .74 * np.ptp(y), .012)
+        if mt == "port" and flat:  # bolted disc with a slit
+            C = bolts(C, th * .125, r - .125, .125 * 2 * np.pi / 8, 0, .011)
+            C = mix(C, (20, 20, 22), ((np.abs(y - (fy + ry) / 2 + .01) < .010) & (np.abs(x - .98) < .07)) * .95)
+            C = lines(C, r - .095, .007, .4)
+        if mt == "escape" and flat:
+            C = lines(C, r - .175, .008)
+            C = cross(C, x - .30, y - (fy + ry) / 2 + .02, .125)
+        if mt == "turret3":
+            if top:
+                C = C * (1 - .25 * np.clip((.36 - np.hypot(x + .08, z + .08)) / .05, 0, 1))[..., None] if kind in "gh" else C
+                C = lines(C, x - .44, .008) if kind in "gh" else C
+            elif abs(ny) < .75:
+                C = C * (1 - .24 * np.clip((ry + .06 - y) / .05, 0, 1))[..., None]
+                C = mix(C, C * 1.14, (e < .014) * .6) if kind != "j" else C
+        if mt == "mantlet3":
+            C = C * (.95 + .14 * (fbm(X_(M), 1.3) - .5))[..., None]
+            if nx > .5 and abs(ny) < .8 and p.note == "Mantlet":
+                C = bolts(C, np.abs(z) - (.42 if kind in "gh" else .48), y - y.mean(), 9., 0, .014)
+        if mt == "brim3" and flat:
+            C = mix(C, C * 1.15, (np.abs(r - p.rad / v.units + .02) < .008) * .8)
+        if mt == "lid3" and flat:
+            C = lines(C, r - p.rad / v.units + .05, .008)
+            C = bolts(C, th * .12, r - .12, .12 * 2 * np.pi / 6, 0, .010)
+        if mt == "candle":
+            C = mix(C, (26, 25, 24), (r < .036) * .95) if flat else C
+        if mt == "bin3":
+            C = lines(C, np.where(e > PX, e - .030, 9.), .006, .25)
+            if abs(nz) > .7:
+                C = bolts(C, x - x.mean(), y - y.max() + .05, .30, 0, .014)
+                if kind == "l" and p.note == "Long tool box" and s > 0:
+                    C = number(C, text, fill, outline, x + .28, y - fy - .105, .33)
+                    C = cross(C, x + .95, y - fy - .105, .085)
+        if mt == "canbox":  # sheet with crossed ribs; number and cross on the two in front
+            if abs(nz) > .7:
+                u, w = (x - x.mean()) / np.ptp(x), (y - y.mean()) / np.ptp(y)
+                C = mix(C, C * .66, (np.abs(np.abs(u) - np.abs(w)) < .030) * .8)
+                C = mix(C, C * 1.14, (np.abs(np.abs(u) - np.abs(w) + .05) < .020) * .7)
+                if s < 0:
+                    C = number(C, text, fill, outline, -(x - .07), y - y.mean(), .44)
+                    C = cross(C, x + .505, y - y.mean(), .115)
+            elif top:
+                C = lines(C, e - .03, .007)
+                C = lines(C, x - x.mean(), .008)
+        return C
+
     return colour
+
+
+def X_(M):
+    """Position for the noise, in units."""
+    return M * 16
 
 
 BUILT = {}

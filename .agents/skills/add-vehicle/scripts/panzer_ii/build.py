@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from PIL import Image
 
-from model import LR, U, G
+from model import G, LR
 from paint import SCHEMES, W, skin, vehicle
 from vehicle_kit import icon, sheet, write_class
 
@@ -31,7 +31,8 @@ METHODS = {"bodyModel": "initHull", "turretModel": "initTurret", "turretDoorClos
            "fancyTrackModel": "initTrackLink"}
 STATE = {"a": "as built in early 1938", "b": "as used in France in May 1940", "c": "as refitted in the summer of 1941",
          "d": "as built in early 1939", "e": "as planned in 1939, when only the chassis was built",
-         "f": "as built in the summer of 1941"}
+         "f": "as built in the summer of 1941", "g": "of the trials in August 1941", "h": "as planned with the finished chassis of 1942", "j": "as built in 1942",
+         "l": "as used by the 4th Panzer Division in 1943", "m": "as planned in early 1942, when none was finished"}
 
 
 def first(kind):
@@ -47,7 +48,7 @@ def link_points(p):
     def number(v):
         return ("%.2f" % v).rstrip("0").rstrip(".")
 
-    return "\n".join(f"{side}LinkPoint [{number(x * U)},{number(y * U + G)},{number(s * p.tz * U)}]" for side, s in zip(("Left", "Right"), LR) for x, y in p.TR)
+    return "\n".join(f"{side}LinkPoint [{number(x * p.units)},{number(y * p.units + G)},{number(s * p.tz * p.units)}]" for side, s in zip(("Left", "Right"), LR) for x, y in p.TR)
 
 
 def scene(p, name):
