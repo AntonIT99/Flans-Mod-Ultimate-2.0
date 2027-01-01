@@ -134,6 +134,15 @@ powershell -NoProfile -File scripts/run-on.ps1 auto :forge-1.20.1:runClientOnlyW
 - The Star Wars client has no fuel item, no X-wing and no TIE fighter, since they come from other packs. Test refuelling and
   fighters in the normal client.
 
+### Testing a world from an older version
+
+To test what an update does to existing worlds, create the world with the code of that time, in a free dev worktree:
+
+1. Switch the worktree and its packs to commits of the same date (`git switch --detach <commit>`) and start the client with `run-on.ps1 auto`.
+2. Once its output says `Snapshot checked out`, which can take minutes, switch everything back. The running job keeps the old code.
+3. Prepare the world, quit, and start the current code. It opens the same world if it runs on the same PC in the same slot (`run<n>` in the
+   game directory that `/state` reports).
+
 ### Testing beside another mod
 
 To reproduce a conflict with a mod the project does not know, put its JAR as `libs/<name>-<version>.jar` into a temporary
