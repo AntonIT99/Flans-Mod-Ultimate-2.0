@@ -2155,6 +2155,24 @@
         }
     },
 
+    "7.92x57mm Mauser aircraft belt": {
+        "properties": {
+            "AddRound": [
+                "SmK-Patrone 5 11.5 0 895 10",
+                "SmK-L'spur 1 10 0 905 8 flansmod.fmtracer",
+                "B-Patrone 4 10.2 0 885 5"
+            ],
+            "FallSpeed": 1.0,
+            "FlakParticles": 0
+        },
+        "propertyModes": {
+            "AddRound": "replace"
+        },
+        "items": [
+            "wolffgermany_belt_german79mmmg17"
+        ]
+    },
+
     "7.92x57mm Patrone 88": {
         "properties": {
             "Mass": 14.6,
@@ -4222,6 +4240,24 @@
         ]
     },
 
+    "13x64mmB MG 131 mixed belt": {
+        "properties": {
+            "AddRound": [
+                "Sprgr.Patr.L'spur 1 34 2 750 1 flansmod.fmtracer",
+                "Pzgr.Patr.L'spur 2 38.5 0 710 17 flansmod.fmtracer",
+                "Br.Sprgr.Patr. 1 34 1.5 750 1"
+            ],
+            "FallSpeed": 1.0
+        },
+        "propertyModes": {
+            "AddRound": "replace"
+        },
+        "items": [
+            "wolffgermany_box_german13mmmg131",
+            "wolffgermany_belt_german13mmmg131"
+        ]
+    },
+
     "13.2mm .52 Sharps Linen Cartridge": {
         "properties": {
             "Mass": 30.2,
@@ -4442,6 +4478,23 @@
         },
         "items": [
             "mg151ammo"
+        ]
+    },
+
+    "15x96mm Mauser belt": {
+        "properties": {
+            "AddRound": [
+                "Pzgr.Patr.L'spur 1 72 0 850 30 flansmod.fmtracer",
+                "Sprgr.Patr. 1 57 4.6 960 2"
+            ],
+            "FallSpeed": 1.0
+        },
+        "propertyModes": {
+            "AddRound": "replace"
+        },
+        "items": [
+            "wolffgermany_box_german15mmmg151",
+            "wolffgermany_belt_german15mmmg151"
         ]
     },
 
@@ -5002,6 +5055,39 @@
         ]
     },
 
+    "20x80mmRB MG FF mixed drum": {
+        "properties": {
+            "AddRound": [
+                "Sprgr.Patr.L'spur 3 134 5.5 600 5 flansmod.fmtracer",
+                "Pzgr.Patr. 1 117 0 585 17"
+            ],
+            "FallSpeed": 1.0
+        },
+        "propertyModes": {
+            "AddRound": "replace"
+        },
+        "items": [
+            "wolffgermany_drum_german20mmmgff"
+        ]
+    },
+
+    "20x80mmRB MG FF/M mixed drum": {
+        "properties": {
+            "AddRound": [
+                "M-Geschoss 2 92 31 700 4",
+                "Br.Sprgr.Patr.L'spur 1 117 3.8 585 5 flansmod.fmtracer",
+                "Pzgr.Patr. 1 117 0 585 17"
+            ],
+            "FallSpeed": 1.0
+        },
+        "propertyModes": {
+            "AddRound": "replace"
+        },
+        "items": [
+            "wolffgermany_drum_german20mmmgffm"
+        ]
+    },
+
     "20x82mm": {
         "properties": {
             "Mass": 120.0,
@@ -5014,6 +5100,24 @@
             "ww2_ammo_mg151",
             "mg15120ammo",
             "ntw20ammoap"
+        ]
+    },
+
+    "20x82mm mixed belt": {
+        "properties": {
+            "AddRound": [
+                "M-Geschoss 2 92 31 805 4",
+                "Sprgr.Patr.L'spur 1 115 6 705 5 flansmod.fmtracer",
+                "Pzgr.Patr. 1 117 0 705 24"
+            ],
+            "FallSpeed": 1.0
+        },
+        "propertyModes": {
+            "AddRound": "replace"
+        },
+        "items": [
+            "wolffgermany_box_german20mmmg151",
+            "wolffgermany_belt_german20mmmg151"
         ]
     },
 
@@ -6186,6 +6290,21 @@
             "ww2_ammo_mk108",
             "mk108cannonammo",
             "mk108ammo"
+        ]
+    },
+
+    "30x90mmRB MK 108 belt": {
+        "properties": {
+            "AddRound": [
+                "M-Geschoss 1 330 110 505 10 flansmod.fmtracer"
+            ],
+            "FallSpeed": 1.0
+        },
+        "propertyModes": {
+            "AddRound": "replace"
+        },
+        "items": [
+            "wolffgermany_belt_german30mmmk108"
         ]
     },
 
@@ -15001,7 +15120,8 @@
             "ExplosiveMassTNTKg": 10.2
         },
         "items": [
-            "wg21"
+            "wg21",
+            "wolffgermany_rocket_wurfgranate42"
         ]
     },
 
@@ -24433,7 +24553,8 @@
             "50kg",
             "tf51france_50kg",
             "100of50kg",
-            "500of50kg"
+            "500of50kg",
+            "wolffgermany_bomb_sc50"
         ]
     },
 
@@ -24465,7 +24586,8 @@
             "500of250kg",
             "1000of250kg",
             "2000of250kg",
-            "4000of250kg"
+            "4000of250kg",
+            "wolffgermany_bomb_sc250"
         ]
     },
 

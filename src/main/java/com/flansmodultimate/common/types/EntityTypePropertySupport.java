@@ -254,6 +254,9 @@ public final class EntityTypePropertySupport
         Map<String, Weapon> weapons = new LinkedHashMap<>();
         for (var point : type.shootPoints(secondary))
         {
+            // Only a mounted attachment brings this weapon
+            if (point.needsAttachment())
+                continue;
             if (point.getRootPos() instanceof PilotGun pilot && pilot.getType() != null)
             {
                 GunType gun = pilot.getType();

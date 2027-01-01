@@ -113,10 +113,14 @@ def write(calibre):
         if not tracer:
             T[paint([p for p in parts if p.mat == "tracer"], W, height, colour(k, body, tip, ring))[..., 3] > 0] = 0
         Image.fromarray(T).save(ASSETS / f"skins/wolffgermany_shell_{calibre}mm_{name}.png", optimize=True)
-    name = f"ModelShellGerman{calibre}mm"
+    projectile_class(f"ModelShellGerman{calibre}mm", f"Projectile of the {gun} at real size, with y forward. The skin tells the kinds of round apart.", parts, height)
+
+
+def projectile_class(name, doc, parts, height, width=W):
+    """Writes the model of a projectile, bomb or rocket, whose y points forward."""
     o = ["package com.flansmod.client.model.wolffgermany;", "", "import com.flansmod.client.tmt.ModelRendererTurbo;", "import com.flansmodultimate.client.model.ModelBase;", "",
-         "/**", f" * Projectile of the {gun} at real size, with y forward. The skin tells the kinds of round apart.", " */", f"public class {name} extends ModelBase", "{",
-         f"    private static final int TEXTURE_X = {W};", f"    private static final int TEXTURE_Y = {height};", "",
+         "/**", f" * {doc}", " */", f"public class {name} extends ModelBase", "{",
+         f"    private static final int TEXTURE_X = {width};", f"    private static final int TEXTURE_Y = {height};", "",
          f"    public final ModelRendererTurbo[] shellModel = new ModelRendererTurbo[{len(parts)}];", "", f"    public {name}()", "    {"]
     note = None
     for i, p in enumerate(parts):

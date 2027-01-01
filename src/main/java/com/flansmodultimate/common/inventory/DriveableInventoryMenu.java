@@ -554,7 +554,10 @@ public final class DriveableInventoryMenu extends AbstractContainerMenu
             case SWAP -> viewer.getInventory().getItem(button);
             default -> ItemStack.EMPTY;
         };
-        return placed.isEmpty() || slot.mayPlace(placed) ? List.of() : refusal(placed, page == Page.GUNS ? getVisibleGunSlots().indexOf(slot.getContainerSlot() - getPageStart()) : slot.getContainerSlot() - getPageStart());
+        if (placed.isEmpty() || slot.mayPlace(placed))
+            return List.of();
+        int index = slot.getContainerSlot() - getPageStart();
+        return refusal(placed, page == Page.GUNS ? getVisibleGunSlots().indexOf(index) : index);
     }
 
     private Stream<DriveableMappedSlot> weaponSlots()

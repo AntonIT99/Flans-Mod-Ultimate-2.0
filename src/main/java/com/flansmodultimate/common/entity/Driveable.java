@@ -4082,6 +4082,14 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             });
     }
 
+    /** Whether only guns and launchers of attachments fired. They sound like themselves, since the driveable's own sound cannot suit both a bomb rack and a rocket tube. */
+    private static boolean firedFromAttachments(DriveableType type, boolean secondary, List<FiredMuzzle> fired)
+    {
+        List<ShootPoint> points = type.shootPoints(secondary);
+        return !fired.isEmpty() && fired.stream().map(muzzle -> points.get(muzzle.pointIndex()))
+            .allMatch(point -> !point.getAttachment().isEmpty() && point.getRootPos() instanceof PilotGun gun && gun.getType() != null && StringUtils.isNotBlank(gun.getType().getShootSound(null, false)));
+    }
+
     protected void playBankEffects(boolean secondary, List<FiredMuzzle> fired)
     {
         DriveableType type = initializedType();
@@ -4089,7 +4097,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         if (StringUtils.isNotBlank(distantSound) && type.getDistantSoundRange() > 0)
             PacketPlaySound.sendSoundPacket(this, type.getDistantSoundRange(), distantSound, false);
         ShotSound shot = shotSound(secondary);
-        if (type.firesIndependently(secondary))
+        if (type.firesIndependently(secondary) || firedFromAttachments(type, secondary, fired))
             playGunSounds(secondary, fired);
         else if (StringUtils.isNotBlank(shot.name()))
         {

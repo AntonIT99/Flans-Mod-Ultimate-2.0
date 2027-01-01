@@ -22,18 +22,24 @@ SIDES = (-1, 1)
 class Part:
     """A box with eight free corners in model units: 0-3 around one end, 4-7 the same way around the other."""
 
-    def __init__(self, corners, material, density=1, note=""):
+    def __init__(self, corners, material, density=1, note="", hide=(), flat=""):
+        """hide: faces that never show, such as those between two boxes of a hull. They get no place of their own in the texture.
+        flat: dimensions of w, h and d that only hidden faces use; they shrink to one unit."""
         P = np.array(corners, float)
         self.mat, self.note = material, note
         self.only = None  # name of the variant that has this part or a tuple of them, None for all; the skins of the others leave it transparent
         if np.dot(np.cross(P[1] - P[0], P[3] - P[0]), P[4] - P[0]) < 0:
             P = P[[4, 5, 6, 7, 0, 1, 2, 3]]
+            hide = [{"front": "back", "back": "front"}.get(k, k) for k in hide]
+        self.hide = frozenset(hide)
         self.P = P.round(3)
 
         def size(*edges):
             return max(1, int(round(max(np.linalg.norm(P[a] - P[b]) for a, b in edges) * density)))
 
         self.w, self.h, self.d = size((0, 1), (3, 2), (4, 5), (7, 6)), size((0, 3), (1, 2), (4, 7), (5, 6)), size((0, 4), (1, 5), (2, 6), (3, 7))
+        for k in flat:
+            setattr(self, k, 1)
 
     def shown(self, variant):
         """Whether this variant has the part. Without a variant all parts count."""
@@ -186,13 +192,17 @@ def rects(w, h, d, u, v):
             (u + d, v + d, u + d + w, v + d + h), (u + d + w + d, v + d, u + d + w + d + w, v + d + h)]
 
 
-def pack(parts, width, limit=1024):
-    """Gives every box the lowest free place, tall ones first, and uses the two empty corners of a box layout too. Returns the height in units."""
-    G, top = np.zeros((limit, width), bool), 0
+def pack(parts, width, limit=1024, G=None):
+    """Gives every box the lowest free place, tall ones first, and uses the two empty corners of a box layout too. Returns the height in units.
+
+    G: places already taken. Parts packed first with an empty G of their own get the same places in every model that begins with them.
+    """
+    G, top = np.zeros((limit, width), bool) if G is None else G, 0
     for p in sorted(parts, key=lambda p: (-(p.d + p.h), -(p.d + p.w))):
-        m = np.ones((p.d + p.h, 2 * (p.d + p.w)), bool)
-        m[:p.d, :p.d] = False
-        m[:p.d, p.d + 2 * p.w:] = False
+        m = np.zeros((p.d + p.h, 2 * (p.d + p.w)), bool)
+        for (face, _), (u1, v1, u2, v2) in zip(FACES, rects(p.w, p.h, p.d, 0, 0)):
+            if face not in p.hide:
+                m[v1:v2, u1:u2] = True
         h, w = m.shape
         for y in range(limit - h):
             row = G[y:y + h]
@@ -228,7 +238,9 @@ def paint(parts, width, height, colour, variant=None):
     for p in parts:
         if not p.shown(variant):
             continue
-        for (_, idx), (u1, v1, u2, v2) in zip(FACES, rects(p.w, p.h, p.d, *p.uv)):
+        for (face, idx), (u1, v1, u2, v2) in zip(FACES, rects(p.w, p.h, p.d, *p.uv)):
+            if face in p.hide:
+                continue
             nu, nv = (u2 - u1) * PIXELS, (v2 - v1) * PIXELS
             g, t = np.meshgrid((np.arange(nu) + .5) / nu, (np.arange(nv) + .5) / nv)
             s = 1 - g
@@ -282,9 +294,9 @@ def render(parts, T, yaw, pitch, W=420, H=420, zoom=150, c=(0, 0, 0), ss=2, bg=(
         if not solid[p.uv[1] * PIXELS:(p.uv[1] + p.d + p.h) * PIXELS, p.uv[0] * PIXELS:(p.uv[0] + 2 * (p.d + p.w)) * PIXELS].any():
             continue
         V = (p.P - c) @ R.T
-        for (_, idx), (u1, v1, u2, v2) in zip(FACES, rects(p.w, p.h, p.d, *p.uv)):
+        for (face, idx), (u1, v1, u2, v2) in zip(FACES, rects(p.w, p.h, p.d, *p.uv)):
             N, length = face_normal(p, idx)
-            if not length or not alpha and (R @ N)[2] > .02 and solid[v1 * PIXELS:v2 * PIXELS, u1 * PIXELS:u2 * PIXELS].all():
+            if face in p.hide or not length or not alpha and (R @ N)[2] > .02 and solid[v1 * PIXELS:v2 * PIXELS, u1 * PIXELS:u2 * PIXELS].all():
                 continue  # the far side of a closed box
             q, shade = V[list(idx)], min(1, .4 + .6 * sum(max(0, N @ v) for v in lights))
             t = np.array([(u2, v1), (u1, v1), (u1, v2), (u2, v2)]) * PIXELS
@@ -468,6 +480,6 @@ def write_attachment(model, attachment, path, name, package, doc, texture):
 def save_class(path, name, lines, count, worst):
     text = "\n".join(lines + ["}"]) + "\n"
     # The compiler does not notice two shapes on one box, and the game would then draw the tank in pieces.
-    assert re.findall(r"(\w+\[\d+]) = new ModelRendererTurbo\(", text) == re.findall(r"(\w+\[\d+])\.addShapeBox", text)
+    assert re.findall(r"(\w+\[\d+]) = new ModelRendererTurbo\(", text) == [k for k, more in re.findall(r"(\w+\[\d+])(?:\.(setTextureOffset)\([^\n]*\n *\1)?\.addShapeBox", text) if not more]
     path.write_text(text, encoding="utf-8", newline="\n")
     print(name, count, "boxes, largest error in units", worst)

@@ -372,7 +372,7 @@ public final class ExternalProjectileSupport
             return aaMuzzles(aa, sequence, alternate, aim);
         if (!(model instanceof DriveableType type))
             return List.of();
-        List<ShootPoint> points = type.shootPoints(secondary);
+        List<ShootPoint> points = type.shootPoints(secondary).stream().filter(point -> !point.needsAttachment()).toList();
         List<WeaponMuzzle> muzzles = new ArrayList<>();
         List<WeaponMuzzle.Particle> particles = type.shootParticle(secondary).stream()
             .map(particle -> new WeaponMuzzle.Particle(particle.name(), previewVelocity(new Vec3(particle.x(), particle.y(), particle.z())))).toList();

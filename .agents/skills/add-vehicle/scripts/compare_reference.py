@@ -29,8 +29,8 @@ def load_model(path, variant=None, skip=(), kind=None, attached=()):
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     module = module.build(kind) if kind else module
-    tank = next(v for v in vars(module).values() if isinstance(v, Model))
-    links = module.links() if hasattr(module, "links") else ()
+    tank = module if isinstance(module, Model) else next(v for v in vars(module).values() if isinstance(v, Model))
+    links = module.links() if hasattr(module, "links") and module is not tank else ()
     T = []
     for p in tank.scene(links, variant=variant, attached=attached):
         if p.mat in skip or p.sec in skip:
