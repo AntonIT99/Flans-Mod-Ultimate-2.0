@@ -61,6 +61,13 @@ def howitzer_reload(name, ticks):
     s.save(OUT, name, s.fit(s.fade(s.level(mix, peak=.85)), ticks))
 
 
+def heavy_reload(name, ticks):
+    """The same for the 12.8 cm gun: a heavier case and two loaders who push in a shell of 28 kg and then its cartridge."""
+    parts = ((s.cut(event("eje"), .45, 1.3), .05, .6), (s.cut(event("cas"), .55, 2.2), .55, .5), (s.fade(s.cut(event("relh"), .5, 5.6)), 1.6, .95), (s.fade(s.cut(event("relh"), .5, 5.6)), 6.6, 1))
+    mix = s.layer(ticks * .05, *((x / np.abs(x).max(), when, volume) for x, when, volume in parts))
+    s.save(OUT, name, s.fit(s.fade(s.level(mix, peak=.85)), ticks))
+
+
 def turning(name, source, loudness):
     s.save(OUT, name, s.fade(s.level(s.loop(event(source), 3, 40, .4), loudness=loudness), .012, .012))
 
@@ -87,6 +94,8 @@ gun("37mm_kwk36_fire", "37mm_kwk36", 3.2, .22)
 gun("88mm_kwk43_fire", "kwk43", 4.6, .29)
 gun("105mm_stuh42_fire", "stuh42", 4., .285)
 howitzer_reload("105mm_stuh42_reload", 190)
+gun("128mm_pak44_fire", "pak44", 5., .30)
+heavy_reload("128mm_pak44_reload", 240)
 gun("50mm_kwk38_fire", "50mm_kwk38", 3.6, .235)
 gun("50mm_kwk39_fire", "50mm_kwk39", 3.6, .245)
 quick_reload("37mm_kwk36_reload", "rel", 54, (.5, 1.3, .15), (3.1, 4.7, 1.05))

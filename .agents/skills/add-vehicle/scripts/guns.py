@@ -6,3 +6,15 @@ def barrel_l48(t, muzzle, y, z, root, note, **extra):
     step = round(muzzle - .83, 3)
     t.cyl((root, y, z), (step, y, z), .076, .071, 8, "barrel", note)
     t.cyl((step, y, z), (muzzle, y, z), .071, .066, 8, "barrel", **extra)
+
+
+def barrel_pak44(t, muzzle, y, z, root, note="Barrel of the 12.8 cm Pak 44 L/55"):
+    """Barrel of the 12.8 cm Pak 44, Pak 80 and KwK 44 L/55 from root to the muzzle, which has no brake, in metres: the thick tube that carries
+    the cradle up to 3.94 m before the muzzle, its step, the long taper and the reinforced end."""
+    thick, thin = round(muzzle - 3.94, 3), round(muzzle - 3.65, 3)
+    if root < thick:
+        t.cyl((root, y, z), (thick, y, z), .163, .163, 10, "barrel", note)
+        t.cyl((thick, y, z), (thin, y, z), .163, .119, 10, "barrel")
+    t.cyl((max(thin, root), y, z), (muzzle - .17, y, z), .119, .087, 10, "barrel", note)
+    t.cyl((muzzle - .17, y, z), (muzzle, y, z), .094, .094, 10, "barrel")
+    t.cyl((muzzle, y, z), (muzzle + .003, y, z), .064, .064, 8, "hole", flat=1)

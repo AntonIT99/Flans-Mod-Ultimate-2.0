@@ -13220,13 +13220,18 @@
 
     "128mm PzGr 43 APCBC": {
         "properties": {
+            "AddToAmmoGroup": "128mm KwK/Pak 44",
             "Mass": 28300,
             "MuzzleVelocity": 920,
             "FallSpeed": 1.0,
             "ExplosiveMassTNTg": 700,
-            "PenetrationAt100m": 230
+            "PenetrationAt100m": 258,
+            "HasSubmunitions": "false"
         },
         "items": [
+            "wolffgermany_shell_german128mmpak44ap",
+            "ww2_shell_german128mmap",
+            "taphip_ww2_shell_german128mmap",
             "128mm",
             "128mmapcbc",
             "pz.8maus_primaryshell_ap_",
@@ -13237,16 +13242,15 @@
     "128mm PzGr.": {
         "properties": {
             "AddToAmmoGroup": "128mm KwK/Pak 44",
-            "Mass": 26400,
-            "MuzzleVelocity": 930,
+            "Mass": 26350,
+            "MuzzleVelocity": 880,
             "FallSpeed": 1.0,
             "ExplosiveMassTNTg": 786,
-            "PenetrationAt100m": 249,
+            "PenetrationAt100m": 218,
             "HasSubmunitions": "false"
         },
         "items": [
-            "ww2_shell_german128mmap",
-            "taphip_ww2_shell_german128mmap"
+            "wolffgermany_shell_german128mmpak44apearly"
         ]
     },
 
@@ -13261,6 +13265,7 @@
             "FragType": "HE_SHELL"
         },
         "items": [
+            "wolffgermany_shell_german128mmpak44he",
             "ww2_shell_german128mmhe"
         ]
     },

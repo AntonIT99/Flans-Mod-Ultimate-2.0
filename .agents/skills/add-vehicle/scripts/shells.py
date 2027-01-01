@@ -1,4 +1,4 @@
-"""Writes the projectiles of the German guns of 15, 10.5, 8.8, 7.5, 5, 3.7 and 2 cm into the Germany pack: one model per calibre at real size and a skin for
+"""Writes the projectiles of the German guns of 15, 12.8, 10.5, 8.8, 7.5, 5, 3.7 and 2 cm into the Germany pack: one model per calibre at real size and a skin for
 each kind of round. The KwK 42 fires the same 7.5 cm shells from a longer case and the KwK 37 from a shorter one, and the KwK 43 those of the KwK 36 from a longer case, so
 that they only get icons of their own.
 
@@ -39,6 +39,8 @@ GUNS = {
                                           "he": ((92, 120, 62), (168, 170, 166), False, None), "smoke": ((92, 120, 62), None, False, TIP)}),
     "150": ("15 cm sIG 33", 149.1 / 88, {"he": ((84, 96, 58), (168, 170, 166), False, None), "heat": ((84, 96, 58), (168, 170, 166), True, None),
                                          "smoke": ((84, 96, 58), (168, 170, 166), False, TIP)}),
+    # the Pzgr. 43 has the ballistic cap that the older Pzgr. 39 lacks. No colour plate of the L/5.0 was found: green like the other shells of the army
+    "128": ("12.8 cm Pak 44 and KwK 44", 128 / 88, {"ap": (BLACK, TIP, True, None), "ap_early": (BLACK, None, True, None), "he": ((92, 120, 62), None, False, None)}),
     # the Czechoslovak guns: D 435/3 gives black shells for the KwK 34(t) and a red tip to those of the stronger cartridge for the KwK 38(t); the first ones had no tracer
     "37": ("3.7 cm KwK 36, KwK 34(t) and KwK 38(t)", 37 / 88, {"ap": (BLACK, None, True, None), "ap_plain": (BLACK, None, False, None), "ap_red": (BLACK, (164, 40, 32), True, None),
                                                               "ap_red_plain": (BLACK, (164, 40, 32), False, None),
@@ -334,6 +336,11 @@ def main():
     round_icon("wolffgermany_shell_150mmsig33he", olive, fuze, **infantry)
     round_icon("wolffgermany_shell_150mmsig33smoke", olive, fuze, TIP, **infantry)
     round_icon("wolffgermany_shell_150mmsig33heat", olive, fuze, letter="A", size=(685, 113, 1, 1, 149, 158), ogive=.50)
+    # case of 128 x 869 mm, loaded after the shell
+    size = (1300, 869, 118, 62, 128, 192)
+    round_icon("wolffgermany_shell_128mmpak44ap", dark, TIP, size=size)
+    round_icon("wolffgermany_shell_128mmpak44apearly", dark, size=size)
+    round_icon("wolffgermany_shell_128mmpak44he", (104, 138, 70), size=size)
     # cases of 37 x 249, 50 x 289 and 50 x 420 mm
     green_shell = (104, 138, 70)
     for name, size in (("37mmkwk36", (340, 249, 28, 14, 37, 50)), ("50mmkwk38", (455, 289, 42, 26, 50, 73)), ("50mmkwk39", (590, 420, 48, 34, 50, 73))):
