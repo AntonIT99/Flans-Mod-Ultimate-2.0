@@ -51,7 +51,9 @@ public final class HoverFlight
         /** Rising from the ground to the height it then hovers at. */
         LIFTING_OFF,
         /** Standing on the ground, ready to hover: the throttle lifts it straight up and does not push it forward. */
-        LANDED;
+        LANDED,
+        /** Walking on its legs: the throttle stays closed, and its keys walk the aircraft. */
+        WALKING;
 
         private static final State[] STATES = values();
 
@@ -180,6 +182,8 @@ public final class HoverFlight
     /** @return what the state is once nobody flies the aircraft any more */
     public static State afterLeaving(State state)
     {
+        if (state == State.WALKING)
+            return State.LANDED;
         return state == State.FLYING || state == State.LANDED ? state : State.LEVELLING;
     }
 

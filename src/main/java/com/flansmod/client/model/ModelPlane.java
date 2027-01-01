@@ -128,8 +128,8 @@ public class ModelPlane extends ModelDriveable
         if (gearVisible)
         {
             renderIfIntact(driveable, EnumDriveablePart.SKIDS, skidsModel, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
-            renderIfIntact(driveable, EnumDriveablePart.CORE_WHEEL, bodyWheelModel, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
-            renderIfIntact(driveable, EnumDriveablePart.TAIL_WHEEL, tailWheelModel, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
+            renderGear(driveable, state, EnumDriveablePart.CORE_WHEEL, bodyWheelModel, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
+            renderGear(driveable, state, EnumDriveablePart.TAIL_WHEEL, tailWheelModel, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
             renderIfIntact(driveable, EnumDriveablePart.LEFT_WING_WHEEL, leftWingWheelModel, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
             renderIfIntact(driveable, EnumDriveablePart.RIGHT_WING_WHEEL, rightWingWheelModel, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
         }
@@ -205,6 +205,14 @@ public class ModelPlane extends ModelDriveable
         renderPartAt(rightAnimWingFlapModel, rightWingFlapAttach, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
         renderPartAt(bodyAnimCoverModel1, bodyCover1Attach, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
         renderPartAt(bodyAnimCoverModel2, bodyCover2Attach, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
+    }
+
+    /** Draws the main or the tail gear of an aircraft in the world. A model that stands on legs moves them here. */
+    @SuppressWarnings("java:S107")
+    protected void renderGear(DriveableVisual driveable, RenderState state, EnumDriveablePart part, ModelRendererTurbo[] models, PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight,
+        int packedOverlay, float red, float green, float blue, float alpha, float scale, EnumRenderPass renderPass)
+    {
+        renderIfIntact(driveable, part, models, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
     }
 
     private void renderIfIntact(DriveableVisual driveable, EnumDriveablePart part, ModelRendererTurbo[] models, PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay,

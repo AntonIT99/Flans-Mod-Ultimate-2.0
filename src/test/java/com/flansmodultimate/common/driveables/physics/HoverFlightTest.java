@@ -37,7 +37,7 @@ class HoverFlightTest
     }
 
     @ParameterizedTest
-    @CsvSource({"148, 0, 2.8, 28", "650, 0, 4.0, 136", "2170, 0, 5.0, 466", "2400, 0, 5.0, 516", "148, 90, 1.4, 13", "650, 90, 1.9, 64", "2170, 90, 2.5, 218", "2400, 90, 2.5, 241"})
+    @CsvSource({"148, 0, 2.8, 28", "550, 0, 3.9, 115", "2170, 0, 5.0, 466", "2400, 0, 5.0, 516", "148, 90, 1.4, 13", "550, 90, 1.9, 55", "2170, 90, 2.5, 218", "2400, 90, 2.5, 241"})
     void itStopsInTheTimeAndDistanceSpecified(double kmh, double dive, double seconds, double distance)
     {
         Stop stop = stop(kmh, dive);
@@ -46,7 +46,7 @@ class HoverFlightTest
     }
 
     @ParameterizedTest
-    @CsvSource({"148, 7", "650, 33", "2170, 110", "2400, 122"})
+    @CsvSource({"148, 7", "550, 28", "2170, 110", "2400, 122"})
     void aDiveIsPulledOut(double kmh, double drop)
     {
         assertEquals(drop, stop(kmh, 30D).drop(), drop * 0.04D + 0.6D);
@@ -152,6 +152,7 @@ class HoverFlightTest
         assertEquals(State.FLYING, HoverFlight.afterLeaving(State.FLYING));
         assertEquals(State.LEVELLING, HoverFlight.afterLeaving(State.HOVERING));
         assertEquals(State.LEVELLING, HoverFlight.afterLeaving(State.STARTING));
+        assertEquals(State.LANDED, HoverFlight.afterLeaving(State.WALKING), "it stands where it was left");
         assertEquals(State.STARTING, HoverFlight.afterThrottle(State.STARTING, 0F, 0F));
         assertEquals(State.STARTING, HoverFlight.afterThrottle(State.STARTING, 0F, 0.1F));
         assertEquals(State.LEVELLING, HoverFlight.afterThrottle(State.STARTING, 0.1F, 0F));

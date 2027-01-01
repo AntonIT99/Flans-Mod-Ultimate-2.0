@@ -42,6 +42,30 @@ public interface PlaneVisual extends DriveableVisual
 
     float getPrevFlapPitchRight();
 
+    /** @return ground in blocks the legs at positive model Z have walked over, less what they went backwards */
+    default double getLeftWalk(float partialTick)
+    {
+        return 0D;
+    }
+
+    /** @return the same for the legs at negative model Z */
+    default double getRightWalk(float partialTick)
+    {
+        return 0D;
+    }
+
+    /** @return how far the legs are taken from standing into walking, from 0 to 1 */
+    default float getWalkPose(float partialTick)
+    {
+        return 0F;
+    }
+
+    /** @return how high the feet are lifted in a step, from 0 to 1 */
+    default float getWalkLift(float partialTick)
+    {
+        return 0F;
+    }
+
     /** @return the transforming-fighter animation, or {@code null} for an ordinary aircraft */
     @Nullable
     ValkyrieAnimation getValkyrieAnimation();

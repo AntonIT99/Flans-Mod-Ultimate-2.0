@@ -6904,7 +6904,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
      * a player can see.
      * </p>
      */
-    private Vec3 configuredModelLocal(@NotNull Vec3 legacy)
+    protected Vec3 configuredModelLocal(@NotNull Vec3 legacy)
     {
         Vec3 local = LegacyDriveableCoordinates.toLocal(legacy);
         return this instanceof Plane ? LegacyDriveableCoordinates.applyPlaneModelFacing(local) : local;

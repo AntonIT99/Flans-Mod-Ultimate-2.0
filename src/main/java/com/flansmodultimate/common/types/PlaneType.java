@@ -260,8 +260,12 @@ public class PlaneType extends DriveableType
     protected float flybySoundMinSpeed = 150F;
     /** Whether it flies to a goal and lands by itself on its pilot's key, for which it has to hover. */
     protected boolean hasAutopilot;
-    /** Whether it can leave the atmosphere. Nothing here uses this and the two values below; mods with a space of their own do. */
+    /** Speed in km/h at which it walks on its landing legs. 0 when it cannot. */
+    protected float walkSpeedKmh;
+    /** Whether it can leave the atmosphere. Nothing here uses this and the three values below; mods with a space of their own do. */
     protected boolean canReachOrbit;
+    /** Whether it gets to orbit by itself. One that does not is carried there, and only comes down from it. */
+    protected boolean canClimbToOrbit = true;
     /** Hyperdrive class after the lore: 1 is normal, 0.5 twice as fast, 2 half as fast. 0 without a hyperdrive. */
     protected float hyperdriveClass;
     /** Units of {@link PartType#getHyperdriveFuel() hyperdrive fuel} its hyperdrive holds, apart from the fuel tank. 0 without a hyperdrive. */
@@ -275,6 +279,18 @@ public class PlaneType extends DriveableType
     protected boolean autoDeployLandingGearNearGround = true;
     protected boolean valkyrie;
     protected boolean invInflight = true;
+
+    /** @return how far its legs stand from its middle, in blocks */
+    public double getWalkTrack()
+    {
+        double widest = 0D;
+        for (DriveablePosition wheel : getWheelPositions())
+        {
+            if (wheel != null)
+                widest = Math.max(widest, Math.abs(wheel.getPosition().z));
+        }
+        return widest;
+    }
 
     /** What an aircraft is heard doing besides its engine, each with its range. */
     private void readManoeuvreSounds(TypeFile file)
@@ -562,7 +578,14 @@ public class PlaneType extends DriveableType
             FlansLog.log.warn("Ignoring HasAutopilot of {}: it needs HasHover to stop and land", getOriginalShortName());
             hasAutopilot = false;
         }
+        walkSpeedKmh = readPositive("WalkSpeedKmh", file);
+        if (walkSpeedKmh > 0F && !hasHover)
+        {
+            FlansLog.log.warn("Ignoring WalkSpeedKmh of {}: it needs HasHover to lift off from its legs", getOriginalShortName());
+            walkSpeedKmh = 0F;
+        }
         canReachOrbit = readValue("CanReachOrbit", canReachOrbit, file);
+        canClimbToOrbit = readValue("CanClimbToOrbit", canClimbToOrbit, file);
         spaceSpeedMglt = readPositive("SpaceSpeedMglt", file);
         hyperdriveClass = readPositive("HyperdriveClass", file);
         hyperdriveTankSize = hyperdriveClass > 0F ? Math.max(0, readValue("HyperdriveTankSize", DEFAULT_HYPERDRIVE_TANK, file)) : 0;

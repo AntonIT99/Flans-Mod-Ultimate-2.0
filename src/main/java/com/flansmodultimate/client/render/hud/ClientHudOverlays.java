@@ -296,7 +296,8 @@ public final class ClientHudOverlays
             case FLYING -> "off";
             case STARTING -> "throttle";
             case LIFTING_OFF -> "rising";
-            case LANDED -> "landed";
+            case LANDED -> plane.getPlaneType().getWalkSpeedKmh() > 0F ? "landed_walker" : "landed";
+            case WALKING -> "walking";
             default -> braking ? "braking" : hoverDirection(plane.hoverLever());
         };
         int color = switch (state)

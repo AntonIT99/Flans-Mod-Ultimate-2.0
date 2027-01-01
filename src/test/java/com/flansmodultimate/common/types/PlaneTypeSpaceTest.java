@@ -3,6 +3,7 @@ package com.flansmodultimate.common.types;
 import com.flansmodultimate.common.driveables.DriveableData;
 import com.flansmodultimate.config.Category;
 import com.flansmodultimate.content.ContentPack;
+import com.flansmodultimate.platform.entity.EntityTestBootstrap;
 import com.flansmodultimate.util.StringOrNumberListMapAdapter;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -54,6 +55,25 @@ class PlaneTypeSpaceTest
     }
 
     @Test
+    void someShipsOnlyComeDownFromOrbit()
+    {
+        assertTrue(read(file("ship", "CanReachOrbit True")).isCanClimbToOrbit());
+        PlaneType diver = read(file("ship", "CanReachOrbit True", "CanClimbToOrbit False"));
+        assertTrue(diver.isCanReachOrbit(), "still a ship");
+        assertFalse(diver.isCanClimbToOrbit());
+    }
+
+    @Test
+    void onlyAnAircraftThatHoversCanWalk()
+    {
+        PlaneType walker = read(file("walker", "HasHover True", "WalkSpeedKmh 15", "WheelPosition 0 -20 0 -10 tailWheel", "WheelPosition 1 13 0 12 coreWheel"));
+        assertEquals(15F, walker.getWalkSpeedKmh());
+        assertEquals(0.75D, walker.getWalkTrack(), 1.0E-6D, "the widest legs, in blocks");
+        assertEquals(0F, read(file("walker", "WalkSpeedKmh 15")).getWalkSpeedKmh());
+        assertEquals(0F, read(file("walker", "HasHover True")).getWalkSpeedKmh());
+    }
+
+    @Test
     void onlyAHyperdriveHoldsHyperdriveFuel()
     {
         assertEquals(0, read(file("jet", "HyperdriveTankSize 500")).getHyperdriveTankSize());
@@ -62,8 +82,9 @@ class PlaneTypeSpaceTest
     }
 
     @Test
-    void theHyperdriveKeepsItsFuelApartFromTheTank()
+    void theHyperdriveKeepsItsFuelApartFromTheTank() throws ReflectiveOperationException
     {
+        EntityTestBootstrap.initialize();
         PlaneType ship = read(file("ship", "CanReachOrbit True", "HyperdriveClass 1", "FuelTankSize 300"));
         DriveableData data = new DriveableData(ship, RegistryAccess.EMPTY);
         data.setFuelInTank(200F);

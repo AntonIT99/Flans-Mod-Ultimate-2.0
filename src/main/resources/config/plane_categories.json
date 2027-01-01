@@ -1436,7 +1436,7 @@
             "IssueDate": "Future",
             "RealMassKg": 9000,
             "RealEngineThrustKn": 160,
-            "RealMaxSpeedKmh": 650,
+            "RealMaxSpeedKmh": 550,
             "RealTurnRateDegPerSec": 30,
             "RealWingSpanM": 4,
             "RealWingAreaM2": 10,
