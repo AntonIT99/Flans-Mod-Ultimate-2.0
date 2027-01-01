@@ -1,11 +1,13 @@
-"""Panzerjaeger Tiger Ausf. B (Sd.Kfz. 186), the Jagdtiger, built from the Tiger Ausf. B.
+"""Panzerjaeger Tiger Ausf. B (Sd.Kfz. 186 and 185), the Jagdtiger, built from the Tiger Ausf. B.
 
 build(kind) loads a fresh Tiger Ausf. B, takes its turret off, lengthens the hull by 27 cm behind the driver and sets the casemate on it. Same coordinates as the
 tank: x forward from the axis its turret had, y above the ground, z to the right. Casemate, mantlet and roof were measured on reference meshes and checked
-against published dimensions. Run this file to print the box count, size and links of both.
+against published dimensions. Run this file to print the box count, size and links of all.
 
     h  nine overlapping wheels on torsion bars after Henschel: AUTUMN (September 1944), LATE (from December 1944, without the 20 t jack)
     p  eight smaller wheels in four bogies after Porsche, chassis 305001 and 305003 to 305012: FIRST (early 1944), SUMMER (August 1944, with the outer travel lock)
+    8  Sd.Kfz. 185 with the 8.8 cm Pak 43/3 of the Jagdpanther, chassis 305078 to 305081 of April 1945, otherwise as LATE. No photo of it is known and no
+       source describes its mount. Here the gun lies in the trunnions of the 12.8 cm gun, whose cast mantlet stays and gets a sleeve that narrows to the barrel
 """
 import importlib.util
 import sys
@@ -17,7 +19,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from cat_parts import LR, spare_links, steel_wheel, track_path, unit
-from guns import barrel_pak44
+from guns import barrel_pak43, barrel_pak44
 
 
 def load():
@@ -33,7 +35,7 @@ PITCH, TZ, TH, GUARDS, HW, RY, SP, SR, IR = (getattr(tiger, k) for k in ("PITCH"
 BASE = tiger.BASE  # the painter of the tank expects it
 AUTUMN, LATE, FIRST, SUMMER = "autumn", "late", "first", "summer"
 EARLY, LAST = "early", "last"  # states of the tank, for its painter
-STATES = {"h": (AUTUMN, LATE), "p": (FIRST, SUMMER)}
+STATES = {"h": (AUTUMN, LATE), "p": (FIRST, SUMMER), "8": (LATE,)}
 LONGER = .27  # the hull is that much longer than the tank's
 ID = (-2.67, .655)
 AX = [2.405 - .53 * i for i in range(9)]
@@ -42,6 +44,7 @@ PAX = [2.34 - .595 * i for i in range(8)]
 PY0, PR = .455, .35  # axles and radius of the 700 mm wheels
 TX, TY, GZ = 1.25, 2.20, 0.  # pivot of the gun, which sits in the middle
 TR = {"h": track_path(SP, SR, ID, IR + TH, AX, WY + WR + TH, WY - WR - TH), "p": track_path(SP, SR, ID, IR + TH, PAX, PY0 + PR + TH, PY0 - PR - TH)}
+TR["8"] = TR["h"]
 ROOF = 2.865
 B0, B1, F0, F1 = -1.58, -1.47, 1.535, 1.29  # casemate: rear below and above, front below and above
 GONE = {"Guards of the turret ring", "Ventilator between the hatches", "Swing arms", "Arm of the idler"}
@@ -191,11 +194,13 @@ def build(kind):
     t.section("barrelModel")
     bell(t, [(1.645, 2.315, .39, .59), (1.90, 2.27, .345, .46), (2.16, 2.225, .265, .295)], "mantlet", "Mantlet, shaped like a bell")
     cyl((2.16, TY, 0), (2.21, TY, 0), .285, .285, 10, "cast", "Collar of the sleeve")
-    cyl((2.21, TY, 0), (2.63, TY, 0), .245, .212, 10, "cast", "Sleeve of the gun")
+    light = kind == "8"
+    for x0, x1, r0, r1 in ((2.21, 2.42, .245, .232), (2.42, 2.52, .232, .150), (2.52, 2.74, .150, .135)) if light else ((2.21, 2.63, .245, .212),):
+        cyl((x0, TY, 0), (x1, TY, 0), r0, r1, 10, "cast", "Sleeve of the gun")
     rod((2.00, TY + .36, 0), (2.17, TY + .31, 0), .03, "steel", "Lifting eye of the mantlet", h=.09)
     t.section("animBarrelModel")
-    muzzle = 6.67
-    barrel_pak44(t, muzzle, TY, 0, 2.60)
+    muzzle = 6.15 if light else 6.67  # both guns with their trunnions at the same place
+    (barrel_pak43 if light else barrel_pak44)(t, muzzle, TY, 0, 2.60)
 
     # ------------------------------------------------------------------ running gear
     t.section("bodyModel")
@@ -225,12 +230,15 @@ def build(kind):
         w(1.21, 1.27, IR, IR, 12, "idler")
         w(1.27, 1.59, .09, .08, 6, "hub")
 
+    if kind == "8":  # a single state: what belongs to others is left out, not hidden by the skin
+        for members in t.sections.values():
+            members[:] = [p for p in members if getattr(p, "only", None) is None or LATE in np.atleast_1d(p.only)]
     return SimpleNamespace(kind=kind, tank=t, parts=t.parts(), mg=b.mg, aa=aa, hull=hull, trunnion=(TX, TY), muzzle=muzzle, states=states, cupola=(.05, ROOF, .32), ring=b.ring,
                            links=lambda: t.links(TR[kind], PITCH, TZ))
 
 
 if __name__ == "__main__":
-    for k in "hp":
+    for k in "hp8":
         v = build(k)
         P = np.array(TR[k] + TR[k][:1])
         print("==", k, "track", round(np.hypot(*np.diff(P, axis=0).T).sum(), 3), "m")

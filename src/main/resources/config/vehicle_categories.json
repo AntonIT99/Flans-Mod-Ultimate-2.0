@@ -17090,6 +17090,36 @@
             "wolffgermany_jagdtigerporsche"
         ]
     },
+    "Jagdtiger (8.8 cm Pak 43/3, Sd.Kfz. 185)": {
+        "properties": {
+            "IssueDate": "1945-04",
+            "RetirementDate": "1945-05",
+            "SquashMobs": "true",
+            "RealTurnRateDegPerSec": 12,
+            "RealMassKg": 75200,
+            "RealEnginePowerPS": 600,
+            "RealMaxSpeedKmh": 34.6,
+            "RealMaxReverseSpeedKmh": 10,
+            "DriveType": "TRACKED",
+            "ShootDelayPrimarySeconds": 8,
+            "ArmorFrontMm": "150 50",
+            "ArmorSideMm": "80 25",
+            "ArmorRearMm": 80,
+            "ArmorTopMm": 40,
+            "ArmorBottomMm": 25,
+            "TurretArmorFrontMm": "250 15",
+            "TurretArmorSideMm": "80 25",
+            "TurretArmorRearMm": 80,
+            "TurretArmorTopMm": 40,
+            "PartArmorMm": ["leftTrack 25", "rightTrack 25"],
+            "UseAmmoGroup": "88mm KwK/Pak 43",
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "wolffgermany_jagdtiger88"
+        ]
+    },
 
     "Jaguar C-X75 (2013 running prototype)": {
         "properties": {

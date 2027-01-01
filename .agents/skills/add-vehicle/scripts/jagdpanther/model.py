@@ -19,7 +19,8 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-from cat_parts import ball_mount, bow_gun, fan, light_brake, unit
+from cat_parts import ball_mount, bow_gun, fan, unit
+from guns import barrel_pak43
 
 
 def load(name, folder, file="model"):
@@ -311,15 +312,7 @@ def gun(t, kind, f):
             y = TY + s * .092
             t.side([(m - .24, y - .02), (m - .10, y - .02), (m - .10, y + .02), (m - .24, y + .02)], GZ - .06, GZ + .06, "brake", only=EARLY)
         t.box(m - .25, m - .09, TY - .075, TY + .075, GZ - .012, GZ + .012, "hole", only=EARLY)
-    c(2.27, 3.03, .112, .110, note="8.8 cm Pak 43/3 L/71, barrel of two pieces", only=later)
-    c(3.03, 4.60, .083, .076, only=later)
-    c(4.60, m - .53, .076, .065, only=later)
-    before = len(t.sections["animBarrelModel"])
-    light_brake(t, m - .40, TY, later)
-    for p in t.sections["animBarrelModel"][before:]:  # the brake is drawn in the middle plane
-        p.P = p.P + (0, 0, GZ * 16)
-        if hasattr(p, "cen"):
-            p.cen = p.cen + (0, 0, GZ * 16)
+    barrel_pak43(t, m, TY, GZ, 2.27, later)
 
 
 if __name__ == "__main__":

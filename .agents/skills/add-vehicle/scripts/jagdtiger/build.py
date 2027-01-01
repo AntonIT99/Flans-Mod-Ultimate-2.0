@@ -1,7 +1,7 @@
-"""Writes the Java classes, skins, icons and track points of the Jagdtiger with both running gears into the Germany pack.
+"""Writes the Java classes, skins, icons and track points of the Jagdtiger with both running gears and both guns into the Germany pack.
 
-Run it in the root of the main repository: python .agents/skills/add-vehicle/scripts/jagdtiger/build.py [h p] [preview folder]
-The letters choose the running gear of Henschel (h) or Porsche (p). With a preview folder it writes nothing into the pack and draws all schemes there instead.
+Run it in the root of the main repository: python .agents/skills/add-vehicle/scripts/jagdtiger/build.py [h p 8] [preview folder]
+The letters choose the running gear of Henschel (h) or Porsche (p), or the version with the 8.8 cm gun (8). With a preview folder it writes nothing into the pack and draws all schemes there instead.
 """
 import os
 
@@ -30,6 +30,7 @@ METHODS = {"bodyModel": "initHull", "bodyDoorCloseModel": "initClosedHatches", "
 VERSIONS = {
     "h": ("JagdtigerHenschel", "Jagdtiger", "jagdtiger", "jagdtiger", "Jagdtiger with the running gear of Henschel, as built in September 1944 and from December 1944"),
     "p": ("JagdtigerPorsche", "Jagdtiger Porsche", "jagdtiger_porsche", "jagdtigerporsche", "Jagdtiger with the running gear of Porsche, as built in early 1944 and in August 1944"),
+    "8": ("Jagdtiger88", "Jagdtiger 88", "jagdtiger88", "jagdtiger88", "Jagdtiger with the 8.8 cm Pak 43/3, four of April 1945"),
 }
 
 
@@ -83,7 +84,7 @@ def main():
     for kind in kinds:
         v = vehicle(kind)
         name, file, _, _, shows = VERSIONS[kind]
-        doc = [f"{shows}, at its real size:", "16 units are one metre and the ground lies at y = -10. Each skin leaves the parts of the other state transparent.",
+        doc = [f"{shows}, at its real size:", "16 units are one metre and the ground lies at y = -10. Each skin leaves the parts of the other state transparent." if kind != "8" else "16 units are one metre and the ground lies at y = -10.",
                f"The gun sits in the casemate: only the sight and the mantlet turn with it. The side guards are an attachment, see Model{name}Guards."]
         mount = dict(mount=("RoofGun", (v.aa[0], 0, v.aa[2]))) if v.aa is not None else {}
         methods = {**METHODS, "mountModel": "initAntiAircraftMount"} if mount else METHODS

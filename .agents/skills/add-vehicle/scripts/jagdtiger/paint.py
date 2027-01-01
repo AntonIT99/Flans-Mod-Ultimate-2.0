@@ -32,6 +32,12 @@ SCHEMES = {
         "winter": (AUTUMN, "", None, None, .62, MUD, .40, "winter", False),  # s.Pz.Jg.Abt. 653, Alsace, January 1945
         "green": (LATE, "", None, None, .62, DUST, .36, "green", False),  # s.Pz.Jg.Abt. 512, Iserlohn, April 1945
     },
+    "8": {  # the four of April 1945 never left the works: no numbers and little dirt
+        "works": (LATE, "", None, None, .62, DUST, .20, "primer_green", False),  # primer with what paint there was
+        "primer": (LATE, "", None, None, .62, DUST, .16, "plain_primer", False),  # not painted yet, without crosses
+        "green": (LATE, "", None, None, .62, DUST, .20, "green", False),  # green ground, as ordered for 1945
+        "patches": (LATE, "", None, None, .62, DUST, .20, "patches", False),  # three colours
+    },
 }
 COATED = {"Superstructure", "Engine compartment", "Nose", "Sponsons", "Casemate"}
 
@@ -43,6 +49,7 @@ def painter(p, name):
     hull = tank.details(p, name, SCHEMES, 18 if p.kind == "p" else 9)
     wheel = PR if p.kind == "p" else WR
     CX, _, CZ = p.cupola
+    bare = SCHEMES[p.kind][name][7] == "plain_primer"
 
     def casemate(C, M, N):
         x, y, z = M[..., 0], M[..., 1], M[..., 2]
@@ -59,7 +66,7 @@ def painter(p, name):
             return lines(C, edge - .06, .010)
         if N[0] < -.5:
             C = lines(C, edge - .05, .010)
-            return cross(C, z - .74, y - 2.34, .10)
+            return C if bare else cross(C, z - .74, y - 2.34, .10)
         s = 1 if N[2] > 0 else -1
         d = x - casemate_front(y)
         C = lines(C, d + .24, .010)  # the front plate is 250 mm thick and sits between the sides
@@ -67,7 +74,7 @@ def painter(p, name):
         C = C * (1 - .2 * np.clip((1.98 - y) / .08, 0, 1))[..., None]
         if digits:  # above the spare links
             C = number(C, digits, fill, outline, s * (x - .52), y - 2.71, .34)
-        return cross(C, s * (x + .50), y - 2.71, .085)
+        return C if bare else cross(C, s * (x + .50), y - 2.71, .085)
 
     def own(C, part, X, V, M, N, e, r, th, flat):
         x, y, z = M[..., 0], M[..., 1], M[..., 2]
@@ -98,15 +105,19 @@ def painter(p, name):
             return C
         if mt == "mantlet" or note == "Cast collar of the gun":
             return C * (.93 + .16 * (fbm(X + 7, .8) - .5) * 2)[..., None]
+        if mt == "barrel" and p.kind == "8":
+            return mix(C, C * .62, (np.abs(x - p.muzzle + 1.80) < .010) * .8)
         if mt == "barrel":
             if flat and nx > .8 and x.mean() > 6.6:  # the face of the muzzle
                 return mix(C, (120, 116, 108), (np.abs(r - .076) < .010) * .8)
             return mix(C, C * .62, (np.abs(x - 6.50) < .010) * .8)
+        if mt == "brake":
+            M = M + (.6, 0, 0)  # the tank's gun reaches that much further forward
         if part.sec in ("bodyModel", "leftGuards", "rightGuards"):
             M = np.stack([shrink(x), y, z], -1)  # the hull is that of the tank, stretched
         return hull(C, part, X, V, M, N, e, r, th, flat)
 
-    return cat.painter(p, name, SCHEMES, COATED, 6.1 if p.kind == "p" else 7.4, own)
+    return cat.painter(p, name, SCHEMES, COATED, {"h": 7.4, "p": 6.1, "8": 11.9}[p.kind], own)
 
 
 BUILT = {}

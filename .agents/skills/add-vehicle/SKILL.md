@@ -54,7 +54,7 @@ and the `AGENTS.md` of the pack. This skill holds the way of working and does no
 | `scripts/heavy_guns.py`, `scripts/heavy_paint.py`, `scripts/heavy_gun_sounds.py` | The 15 cm sFH 18, 8.8 cm Pak 43/1, 10.5 cm K 18 and 12.8 cm K 40 on their mounts, with their painter and sounds |
 | `scripts/tiger_ausf_b/` | Two turrets on one hull, each a vehicle of its own with two production states. Sloped plates, turrets lofted from rings of points, side guards as attachment |
 | `scripts/tiger_p/` | One hull along its history: two turret tanks with the engines at the rear, then two tank destroyers with the engines in the middle and the casemate at the rear. `build(kind)` takes the turret from the Tiger Ausf. H1 |
-| `scripts/jagdtiger/` | Hull of the Tiger Ausf. B made longer under a casemate, with a second running gear as a vehicle of its own. Gun in a fixed casemate, machine gun on the engine deck |
+| `scripts/jagdtiger/` | Hull of the Tiger Ausf. B made longer under a casemate, with a second running gear and a second gun as vehicles of their own. Gun in a fixed casemate, machine gun on the engine deck |
 | `scripts/sturmtiger/` | Hull and painter of the Tiger Ausf. E under a casemate, prototype and production in one class. Mortar right of the middle, rocket launch through a ring of vents |
 | `scripts/cat_parts.py` | What Panther and Tigers share: track path and link, steel wheel, cupola, ball mount, bow gun, fans, light muzzle brake, spare links, ring and mount of the anti-aircraft gun |
 | `scripts/markings.py` | Balkenkreuz, tactical numbers, words, stencils, bolts and seams for `paint.py` |

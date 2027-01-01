@@ -103,6 +103,10 @@ def camouflage(kind, M, shift=0.):
     m = noise(q * A(.9, 1, 1) + 66.1, 1.2) + .12 * noise(M + 7, 3.6)
     if kind == "primer":  # red primer with a few hard fields of yellow, as delivered from September 1944
         return mix(o * PRIMER, YEL, ramp(n, .64, 45))
+    if kind == "plain_primer":
+        return o * PRIMER
+    if kind == "primer_green":  # red primer with fields of dark yellow and green sprayed over it at the works, last months of the war
+        return mix(mix(o * PRIMER, YEL, ramp(n, .53, 45)), GRN, ramp(m, .55, 45))
     if kind == "primer_three":  # all three colours in hard fields, with the primer showing between them
         return mix(mix(mix(o * PRIMER, YEL, ramp(n, .47, 45)), GRN, ramp(m, .56, 45)), BRN, ramp(noise(q * A(1, .8, 1) + 91.4, 1.3) + .12 * noise(M + 13, 3.6), .68, 45))
     if kind == "green":  # green over the whole tank with hard fields of yellow and brown
