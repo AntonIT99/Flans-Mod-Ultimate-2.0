@@ -31,11 +31,13 @@ and the `AGENTS.md` of the pack. This skill holds the way of working and does no
 | `scripts/panzer_iii/` | Thirteen versions from one `build(kind)`, edited backwards and forwards from the Ausf. E, with skirts on hull and turret as one attachment. `paint.py` lets the painter of the Panzer IV draw what both tanks share |
 | `scripts/stug_iii/` | A gun in the hull: turretless superstructure on the hull and running gear of the Panzer III, whose script it edits. Superstructure, cupola, mantlets, gun and roof mounts are functions of their own that `moved()` puts on another hull. The Ausf. A to F/8 show a second, lower superstructure, a short gun, and one vehicle with two guns as states |
 | `scripts/jagdpanzer_iv/` | Casemates on the hull of the Panzer IV: three versions with a new sharp bow and one on the old hull. `build(kind)` keeps the parts named in `KEPT`, and the hatches in the hull are doors |
-| `scripts/panzer_38t/`, `scripts/panzer_35t/` | Riveted light tanks: rows of rivets by edge in `paint.py`, a bow gun, and eight versions from one `build(kind)`. `czech_parts.py` holds their shared machine gun and spare links |
+| `scripts/panzer_38t/`, `scripts/panzer_35t/` | Riveted light tanks: rows of rivets by edge in `paint.py`, a bow gun, and eight versions from one `build(kind)`. `czech_parts.py` holds their shared machine gun, spare links, leaf springs, track link and the run of the track |
+| `scripts/jagdpanzer_38t/` | A tank destroyer on parts of the Panzer 38(t): gun in the hull with limits of its own to both sides, sloped casemate, roof mount for a handheld machine gun, three production states in one model (`only` may name several) |
+| `scripts/guns.py` | Gun barrels that several vehicles share |
 | `scripts/panther/` | Four variants from one `build(kind)`, each with an early and a late state. The pattern for a family of vehicles that appears together |
 | `scripts/tiger_ausf_b/` | Two turrets on one hull, each a vehicle of its own with two production states. Sloped plates, turrets lofted from rings of points, side guards as attachment |
 | `scripts/cat_parts.py` | What Panther and Tigers share: track path and link, steel wheel, cupola, ball mount, bow gun, fans, light muzzle brake, spare links, ring and mount of the anti-aircraft gun |
-| `scripts/markings.py` | Balkenkreuz, tactical numbers, bolts and seams for `paint.py` |
+| `scripts/markings.py` | Balkenkreuz, tactical numbers, words, stencils, bolts and seams for `paint.py` |
 | `scripts/sdkfz_251_ausf_d/` | An open half-track: interior, doors, steered front wheels, steering wheel and two mounts for handheld machine guns. `sounds.py` makes its engine sounds |
 | `scripts/camouflage.py` | The patterns that several vehicles share |
 | `scripts/shells.py` | Projectile models with a glowing tracer, a skin for each kind of round, one entry in `GUNS` per calibre. Also the icons of magazines and belts |

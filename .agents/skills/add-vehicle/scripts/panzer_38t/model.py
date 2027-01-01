@@ -10,8 +10,8 @@ from types import SimpleNamespace
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from czech_parts import LR, machine_gun, spare_links
-from vehicle_kit import Model, Part
+from czech_parts import LR, arc, leaf_springs, machine_gun, sagging, spare_links, tangent, track_link
+from vehicle_kit import Model
 
 U, G = 16., -10.
 PITCH = 1.664  # length of a track link in units, 104 mm
@@ -167,13 +167,7 @@ def build(kind):
     # ------------------------------------------------------------------ suspension: two leaf springs a side
     for s in LR:
         for m in ((AX[0] + AX[1]) / 2, (AX[2] + AX[3]) / 2):
-            sside(s, [(m - .15, .35), (m + .15, .35), (m + .07, .60), (m - .07, .60)], HW, .82, "cast", "Brackets of the springs")
-            sbox(s, m - .07, m + .07, .56, .695, HW, .835, "cast")
-            for k in LR:
-                o = [(m, .585), (m + k * .25, .57), (m + k * .25, .645), (m, .675)], [(m + k * .25, .57), (m + k * .50, .51), (m + k * .50, .54), (m + k * .25, .645)]
-                for q in o:
-                    sside(s, q if k > 0 else [q[1], q[0], q[3], q[2]], .73, .82, "spring", "Leaf springs")
-                sside(s, [(m + k * .20, .33), (m + k * .44, .345), (m + k * .44, .49), (m + k * .20, .47)][::1 if k > 0 else -1], .755, .80, "cast", "Arms of the wheels")
+            leaf_springs(t, s, m, HW)
         cyl((SP[0], SP[1], s * HW), (SP[0], SP[1], s * .80), .20, .17, 8, "cast", "Final drives")
         for c in ROLLERS:
             cyl((*c, s * HW), (*c, s * .87), .075, .04, 6, "cast", "Axles of the return rollers")
@@ -275,15 +269,8 @@ def build(kind):
     wheels(1)
     t.section("leftTrackWheelModels")
     wheels(-1)
-    # ------------------------------------------------------------------ track link, left side: inwards is +z, the wheels are at -y (see Model.links)
     t.section("fancyTrackModel")
-    w = 2.34
-    link = lambda q, mat, note="": add(Part(q, mat, 1), note)
-    prism = lambda x0, x1, x2, x3, y0, y1, z0, z1: [(x0, y0, z0), (x1, y0, z0), (x2, y1, z0), (x3, y1, z0), (x0, y0, z1), (x1, y0, z1), (x2, y1, z1), (x3, y1, z1)]
-    link(prism(-.80, .80, .68, -.68, -.32, .16, -w, w), "link", "Track link: plate, bar that grips the ground, two guide horns")
-    link(prism(-.34, .34, .18, -.18, .16, .56, -w + .1, w - .1), "linkbar")
-    for z in (-1.36, 1.36):
-        link(prism(-.16, .16, .46, -.46, -1.35, -.30, z - .14, z + .14), "horn")
+    track_link(t, 2.34)
 
     extras(kind, SimpleNamespace(**{k: v for k, v in locals().items()}))
     tr = path()
@@ -375,26 +362,16 @@ def extras(kind, e):
 def path():
     """Path of the track from front to rear over the ground and back over the return rollers and the rear wheels."""
     pts = []
-
-    def arc(c, r, a0, a1, n):
-        return [(c[0] + r * np.cos(np.radians(a)), c[1] + r * np.sin(np.radians(a))) for a in np.linspace(a0, a1, n)]
-
-    def tan(c, r, p, sg):
-        """Angle at which a straight run to or from p touches the wheel."""
-        d = np.array(p) - c
-        return np.degrees(np.arctan2(d[1], d[0]) + sg * np.arccos(r / np.hypot(*d)))
-
     gy = WY - WR - TH
     up = [(x, y + .111 + TH) for x, y in ROLLERS] + [(x, WY + WR + TH) for x in AX[2:]]
     r, i, w = .315, .269 + TH, WR + TH
     low = lambda c, a: (c[0] + w * np.cos(np.radians(a)), WY + w * np.sin(np.radians(a)))
     front, rear = low((AX[0],), -52), low((AX[3],), -115)
-    pts += arc(SP, r, tan(SP, r, up[0], -1) % 360, (tan(SP, r, front, 1) + 180) % 360 - 180, 10)
+    pts += arc(SP, r, tangent(SP, r, up[0], -1) % 360, (tangent(SP, r, front, 1) + 180) % 360 - 180, 10)
     pts += [front, low((AX[0],), -71), (AX[0], gy), (AX[3], gy), low((AX[3],), -103), rear]
-    pts += arc(ID, i, tan(ID, i, rear, -1) % 360 - 360, tan(ID, i, up[-1], 1) % 360 - 360, 10)
+    pts += arc(ID, i, tangent(ID, i, rear, -1) % 360 - 360, tangent(ID, i, up[-1], 1) % 360 - 360, 10)
     for a, b in zip(up[::-1], up[-2::-1]):
-        sag = .012 * (b[0] - a[0]) ** 2
-        pts += [a] + [(a[0] + (b[0] - a[0]) * v, a[1] + (b[1] - a[1]) * v - sag * 4 * v * (1 - v)) for v in (.25, .5, .75)]
+        pts += sagging(a, b)
     return pts + [up[0]]
 
 

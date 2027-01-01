@@ -16457,10 +16457,15 @@
             "RealMaxSpeedKmh": 40,
             "DriveType": "TRACKED",
             "ArmorFrontMm": "60 60",
-            "ArmorSideMm": 20,
-            "ArmorRearMm": 20,
+            "ArmorSideMm": "20 40",
+            "ArmorRearMm": "20 15",
             "ArmorTopMm": 8,
             "ArmorBottomMm": 10,
+            "TurretArmorFrontMm": 60,
+            "TurretArmorSideMm": 60,
+            "TurretArmorRearMm": 20,
+            "TurretArmorTopMm": 60,
+            "ShootDelayPrimarySeconds": 7,
             "RealMaxReverseSpeedKmh": 6,
             "PartArmorMm": [
                 "leftTrack 10",
@@ -16475,7 +16480,8 @@
             "hetzer",
             "hetzercamo2",
             "tankdestroyer_pzjg38_t_hetzer",
-            "taphip_hetzer"
+            "taphip_hetzer",
+            "wolffgermany_jagdpanzer38t"
         ]
     },
 

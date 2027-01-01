@@ -9,6 +9,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from guns import barrel_l48
 from vehicle_kit import Model, Part
 
 tank = Model(units=16., ground=-10.)
@@ -264,8 +265,7 @@ cyl((1.0, TY + .005, .25), (1.09, TY + .005, .25), .055, .05, 6, "cast", "Coaxia
 rod((1.05, TY + .005, .25), (1.28, TY + .005, .25), .055, "gun")
 rod((1.28, TY + .005, .25), (1.40, TY + .005, .25), .035, "gun")
 tank.section("animBarrelModel")
-cyl((1.93, TY, GZ), (2.75, TY, GZ), .076, .071, 8, "barrel", "7.5 cm KwK 40 L/48")
-cyl((2.75, TY, GZ), (3.58, TY, GZ), .071, .066, 8, "barrel")
+barrel_l48(tank, 3.58, TY, GZ, 1.93, "7.5 cm KwK 40 L/48")
 cyl((3.58, TY, GZ), (3.76, TY, GZ), .073, .073, 8, "brake", "Muzzle brake")
 cyl((3.76, TY, GZ), (3.86, TY, GZ), .073, .130, 8, "brake")
 cyl((3.86, TY, GZ), (3.885, TY, GZ), .130, .125, 8, "brake")

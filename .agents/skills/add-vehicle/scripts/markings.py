@@ -43,6 +43,25 @@ def number(C, t, fill, outline, u, v, h):
     return C if fill is None else mix(C, fill, np.where(ok, f[i, j], 0))
 
 
+def word(C, t, fill, u, v, h):
+    """A word in capitals of the height h; u, v from its middle, v up."""
+    if (t, "word") not in TEXTS:
+        font = ImageFont.truetype("C:/Windows/Fonts/bahnschrift.ttf", 140)
+        im = Image.new("L", (int(font.getlength(t)) + 8, 104))
+        ImageDraw.Draw(im).text((im.width / 2, 102), t, 255, font, anchor="ms")
+        TEXTS[t, "word"] = np.array(im) / 255.
+    f = TEXTS[t, "word"]
+    k = 100 / h
+    return stencil(C, f, fill, u * k, v * k)
+
+
+def stencil(C, f, fill, u, v):
+    """A mask from 0 to 1; u, v in its pixels from its middle, v up."""
+    i, j = np.floor(f.shape[0] / 2 - v).astype(int), np.floor(f.shape[1] / 2 + u).astype(int)
+    ok = (i >= 0) & (i < f.shape[0]) & (j >= 0) & (j < f.shape[1])
+    return mix(C, fill, np.where(ok, f[i.clip(0, f.shape[0] - 1), j.clip(0, f.shape[1] - 1)], 0))
+
+
 def cross(C, u, v, s):
     """Balkenkreuz with arms of the length s."""
     a, b = np.abs(u) / s, np.abs(v) / s

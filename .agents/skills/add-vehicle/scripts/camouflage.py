@@ -9,6 +9,7 @@ def A(*c):
 
 
 YEL, GRN, BRN, GRY, PRIMER = A(174, 154, 106), A(84, 92, 64), A(92, 62, 46), A(76, 82, 86), A(122, 68, 52)
+LIGHT_PRIMER = A(168, 166, 152)  # guns left the works in it and were often not painted over in the last year
 
 
 def mix(a, b, t):
@@ -18,6 +19,24 @@ def mix(a, b, t):
 
 def ramp(v, a, k):
     return np.clip((v - a) * k + .5, 0, 1)
+
+
+def bmm_ambush(M):
+    """Ambush scheme of BMM from August 1944: wide slanting bands whose edges are rows of half circles, and small light and dark dabs over everything."""
+    size, C = .15, np.ones(M.shape) * YEL
+    wave = lambda c, at: (c[..., 0] + .75 * c[..., 1] + .35 * c[..., 2] + .10 * np.sin(c[..., 1] * 5 + c[..., 2] * 2) + at) % 1.75
+    cell = np.floor(M / size)
+    for paint, at in ((GRN, 0.), (BRN, .88)):
+        inside = np.zeros(M.shape[:-1], bool)
+        for i in np.ndindex(3, 3, 3):  # a band is all balls of a lattice whose middle lies in it
+            c = (cell + np.array(i) - .5) * size
+            inside |= (wave(c, at) < .46) & (((M - c) ** 2).sum(-1) < (size * .80) ** 2)
+        C = mix(C, paint, inside * 1.)
+    cell = np.floor(M / .105)
+    chance = lambda k: np.modf(np.abs(np.sin((cell * A(12.9898, 78.233, 37.719)).sum(-1) + k) * 43758.5453))[0]
+    middle = .5 + .45 * (np.stack([chance(1), chance(2), chance(3)], -1) - .5)
+    dab = (np.abs((M / .105) % 1 - middle).max(-1) < .13 + .09 * chance(4)) & (chance(0) > .42)
+    return mix(C, np.where((C[..., 0] > 150)[..., None], np.where((chance(5) > .5)[..., None], GRN, BRN), YEL), dab * .92)
 
 
 def camouflage(kind, M, shift=0.):
@@ -54,6 +73,18 @@ def camouflage(kind, M, shift=0.):
         return mix(o * YEL, GRN, ramp(np.abs(stripe(31.7, 1.35) - .62), .09, -16))
     if kind == "patches":
         return mix(mix(o * YEL, GRN, ramp(noise(q * A(1, .8, 1) + 8.3, 1.35) + .16 * noise(M + 9, 4.5), .56, 10)), BRN, ramp(noise(q * A(1, .8, 1) + 71.2, 1.3) + .16 * noise(M + 19, 4.5), .66, 10))
+    if kind == "light_primer":
+        return o * LIGHT_PRIMER
+    if kind == "bmm_ambush":
+        return bmm_ambush(M)
+    if kind == "bmm_bands":  # dark ground with few thin, light and wavy bands, BMM from November 1944
+        x, z = M[..., 0], M[..., 2]
+        wave = x + .9 * y + .30 * z + .10 * np.sin(y * 9 + z * 3) + .07 * np.sin(x * 7 + z * 5 + 1)
+        C = mix(o * GRN * .92, BRN, ramp(noise(q * A(1, .8, 1) + 12.4, 1.2), .56, 30))
+        return mix(C, YEL, (np.abs((wave + .2) % .86 - .43) < .050) * 1.)
+    if kind == "skoda_patches":  # hard rounded patches that fit into each other, Skoda in 1945
+        C = mix(o * YEL, GRN, ramp(noise(M * A(1, 1.1, 1) + 24.6, 2.1), .50, 60))
+        return mix(C, BRN, ramp(noise(M * A(1, 1.1, 1) + 81.9, 2.0), .60, 60))
     n = noise(q * A(1, .8, 1) + 33.7, 1.3) + .12 * noise(M + 5, 3.6)
     m = noise(q * A(.9, 1, 1) + 66.1, 1.2) + .12 * noise(M + 7, 3.6)
     if kind == "primer":  # red primer with a few hard fields of yellow, as delivered from September 1944
