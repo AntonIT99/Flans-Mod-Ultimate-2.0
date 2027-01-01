@@ -3,6 +3,9 @@
 `Tiger Ausf H1.txt` of the Germany pack is the example, ordered in blocks with a comment each. Search key names in the parser before using
 one that no finished vehicle uses: unknown keys are ignored without a message.
 
+Before any build, draw the hitboxes, seats, muzzles, exhausts and smoke points of the definition over the side and top view of the model (corners of a part: `Part.P`).
+Wrong signs and forgotten offsets show at once. Mounted guns: the round leaves 21.6 units above `GunOrigin`.
+
 ## Definition
 
 | Block | Notes |

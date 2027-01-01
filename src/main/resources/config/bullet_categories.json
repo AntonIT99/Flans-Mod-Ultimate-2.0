@@ -8546,6 +8546,7 @@
             "HasSubmunitions": "false"
         },
         "items": [
+            "wolffgermany_shell_german75mmkwk42ap",
             "ww2_shell_german75mmaplong",
             "ww2_shell_german75mmkwk42ap",
             "panther75",
@@ -8605,6 +8606,7 @@
             "HasSubmunitions": "false"
         },
         "items": [
+            "wolffgermany_shell_german75mmkwk42apcr",
             "panther75apcr",
             "ww2_shell_german75mmkwk42apcr",
             "44_75apcrshelllong"
@@ -8686,6 +8688,7 @@
             "FragType": "HE_SHELL"
         },
         "items": [
+            "wolffgermany_shell_german75mmkwk42he",
             "ww2_shell_german75mmhelong"
         ]
     },

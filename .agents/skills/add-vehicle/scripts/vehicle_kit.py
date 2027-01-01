@@ -249,12 +249,13 @@ def noise(X, f):
     i = np.floor(q).astype(int)
     t = q - i
     t = t * t * (3 - 2 * t)
+    (x0, x1), (y0, y1), (z0, z1) = ((1 - t[..., n], t[..., n]) for n in range(3))
+    (i0, i1), (j0, j1), (k0, k1) = ((i[..., n] % 32, (i[..., n] + 1) % 32) for n in range(3))
     r = 0
-    for a in (0, 1):
-        for b in (0, 1):
-            for c in (0, 1):
-                weight = np.where(a, t[..., 0], 1 - t[..., 0]) * np.where(b, t[..., 1], 1 - t[..., 1]) * np.where(c, t[..., 2], 1 - t[..., 2])
-                r = r + LATTICE[(i[..., 0] + a) % 32, (i[..., 1] + b) % 32, (i[..., 2] + c) % 32] * weight
+    for u, a in ((x0, i0), (x1, i1)):
+        for v, b in ((y0, j0), (y1, j1)):
+            for w, c in ((z0, k0), (z1, k1)):
+                r = r + LATTICE[a, b, c] * (u * v * w)
     return r
 
 
@@ -272,12 +273,15 @@ def render(parts, T, yaw, pitch, W=420, H=420, zoom=150, c=(0, 0, 0), ss=2, bg=(
     R = np.array([[1, 0, 0], [0, np.cos(b), np.sin(b)], [0, -np.sin(b), np.cos(b)]])
     R = R @ np.array([[np.cos(a), 0, np.sin(a)], [0, 1, 0], [-np.sin(a), 0, np.cos(a)]]) @ np.diag([1., -1, -1])
     lights = [np.array(v) / np.linalg.norm(v) for v in ((.2, 1, .7), (-.2, 1, -.7))]
+    solid = T[..., 3] > 127 if T.shape[2] > 3 else np.ones(T.shape[:2], bool)
     for p in parts:
+        if not solid[p.uv[1] * PIXELS:(p.uv[1] + p.d + p.h) * PIXELS, p.uv[0] * PIXELS:(p.uv[0] + 2 * (p.d + p.w)) * PIXELS].any():
+            continue
         V = (p.P - c) @ R.T
         for (_, idx), (u1, v1, u2, v2) in zip(FACES, rects(p.w, p.h, p.d, *p.uv)):
             N, length = face_normal(p, idx)
-            if not length:
-                continue
+            if not length or not alpha and (R @ N)[2] > .02 and solid[v1 * PIXELS:v2 * PIXELS, u1 * PIXELS:u2 * PIXELS].all():
+                continue  # the far side of a closed box
             q, shade = V[list(idx)], min(1, .4 + .6 * sum(max(0, N @ v) for v in lights))
             t = np.array([(u2, v1), (u1, v1), (u1, v2), (u2, v2)]) * PIXELS
             sx, sy = W / 2 + q[:, 0] * zoom, H / 2 + q[:, 1] * zoom

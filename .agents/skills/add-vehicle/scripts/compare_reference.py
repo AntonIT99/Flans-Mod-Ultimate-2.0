@@ -1,8 +1,8 @@
 """Compares a vehicle with a reference mesh: overlap of the silhouettes, both surfaces side by side, and cross-sections.
 
-    python compare_reference.py <model.py> <reference.npz> <output folder> [--raise 0.035] [--variant late] [--skip rod] [--cut side=0 --cut top=2.2 --cut front=-1.0]
+    python compare_reference.py <model.py> <reference.npz> <output folder> [--raise 0.035] [--kind g] [--variant late] [--attached plates] [--skip rod] [--cut side=0 --cut top=2.2 --cut front=-1.0]
 
-The model file must define one vehicle_kit.Model. The reference holds the array T, triangles of shape (n, 3, 3) in metres with the axes of
+The model file must define one vehicle_kit.Model, or a function build that makes one for each --kind. The reference holds the array T, triangles of shape (n, 3, 3) in metres with the axes of
 the model: x forward, y up from the ground, z to the right. Reference pictures: grey is one surface each, red the reference, blue ours.
 --raise lifts the reference if its ground is not at 0. A cut is a plane: side = at this z, top = at this height, front = at this x.
 Keep reference meshes and these pictures out of the repository.
@@ -23,15 +23,16 @@ VIEWS = {"side": (0, 1, 2, 1), "left": (0, 1, 2, -1), "top": (0, 2, 1, 1), "fron
 PLANES = {"side": (2, 0, 1), "top": (1, 0, 2), "front": (0, 2, 1)}  # cut axis, across, up
 
 
-def load_model(path, variant=None, skip=()):
+def load_model(path, variant=None, skip=(), kind=None, attached=()):
     sys.path.insert(0, str(path.resolve().parent))
     spec = importlib.util.spec_from_file_location("model", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
+    module = module.build(kind) if kind else module
     tank = next(v for v in vars(module).values() if isinstance(v, Model))
     links = module.links() if hasattr(module, "links") else ()
     T = []
-    for p in tank.scene(links, variant=variant):
+    for p in tank.scene(links, variant=variant, attached=attached):
         if p.mat in skip or p.sec in skip:
             continue
         for q in QUADS:
@@ -43,23 +44,44 @@ def load_model(path, variant=None, skip=()):
 
 
 def surface(T, view, b, s):
-    """Shaded picture, mask and depth, from points spread over the triangles. b: left, right, bottom, top; s: pixels per metre."""
+    """Shaded picture, mask and depth by rasterising, quick for meshes of many thousand triangles. b: left, right, bottom, top; s: pixels per metre."""
     u, v, w, near = VIEWS[view]
-    e1, e2 = T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]
-    n = np.cross(e1, e2)
-    area = np.linalg.norm(n, axis=1) / 2
-    n /= np.maximum(2 * area, 1e-12)[:, None]
-    i = np.repeat(np.arange(len(T)), np.ceil(area * s * s * 2).astype(int) + 2)
-    r = np.random.default_rng(1).random((len(i), 2))
-    r[r.sum(1) > 1] = 1 - r[r.sum(1) > 1]
-    P = T[i, 0] + e1[i] * r[:, :1] + e2[i] * r[:, 1:]
     W, H = int((b[1] - b[0]) * s), int((b[3] - b[2]) * s)
-    X, Y = ((P[:, u] - b[0]) * s).astype(int), ((b[3] - P[:, v]) * s).astype(int)
-    ok = (X >= 0) & (X < W) & (Y >= 0) & (Y < H)
-    at, i, d = Y[ok] * W + X[ok], i[ok], P[ok, w] * near
-    order = np.argsort(d)
-    index, depth = np.full(H * W, -1), np.full(H * W, -99.)
-    index[at[order]], depth[at[order]] = i[order], d[order]
+    n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0])
+    n /= np.maximum(np.linalg.norm(n, axis=1), 1e-12)[:, None]
+    X, Y, D = ((T[..., u] - b[0]) * s).astype(np.float32), ((b[3] - T[..., v]) * s).astype(np.float32), (T[..., w] * near).astype(np.float32)
+    x0, y0 = np.floor(X.min(1) - .5).astype(int).clip(0), np.floor(Y.min(1) - .5).astype(int).clip(0)
+    x1, y1 = np.ceil(X.max(1)).astype(int).clip(None, W - 1), np.ceil(Y.max(1)).astype(int).clip(None, H - 1)
+    den = (Y[:, 1] - Y[:, 2]) * (X[:, 0] - X[:, 2]) + (X[:, 2] - X[:, 1]) * (Y[:, 0] - Y[:, 2])
+    left = (x1 >= x0) & (y1 >= y0) & (np.abs(den) > 1e-6)
+    size = np.maximum(x1 - x0, y1 - y0) + 1
+    depth, index = np.full(H * W, -99, np.float32), np.full(H * W, -1)
+
+    def weights(i, gx, gy):
+        a = ((Y[i, 1] - Y[i, 2]) * (gx - X[i, 2]) + (X[i, 2] - X[i, 1]) * (gy - Y[i, 2])) / den[i]
+        c = ((Y[i, 2] - Y[i, 0]) * (gx - X[i, 2]) + (X[i, 0] - X[i, 2]) * (gy - Y[i, 2])) / den[i]
+        return a, c, 1 - a - c
+
+    for g in (4, 8, 16, 32, 64):  # small triangles together, in squares of g pixels
+        chosen = np.flatnonzero(left & (size <= g))
+        left[chosen] = False
+        step = 500000 // (g * g)
+        for k in range(0, len(chosen), step):
+            i = chosen[k:k + step]
+            gx, gy = x0[i] + np.tile(np.arange(g), g)[:, None], y0[i] + np.repeat(np.arange(g), g)[:, None]
+            a, c, e = weights(i, (gx + .5).astype(np.float32), (gy + .5).astype(np.float32))
+            hit = (a >= -.02) & (c >= -.02) & (e >= -.02) & (gx < W) & (gy < H)
+            at, d, t = (gy * W + gx)[hit], (a * D[i, 0] + c * D[i, 1] + e * D[i, 2])[hit], np.broadcast_to(i, hit.shape)[hit]
+            np.maximum.at(depth, at, d)
+            seen = depth[at] == d
+            index[at[seen]] = t[seen]
+    for i in np.flatnonzero(left):  # the few large ones, each in its own rectangle
+        area = (slice(y0[i], y1[i] + 1), slice(x0[i], x1[i] + 1))
+        gy, gx = np.mgrid[area].astype(np.float32) + .5
+        a, c, e = weights(i, gx, gy)
+        d, dd, ii = a * D[i, 0] + c * D[i, 1] + e * D[i, 2], depth.reshape(H, W)[area], index.reshape(H, W)[area]
+        hit = (a >= 0) & (c >= 0) & (e >= 0) & (d > dd)
+        dd[hit], ii[hit] = d[hit], i
     light = np.array([.35, .8, .5]) / np.linalg.norm([.35, .8, .5])
     picture = np.where(index >= 0, (np.abs(n @ light) * 150 + 70)[index], 255)
     return picture.reshape(H, W), (index >= 0).reshape(H, W), depth.reshape(H, W)
@@ -124,10 +146,12 @@ def main():
     a.add_argument("--raise", dest="lift", type=float, default=0)
     a.add_argument("--cut", action="append", default=[])
     a.add_argument("--variant")
+    a.add_argument("--kind")
+    a.add_argument("--attached", action="append", default=[])
     a.add_argument("--skip", action="append", default=[], help="section or material of ours that the reference lacks")
     a = a.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
-    M, R = load_model(a.model, a.variant, a.skip), np.load(a.reference)["T"].astype(float)
+    M, R = load_model(a.model, a.variant, a.skip, a.kind, a.attached), np.load(a.reference)["T"].astype(float)
     R[..., 1] += a.lift
     for name, T in (("reference", R), ("ours", M)):
         q = T.reshape(-1, 3)

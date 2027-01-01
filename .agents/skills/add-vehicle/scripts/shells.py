@@ -1,5 +1,5 @@
 """Writes the projectiles of the 8.8 cm KwK 36 and the 7.5 cm KwK 40 into the Germany pack: one model per calibre at real size and a skin for
-each kind of round.
+each kind of round. The KwK 42 fires the same 7.5 cm shells from a longer case, so that it only gets icons of its own.
 
 Colours after the Tigerfibel: Pzgr. 39 black with a white tip, older Pzgr. and Pzgr. 40 black, Gr. 39 Hl grey, Sprgr. yellow. Those of the KwK 40 follow
 the icons that its rounds already have: Pzgr. 39 with a red ring, Sprgr. 34 green with a white tip; Gr. 38 Hl grey, Nbgr. green with a white ring.
@@ -111,12 +111,47 @@ def white_ring(a):
     a[y[ring], x[ring], :3] = a[y[ring], x[ring], :3].mean(-1, keepdims=True) * 2.1 + 20
 
 
+def round_icon(target, body, tip=None, ring=None, core=False):
+    """Icon of a round with the bottle-necked case of 75 x 640 mm, in the diagonal and the colours of the others. core: the slim shell with a hard core."""
+    S, N = 8, 64
+    along, width = np.meshgrid((np.arange(N * S) + .5) / S, (np.arange(N * S) + .5) / S)
+    # a from the tip to the base, b across
+    a, b = (along + width - 4) / 2 ** .5, (along - width) / 2 ** .5
+    K = 80 / 893  # pixels per mm
+    nose, neck, shoulder, base = 290 * K, 395 * K, 470 * K, 80.
+    r = np.select([a < 0, a < nose, a < neck, a < shoulder, a < base - 2, a <= base], [
+        -1, 3.7 * np.clip(a / (nose * (.80 if not core else .92)), 0, 1) ** (.62 if not core else 1.25) + .55, 3.9, 3.9 + (a - neck) / (shoulder - neck) * 1.5, 5.4, 6.0], -1)
+    if core:
+        r = np.where((a > nose * .62) & (a < nose * .74), 3.9, r)
+    inside = np.abs(b) < r
+    t = np.clip(b / np.maximum(r, .1), -1, 1)  # light from the upper right
+    light = (.62 + .50 * np.clip(1 - np.abs(t - .5) / 1.3, 0, 1) ** 1.2)[..., None]
+    C = np.where((a < nose)[..., None], np.array(tip if tip else body) * 1., np.array((226, 180, 88)))
+    C = np.where(((a > nose * .28) & (a < nose))[..., None], np.array(body), C)
+    if ring:
+        C = np.where(((a > nose * .62) & (a < nose * .74))[..., None], np.array(ring), C)
+    C = np.where(((a > nose * .88) & (a < nose * .98))[..., None], np.array((206, 120, 58)), C) * light * 1.05
+    small = inside.reshape(N, S, N, S).mean((1, 3)) > .5
+    weight = inside.reshape(N, S, N, S).sum((1, 3))[..., None].clip(1)
+    C = (C * inside[..., None]).reshape(N, S, N, S, 3).sum((1, 3)) / weight
+    pad = np.pad(small, 1)
+    edge = (pad[:-2, 1:-1] | pad[2:, 1:-1] | pad[1:-1, :-2] | pad[1:-1, 2:]) & ~small
+    out = np.zeros((N, N, 4))
+    out[small] = np.c_[C[small], np.full(small.sum(), 255)]
+    out[edge] = (18, 18, 22, 255)
+    Image.fromarray(out.clip(0, 255).astype("uint8")).save(ASSETS / f"item/{target}.png", optimize=True)
+
+
 def main():
     for calibre in GUNS:
         write(calibre)
     recoloured("wolffgermany_shell_88mmkwk36ap", "wolffgermany_shell_88mmkwk36ap_early", without_tip)
     recoloured("wolffgermany_shell_75mmkwk40he", "wolffgermany_shell_75mmkwk40heat", grey_shell)
     recoloured("wolffgermany_shell_75mmkwk40he", "wolffgermany_shell_75mmkwk40smoke", white_ring)
+    dark = (52, 54, 66)
+    round_icon("wolffgermany_shell_75mmkwk42ap", dark, TIP, (196, 44, 38))
+    round_icon("wolffgermany_shell_75mmkwk42apcr", dark, core=True)
+    round_icon("wolffgermany_shell_75mmkwk42he", (104, 138, 70), TIP)
 
 
 if __name__ == "__main__":
