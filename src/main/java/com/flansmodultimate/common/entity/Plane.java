@@ -2927,6 +2927,7 @@ public class Plane extends Driveable implements PlaneVisual
     /**
      * The first occupied passenger seat takes the flight controls while the pilot
      * seat is empty. Seat order makes the hand-off deterministic on both sides.
+     * The server also asks whether they may drive, which other mods decide apart from whether they may ride.
      */
     @Override
     public boolean isMovementController(@Nullable Seat candidate)
@@ -2938,7 +2939,7 @@ public class Plane extends Driveable implements PlaneVisual
             return false;
         for (Seat seat : seats)
         {
-            if (seat != null && seat != driver && seat.getRiddenByEntity() instanceof Player)
+            if (seat != null && seat != driver && seat.getRiddenByEntity() instanceof Player player && canPlayerUseWithoutBinding(player, DriveableUse.DRIVE))
                 return seat == candidate;
         }
         return false;
