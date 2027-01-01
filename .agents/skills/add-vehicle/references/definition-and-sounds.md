@@ -35,6 +35,15 @@ Wrong signs and forgotten offsets show at once. Mounted guns: the round leaves 2
 
 ## Sounds
 
+**Sources, in this order, decided for each sound on its own:**
+
+1. War Thunder
+2. Call to Arms - Gates of Hell, if War Thunder has no fitting recording
+3. Forgotten Hope 2, if neither has one
+
+The Forgotten Hope 2 version of every sound **always** goes into the built-in resource pack as well (`resources/resourcepacks/FH2 sounds/` of the pack), so
+that players can compare the sets. Leave out only what that game does not have. Name in the report the source of each sound.
+
 | Sound | How |
 | --- | --- |
 | Idle, drive | `loop`, 60-120 ticks, no single click or bark that would repeat audibly |
@@ -48,8 +57,8 @@ Loudness that fits the pack: idle 0.15 (RMS), drive 0.20, traverse 0.07, elevati
 sounds have no position in the world.
 
 - Name the length in ticks in the definition as it is in the file. No test compares them: measure with `ffprobe` (seconds times 20).
-- War Thunder keeps sounds in FMOD banks, Forgotten Hope 2 as plain `.ogg` or `.wav` files in zip archives. War Thunder has no recording for some
-  events, so fill gaps from the other one.
+- War Thunder keeps sounds in FMOD banks, Forgotten Hope 2 as plain `.ogg` or `.wav` files in zip archives. Gates of Hell has
+  `.wav` files in `resource/sound/sound.pak`, a zip archive.
 - An event of War Thunder mixes several recordings and changes with its parameters. Render the whole event with FMOD Studio instead of cutting single
   recordings, `rpm`, `load` and `speed` for an engine, `on_shot` 1 for a gun. Let the first updates run in real time: otherwise recordings that
   load late are missing at the start. `scripts/war_thunder_sounds.py` cuts the results. The unit files of the game name the engine a vehicle uses,
@@ -58,5 +67,5 @@ sounds have no position in the world.
 - **To try sounds that may not be published**: a folder `<name>/assets/flansmod/sounds/` with the same file names, which the user puts into
   the git-ignored `run/flan/`. Its entry `pack:<name>` must stand first in `soundPackPriority` of the content loading configuration. An ordinary resource
   pack does not work: the sound priority of the mod lies above all of them.
-- **To keep an older set for comparison**: `resources/resourcepacks/<title>/` of the pack with `pack.mcmeta` and `assets/flansmod/sounds/`, the same file
-  names and the same loop lengths. Players turn it on in the resource pack screen. It may hold only sounds that may be published.
+- **The set for comparison**: `resources/resourcepacks/FH2 sounds/` of the pack with `pack.mcmeta` and `assets/flansmod/sounds/`, the same file
+  names and the same loop lengths as the main set. Players turn it on in the resource pack screen. It may hold only sounds that may be published.

@@ -46,7 +46,8 @@ They need Python with numpy and Pillow, and ffmpeg for sounds. Run them in the r
    only the parts that differ.
 4. **Compare** with a reference mesh. Explain every difference: ours is wrong, theirs is wrong, or it is below our level of detail.
 5. **Paint** the schemes the variant really wore, then make the icons from the painted model.
-6. **Sounds**: engine, drive, turret, gun, shot, reload. Check first which files may be published.
+6. **Sounds**: engine, drive, turret, gun, shot, reload. From War Thunder, otherwise Gates of Hell, otherwise Forgotten Hope 2, whose version always goes into the
+   resource pack "FH2 sounds" too. Check first which files may be published.
 7. **Definition** and category, with the same researched armour in both, and every kind of ammunition the gun really fired. Name, description and lang
    files in step.
 8. **Check in the game**, if the user asked for a test. The compiler and the unit tests do not see a tank in pieces.
