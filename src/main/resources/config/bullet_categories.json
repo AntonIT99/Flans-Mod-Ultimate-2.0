@@ -18216,6 +18216,18 @@
         ]
     },
 
+    "BA-2 Blaster Bolt (Fictional)": {
+        "properties": {
+            "Damage": 40,
+            "MuzzleVelocity": 280,
+            "FallSpeed": 0,
+            "PenetrationAt100m": 40
+        },
+        "items": [
+            "ba2blastercharge"
+        ]
+    },
+
     "B2-HA Homing Rocket (Fictional)": {
         "properties": {
             "Mass": 4000,
@@ -21477,6 +21489,18 @@
         ]
     },
 
+    "KX-7 Blaster Bolt (Fictional)": {
+        "properties": {
+            "Damage": 40,
+            "MuzzleVelocity": 280,
+            "FallSpeed": 0,
+            "PenetrationAt100m": 40
+        },
+        "items": [
+            "kx7blastercharge"
+        ]
+    },
+
     "LAAT Air-to-Air Rocket (Fictional)": {
         "properties": {
             "Mass": 3000,
@@ -21678,6 +21702,19 @@
         },
         "items": [
             "wh40k_ammo_multilaser_1"
+        ]
+    },
+
+    "Light Walker Missile (Fictional)": {
+        "properties": {
+            "Mass": 3000,
+            "MuzzleVelocity": 90,
+            "FallSpeed": 0,
+            "ExplosiveMassTNTg": 500,
+            "PenetrationAt100m": 120
+        },
+        "items": [
+            "lightwalkermissile"
         ]
     },
 
