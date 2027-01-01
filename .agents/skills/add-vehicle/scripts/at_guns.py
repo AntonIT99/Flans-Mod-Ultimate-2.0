@@ -1,15 +1,17 @@
-"""The anti-tank guns 7.5 cm Pak 40 and 7.62 cm Pak 36(r), for self-propelled mounts and towed carriages.
+"""The anti-tank guns 7.5 cm Pak 40, 7.62 cm Pak 36(r) and 4.7 cm Pak(t), for self-propelled mounts and towed carriages.
 
 Each gun is made of functions of its own: barrel (recoils), cradle with breech guard and sight (elevates), shield and lower mount (turn with the gun). They take a
 Mount, a frame with its origin on the axis of the trunnions: real metres, x forward, y up, z to the right. Its factor fits them to a hull whose metres are not real
 ones. Shapes and lengths were measured on reference meshes and checked against published lengths: 3.70 m from the breech to the muzzle brake of the Pak 40, 4.20 m of
 the Pak 36(r).
+The barrel of the Czech 4.7 cm gun is 2.04 m long without its muzzle brake.
 """
 import numpy as np
 
 LR = (-1, 1)
 PAK40 = dict(bore=.21, breech=-.58, muzzle=3.13)  # height of the barrel above the trunnions, rear of the breech, front of the muzzle brake
 PAK36R = dict(bore=.18, breech=-.31, muzzle=3.894)
+PAK47T = dict(bore=0., breech=-.42, muzzle=2.196)
 
 
 class Mount:
@@ -227,3 +229,59 @@ def pak36r_shield(m, low=-.10, high=.58, lean=.42, wing=-.49, rail=True):
         for s in LR:
             m.rod((wing + .19, high - .04, s * u(high)), (wing + .19, high + .07, s * z), .03, "steel", "Rail over the shield")
         m.rod((wing + .19, high + .07, -z), (wing + .19, high + .07, z), .03, "steel")
+
+
+# ------------------------------------------------------------------ 4.7 cm Pak(t), the Czech gun vz. 38
+def pak47t_barrel(m):
+    """Barrel, breech and the brake with one baffle behind its flange."""
+    m.section("animBarrelModel")
+    m.box(-.42, -.04, -.085, .062, -.078, .078, "breech", "Breech of the 4.7 cm Pak(t)", bore=0., chamber=.036)
+    m.rod((-.34, -.01, .09), (-.20, .09, .11), .025, "steel", "Lever of the breech")
+    m.cyl((-.04, 0, 0), (.55, 0, 0), .050, .046, 8, "barrel", "4.7 cm Pak(t) L/43")
+    m.cyl((.55, 0, 0), (1.84, 0, 0), .043, .037, 8, "barrel")
+    m.cyl((1.84, 0, 0), (1.93, 0, 0), .055, .055, 8, "brake", "Muzzle brake")
+    m.cyl((1.93, 0, 0), (2.095, 0, 0), .035, .050, 8, "brake")
+    m.box(2.095, 2.145, -.057, .057, -.088, .088, "brake")
+    m.cyl((2.145, 0, 0), (2.196, 0, 0), .055, .055, 8, "brake", hole=1, caliber=.0235)
+
+
+def pak47t_cradle(m):
+    """Trough below the barrel, the long cylinder of the recoil brake above it, breech guard and sight."""
+    m.section("barrelModel")
+    m.cyl((-.44, .118, 0), (1.40, .118, 0), .052, .052, 8, "cradle", "Recoil brake of the 4.7 cm Pak(t)")
+    m.cyl((1.40, .118, 0), (1.47, .118, 0), .052, .018, 8, "cradle")
+    m.cyl((-.47, .118, 0), (-.44, .118, 0), .030, .030, 6, "steel")
+    m.box(-.05, 1.04, -.082, -.040, -.050, .050, "cradle", "Cradle of the 4.7 cm Pak(t)")
+    m.box(-.40, 1.02, .058, .080, -.030, .030, "cradle")
+    for x in (.02, .52, .92):
+        m.pair([(x, -.075), (x + .07, -.075), (x + .07, .110), (x, .110)], .046, .064, "cast", "Clamps of the cradle")
+    m.cyl((0, 0, -.125), (0, 0, .125), .045, .045, 6, "cast", "Trunnions")
+    m.side([(-.62, -.05), (-.10, -.05), (-.10, .10), (-.62, .07)], -.118, -.104, "paint", "Breech guard")
+    m.rod((-.62, .05, .112), (-.10, .05, .112), .022, "steel")
+    m.rod((-.62, .05, -.11), (-.62, .05, .112), .022, "steel")
+    sight(m, .04, .17, -.27, -.05)
+
+
+def pak47t_mount(m, floor=-.33):
+    """Cheeks with the trunnions on a low turntable, and the two handwheels on the left. floor: where the turntable stands."""
+    m.section("turretModel")
+    m.pair([(-.18, -.20), (.13, -.20), (.07, .05), (-.07, .05)], .085, .112, "cast", "Cheeks of the gun")
+    m.box(-.22, .17, -.25, -.19, -.125, .125, "cast", "Carriage of the gun")
+    m.cyl((0, floor, 0), (0, -.25, 0), .17, .15, 8, "cast", "Turntable")
+    handwheel(m, (-.06, -.13, -.30), (0, 0, 1), .070)
+    handwheel(m, (-.22, -.19, -.21), (1, 0, 0), .060)
+
+
+def pak47t_shield(m):
+    """The small shield that turns with the gun behind the gap of a fixed one, in six plates bent round the gun."""
+    m.section("turretModel")
+    y0, y1, inside = -.29, .31, (-.6, 0, 0)
+    x = lambda y, z: .66 - (y - y0) * .28 - max(0., z - .14) * .55
+    for s in LR:
+        for a, b in ((.075, .26), (.26, .47)):
+            k = 0 if b < .3 else .05  # its corners are cut
+            m.plate([(x(y0, a), y0, s * a), (x(y0, b), y0 + k, s * b), (x(y1, b), y1 - k, s * b), (x(y1, a), y1, s * a)], .012, "shield", "Shield of the 4.7 cm Pak(t)", inside, wing=1)
+    m.plate([(x(y0, 0), y0, -.075), (x(y0, 0), y0, .075), (x(-.11, 0), -.11, .075), (x(-.11, 0), -.11, -.075)], .012, "shield", None, inside, wing=1)
+    m.plate([(x(.20, 0), .20, -.075), (x(.20, 0), .20, .075), (x(y1, 0), y1, .075), (x(y1, 0), y1, -.075)], .012, "shield", None, inside, wing=1)
+    for s in LR:
+        m.rod((.05, -.20, s * .11), (x(-.10, .26) - .02, -.10, s * .26), .028, "steel", "Struts of the shield")

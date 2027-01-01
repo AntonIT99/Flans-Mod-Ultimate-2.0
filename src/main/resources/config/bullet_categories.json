@@ -7745,6 +7745,64 @@
         ]
     },
 
+    "47mm Pzgr. 36(t) APHE (PaK(t))": {
+        "properties": {
+            "AddToAmmoGroup": "47mm PaK(t)",
+            "Mass": 1650,
+            "MuzzleVelocity": 775,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTg": 21,
+            "PenetrationAt100m": 82,
+            "HasSubmunitions": "false"
+        },
+        "items": [
+            "wolffgermany_shell_german47mmpaktap"
+        ]
+    },
+
+    "47mm Pzgr. 36(t) umg. APC (PaK(t))": {
+        "properties": {
+            "AddToAmmoGroup": "47mm PaK(t)",
+            "Mass": 1510,
+            "MuzzleVelocity": 775,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 67,
+            "HasSubmunitions": "false"
+        },
+        "items": [
+            "wolffgermany_shell_german47mmpaktapumg"
+        ]
+    },
+
+    "47mm Pzgr. 40(t) APCR (PaK(t))": {
+        "properties": {
+            "AddToAmmoGroup": "47mm PaK(t)",
+            "Mass": 830,
+            "MuzzleVelocity": 1080,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 110,
+            "HasSubmunitions": "false"
+        },
+        "items": [
+            "wolffgermany_shell_german47mmpaktapcr"
+        ]
+    },
+
+    "47mm Sprgr. 36(t) (PaK(t))": {
+        "properties": {
+            "AddToAmmoGroup": "47mm PaK(t)",
+            "Mass": 1500,
+            "MuzzleVelocity": 396,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTg": 180,
+            "PenetrationAt100m": 5,
+            "FragType": "HE_SHELL"
+        },
+        "items": [
+            "wolffgermany_shell_german47mmpakthe"
+        ]
+    },
+
     "47mm Type 1 APHE": {
         "properties": {
             "AddToAmmoGroup": "47mm Type 1",

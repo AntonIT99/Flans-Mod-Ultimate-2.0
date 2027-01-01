@@ -1,4 +1,4 @@
-"""Writes the projectiles of the German guns of 38, 15, 12.8, 10.5, 8.8, 7.5, 5, 3.7 and 2 cm into the Germany pack: one model per calibre at real size and a skin for
+"""Writes the projectiles of the German guns of 38, 15, 12.8, 10.5, 8.8, 7.5, 5, 4.7, 3.7 and 2 cm into the Germany pack: one model per calibre at real size and a skin for
 each kind of round. The KwK 42 fires the same 7.5 cm shells from a longer case and the KwK 37 from a shorter one, and the KwK 43 those of the KwK 36 from a longer case, so
 that they only get icons of their own.
 
@@ -35,6 +35,9 @@ GUNS = {
                                       "he": ((92, 120, 62), TIP, False, None), "smoke": ((92, 120, 62), None, False, TIP)}),
     "50": ("5 cm KwK 38 and KwK 39", 50 / 88, {"ap": (BLACK, TIP, True, None), "ap_early": (BLACK, None, True, None), "apcr": ((34, 36, 42), None, True, None),
                                                "apcr_heavy": ((34, 36, 42), (104, 108, 116), True, None), "he": ((92, 120, 62), None, False, None)}),
+    # the handbook OP 1666 describes black shells with a tracer; the white tip of the rebuilt Pzgr. 36(t) umg., which got a cap, follows the general rule
+    "47": ("4.7 cm Pak(t)", 47 / 88, {"ap": (BLACK, None, True, None), "ap_capped": (BLACK, TIP, True, None), "apcr": ((34, 36, 42), None, True, None),
+                                      "he": ((92, 120, 62), None, False, None)}),
     "105": ("10.5 cm StuH 42", 105 / 88, {"ap": (BLACK, (164, 40, 32), True, None), "ap_early": (BLACK, None, False, None), "heat": ((92, 120, 62), None, False, (164, 40, 32)),
                                           "he": ((92, 120, 62), (168, 170, 166), False, None), "smoke": ((92, 120, 62), None, False, TIP)}),
     "150": ("15 cm sIG 33", 149.1 / 88, {"he": ((84, 96, 58), (168, 170, 166), False, None), "heat": ((84, 96, 58), (168, 170, 166), True, None),
@@ -408,6 +411,12 @@ def main():
         round_icon(f"wolffgermany_shell_{name}he", green_shell, size=size)
         if long:
             round_icon(f"wolffgermany_shell_{name}apearly", dark, size=size)
+    # case of 47 x 405 mm
+    size = (535, 405, 50, 54, 47, 64)
+    round_icon("wolffgermany_shell_47mmpaktap", dark, size=size)
+    round_icon("wolffgermany_shell_47mmpaktapumg", dark, TIP, size=size)
+    round_icon("wolffgermany_shell_47mmpaktapcr", dark, core=True, size=(481, 405, 50, 54, 47, 64))
+    round_icon("wolffgermany_shell_47mmpakthe", green_shell, size=(570, 405, 50, 54, 47, 64))
     # cases of 37 x 268 mm with a rim; the first armour piercing shells had no ballistic cap
     for name, tip in (("37mmkwk34t", None), ("37mmkwk38t", (206, 46, 38))):
         size = (350, 268, 30, 20, 37, 49)

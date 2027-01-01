@@ -27873,6 +27873,37 @@
         ]
     },
 
+    "Panzerjäger I (Sd.Kfz. 101)": {
+        "properties": {
+            "IssueDate": "1940",
+            "RetirementDate": "1943",
+            "SquashMobs": "true",
+            "RealTurnRateDegPerSec": 26,
+            "RealMassKg": 6400,
+            "RealEnginePowerPS": 100,
+            "RealMaxSpeedKmh": 40,
+            "DriveType": "TRACKED",
+            "RealMaxReverseSpeedKmh": 7,
+            "ShootDelayPrimarySeconds": 4,
+            "ArmorFrontMm": 13,
+            "ArmorSideMm": 13,
+            "ArmorRearMm": 13,
+            "ArmorTopMm": 6,
+            "ArmorBottomMm": 5,
+            "TurretArmorFrontMm": 14.5,
+            "TurretArmorSideMm": 14.5,
+            "TurretArmorRearMm": 14.5,
+            "PartArmorMm": ["superstructure 14.5", "leftTrack 10", "rightTrack 10"],
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "UseAmmoGroup": "47mm PaK(t)",
+            "ClosedCrew": "false"
+        },
+        "items": [
+            "wolffgermany_panzerjaeger_i"
+        ]
+    },
+
     "Panzerjäger Tiger (P) Ferdinand (Sd.Kfz. 184)": {
         "properties": {
             "IssueDate": "1943-05",
