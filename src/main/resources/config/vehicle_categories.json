@@ -44393,9 +44393,18 @@
             "AmmoPenetrationAt100m": "44_mediumartilleryheshell 20",
             "ClosedCrew": "false"
         },
+        "exceptions": {
+            "PartArmorMm": [
+                "wolffgermany_wespe"
+            ],
+            "ShootDelayPrimarySeconds": [
+                "wolffgermany_wespe"
+            ]
+        },
         "items": [
             "wespe",
-            "44_wespe"
+            "44_wespe",
+            "wolffgermany_wespe"
         ]
     },
 

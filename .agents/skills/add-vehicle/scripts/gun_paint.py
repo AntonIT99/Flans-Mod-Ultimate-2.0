@@ -206,8 +206,9 @@ def painter(v, base, clean, scheme):
             C = mix(C, (40, 37, 35), np.clip((fbm(X + 9, .7) - .30) * 2.6, 0, 1) * .55)
             if getattr(p, "hole", 0) and nx > .7:
                 d = np.hypot(z - v.trunnion[2], y - v.bore[1])
-                C = mix(C, (12, 12, 12), (d < .040) * 1.)
-                C = mix(C, (120, 116, 108), (np.abs(d - .050) < .010) * .8)
+                c = getattr(p, "caliber", .040)
+                C = mix(C, (12, 12, 12), (d < c) * 1.)
+                C = mix(C, (120, 116, 108), (np.abs(d - c - .010) < .010) * .8)
         return C
 
     return colour
