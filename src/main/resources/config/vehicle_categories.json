@@ -11048,6 +11048,42 @@
         ]
     },
 
+    "Flakpanzer IV Zerstoerer 45 (Germany Pack)": {
+        "properties": {
+            "IssueDate": "1944-12",
+            "RetirementDate": "1945",
+            "SquashMobs": "true",
+            "RealTurnRateDegPerSec": 12,
+            "RealMassKg": 25000,
+            "RealEnginePowerPS": 265,
+            "RealMaxSpeedKmh": 38,
+            "RealMaxReverseSpeedKmh": 7,
+            "DriveType": "TRACKED",
+            "RoundsPerMinPrimary": 400,
+            "ReloadTimePrimary": 200,
+            "ReloadRoundsPrimary": 160,
+            "ArmorFrontMm": "80 10",
+            "ArmorSideMm": 30,
+            "ArmorRearMm": 20,
+            "ArmorTopMm": 11,
+            "ArmorBottomMm": 10,
+            "TurretArmorFrontMm": 16,
+            "TurretArmorSideMm": 16,
+            "TurretArmorRearMm": 16,
+            "TurretArmorTopMm": 0,
+            "PartArmorMm": [
+                "leftTrack 15",
+                "rightTrack 15"
+            ],
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "UseAmmoGroup": "3 cm MK 103"
+        },
+        "items": [
+            "wolffgermany_zerstoerer45"
+        ]
+    },
+
     "Flammpanzer III Ausf. M": {
         "properties": {
             "IssueDate": "1943",

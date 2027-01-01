@@ -6642,6 +6642,88 @@
         ]
     },
 
+    "30x184mmB M-Geschoss Lspur HE-T (MK 103)": {
+        "properties": {
+            "AddToAmmoGroup": "3 cm MK 103",
+            "Mass": 330,
+            "MuzzleVelocity": 900,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTg": 115,
+            "PenetrationAt100m": 6
+        },
+        "items": [
+            "wolffgermany_shell_german30mmmk103mine"
+        ]
+    },
+
+    "30x184mmB Sprgr. Lspur HE-T (MK 103)": {
+        "properties": {
+            "AddToAmmoGroup": "3 cm MK 103",
+            "Mass": 440,
+            "MuzzleVelocity": 800,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTg": 45,
+            "PenetrationAt100m": 6
+        },
+        "items": [
+            "wolffgermany_shell_german30mmmk103he"
+        ]
+    },
+
+    "30x184mmB Brandgr. HEI (MK 103)": {
+        "properties": {
+            "AddToAmmoGroup": "3 cm MK 103",
+            "Mass": 330,
+            "MuzzleVelocity": 900,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTg": 20,
+            "PenetrationAt100m": 5
+        },
+        "items": [
+            "wolffgermany_shell_german30mmmk103incendiary"
+        ]
+    },
+
+    "30x184mmB Pzsprgr. Lspur APHE-T (MK 103)": {
+        "properties": {
+            "AddToAmmoGroup": "3 cm MK 103",
+            "Mass": 530,
+            "MuzzleVelocity": 700,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTg": 23,
+            "PenetrationAt100m": 36
+        },
+        "items": [
+            "wolffgermany_shell_german30mmmk103aphe"
+        ]
+    },
+
+    "30x184mmB Pzbrgr. API (MK 103)": {
+        "properties": {
+            "AddToAmmoGroup": "3 cm MK 103",
+            "Mass": 500,
+            "MuzzleVelocity": 725,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 38
+        },
+        "items": [
+            "wolffgermany_shell_german30mmmk103api"
+        ]
+    },
+
+    "30x184mmB H-Pzgr. Lspur APCR-T (MK 103)": {
+        "properties": {
+            "AddToAmmoGroup": "3 cm MK 103",
+            "Mass": 350,
+            "MuzzleVelocity": 960,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 110
+        },
+        "items": [
+            "wolffgermany_shell_german30mmmk103apcr"
+        ]
+    },
+
     "30x184mmB MK 103": {
         "properties": {
             "Mass": 330,

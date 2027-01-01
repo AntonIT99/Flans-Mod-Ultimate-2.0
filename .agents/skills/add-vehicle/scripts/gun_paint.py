@@ -78,9 +78,20 @@ def painter(v, base, clean, scheme):
                 C = mix(C, C * .66, ((np.abs(np.abs(tall - tall.mean()) - .05) < .006) & (abs(ny) > .7)) * .7)
             elif flat and nx > 0 and getattr(p, "hole", 0):
                 C = mix(C, (10, 10, 11), (r < .028) * 1.)
+            elif getattr(p, "pepper", 0) and not flat:  # a brake full of holes in staggered rows
+                i, j = np.indices(x.shape)
+                C = mix(C * 1.25, (10, 10, 11), ((i + j) % 2 == 0) * .9)
             elif getattr(p, "slots", 0) and not flat:  # slots for the gas
                 C = mix(C, (14, 14, 15), ((np.abs(x - x.mean()) < .020) & (np.abs(np.sin(th * 2)) > .55)) * .9)
             return C
+        if mt == "belt_drum":  # painted sheet with a lid and a hub
+            sheet = copy(p)
+            sheet.mat = "paint"
+            C = clean(sheet, X, N, e)
+            if flat:
+                C = mix(C, C * .55, (np.abs(r - p.rad / U * .80) < .008) * .8)
+                return mix(C, C * .45, (r < .028) * .9)
+            return mix(mix(C, C * .66, (np.abs(np.abs(x - x.mean()) - .13) < .008) * .8), C * 1.2, (E < .010) * .6)
         if mt == "handwheel":
             C = o * A(56, 56, 58) * g
             if flat:  # rim, two spokes, and what is seen between them

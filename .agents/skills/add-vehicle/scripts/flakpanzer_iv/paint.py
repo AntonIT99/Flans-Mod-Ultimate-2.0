@@ -48,8 +48,13 @@ SCHEMES = {
     "vierling": {
         "yellow": ("h", None, BLACK, WHITE, CLAY, .30, "yellow", False),
     },
+    "zerstoerer45": {  # no photograph shows its paint: orders and habits of the winter 1944 to 1945
+        "ambush": ("h", None, BLACK, WHITE, CLAY, .30, "ambush", False),
+        "green": ("h", None, BLACK, WHITE, CLAY, .34, "green", False),
+        "yellow": ("h", None, BLACK, WHITE, CLAY, .30, "yellow", False),
+    },
 }
-SHIFT = dict(zip(SCHEMES, (37.1, 45.7, 53.3, 61.9, 69.1)))  # another part of the pattern for every version
+SHIFT = dict(zip(SCHEMES, (37.1, 45.7, 53.3, 61.9, 69.1, 77.3)))  # another part of the pattern for every version
 NOWHERE = (99., 99.)
 ON_HULL = {1: (1.08, 1.505), -1: (.69, 1.43)}  # crosses on the superstructure
 # crosses and numbers on turret and walls: side, x, y, size
@@ -57,7 +62,8 @@ MARKS = {"wirbelwind": dict(crosses=[(s, .025, 2.40, .095) for s in (-1, 1)], nu
          "ostwind": dict(crosses=[(s, -.18, 2.40, .105) for s in (-1, 1)], hull=False),
          "ostwind2": dict(crosses=[], hull=True),
          "moebelwagen": dict(crosses=[(s, .56, 1.99, .13) for s in (-1, 1)], numbers=[(s, 1.18, 2.0, .50) for s in (-1, 1)], hull=False),
-         "vierling": dict(crosses=[], hull=False)}
+         "vierling": dict(crosses=[], hull=False),
+         "zerstoerer45": dict(crosses=[(s, .025, 2.40, .095) for s in (-1, 1)], hull=False)}
 
 
 def painter(v, name):

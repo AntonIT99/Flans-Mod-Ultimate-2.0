@@ -1,9 +1,10 @@
-"""The anti-aircraft guns 2 cm Flak 38, alone or four of them as the Flakvierling 38, and 3.7 cm Flak 43, for self-propelled mounts and towed carriages.
+"""The anti-aircraft guns 2 cm Flak 38, alone or four of them as the Flakvierling 38, 3 cm Flakvierling 103/38 and 3.7 cm Flak 43, for self-propelled mounts and towed
+carriages.
 
 Each gun is made of functions of its own: gun and magazine, cradle (both elevate) and mount with seat, handwheels and sight (turns). They take a Mount of at_guns.py, a
 frame with its origin on the axis of the trunnions: real metres, x forward, y up, z to the right. The single gun lies on that axis, its turntable turns on the axis
 at FLAK38["turntable"]. Shapes were measured on reference meshes and checked against published lengths: barrel of 1.30 m, 2.25 m from the rear to the flash hider of the
-Flak 38; barrel of 2.11 m, 3.30 m in all of the Flak 43.
+Flak 38; barrel of 2.11 m, 3.30 m in all of the Flak 43; 2.34 m from the rear to the muzzle brake of the MK 103.
 """
 import numpy as np
 
@@ -11,6 +12,7 @@ from at_guns import LR, handwheel
 
 FLAK38 = dict(breech=-.514, muzzle=1.757, turntable=-.37, floor=-.56)  # rear of the gun, front of the flash hider, axis of the turntable, underside of the turntable
 VIERLING = dict(z=.323, low=-.093, high=.166, back=-.10, muzzle=1.657, floor=-.70)  # the four guns beside, below, above and behind the trunnions, underside of the mount
+MK103 = dict(z=.33, low=-.235, high=.235, muzzle=2.13, drum=.295)  # the four guns beside, below and above the trunnions; axis of a drum above or below its gun
 FLAK43 = dict(breech=-.50, muzzle=2.80, floor=-1.0)
 
 
@@ -196,6 +198,81 @@ def vierling(m):
     vierling_mount(m)
     vierling_loaders(m)
     vierling_shield(m)
+
+
+# ------------------------------------------------------------------ 3 cm Flakvierling 103/38
+def mk103_gun(m, y, z, side):
+    """An MK 103: receiver with the cover of the belt feed on the outside, jacket with the gas cylinder on the inside, barrel and the long muzzle brake full of holes."""
+    at = lambda a, b=0., c=0.: (a, y + b, z + side * c)
+    w = lambda a, b: (min(z + side * a, z + side * b), max(z + side * a, z + side * b))
+    m.section("barrelModel")
+    m.box(-.15, .46, y - .052, y + .052, *w(-.060, .055), "gun", "Gun 3 cm MK 103")
+    m.box(.06, .44, y - .078, y + .078, *w(-.030, .090), "cradle", "Covers of the belt feed")
+    m.box(-.05, .06, y - .045, y + .045, *w(.055, .135), "gun")
+    m.box(.46, .62, y - .035, y + .035, *w(-.040, .040), "gun")
+    m.cyl(at(.62), at(1.02), .050, .050, 8, "gun", "Jacket")
+    m.cyl(at(1.02), at(1.10), .054, .054, 8, "gun")
+    m.cyl(at(.70, 0, -.073), at(1.08, 0, -.073), .020, .020, 6, "gun", "Gas cylinder")
+    m.section("animBarrelModel")
+    m.cyl(at(1.02), at(1.16), .046, .031, 8, "gun", "Barrel")
+    m.cyl(at(1.16), at(1.87), .029, .029, 8, "gun")
+    m.cyl(at(1.79), at(1.87), .036, .036, 8, "hider", "Muzzle brake")
+    m.cyl(at(1.87), at(MK103["muzzle"]), .044, .044, 8, "hider", pepper=1, hole=1)
+
+
+def mk103_drum(m, x, y, z, side, section="barrelModel", handle=True):
+    """Drum with a belt of about 40 rounds, which lie along it. x, y, z: middle of its rear end."""
+    m.section(section)
+    m.cyl((x, y, z), (x + .345, y, z), .140, .140, 10, "belt_drum", "Drums of the ammunition belts")
+    if handle:
+        m.rod((x + .11, y, z + side * .155), (x + .235, y, z + side * .155), .018, "steel")
+
+
+def mk103_guns(m):
+    """The four guns with the plates that join them in pairs, and their drums: above the upper and below the lower guns."""
+    V = MK103
+    for s in LR:
+        z = lambda a, b: (min(s * a, s * b), max(s * a, s * b))
+        m.section("barrelModel")
+        m.side([(-.15, -.37), (.70, -.37), (.70, .37), (-.15, .37)], *z(.215, .240), "cradle", "Plates of the gun pairs")
+        m.side([(.70, -.30), (.78, -.16), (.78, .16), (.70, .30)], *z(.215, .240), "cradle")
+        m.cyl((0, 0, s * .14), (0, 0, s * .215), .10, .10, 8, "cast", "Trunnions")
+        for y in (V["low"], V["high"]):
+            mk103_gun(m, y, s * V["z"], s)
+            k = 1 if y > 0 else -1
+            m.box(-.05, .52, y - .016 - .068, y + .016 - .068, *z(.240, .300), "cradle", "Beds of the guns")
+            c = y + k * V["drum"]
+            mk103_drum(m, .105, c, s * .375, s)
+            for x in (.070, .450):  # brackets of the drum
+                m.box(x, x + .035, min(y + k * .078, c + k * .03), max(y + k * .078, c + k * .03), *z(.325, .415), "cradle", "Brackets of the drums")
+            # curved strip of armour in front of the receiver, above or below the barrel
+            for a, b in ((.24, .272), (.385, .43)):
+                m.hexa([(.845, 0, s * a), (.700, k * .44, s * a), (.700, k * .44, s * b), (.845, 0, s * b),
+                        (.830, 0, s * a), (.685, k * .44, s * a), (.685, k * .44, s * b), (.830, 0, s * b)], "shield", "Strips of armour before the guns", wing=1)
+
+
+def mk103_mount(m, floor, sight=.44):
+    """Housing between the gun pairs, turntable, the gunner's seat behind them, handwheels and the sight, which hangs on two arms and follows the guns through a link.
+    floor: underside of the turntable; sight: height of the sight."""
+    m.section("turretModel")
+    m.cyl((0, floor, 0), (0, floor + .035, 0), .50, .50, 12, "cast", "Turntable of the 3 cm Flakvierling 103/38")
+    m.side([(-.38, floor + .035), (.44, floor + .035), (.30, -.20), (-.30, -.20)], -.135, .135, "paint", "Housing of the mount")
+    m.cyl((.02, .0, -.135), (.02, .0, .135), .30, .30, 10, "paint", flat=1)
+    m.box(-.60, -.24, -.12, .20, -.11, .11, "paint", "Gearbox with the pedals")
+    m.rod((-.56, -.06, 0), (-.84, -.18, 0), .07, "paint", "Seat of the gunner")
+    m.box(-1.02, -.72, -.175, -.14, -.17, .17, "leather")
+    m.side([(-1.05, -.10), (-1.02, -.10), (-1.09, .14), (-1.12, .14)], -.17, .17, "leather")
+    m.rod((-.95, -.16, 0), (-1.06, -.04, 0), .04, "steel")
+    handwheel(m, (-.66, .12, -.23), (1, 0, 0), .13)
+    handwheel(m, (-.66, .03, .23), (1, 0, 0), .12)
+    m.rod((-.59, .07, -.23), (-.59, .07, .23), .045, "steel")
+    for s in LR:
+        m.rod((-.40, .18, s * .09), (-.70, sight - .10, s * .09), .035, "paint", "Arms of the sight")
+    m.rod((-.70, sight - .10, -.11), (-.70, sight - .10, .11), .04, "paint")
+    m.rod((-.69, sight - .10, 0), (-.62, sight - .03, 0), .045, "paint")
+    m.rod((-.69, sight - .10, .12), (-.58, sight + .28, .15), .030, "paint", "Link of the sight")
+    m.rod((-.58, sight + .28, .15), (.45, .40, .18), .024, "steel")
+    flak_sight(m, -.60, sight, 0)
 
 
 # ------------------------------------------------------------------ 3.7 cm Flak 43

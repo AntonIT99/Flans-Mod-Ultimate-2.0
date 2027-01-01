@@ -1,4 +1,4 @@
-"""Writes the projectiles of the German guns of 38, 15, 12.8, 10.5, 8.8, 7.5, 5, 4.7, 3.7 and 2 cm into the Germany pack: one model per calibre at real size and a skin for
+"""Writes the projectiles of the German guns of 38, 15, 12.8, 10.5, 8.8, 7.5, 5, 4.7, 3.7, 3 and 2 cm into the Germany pack: one model per calibre at real size and a skin for
 each kind of round. The KwK 42 fires the same 7.5 cm shells from a longer case and the KwK 37 from a shorter one, and the KwK 43 those of the KwK 36 from a longer case, so
 that they only get icons of their own.
 
@@ -31,6 +31,10 @@ GUNS = {
                                               "flak_he": ((206, 164, 54), None, True, (196, 70, 52)), "flak_hei": ((206, 164, 54), (64, 104, 168), True, (196, 70, 52)),
                                               "flak_mine": ((206, 164, 54), None, True, TIP), "flak_api": (BLACK, None, True, (64, 104, 168)),
                                               "flak_aphe": (BLACK, (214, 176, 52), True, (214, 176, 52))}),
+    # 3 cm after L.Dv. 4000/10 of 1944, chapter E: high explosive yellow, armour piercing black, incendiary blue; a light red ring for the tracer, a green one for shells that
+    # destroy themselves, a blue one for additional fire
+    "30": ("3 cm MK 103", 30 / 88, {"mine": ((206, 164, 54), None, True, (70, 128, 62)), "he": ((206, 164, 54), None, True, (196, 70, 52)), "incendiary": ((64, 104, 168), None, False, None),
+                                    "aphe": (BLACK, None, True, (196, 70, 52)), "api": (BLACK, None, False, (64, 104, 168)), "apcr": ((34, 36, 42), (104, 108, 116), True, (196, 70, 52))}),
     "75": ("7.5 cm KwK 40", 75 / 88, {"ap": (BLACK, TIP, True, (150, 40, 34)), "apcr": ((34, 36, 42), None, True, None), "heat": ((122, 130, 130), None, False, None),
                                       "he": ((92, 120, 62), TIP, False, None), "smoke": ((92, 120, 62), None, False, TIP)}),
     "50": ("5 cm KwK 38 and KwK 39", 50 / 88, {"ap": (BLACK, TIP, True, None), "ap_early": (BLACK, None, True, None), "apcr": ((34, 36, 42), None, True, None),
@@ -361,6 +365,53 @@ def belt_icon(target, body, rounds=5):
     Image.fromarray(out.clip(0, 255).astype("uint8")).save(ASSETS / f"item/{target}.png", optimize=True)
 
 
+def drum_icon(target, body, tip=None, ring=None, slim=False):
+    """Icon of a drum of the 3 cm Flakvierling 103/38 with the end of its belt of 30 x 184 mm rounds on top."""
+    S, N = 8, 64
+    x, y = np.meshgrid((np.arange(N * S) + .5) / S, (np.arange(N * S) + .5) / S)
+    C, inside = np.zeros((N * S, N * S, 3)), np.zeros((N * S, N * S), bool)
+
+    def lay(mask, colour, light):
+        C[mask] = (np.broadcast_to(np.array(colour) * 1., (*x.shape, 3)) * (light if np.ndim(light) else np.full(x.shape, light))[..., None])[mask]
+        inside[mask] = True
+
+    # the drum from the side and a little from its end: long as a round, 28 cm across
+    cx, cy, rx, ry = 50., 42.5, 9., 20.
+    end = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2
+    hull = (np.abs(y - cy) < ry) & (x > 11) & (x < cx) | (((x - 11) / rx) ** 2 + ((y - cy) / ry) ** 2 < 1) | (end < 1)
+    grown = (np.abs(y - cy) < ry + .9) & (x > 11) & (x < cx) | (((x - 11) / (rx + .9)) ** 2 + ((y - cy) / (ry + .9)) ** 2 < 1) | (((x - cx) / (rx + .9)) ** 2 + ((y - cy) / (ry + .9)) ** 2 < 1)
+    lay(grown, (24, 24, 28), 1.)
+    sand = (186, 162, 108)
+    k = (y - cy) / ry
+    bow = x - rx * np.sqrt(np.clip(1 - k ** 2, 0, 1))  # the bands follow the curve of the end
+    light = .50 + .62 * np.clip(1 - np.abs(k + .45) / 1.4, 0, 1)
+    light = np.where((np.abs(bow - 10) < 1.1) | (np.abs(bow - 32) < 1.1), light * .62, light)
+    lay(hull, sand, light)
+    lay(end < 1, sand, np.where(end > .80, 1.12, np.where((end > .58) & (end < .70), .62, .86)))
+    lay(end < .05, (40, 40, 44), 1.)
+    for i, top in enumerate((1.0, 9.2)):
+        a, b = x - 3 - 2 * i, y - top - 4.2  # a from the tip to the base of the cartridge, 299 mm are 56 pixels
+        r = np.select([a < 0, a < 20, a < 24, a < 28, a < 53, a < 56], [
+            -1, 2.9 * np.clip(a / (17 if slim else 11), 0, 1) ** (1.1 if slim else .62) + .3, 3.1, 3.1 + (a - 24) / 4 * .8, 3.9, 4.1], -1)
+        light = .62 + .52 * np.clip(1 - np.abs(np.clip(b / np.maximum(r, .1), -1, 1) + .45) / 1.3, 0, 1) ** 1.2
+        lay((np.abs(b) < r + .9) & (r > 0), (24, 24, 28), 1.)
+        colour = np.where((a < 20)[..., None], np.array(body) * 1., np.array((226, 180, 88)))
+        for on, paint_ in ((a < 6, tip), ((a > 12) & (a < 15), ring), ((a > 17.5) & (a < 20), (206, 120, 58))):
+            if paint_:
+                colour = np.where(on[..., None], np.array(paint_), colour)
+        link = ((a > 31) & (a < 36)) | ((a > 44) & (a < 49))
+        lay((np.abs(b) < np.where(link, 4.3, r)) & (r > 0), np.where(link[..., None], np.array((112, 118, 128)), colour), light)
+    small = inside.reshape(N, S, N, S).mean((1, 3)) > .5
+    weight = inside.reshape(N, S, N, S).sum((1, 3))[..., None].clip(1)
+    C = (C * inside[..., None]).reshape(N, S, N, S, 3).sum((1, 3)) / weight
+    pad = np.pad(small, 1)
+    edge = (pad[:-2, 1:-1] | pad[2:, 1:-1] | pad[1:-1, :-2] | pad[1:-1, 2:]) & ~small
+    out = np.zeros((N, N, 4))
+    out[small] = np.c_[C[small], np.full(small.sum(), 255)]
+    out[edge] = (18, 18, 22, 255)
+    Image.fromarray(out.clip(0, 255).astype("uint8")).save(ASSETS / f"item/{target}.png", optimize=True)
+
+
 def main():
     for calibre in GUNS:
         write(calibre)
@@ -461,6 +512,9 @@ def main():
                        "aphe": (dark,)}.items():
         clip_icon(f"wolffgermany_shell_37mmflak43{name}", *look)
     clip_icon("wolffgermany_shell_37mmflak43apcr", dark, (122, 126, 136), slim=True)
+    for name, look in {"mine": (yellow, None, (70, 150, 66)), "he": (yellow, None, red), "incendiary": (blue,), "aphe": (dark, None, red), "api": (dark, None, blue)}.items():
+        drum_icon(f"wolffgermany_shell_30mmmk103{name}", *look)
+    drum_icon("wolffgermany_shell_30mmmk103apcr", dark, (122, 126, 136), red, slim=True)
     belt_icon("wolffgermany_belt_79mmew141", dark)
 
 

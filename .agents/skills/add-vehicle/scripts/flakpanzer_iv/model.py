@@ -1,7 +1,8 @@
 """Anti-aircraft tanks on the Panzer IV in the metres of our Panzer IV: x forward from the axis of its turret, y above the ground, z to the right.
 
 build("wirbelwind") carries the 2 cm Flakvierling 38 in a turret with nine sides, build("ostwind") the 3.7 cm Flak 43 in one with six sides, build("ostwind2") two of these
-guns, build("moebelwagen") one of them between four folding walls, build("vierling") is the prototype of the latter with the Flakvierling. The hulls come from our finished
+guns, build("zerstoerer45") is the Wirbelwind with the 3 cm Flakvierling 103/38 over a sunk floor, build("moebelwagen") has one 3.7 cm gun between four folding walls,
+build("vierling") is the prototype of the latter with the Flakvierling. The hulls come from our finished
 Panzer IV: most of these vehicles were rebuilt from tanks of different versions, which are the states of one model here. The turrets were measured on reference meshes, the
 walls of the Moebelwagen on photographs of the surviving vehicles. Run this file to print box count and size.
 """
@@ -28,11 +29,15 @@ def load(name, file):
 
 early = load("panzer_iv_early_model", "panzer_iv_early/model.py")
 U, G, SW, TZ0, PITCH, TZ, TR, MG = early.U, early.G, early.SW, early.TZ0, early.PITCH, early.TZ, early.TR, early.BASE.MG
-KINDS = ("wirbelwind", "ostwind", "ostwind2", "moebelwagen", "vierling")
-STATES = {"wirbelwind": ("g", "h"), "ostwind": ("g", "late"), "ostwind2": ("late",), "moebelwagen": ("early", "late"), "vierling": ("h",)}  # hulls: Ausf. G, Ausf. H, early and late Ausf. J
-GUN = {"wirbelwind": (-.012, 2.095), "ostwind": (-.243, 2.144), "ostwind2": (-.27, 2.19), "moebelwagen": (.20, 2.37), "vierling": (.20, 2.42)}  # trunnions
+KINDS = ("wirbelwind", "ostwind", "ostwind2", "moebelwagen", "vierling", "zerstoerer45")
+TURRETS = KINDS[:3] + KINDS[5:]  # the others stand between folding walls
+STATES = {"wirbelwind": ("g", "h"), "ostwind": ("g", "late"), "ostwind2": ("late",), "moebelwagen": ("early", "late"), "vierling": ("h",),
+          "zerstoerer45": ("h",)}  # hulls: Ausf. G, Ausf. H, early and late Ausf. J
+GUN = {"wirbelwind": (-.012, 2.095), "ostwind": (-.243, 2.144), "ostwind2": (-.27, 2.19), "moebelwagen": (.20, 2.37), "vierling": (.20, 2.42),
+       "zerstoerer45": (0., 2.095)}  # trunnions
 DECK = 1.56  # roof over the driver of the Moebelwagen, on which its walls are hinged
 FLOOR = 1.245  # of its sunk fighting compartment
+WELL = 1.285, .80  # floor below the turret of the Zerstoerer 45 and its radius, in which the lower drums swing
 
 
 # ------------------------------------------------------------------ hulls
@@ -82,9 +87,9 @@ def on_row(row, z):
     return x0 + (x1 - x0) * (z0 - z) / (z0 - z1)
 
 
-def turret(m, rows, d, slot, handles=True):
+def turret(m, rows, d, slot, handles=True, floor=True):
     """Two rows of plates, d thick, that lean out below and in above. rows: height and corners (x, distance from the middle) from rear to front for lower edge, waist and
-    upper edge; slot: inner and outer side of the opening for the barrels, in both front plates, and the height at which it begins."""
+    upper edge; slot: inner and outer side of the opening for the barrels, in both front plates, and the height at which it begins; floor: a closed one."""
     m.section("turretModel")
     z0, z1, sill = slot
     plate = lambda q, s: m.plate([(x, y, s * z) for x, y, z in q], d, "armour", "Turret plates", (0., 2.1, 0.))
@@ -115,7 +120,8 @@ def turret(m, rows, d, slot, handles=True):
         for (xa, za), (xb, zb) in zip(a, a[1:]):
             m.hexa([(xa, low - .03, s * za), (xb, low - .03, s * zb), (xb, low, s * zb), (xa, low, s * za), (xa * .93, low - .03, s * za * .93), (xb * .93, low - .03, s * zb * .93),
                     (xb * .93, low, s * zb * .93), (xa * .93, low, s * za * .93)], "paint", "Lower edge of the turret")
-    m.cyl((0, 1.60, 0), (0, 1.634, 0), .90, .90, 16, "floor", "Floor of the turret")
+    if floor:
+        m.cyl((0, 1.60, 0), (0, 1.634, 0), .90, .90, 16, "floor", "Floor of the turret")
 
 
 WIRBELWIND = ((1.66, [(-1.325, .40), (-.185, 1.03), (.225, 1.03), (.805, .55), (1.015, 0)]),
@@ -137,6 +143,48 @@ def wirbelwind(t, m):
         for x, z in ((-.62, .58), (-.36, .70)):
             for i in range(3):
                 F.flak38_magazine(r, x, 1.745 + .068 * i, s * z, -s, "turretModel", lying=True)
+
+
+def well(t, r):
+    """Opens the roof under the turret and hangs a round floor with its wall into the hull. r: frame of the turret."""
+    strip(t, "Superstructure", where={"Superstructure": lambda a, b: a[0] < -.8 and b[0] < .95 and b[1] - a[1] > .3})
+    y0, y1, x0, x1, w = 1.235, 1.625, -.84, .90, 1.215
+    b = Mount(t, (0, 0, 0))
+    b.section("bodyModel")
+    h = WELL[1] + .03
+    for a, c in ((-w, TZ0 - h), (TZ0 + h, w)):
+        b.box(x0, x1, y0, y1, a, c, "paint", "Superstructure")
+    for a, c in ((x0, max(x0 + .005, -h)), (h, x1)):
+        b.box(a, c, y0, y1, TZ0 - h, TZ0 + h, "paint")
+    k = h * np.tan(np.pi / 8)
+    for sx in LR:
+        for sz in LR:
+            q = [(sx * h, TZ0 + sz * k), (sx * h, TZ0 + sz * (h - .005)), (sx * (h - .005), TZ0 + sz * h), (sx * k, TZ0 + sz * h)]
+            b.hexa([(x, 1.58, z) for x, z in q] + [(x, y1, z) for x, z in q], "paint")
+    r.section("turretModel")
+    low, R = WELL
+    r.cyl((0, low, 0), (0, low + .025, 0), R, R, 16, "floor", "Sunk floor of the turret")
+    n = 16
+    a = np.linspace(0, 2 * np.pi, n + 1) + np.pi / n
+    e = lambda p, d: (d / np.cos(np.pi / n) * np.cos(p), d / np.cos(np.pi / n) * np.sin(p))
+    for p, q in zip(a, a[1:]):
+        ring = lambda y, i, o: [(x, y, z) for x, z in (e(p, i), e(q, i), e(q, o), e(p, o))]
+        r.hexa(ring(low, R - .015, R) + ring(1.60, R - .015, R), "paint", "Wall of the sunk floor")
+        r.hexa(ring(1.60, R - .015, .92) + ring(1.634, R - .015, .92), "floor", "Ring on which the loaders stand")
+
+
+def zerstoerer(t, m):
+    """The turret of the Wirbelwind with the 3 cm Flakvierling 103/38, whose drums reach below the roof of the hull. m: frame of the trunnions."""
+    r = Mount(t, (0, 0, TZ0))
+    turret(r, WIRBELWIND, .022, (.235, .390, 1.69), floor=False)
+    r.side([(1.095, 2.20), (1.115, 2.20), (1.000, 2.52), (.980, 2.52)], -.13, .13, "armour", "Cover in the front of the turret")
+    well(t, r)
+    F.mk103_guns(m)
+    F.mk103_mount(m, WELL[0] + .025 - m.at[1])
+    for s in LR:  # drums ready along the walls behind the loaders
+        r.side([(-.98, 1.69), (-.28, 1.69), (-.28, 1.71), (-.98, 1.71)], min(s * .44, s * .72), max(s * .44, s * .72), "paint", "Racks of the drums")
+        for x, z in ((-1.02, .50), (-.64, .66)):
+            F.mk103_drum(r, x, 1.85, s * z, s, "turretModel", handle=False)
 
 
 def ostwind(t, m, twin=False):
@@ -281,10 +329,12 @@ def walls(t, section, height, lean, ends, late, flat=False):
 
 def build(kind):
     t = merged(STATES[kind])
-    trunnion = (*GUN[kind], TZ0 if kind.startswith(("w", "o")) else 0.)
+    trunnion = (*GUN[kind], TZ0 if kind in TURRETS else 0.)
     m = Mount(t, trunnion)
     if kind == "wirbelwind":
         wirbelwind(t, m)
+    elif kind == "zerstoerer45":
+        zerstoerer(t, m)
     elif kind.startswith("ostwind"):
         ostwind(t, m, kind == "ostwind2")
     else:
