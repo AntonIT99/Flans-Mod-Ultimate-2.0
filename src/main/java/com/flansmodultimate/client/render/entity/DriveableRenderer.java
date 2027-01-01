@@ -85,7 +85,8 @@ public class DriveableRenderer<T extends Driveable> extends FlanEntityRenderer<T
     {
         if (super.shouldRender(driveable, frustum, cameraX, cameraY, cameraZ))
             return true;
-        return EntityDistancePolicy.rendersBeyondChunks(driveable) && !driveable.level().hasChunkAt(driveable.blockPosition()) && driveable.shouldRender(cameraX, cameraY, cameraZ)
+        // The chunk of a large hull's centre can also be loaded but hidden while the rest of the hull is in view
+        return EntityDistancePolicy.rendersBeyondChunks(driveable) && (driveable.hasLargeHull() || !driveable.level().hasChunkAt(driveable.blockPosition())) && driveable.shouldRender(cameraX, cameraY, cameraZ)
             && frustum.isVisible(driveable.getBoundingBoxForCulling().inflate(0.5D));
     }
 
@@ -146,9 +147,14 @@ public class DriveableRenderer<T extends Driveable> extends FlanEntityRenderer<T
     public void render(@NotNull T driveable, float entityYaw, float partialTick, @NotNull PoseStack poseStack, @NotNull MultiBufferSource buffer, int packedLight)
     {
         long started = RenderDiagnostics.startTimer();
+        // The game's round shadow is at most a few blocks wide, a spot below the middle of a warship.
+        shadowRadius = driveable.hasLargeHull() ? 0F : 1F;
         try
         {
-            renderDriveable(driveable, partialTick, poseStack, buffer, packedLight);
+            if (driveable.hasLargeHull() && !isRenderingPreview() && !VehicleThermalRenderer.isRenderingMask() && !ShaderPlatform.isRenderingShadowPass())
+                LargeHullView.renderInHaze(buffer, () -> renderDriveable(driveable, partialTick, poseStack, buffer, packedLight));
+            else
+                renderDriveable(driveable, partialTick, poseStack, buffer, packedLight);
         }
         finally
         {

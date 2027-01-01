@@ -1,9 +1,9 @@
 package com.flansmodultimate.common.tracksrivets;
 
+import com.flansmodultimate.common.driveables.collision.DriveableSearch;
 import com.flansmodultimate.common.entity.Driveable;
 import com.flansmodultimate.common.guns.ShootingHelper;
 import com.flansmodultimate.common.raytracing.hits.DriveableHit;
-import com.flansmodultimate.common.types.DriveableType;
 import com.flansmodultimate.config.ForeignMappings;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -68,8 +68,9 @@ public final class TankShellHits
         if (speed < 1.0E-6D)
             return false;
         Vec3 from = shell.position();
-        AABB around = new AABB(from, from.add(velocity.scale(seconds))).inflate(DriveableType.getMaxBulletDetectionRadius());
-        var driveables = level.getEntitiesOfClass(Driveable.class, around, driveable -> !driveable.isRemoved() && driveable.getConfigType() != null);
+        AABB around = new AABB(from, from.add(velocity.scale(seconds)));
+        var driveables = DriveableSearch.reaching(level, shell, around);
+        driveables.removeIf(driveable -> driveable.getConfigType() == null);
         if (driveables.isEmpty())
             return false;
 

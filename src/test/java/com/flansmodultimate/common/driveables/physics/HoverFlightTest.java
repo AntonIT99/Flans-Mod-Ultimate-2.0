@@ -104,12 +104,27 @@ class HoverFlightTest
         int ticks = 0;
         while (now != 0F)
         {
-            float next = HoverFlight.level(now);
+            float next = HoverFlight.level(now, 45D);
             assertTrue(Math.abs(next) < Math.abs(now));
             now = next;
             ticks++;
         }
         assertEquals(seconds, ticks / 20D, 0.16D);
+    }
+
+    @Test
+    void theBowOfALongHullLevelsNoFasterThanItsDeckCarriesACrew()
+    {
+        float now = -57F;
+        int ticks = 0;
+        while (now != 0F)
+        {
+            float next = HoverFlight.level(now, 460D);
+            assertTrue(Math.toRadians(next - now) * 460D < 2.6D);
+            now = next;
+            ticks++;
+        }
+        assertTrue(ticks < 200, "levels within ten seconds: " + ticks);
     }
 
     @Test

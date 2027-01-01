@@ -35,10 +35,12 @@ import java.util.List;
 public final class DriveableCollisionHelper
 {
     private static final int MAX_CANDIDATES = 128;
-    /** Long enough for whoever stands at the bow of a warship drawn to scale. */
-    private static final double MAX_QUERY_RADIUS = 192D;
+    /** A bound for malformed definitions, longer than any warship drawn to scale. */
+    private static final double MAX_QUERY_RADIUS = 2048D;
     private static final double QUERY_MARGIN = 1D;
     private static final double MAX_PLATFORM_DELTA = 3D;
+    /** A warship holds whoever stands on it at full speed in the air. The server sends players back who move further than this in a tick. */
+    private static final double MAX_LARGE_PLATFORM_DELTA = 10D;
     private static final double MAX_SEPARATION_PER_TICK = 0.75D;
     private static final double SEPARATION_THRESHOLD = 1.0E-3D;
     private static final double SEPARATION_SKIN = 1.0E-4D;
@@ -50,6 +52,7 @@ public final class DriveableCollisionHelper
     private final DriveableCollisionProfile profile;
     private final DriveableHullGeometry geometry;
     private final DriveableHullEscape escape = new DriveableHullEscape();
+    private final HullExit exit = new HullExit();
     private final double[] boundsScratch = new double[6];
     private final double[] vectorScratch = new double[4];
     private final double[] escapeScratch = new double[4];
@@ -129,15 +132,18 @@ public final class DriveableCollisionHelper
             return;
 
         owner = driveable;
+        double maxDelta = type.isLargeHull() ? MAX_LARGE_PLATFORM_DELTA : MAX_PLATFORM_DELTA;
         boolean continuous = lastTick == driveable.tickCount - 1
-            && squaredDistance(lastX, lastY, lastZ, driveable.getX(), driveable.getY(), driveable.getZ()) <= MAX_PLATFORM_DELTA * MAX_PLATFORM_DELTA;
+            && squaredDistance(lastX, lastY, lastZ, driveable.getX(), driveable.getY(), driveable.getZ()) <= maxDelta * maxDelta;
         lastTick = driveable.tickCount;
         lastX = driveable.getX();
         lastY = driveable.getY();
         lastZ = driveable.getZ();
         geometry.update(driveable.getX(), driveable.getY(), driveable.getZ(), driveable.getYaw(), driveable.getPitch(), driveable.getRoll(), driveable.getTurretYaw(), driveable.getTurretPitch(),
-            driveable.getCollisionTurretPivot(), driveable.getCollisionTurretOffset(), driveable::isPartIntact, continuous);
+            driveable.getCollisionTurretPivot(), driveable.getCollisionTurretOffset(), driveable::isPartSolid, continuous);
         register(driveable.level());
+        if (type.isLargeHull() && driveable.level().isClientSide)
+            exit.tick(driveable, this);
         if (!geometry.queryBounds(boundsScratch))
             return;
 
@@ -154,10 +160,18 @@ public final class DriveableCollisionHelper
         boolean clientSide = level.isClientSide;
         AABB query = new AABB(minX, minY, minZ, maxX, maxY, maxZ).inflate(QUERY_MARGIN);
         List<Entity> candidates = level.getEntities(driveable, query,
-            candidate -> DriveableCollisionWorld.collidesWithHulls(candidate) && !driveable.isPartOfThis(candidate) && (!clientSide || DriveableCollisionWorld.isSimulatedHere(candidate)));
+            candidate -> DriveableCollisionWorld.collidesWithHulls(candidate) && !driveable.isPartOfThis(candidate) && (!clientSide || DriveableCollisionWorld.isSimulatedHere(candidate))
+                && (!type.isLargeHull() || isCloseToHull(candidate)));
         int count = Math.min(MAX_CANDIDATES, candidates.size());
         for (int index = 0; index < count; index++)
             handleCandidate(driveable, type, candidates.get(index));
+    }
+
+    /** The box around a large hull also holds much of the landscape and its creatures, which would use up the candidates. */
+    private boolean isCloseToHull(Entity candidate)
+    {
+        AABB box = candidate.getBoundingBox().inflate(QUERY_MARGIN);
+        return geometry.intersects(box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ);
     }
 
     /** Stops entities colliding with this hull, for a driveable leaving its level. */

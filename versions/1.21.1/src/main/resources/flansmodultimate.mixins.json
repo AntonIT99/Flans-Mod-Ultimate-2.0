@@ -48,6 +48,7 @@
     "DriveableCameraMixin",
     "EntityRendererMixin",
     "ForceDarkLightMixin",
+    "GameRendererMixin",
     "HumanoidArmorLayerMixin",
     "HumanoidModelMixin",
     "ItemInHandLayerMixin",

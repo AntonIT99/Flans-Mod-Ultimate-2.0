@@ -34,6 +34,9 @@ class AutopilotTest
     /** Hills that even a ship 60 blocks long finds room on. */
     private static final IntBinaryOperator LOW_HILLS = (x, z) -> 64 + (int) (8D + 8D * Math.sin(x / 64D) * Math.cos(z / 64D));
 
+    /** Ground that rises and falls by no more blocks than the legs of a warship bridge. */
+    private static final IntBinaryOperator WIDE_HILLS = (x, z) -> 64 + (int) (1D + Math.sin(x / 300D) * Math.cos(z / 300D));
+
     @BeforeAll
     static void bootstrap() throws ReflectiveOperationException
     {
@@ -51,11 +54,13 @@ class AutopilotTest
     {
         return List.of(new Ship("Fury", hull(66D, 63D, 12D, -2.75D), 15.3D, 3.6D, 0.026D, 1.3F, 0.5F), new Ship("Basilisk", hull(6D, 7D, 5D, 0D), 8.3D, 1.4D, 0.026D, 2.4F, 1F),
             new Ship("TIE Fighter", hull(7D, 7D, 7D, -2D), 16.7D, 2.8D, 0.03D, 2.3F, 1F), new Ship("TIE Interceptor", hull(10D, 7D, 7D, -2D), 17.4D, 2.8D, 0.03D, 2.4F, 1F),
-            new Ship("X-wing", hull(13D, 12D, 4D, -1.5D), 14.6D, 2.8D, 0.03D, 2F, 1F));
+            new Ship("X-wing", hull(13D, 12D, 4D, -1.5D), 14.6D, 2.8D, 0.03D, 2F, 1F), new Ship("Harrower", hull(800D, 433D, 90D, -59D), 6.9D, 2.6D, 0.02D, 0.35F, 0.1F));
     }
 
     private static IntBinaryOperator hills(Ship ship)
     {
+        if (ship.hull().radius() > 200D)
+            return WIDE_HILLS;
         return ship.hull().radius() > 20D ? LOW_HILLS : HILLS;
     }
 
@@ -79,7 +84,7 @@ class AutopilotTest
         AutopilotEnd end = flight.fly(4000, 1840D);
         assertNull(end, ship.name() + " at " + flight.position + " with " + flight.velocity + " in step " + flight.autopilot.getStep() + " after " + flight.ticks);
         assertTrue(flight.position.y >= 1840D, ship.name() + " only reached " + flight.position + " in step " + flight.autopilot.getStep());
-        assertTrue(flight.velocity.normalize().y > 0.6D, "climbs steeply: " + flight.velocity);
+        assertTrue(flight.velocity.normalize().y > (ship.hull().radius() > 200D ? 0.4D : 0.6D), "climbs steeply: " + flight.velocity);
     }
 
     @ParameterizedTest
@@ -128,7 +133,7 @@ class AutopilotTest
         {
             FlightSimulator flight = simulator(ship, new AutopilotGoal.Land(0.5D, 1.5D, NAME), from, 90F, PLAIN);
             flight.radius = 256;
-            AutopilotEnd end = flight.fly(2400, 5000D);
+            AutopilotEnd end = flight.fly(ship.hull().radius() > 200D ? 6000 : 2400, 5000D);
             assertEquals(AutopilotEnd.ARRIVED, end, ship.name() + " from " + from + " at " + flight.position + " in step " + flight.autopilot.getStep());
         }
     }
@@ -206,5 +211,21 @@ class AutopilotTest
         FlightSimulator flight = simulator(ship, new AutopilotGoal.Turn(course, NAME), new Vec3(0D, 400D, 0D), 0F, (x, z) -> -1000);
         assertNull(flight.fly(600, 5000D));
         assertTrue(flight.autopilot.isAligned(3D), "points to " + flight.nose() + " instead of " + course);
+    }
+
+    @ParameterizedTest
+    @MethodSource("ships")
+    void itTurnsRoundWithoutDroppingItsNose(Ship ship)
+    {
+        Vec3 course = Vec3.directionFromRotation(10F, 175F);
+        FlightSimulator flight = simulator(ship, new AutopilotGoal.Turn(course, NAME), new Vec3(0D, 400D, 0D), 0F, (x, z) -> -1000);
+        double lowest = 0D;
+        for (int tick = 0; tick < 3000 && !flight.autopilot.isAligned(3D); tick++)
+        {
+            assertNull(flight.fly(1, 5000D), ship.name());
+            lowest = Math.min(lowest, flight.nose().y);
+        }
+        assertTrue(flight.autopilot.isAligned(3D), ship.name() + " points to " + flight.nose() + " instead of " + course);
+        assertTrue(lowest > Math.sin(Math.toRadians(-20D)), ship.name() + " dropped its nose to " + lowest);
     }
 }

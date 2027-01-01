@@ -89,11 +89,21 @@ final class DamageParticles
     @SuppressWarnings("java:S107")
     static void puff(BlastPuffParticle.Look look, Vec3 at, double vx, double vy, double vz, float size, int lifetime, boolean landmark)
     {
+        puff(look, at, vx, vy, vz, size, lifetime, landmark, 0D);
+    }
+
+    /**
+     * @param reach
+     *            how much further than usual it is seen, for a hull that is itself larger than the usual distance
+     */
+    @SuppressWarnings("java:S107")
+    static void puff(BlastPuffParticle.Look look, Vec3 at, double vx, double vy, double vz, float size, int lifetime, boolean landmark, double reach)
+    {
         Minecraft minecraft = Minecraft.getInstance();
         ClientLevel level = minecraft.level;
         if (level == null)
             return;
-        boolean allowed = landmark ? ParticleHelper.shouldSpawnLandmark(at.x, at.y, at.z, LANDMARK_RANGE) : ParticleHelper.shouldSpawnEffect(at.x, at.y, at.z, EFFECT_RANGE);
+        boolean allowed = landmark ? ParticleHelper.shouldSpawnLandmark(at.x, at.y, at.z, LANDMARK_RANGE + reach) : ParticleHelper.shouldSpawnEffect(at.x, at.y, at.z, EFFECT_RANGE);
         if (!allowed)
             return;
         BlastPuffParticle particle = BlastPuffParticle.create(level, at.x, at.y, at.z, vx, vy, vz, look, size, lifetime);

@@ -18140,6 +18140,7 @@
         "properties": {
             "HasHover": "true",
             "HasAutopilot": "true",
+            "HasCrashPrevention": "true",
             "IssueDate": "Future",
             "RealTurnRateDegPerSec": 28.22,
             "RealMassKg": 10000,
@@ -18189,6 +18190,7 @@
         "properties": {
             "HasHover": "true",
             "HasAutopilot": "true",
+            "HasCrashPrevention": "true",
             "IssueDate": "Future",
             "RealTurnRateDegPerSec": 0,
             "RealMassKg": 8000,
@@ -18220,6 +18222,7 @@
         "properties": {
             "HasHover": "true",
             "HasAutopilot": "true",
+            "HasCrashPrevention": "true",
             "IssueDate": "Future",
             "RealTurnRateDegPerSec": 0,
             "RealMassKg": 7500,

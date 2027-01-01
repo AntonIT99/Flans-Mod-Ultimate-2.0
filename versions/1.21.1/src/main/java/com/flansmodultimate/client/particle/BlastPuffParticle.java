@@ -1,5 +1,6 @@
 package com.flansmodultimate.client.particle;
 
+import com.flansmodultimate.client.render.entity.LargeHullView;
 import com.flansmodultimate.common.physics.ModPhysics;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import org.jetbrains.annotations.NotNull;
@@ -33,6 +34,8 @@ public class BlastPuffParticle extends TextureSheetParticle
 
     private final Look look;
     private final float baseSize;
+    /** Whether it burns on a hull that is seen through the fog, and has to be seen with it. */
+    private final boolean atLargeHull;
     private int fadeInTicks;
     /** Turn per tick; a puff lying on the ground keeps still. */
     protected float spin;
@@ -71,6 +74,7 @@ public class BlastPuffParticle extends TextureSheetParticle
         super(level, x, y, z);
         this.look = look;
         this.baseSize = size;
+        this.atLargeHull = LargeHullView.isAtLargeHull(level, x, y, z);
         this.lifetime = Math.max(1, lifetime);
         this.hasPhysics = look.collides();
         this.friction = look.drag();
@@ -214,6 +218,8 @@ public class BlastPuffParticle extends TextureSheetParticle
     @NotNull
     public ParticleRenderType getRenderType()
     {
+        if (atLargeHull)
+            return look.additive() ? LegacyParticleRenderTypes.HAZE_PREMULTIPLIED : LegacyParticleRenderTypes.HAZE_TRANSLUCENT;
         return look.additive() ? LegacyParticleRenderTypes.PREMULTIPLIED : LegacyParticleRenderTypes.TRANSLUCENT;
     }
 

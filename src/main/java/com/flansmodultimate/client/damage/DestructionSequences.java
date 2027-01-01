@@ -305,7 +305,8 @@ final class DestructionSequences
                 continue;
             Vec3 at = source.pointInPart(part, 0.5D, 0.5D, 0.5D);
             DamageParticles.burst(at, 0.4F + 0.6F * fuel, sequence.random);
-            if (sequence.fate.nextFloat() < WING_LOSS_CHANCE)
+            // The hull of a ship holds together, and goes on blowing up as it sinks.
+            if (!ShipDeathEffects.isShip(source) && sequence.fate.nextFloat() < WING_LOSS_CHANCE)
                 throwOff(source, withChildren(source, wing), at, 0.2D, 0.3D, 1F, true);
         }
     }
@@ -463,7 +464,8 @@ final class DestructionSequences
     private static boolean throwOff(DamageEffectSource source, Set<EnumDriveablePart> parts, Vec3 from, double up, double out, float spin, boolean burning)
     {
         Entity entity = source.entity();
-        if (!(entity.level() instanceof ClientLevel level))
+        // A piece of a hull hundreds of blocks long does not fly off.
+        if (source.type().isLargeHull() || !(entity.level() instanceof ClientLevel level))
             return false;
         RandomSource random = level.random;
         Vec3 pivot = DetachedPieces.aboveGround(level, from);

@@ -260,6 +260,8 @@ public class PlaneType extends DriveableType
     protected float flybySoundMinSpeed = 150F;
     /** Whether it flies to a goal and lands by itself on its pilot's key, for which it has to hover. */
     protected boolean hasAutopilot;
+    /** Whether it pulls up by itself before it flies into the ground, unless its pilot switches that off. */
+    protected boolean hasCrashPrevention;
     /** Speed in km/h at which it walks on its landing legs. 0 when it cannot. */
     protected float walkSpeedKmh;
     /** Whether it comes to its owner, follows and defends them while nobody sits in it, for which it has to walk and to have an autopilot. */
@@ -584,6 +586,12 @@ public class PlaneType extends DriveableType
         {
             FlansLog.log.warn("Ignoring HasAutopilot of {}: it needs HasHover to stop and land", getOriginalShortName());
             hasAutopilot = false;
+        }
+        hasCrashPrevention = readValue("HasCrashPrevention", hasCrashPrevention, file);
+        if (hasCrashPrevention && !hasHover)
+        {
+            FlansLog.log.warn("Ignoring HasCrashPrevention of {}: it needs HasHover to stop where it is too late to pull up", getOriginalShortName());
+            hasCrashPrevention = false;
         }
         walkSpeedKmh = readPositive("WalkSpeedKmh", file);
         if (walkSpeedKmh > 0F && !hasHover)

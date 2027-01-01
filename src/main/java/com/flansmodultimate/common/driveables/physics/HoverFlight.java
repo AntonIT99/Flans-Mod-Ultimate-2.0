@@ -38,6 +38,8 @@ public final class HoverFlight
     private static final float LEVEL_SHARE = 0.1F;
     private static final float MIN_LEVEL_STEP = 0.5F;
     private static final float MAX_LEVEL_STEP = 3F;
+    /** How far bow and stern move in a tick at most while the aircraft levels out, in blocks, so that its deck keeps whoever stands there. */
+    private static final double MAX_LEVEL_ARC = 2.5D;
 
     /** What an aircraft does about hovering. The order is the one it is synchronized with. */
     public enum State
@@ -151,11 +153,15 @@ public final class HoverFlight
         return clearance == Clearance.WAITING && !level ? 0 : -1;
     }
 
-    /** @return the pitch or roll one tick closer to level */
-    public static float level(float angle)
+    /**
+     * @param reach how far the hull reaches from its centre, in blocks
+     * @return the pitch or roll one tick closer to level
+     */
+    public static float level(float angle, double reach)
     {
         float rest = Mth.wrapDegrees(angle);
-        float step = Mth.clamp(Math.abs(rest) * LEVEL_SHARE, MIN_LEVEL_STEP, MAX_LEVEL_STEP);
+        float longest = (float) Math.min(MAX_LEVEL_STEP, Math.toDegrees(MAX_LEVEL_ARC / Math.max(1D, reach)));
+        float step = Math.min(longest, Math.max(Math.abs(rest) * LEVEL_SHARE, MIN_LEVEL_STEP));
         return Mth.approach(rest, 0F, step);
     }
 

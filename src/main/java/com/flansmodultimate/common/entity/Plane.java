@@ -9,8 +9,10 @@ import com.flansmodultimate.api.driveables.AutopilotGoals;
 import com.flansmodultimate.api.driveables.LandingPlaces;
 import com.flansmodultimate.common.FlanParticles;
 import com.flansmodultimate.common.driveables.*;
+import com.flansmodultimate.common.driveables.autopilot.CrashPrevention;
 import com.flansmodultimate.common.driveables.autopilot.ControlTakeover;
 import com.flansmodultimate.common.driveables.collision.CollisionBox;
+import com.flansmodultimate.common.driveables.collision.DriveableSearch;
 import com.flansmodultimate.common.driveables.companion.CompanionOrder;
 import com.flansmodultimate.common.driveables.companion.CompanionRules;
 import com.flansmodultimate.common.driveables.damage.*;
@@ -326,6 +328,10 @@ public class Plane extends Driveable implements PlaneVisual
     /** Flies this aircraft while it is set. Server side, not saved. */
     @Nullable
     private PlaneAutopilot autopilot;
+    /** Watches the ground ahead for the pilot. Server side. */
+    @Nullable
+    private PlaneCrashPrevention crashPrevention;
+    private double speedBefore;
     /** Whether whoever sent it on its way with the autopilot did so without using fuel. Server side. */
     @Getter
     private boolean freeFlight;
@@ -1014,7 +1020,7 @@ public class Plane extends Driveable implements PlaneVisual
         AABB swept = new AABB(start, end);
         if (fuse.onDriveable())
         {
-            for (Driveable target : level().getEntitiesOfClass(Driveable.class, swept.inflate(16D), candidate -> candidate != this && candidate.isAlive()))
+            for (Driveable target : DriveableSearch.reaching(level(), this, swept))
                 first = earlier(first, driveableStrike(target, start, travel, end, length));
         }
         if (fuse.onEntity())
@@ -1889,7 +1895,7 @@ public class Plane extends Driveable implements PlaneVisual
         angularRoll = 0F;
         RotatedAxes heading = new RotatedAxes(getYaw(), 0F, 0F);
         heading.rotateLocalYaw(angularYaw);
-        setOrientation(heading.getYaw(), HoverFlight.level(getPitch()), HoverFlight.level(getRoll()));
+        setOrientation(heading.getYaw(), HoverFlight.level(getPitch(), type.getHullReach()), HoverFlight.level(getRoll(), type.getHullReach()));
         angularYaw *= (float) ModPhysics.dragRetention(0.95D, level());
     }
 
@@ -2290,6 +2296,8 @@ public class Plane extends Driveable implements PlaneVisual
             inputTimeout = 0;
             autopilot.tick();
         }
+        if (!level().isClientSide)
+            tickCrashPrevention(type);
         agePredictedHover();
         tickFlightLimits(type);
         tickRamming(type);
@@ -2843,6 +2851,7 @@ public class Plane extends Driveable implements PlaneVisual
             return crashFlight(type, crash);
         }
         crashRotation = Vec3.ZERO;
+        steadyShip();
         if (isFloatingOnWater() || isInWater() && !isWading() || isHovering() && lacksAir(type))
             endHover();
         else if (isSupportedByGround())
@@ -3037,6 +3046,16 @@ public class Plane extends Driveable implements PlaneVisual
         return (isPartIntact(EnumDriveablePart.LEFT_WING) ? 0F : -1F) + (isPartIntact(EnumDriveablePart.RIGHT_WING) ? 0F : 1F);
     }
 
+    /** @return the roll a weaker wing gives the aircraft at its speed, in degrees a tick; a ship on repulsors only hangs to that side */
+    private float damageRoll(Vec3 velocity)
+    {
+        float imbalance = wingRollImbalance();
+        if (imbalance == 0F)
+            return 0F;
+        ShipWreck ship = getShipWreck();
+        return ship == null ? (float) (imbalance * 2D * velocity.horizontalDistance()) : ship.pull(imbalance);
+    }
+
     /** @return the share of their authority the elevators and rudder still have, while the tail is on */
     private float tailControlShare()
     {
@@ -3071,18 +3090,27 @@ public class Plane extends Driveable implements PlaneVisual
     private Vec3 crashFlight(PlaneType type, CrashMode crash)
     {
         double gravity = 0.08D * ModCommonConfig.gravityFactor(level());
+        ShipWreck ship = getShipWreck();
+        if (ship != null)
+            return crippledFlight(type, ship.fall(getDeltaMovement(), gravity));
         CrashMotion next = AircraftCrashPhysics.step(new CrashMotion(getDeltaMovement(), crashRotation), attitudeAt(getYaw(), getPitch(), getRoll()), crash, fallingWreckLift(), gravity,
             isWreckMirrored());
         crashRotation = next.rotation();
         AircraftCrashPhysics.Angles turned = AircraftCrashPhysics.turn(this::attitudeAt, new AircraftCrashPhysics.Angles(getYaw(), getPitch(), getRoll()), crashRotation);
         setOrientation(turned.yaw(), turned.pitch(), turned.roll());
+        return crippledFlight(type, next.velocity());
+    }
+
+    /** What falling does to the aircraft besides turning it. */
+    private Vec3 crippledFlight(PlaneType type, Vec3 velocity)
+    {
         angularYaw = 0F;
         angularPitch = 0F;
         angularRoll = 0F;
         setThrottle(approach(getThrottle(), 0F, 0.02F));
         if (!environment().air())
             wearCore(driveableData == null ? 0F : driveableData.getPart(EnumDriveablePart.CORE).getMaxHealth() / SPACE_CRASH_TICKS);
-        return getPlaneMode() == EnumPlaneMode.PLANE ? applyShootDownSequence(type, next.velocity(), true) : next.velocity();
+        return getPlaneMode() == EnumPlaneMode.PLANE ? applyShootDownSequence(type, velocity, true) : velocity;
     }
 
     @Override
@@ -3115,7 +3143,7 @@ public class Plane extends Driveable implements PlaneVisual
     @Override
     protected boolean becomeWreck()
     {
-        if (blownApart && !level().isClientSide && realisticDamage() && !onGround() && !isInWater() && random.nextFloat() < BREAK_UP_CHANCE)
+        if (blownApart && !level().isClientSide && !ShipWreck.isShip(getConfigType()) && realisticDamage() && !onGround() && !isInWater() && random.nextFloat() < BREAK_UP_CHANCE)
             tearOff(breakUpPiece());
         return super.becomeWreck();
     }
@@ -3354,34 +3382,104 @@ public class Plane extends Driveable implements PlaneVisual
         prevFlapPitchRight = flapPitchRight;
         int input = getInputMask();
         float yaw = axis(input, DriveableInput.RIGHT, DriveableInput.LEFT);
-        float pitch = axis(input, DriveableInput.ASCEND, DriveableInput.DESCEND);
         // Banking an aircraft that is resting on its gear or its skids would
         // drive a wingtip or a rotor disc through the ground, so the roll axis
         // is locked out until it is airborne. The ailerons ease back to neutral
         // through the same flap response, so nothing snaps on touchdown.
         boolean rollLocked = isSupportedByGround();
-        float roll = rollLocked ? 0F : axis(input, DriveableInput.ROLL_RIGHT, DriveableInput.ROLL_LEFT);
+        float pitch = isPullingUp() ? CrashPrevention.pitchControl(flightForwardVector(), flightUpVector()) : stickPitch();
+        float roll = 0F;
+        if (!rollLocked)
+            roll = isPullingUp() ? CrashPrevention.rollControl(flightForwardVector(), flightUpVector()) : stickRoll();
         flapYaw = LegacyPlanePhysics.flap(flapYaw, yaw);
-        if (isMouseControlEnabled())
-        {
-            // Mouse packets use flap-angle units while keys use a normalised
-            // axis. Combine them as equal stick inputs, then run both through
-            // the same legacy flap response so mouse roll cannot be more than
-            // twice as fast and WASD remains fully effective in mouse mode.
-            float combinedPitch = LegacyPlanePhysics.combinedControlInput(getFlightPitchControl(), pitch);
-            float combinedRoll = rollLocked ? 0F : LegacyPlanePhysics.combinedControlInput(getFlightRollControl(), roll);
-            flapPitchLeft = LegacyPlanePhysics.flap(flapPitchLeft, combinedPitch - combinedRoll);
-            flapPitchRight = LegacyPlanePhysics.flap(flapPitchRight, combinedPitch + combinedRoll);
-        }
-        else
-        {
-            flapPitchLeft = LegacyPlanePhysics.flap(flapPitchLeft, pitch - roll);
-            flapPitchRight = LegacyPlanePhysics.flap(flapPitchRight, pitch + roll);
-        }
+        flapPitchLeft = LegacyPlanePhysics.flap(flapPitchLeft, pitch - roll);
+        flapPitchRight = LegacyPlanePhysics.flap(flapPitchRight, pitch + roll);
 
         // A plane that loses its tail pins the rudder hard over and spins.
         if (spinsWithoutTail())
             flapYaw = SPIN_WITHOUT_TAIL_FLAP_YAW;
+    }
+
+    /** @return what the pilot wants of the elevators, where up is positive */
+    private float stickPitch()
+    {
+        return stick(getFlightPitchControl(), axis(getInputMask(), DriveableInput.ASCEND, DriveableInput.DESCEND));
+    }
+
+    private float stickRoll()
+    {
+        return stick(getFlightRollControl(), axis(getInputMask(), DriveableInput.ROLL_RIGHT, DriveableInput.ROLL_LEFT));
+    }
+
+    /**
+     * Mouse packets use flap-angle units while keys use a normalised axis. Combines them as equal stick inputs, which then run through the
+     * same legacy flap response, so mouse roll cannot be more than twice as fast and WASD remains fully effective in mouse mode.
+     */
+    private float stick(float mouse, float keys)
+    {
+        return isMouseControlEnabled() ? LegacyPlanePhysics.combinedControlInput(mouse, keys) : keys;
+    }
+
+    /** @return whether this aircraft can pull up by itself before it flies into the ground, switched on or not */
+    public boolean hasCrashPrevention()
+    {
+        PlaneType type = getPlaneType();
+        return type != null && type.isHasCrashPrevention() && canHover() && getPlaneMode() == EnumPlaneMode.PLANE && usesDerivedAircraftPhysics(type);
+    }
+
+    public boolean isCrashPreventionOn()
+    {
+        return !getFlag(FLAG_CRASH_PREVENTION_OFF);
+    }
+
+    /** @return whether it takes the stick from its pilot right now to stay clear of the ground */
+    public boolean isPullingUp()
+    {
+        return getFlag(FLAG_PULLING_UP);
+    }
+
+    /** Does what its key asks for. Server side. */
+    public void toggleCrashPrevention()
+    {
+        if (hasCrashPrevention())
+            setFlag(FLAG_CRASH_PREVENTION_OFF, isCrashPreventionOn());
+    }
+
+    private void tickCrashPrevention(PlaneType type)
+    {
+        double speed = getDeltaMovement().length();
+        double gain = Math.max(0D, speed - speedBefore);
+        speedBefore = speed;
+        if (!isCrashPreventionNeeded(type))
+        {
+            if (crashPrevention != null)
+                crashPrevention.reset();
+            setFlag(FLAG_PULLING_UP, false);
+            return;
+        }
+        if (tickCount % CrashPrevention.CHECK_TICKS != 0)
+            return;
+        if (crashPrevention == null || crashPrevention.getType() != type)
+            crashPrevention = new PlaneCrashPrevention(this, type);
+        float tail = tailControlShare();
+        CrashPrevention.Handling handling = new CrashPrevention.Handling(type.getLookUpModifier() * tail, type.getLookDownModifier() * tail, type.getRollLeftModifier(), type.getRollRightModifier(),
+            type.getResolvedPhysics().rollInertiaFactor(), currentTopSpeed(type), requiredTakeoffSpeed(type));
+        boolean held = getHoverState() == HoverFlight.State.STARTING || !environment().air();
+        CrashPrevention.Order order = crashPrevention.look(new CrashPrevention.Flight(position(), getDeltaMovement(), new RotatedAxes(getYaw(), getPitch(), getRoll()), stickPitch(), stickRoll(),
+            (flapPitchLeft + flapPitchRight) * 0.5F, (flapPitchRight - flapPitchLeft) * 0.5F, angularPitch, angularRoll, gain, held, isGearDeployed() || !type.isHasGear()), handling);
+        boolean pulls = order == CrashPrevention.Order.PULL_UP;
+        if (order != CrashPrevention.Order.NONE && !isPullingUp())
+            PlaneAutopilot.playTone(this, true);
+        setFlag(FLAG_PULLING_UP, pulls);
+        if (order == CrashPrevention.Order.STOP)
+            startHover();
+    }
+
+    private boolean isCrashPreventionNeeded(PlaneType type)
+    {
+        return isCrashPreventionOn() && hasCrashPrevention() && autopilot == null && !isHovering() && !isWalking() && !hasLanded() && !isSupportedByGround() && !onGround() && !isInWater()
+            && isEngineActive() && getControllingEntity() instanceof Player && getParkingSpot() == null && isPartIntact(EnumDriveablePart.TAIL) && !uncontrollableCrash(type).falling()
+            && getDeltaMovement().lengthSqr() > 1.0E-4D;
     }
 
     /** True while a {@code SpinWithoutTail} plane is flying with a destroyed tail. */
@@ -3608,6 +3706,8 @@ public class Plane extends Driveable implements PlaneVisual
      */
     private Vec3 applyShootDownSequence(PlaneType type, Vec3 velocity, boolean derivedModel)
     {
+        // Nothing throws a ship about that repulsors hold up; it only burns.
+        boolean steady = derivedModel || ShipWreck.isShip(type);
         boolean airframeLost = isPartDestroyed(EnumDriveablePart.AIRFRAME);
         boolean tailLost = isPartDestroyed(EnumDriveablePart.TAIL);
         boolean leftWingLost = isPartDestroyed(EnumDriveablePart.LEFT_WING);
@@ -3640,21 +3740,21 @@ public class Plane extends Driveable implements PlaneVisual
         {
             ++lostSurfaces;
             advanceShootDown();
-            if (!derivedModel)
+            if (!steady)
                 axes.rotateLocalPitch(type.getLookUpModifier() / 2F);
         }
         if (leftWingLost)
         {
             ++lostSurfaces;
             advanceShootDown();
-            if (!derivedModel)
+            if (!steady)
                 axes.rotateLocalRoll(type.getRollRightModifier());
         }
         if (rightWingLost)
         {
             ++lostSurfaces;
             advanceShootDown();
-            if (!derivedModel)
+            if (!steady)
                 axes.rotateLocalRoll(-type.getRollLeftModifier() / 15F);
         }
         setOrientation(axes.getYaw(), axes.getPitch(), axes.getRoll());
@@ -3919,7 +4019,7 @@ public class Plane extends Driveable implements PlaneVisual
             pitchRate *= tailControlShare();
         }
         // The stronger wing rolls the aircraft over toward the weaker one, fully once a wing is gone.
-        rollRate += (float) (wingRollImbalance() * 2D * velocity.horizontalDistance());
+        rollRate += damageRoll(velocity);
 
         float response = physics.rollInertiaFactor();
         angularYaw = LegacyPlanePhysics.approachMomentum(angularYaw, yawRate, response);
@@ -4225,7 +4325,7 @@ public class Plane extends Driveable implements PlaneVisual
                 yawRate *= tailControlShare();
                 pitchRate *= tailControlShare();
             }
-            rollRate += (float) (wingRollImbalance() * 2D * velocity.horizontalDistance());
+            rollRate += damageRoll(velocity);
         }
         else if (getPlaneMode() == EnumPlaneMode.HELI && !isPartIntact(EnumDriveablePart.TAIL))
         {
@@ -4370,7 +4470,7 @@ public class Plane extends Driveable implements PlaneVisual
     }
 
     /** Uses the rendered legacy-plane basis so pitch and roll tilt propulsion with the visible aircraft. */
-    Vec3 flightForwardVector()
+    public Vec3 flightForwardVector()
     {
         return modelLocalDirectionToWorld(MODEL_FLIGHT_FORWARD).normalize();
     }

@@ -5,6 +5,7 @@ import com.flansmodultimate.common.FlanParticles;
 import com.flansmodultimate.common.PlayerData;
 import com.flansmodultimate.common.driveables.RemoteDroneLink;
 import com.flansmodultimate.common.driveables.RepairToolFeedback;
+import com.flansmodultimate.common.driveables.collision.DriveableSearch;
 import com.flansmodultimate.common.entity.*;
 import com.flansmodultimate.common.item.tooltip.TooltipKeys;
 import com.flansmodultimate.common.medicine.Bleeding;
@@ -334,11 +335,10 @@ public class ToolItem extends FlanItem implements IFlanItem<ToolType>
     protected Driveable pickDriveableTarget(Level level, Player user, Vec3 start, Vec3 end)
     {
         Vec3 motion = end.subtract(start);
-        AABB broadPhase = new AABB(start, end).inflate(64D);
         Driveable best = null;
         float bestTime = Float.POSITIVE_INFINITY;
 
-        for (Driveable candidate : level.getEntitiesOfClass(Driveable.class, broadPhase, Entity::isAlive))
+        for (Driveable candidate : DriveableSearch.reaching(level, null, new AABB(start, end)))
         {
             for (BulletHit hit : candidate.attackFromBullet(start, motion, true))
             {

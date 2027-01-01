@@ -8,10 +8,14 @@ import com.flansmodultimate.common.driveables.autopilot.LandingSearch.Terrain;
 import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
+import net.minecraft.world.level.ChunkPos;
+
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -212,6 +216,29 @@ class LandingSearchTest
                     assertTrue(height <= spot.y() + part.bottom() - 0.5D, "hull at " + spot + " over " + height);
                 }
             }
+        }
+    }
+
+    /** Ground that is not loaded counts as unfit, so a large ship would give up every place again. */
+    @Test
+    void allGroundBelowALargeHullIsAskedFor()
+    {
+        FlightHull ship = new FlightHull(List.of(new Part(-400D, 400D, -200D, 200D, -59D, 90D)), List.of(new Leg(350D, 0D)), -59D);
+        for (float heading = 0F; heading < 360F; heading += 45F)
+        {
+            Set<ChunkPos> chunks = new HashSet<>(ship.chunksBelow(1000D, -3000D, heading));
+            double aheadX = -Math.sin(Math.toRadians(heading));
+            double aheadZ = Math.cos(Math.toRadians(heading));
+            for (double ahead = -402D; ahead <= 402D; ahead += 6D)
+            {
+                for (double side = -202D; side <= 202D; side += 4D)
+                {
+                    int x = (int) Math.floor(1000D + ahead * aheadX - side * aheadZ);
+                    int z = (int) Math.floor(-3000D + ahead * aheadZ + side * aheadX);
+                    assertTrue(chunks.contains(new ChunkPos(x >> 4, z >> 4)), heading + " " + ahead + " " + side);
+                }
+            }
+            assertTrue(chunks.size() < 2000, "only what is below it: " + chunks.size());
         }
     }
 }

@@ -221,6 +221,15 @@ public final class DriveableCollisionWorld
         private final List<AAGunCollisionHelper> aaGuns = new ArrayList<>();
         /** Part boxes worn by entities that are not driveables. */
         private final List<PartBodyCollisionHelper> bodies = new ArrayList<>();
+        /** Driveables with a large hull, with or without a shaped one, which no search around a box of ordinary size finds. */
+        private final List<Driveable> largeHulls = new ArrayList<>();
+
+        /** The large hulls of the level. They are few, so a search goes through all of them. */
+        List<Driveable> largeHulls()
+        {
+            largeHulls.removeIf(Entity::isRemoved);
+            return largeHulls;
+        }
 
         boolean isEmpty()
         {

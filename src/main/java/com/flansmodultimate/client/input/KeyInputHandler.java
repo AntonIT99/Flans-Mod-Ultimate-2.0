@@ -21,6 +21,7 @@ import com.flansmodultimate.network.PacketHandler;
 import com.flansmodultimate.network.server.PacketSpeciesRequest;
 import com.flansmodultimate.network.server.debug.PacketRequestDebug;
 import com.flansmodultimate.network.server.driveable.PacketAutopilot;
+import com.flansmodultimate.network.server.driveable.PacketCrashPrevention;
 import com.flansmodultimate.network.server.driveable.PacketCentralGunOrder;
 import com.flansmodultimate.network.server.driveable.PacketCompanionCall;
 import com.flansmodultimate.network.server.driveable.PacketDriveableInput;
@@ -155,6 +156,7 @@ public final class KeyInputHandler
     private static final KeyMapping hoverKey = key("plane.hover", InputConstants.KEY_L, EnumKeyConflictContext.PLANE, CATEGORY_PLANES);
     // N changes how a gun is held, which only an aircraft with an autopilot takes over.
     private static final KeyMapping autopilotKey = key("plane.autopilot", InputConstants.KEY_N, EnumKeyConflictContext.PLANE, CATEGORY_PLANES);
+    private static final KeyMapping crashPreventionKey = key("plane.crash_prevention", InputConstants.KEY_O, EnumKeyConflictContext.PLANE, CATEGORY_PLANES);
     // M looks at a handheld gun on foot, which checkKeys never reads at the controls.
     private static final KeyMapping dockKey = key("plane.dock", InputConstants.KEY_M, EnumKeyConflictContext.PLANE, CATEGORY_PLANES);
     private static final KeyMapping driveablePlayerInventoryKey = key("driveable.player_inventory", InputConstants.KEY_Z, EnumKeyConflictContext.DRIVEABLE, CATEGORY_DRIVEABLES);
@@ -185,6 +187,8 @@ public final class KeyInputHandler
     private static final List<KeyMapping> SHARED_GUN_BINDS = List.of(fireEmptyGunsKey);
     /** Binds that claim their key only in an aircraft that has an autopilot. */
     private static final List<KeyMapping> AUTOPILOT_BINDS = List.of(autopilotKey);
+    /** Binds that claim their key only in an aircraft that pulls up by itself. */
+    private static final List<KeyMapping> CRASH_PREVENTION_BINDS = List.of(crashPreventionKey);
     /** Ticks after which a press of the autopilot key counts as held. */
     private static final int AUTOPILOT_HOLD_TICKS = 10;
     /** Binds that claim their key only in an aircraft that can hover. */
@@ -194,7 +198,7 @@ public final class KeyInputHandler
      * but not consumeClick, so a press made outside the context stays queued and
      * would fire the moment the player mounts. These are drained instead.
      */
-    private static final List<KeyMapping> CLICK_BINDS = List.of(driveableInventoryKey, changeSeatKey, doorKey, engineKey, flareKey, repairKey, controlModeKey, gearKey, airBrakeKey, afterburnerKey, modeKey, hoverKey, autopilotKey, dockKey,
+    private static final List<KeyMapping> CLICK_BINDS = List.of(driveableInventoryKey, changeSeatKey, doorKey, engineKey, flareKey, repairKey, controlModeKey, gearKey, airBrakeKey, afterburnerKey, modeKey, hoverKey, autopilotKey, crashPreventionKey, dockKey,
         driveablePlayerInventoryKey, vehicleZoomKey, cycleSightKey, rangefinderKey, resetRangeKey, opticsEditorKey, turretStabilizerKey, radarKey, extendedHudKey, shellCameraKey, lockPassengersKey);
 
     private static final int[] LEGACY_KEYS = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 34};
@@ -252,6 +256,12 @@ public final class KeyInputHandler
     public static Component getHoverKeyName()
     {
         return hoverKey.getTranslatedKeyMessage();
+    }
+
+    /** The key currently bound to the crash prevention, as shown on the HUD. */
+    public static Component getCrashPreventionKeyName()
+    {
+        return crashPreventionKey.getTranslatedKeyMessage();
     }
 
     /** The key currently bound to the autopilot, as shown on the HUD. */
@@ -383,6 +393,7 @@ public final class KeyInputHandler
         register.accept(modeKey);
         register.accept(hoverKey);
         register.accept(autopilotKey);
+        register.accept(crashPreventionKey);
         register.accept(driveablePlayerInventoryKey);
     }
 
@@ -562,7 +573,8 @@ public final class KeyInputHandler
 
     private static boolean isClaimedByHover(KeyMapping vanilla, Driveable driveable)
     {
-        return driveable instanceof Plane plane && (plane.canHover() && isClaimedBy(vanilla, HOVER_BINDS) || plane.hasAutopilot() && isClaimedBy(vanilla, AUTOPILOT_BINDS));
+        return driveable instanceof Plane plane && (plane.canHover() && isClaimedBy(vanilla, HOVER_BINDS) || plane.hasAutopilot() && isClaimedBy(vanilla, AUTOPILOT_BINDS)
+            || plane.hasCrashPrevention() && isClaimedBy(vanilla, CRASH_PREVENTION_BINDS));
     }
 
     /** Whether these are the two binds that share a key but are never read in the same place. */
@@ -581,6 +593,14 @@ public final class KeyInputHandler
     private static boolean autopilotClaimsAimPoseKey(@Nullable LocalPlayer player)
     {
         return autopilotAircraft(player) != null && toggleAimPoseKey.getKey().equals(autopilotKey.getKey());
+    }
+
+    private static void updateCrashPreventionKey(@Nullable LocalPlayer player, boolean noScreen)
+    {
+        boolean pressed = consumeClicks(crashPreventionKey) > 0;
+        if (pressed && noScreen && player != null && player.getVehicle() instanceof Seat seat && seat.getDriveable() instanceof Plane plane && plane.isMovementController(seat)
+            && plane.hasCrashPrevention())
+            PacketHandler.sendToServer(new PacketCrashPrevention());
     }
 
     /** Tells the server of the autopilot key once it is known whether it was pressed or held. Ending the autopilot does not wait for that. */
@@ -650,6 +670,7 @@ public final class KeyInputHandler
         discardInactiveClicks();
         updateDroneMunitionControls(mc, noScreen);
         updateAutopilotKey(player, noScreen);
+        updateCrashPreventionKey(player, noScreen);
         ProneClient.checkKey(proneKey, player, noScreen);
         AbilityKeys.check(mc, player != null && resolveControllable(player) == null);
         if (player != null && resolveControllable(player) != null)

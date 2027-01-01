@@ -13,6 +13,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.EnumSet;
 import java.util.Set;
+import java.util.stream.DoubleStream;
 
 /**
  * Flies an aircraft that can hover to its goal with the controls a pilot has. Every way is made of straight legs from one hover to the
@@ -49,6 +50,13 @@ public final class Autopilot
     private static final double LONG_WAY = 2000D;
     /** How much higher than usual it may stop where something is in the way. It still sinks from there instead of flying another curve. */
     private static final double[] RAISED = {0D, 16D, 32D, 64D};
+    /** Half the length from which on a hull needs more room than that below bow and stern, when it comes down or climbs at an angle. */
+    private static final double LONG_HULL = 64D;
+    /** How steeply a long hull climbs out of the atmosphere. It rises in its hover until its stern has the room. */
+    private static final double LONG_HULL_CLIMB_ANGLE = 30D;
+    /** The flat approach of a long hull, so that it stops low above its place: what it plans, and what it may still come down on. */
+    private static final double LONG_HULL_SLOPE = Math.tan(Math.toRadians(10D));
+    private static final double LONG_HULL_STEEPEST_DESCENT = Math.tan(Math.toRadians(12D));
     private static final double CLEARANCE = 2D;
     private static final double CLIMB_CLEARANCE = 8D;
     private static final double SAMPLE = 8D;
@@ -139,6 +147,13 @@ public final class Autopilot
     private final AutopilotGoal goal;
     private final FlightHull hull;
     private final double radius;
+    /** Half the length of a long hull, or 0 for all others. */
+    private final double longHull;
+    private final double climbAngle;
+    private final double slope;
+    private final double steepestDescent;
+    private final double[] raises;
+    private final double longestSink;
     private final FlightControl control = new FlightControl();
     @Getter
     private Step step = Step.PLANNING;
@@ -168,6 +183,12 @@ public final class Autopilot
         this.goal = goal;
         this.hull = hull;
         radius = hull.radius();
+        longHull = hull.halfLength() > LONG_HULL ? hull.halfLength() : 0D;
+        climbAngle = longHull > 0D ? LONG_HULL_CLIMB_ANGLE : CLIMB_ANGLE;
+        slope = longHull > 0D ? LONG_HULL_SLOPE : SLOPE;
+        steepestDescent = longHull > 0D ? LONG_HULL_STEEPEST_DESCENT : STEEPEST_DESCENT;
+        raises = longHull > 0D ? DoubleStream.concat(DoubleStream.of(RAISED), DoubleStream.of(Math.ceil(longHull * Math.sin(Math.atan(steepestDescent))))).toArray() : RAISED;
+        longestSink = Math.max(LONGEST_SINK, raises[raises.length - 1] + STOP_HEIGHT + RISE_STEP);
     }
 
     /** Decides on the controls of one tick. */
@@ -253,7 +274,18 @@ public final class Autopilot
         Spot place = world.place();
         if (!(goal instanceof AutopilotGoal.Land) || place == null)
             return false;
-        Vec3 stop = above(place, STOP_HEIGHT);
+        return flyOnTo(stopAbove(place, 0D)) || longHull > 0D && flyOnTo(stopAbove(place, raises[raises.length - 1]));
+    }
+
+    /** @return where it stops above its place. A long hull flies there level rather than with its stern in the ground for a little height. */
+    private Vec3 stopAbove(Spot place, double raised)
+    {
+        double height = STOP_HEIGHT + raised;
+        return above(place, longHull > 0D ? Math.min(height, Math.max(STOP_HEIGHT, flight.position.y - place.y())) : height);
+    }
+
+    private boolean flyOnTo(Vec3 stop)
+    {
         Vec3 way = stop.subtract(flight.position);
         double distance = way.horizontalDistance();
         if (angle(flight.nose, way) > IN_FLIGHT || distance < stoppingDistance(flight.velocity) + SHIFT_DISTANCE || !isSlopeFlyable(-way.y, distance) || !isFree(flight.position, stop))
@@ -290,9 +322,9 @@ public final class Autopilot
         riseFrom(flight.position.y + RISE_STEP);
     }
 
-    private static Vec3 climbDirection(double heading)
+    private Vec3 climbDirection(double heading)
     {
-        return Vec3.directionFromRotation((float) -CLIMB_ANGLE, (float) heading);
+        return Vec3.directionFromRotation((float) -climbAngle, (float) heading);
     }
 
     /** Dives at 45 degrees at most, so that it leaves the orbit before the place and heads for it. */
@@ -319,7 +351,7 @@ public final class Autopilot
         Vec3 position = flight.position;
         double distance = Math.hypot(place.x() - position.x, place.z() - position.z);
         double above = position.y - place.y();
-        if (above <= LONGEST_SINK && above >= CLEARANCE)
+        if (above <= longestSink && above >= CLEARANCE)
         {
             if (distance <= STOP_TOLERANCE)
             {
@@ -336,7 +368,7 @@ public final class Autopilot
             }
         }
         // From high up the approach is as long as it has to be to come down at its slope.
-        boolean near = distance > STOP_TOLERANCE && distance <= Math.max(DIRECT_DISTANCE, (above - STOP_HEIGHT) / SLOPE + SHIFT_DISTANCE);
+        boolean near = distance > STOP_TOLERANCE && distance <= Math.max(DIRECT_DISTANCE, (above - STOP_HEIGHT) / slope + SHIFT_DISTANCE);
         if (near && approach(place, distance))
             return;
         if (position.y < CRUISE_HEIGHT - RISE_STEP)
@@ -348,9 +380,9 @@ public final class Autopilot
     /** Flies straight to where it sinks to the place. @return whether there is a free way */
     private boolean approach(Spot place, double distance)
     {
-        for (double raised : RAISED)
+        for (double raised : raises)
         {
-            Vec3 stop = above(place, STOP_HEIGHT + raised);
+            Vec3 stop = stopAbove(place, raised);
             if (isSlopeFlyable(flight.position.y - stop.y, distance) && isFree(flight.position, stop))
             {
                 begin(toTarget(stop, Math.min(approachSpeed(), Math.max(SHIFT_SPEED, distance / 25D))));
@@ -382,10 +414,10 @@ public final class Autopilot
     private void cruise(Spot place)
     {
         Vec3 position = flight.position;
-        for (double raised : RAISED)
+        for (double raised : raises)
         {
-            Vec3 stop = above(place, STOP_HEIGHT + raised);
-            double run = Math.max(SHIFT_DISTANCE, (position.y - stop.y) / SLOPE);
+            Vec3 stop = stopAbove(place, raised);
+            double run = Math.max(SHIFT_DISTANCE, (position.y - stop.y) / slope);
             Vec3 best = null;
             double shortest = Double.POSITIVE_INFINITY;
             double heading = Math.toDegrees(Math.atan2(position.x - place.x(), place.z() - position.z));
@@ -489,7 +521,7 @@ public final class Autopilot
     {
         double ground = highestAround(flight.position, radius);
         double room = flight.position.y - (Double.isNaN(ground) ? flight.position.y : ground) - hull.depth() - CLEARANCE;
-        double angle = Math.min(CLIMB_ANGLE, Math.toDegrees(Math.asin(Mth.clamp(room / hull.halfLength(), 0D, 1D))));
+        double angle = Math.min(climbAngle, Math.toDegrees(Math.asin(Mth.clamp(room / hull.halfLength(), 0D, 1D))));
         return Vec3.directionFromRotation((float) -angle, (float) Math.toDegrees(Math.atan2(-flight.nose.x, flight.nose.z)));
     }
 
@@ -567,7 +599,7 @@ public final class Autopilot
         double fast = Math.max(flight.topSpeed / 3D, flight.takeoffSpeed * 1.5D);
         // The start from the hover is slow without being too steep.
         double share = flight.hover == HoverFlight.State.FLYING ? Mth.clamp((speed - flight.takeoffSpeed) / (fast - flight.takeoffSpeed), 0D, 1D) : 1D;
-        double angle = Mth.lerp(share, LEAST_CLIMB_ANGLE, CLIMB_ANGLE);
+        double angle = Mth.lerp(share, LEAST_CLIMB_ANGLE, climbAngle);
         return Vec3.directionFromRotation((float) -angle, (float) Math.toDegrees(Math.atan2(-leg.direction.x, leg.direction.z)));
     }
 
@@ -691,11 +723,22 @@ public final class Autopilot
         Vec3 right = flight.nose.cross(flight.up);
         double ahead = wanted.dot(flight.nose);
         double aside = wanted.dot(right);
-        float pitch = (float) Math.toDegrees(Math.asin(Mth.clamp(wanted.dot(flight.up), -1D, 1D)));
+        // Of a target behind, the height as seen from the aircraft grows with every degree the nose drops. Against the horizon it does not.
+        float pitch = ahead < 0D && flight.up.y > 0.5D ? (float) (elevation(wanted) - elevation(flight.nose)) : (float) elevation(wanted.dot(flight.up));
         float yaw = Math.hypot(ahead, aside) < 0.2D ? 0F : (float) Math.toDegrees(Math.atan2(aside, ahead));
         // Which way is up means nothing to an aircraft that points straight at it.
         float bank = Math.hypot(right.y, flight.up.y) < 0.2D ? 0F : (float) Math.toDegrees(Math.atan2(-right.y, flight.up.y));
         controls.addAll(control.hold(new FlightControl.State(-pitch, bank, -yaw, flight.throttle), new FlightControl.Command(0F, 0F, 0F, throttle)));
+    }
+
+    private static double elevation(Vec3 direction)
+    {
+        return elevation(direction.y);
+    }
+
+    private static double elevation(double up)
+    {
+        return Math.toDegrees(Math.asin(Mth.clamp(up, -1D, 1D)));
     }
 
     /** @return the throttle that brings the aircraft to a speed. It is never closed, as that ends a start from the hover. */
@@ -716,9 +759,9 @@ public final class Autopilot
         return held >= 1.4D ? Math.min(APPROACH_SPEED, held) : APPROACH_SPEED;
     }
 
-    private static boolean isSlopeFlyable(double down, double distance)
+    private boolean isSlopeFlyable(double down, double distance)
     {
-        return down <= distance * STEEPEST_DESCENT && -down <= distance * STEEPEST_CLIMB;
+        return down <= distance * steepestDescent && -down <= distance * STEEPEST_CLIMB;
     }
 
     private static Vec3 above(Spot place, double height)
@@ -749,7 +792,7 @@ public final class Autopilot
     private boolean isClimbFree(Vec3 direction)
     {
         double wide = radius + CLIMB_CLEARANCE;
-        double tail = hull.halfLength() * Math.sin(Math.toRadians(CLIMB_ANGLE)) + hull.depth() + CLEARANCE;
+        double tail = hull.halfLength() * Math.sin(Math.toRadians(climbAngle)) + hull.depth() + CLEARANCE;
         for (double height = flight.position.y; height < OPEN_SKY; height += SAMPLE * 2D)
         {
             Vec3 place = flight.position.add(direction.scale((height - flight.position.y) / direction.y));
@@ -795,16 +838,17 @@ public final class Autopilot
         double speed = velocity.horizontalDistance();
         Vec3 ahead = horizontal(speed < 0.01D ? leg.direction : velocity);
         double slope = speed < 0.01D ? 0D : velocity.y / speed;
-        double reach = stoppingDistance(velocity) + speed * LOOK_AHEAD_TICKS + SAMPLE;
+        // The bow of a long hull is there well before its middle.
+        double reach = stoppingDistance(velocity) + speed * LOOK_AHEAD_TICKS + SAMPLE + longHull;
         if (leg.target != null)
-            reach = Math.min(reach, leg.target.subtract(flight.position).horizontalDistance());
+            reach = Math.min(reach, leg.target.subtract(flight.position).horizontalDistance() + longHull);
         double room = Math.min(room(velocity), hull.depth() + STOP_HEIGHT / 2D);
         for (double distance = 0D; distance <= reach; distance += SAMPLE)
         {
             Vec3 place = flight.position.add(ahead.scale(distance)).add(0D, slope * distance, 0D);
             double ground = world.surface(place.x, place.z);
             if (Double.isNaN(ground))
-                return distance;
+                return Math.max(0D, distance - longHull);
             // Under the start itself the ground may still be close.
             if (distance > 0D && place.y - hull.depth() < OPEN_SKY && ground > place.y - Math.min(room, hull.depth() + CLEARANCE))
                 return -1D;

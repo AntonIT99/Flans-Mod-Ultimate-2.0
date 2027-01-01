@@ -119,6 +119,24 @@ public final class ClientHudOverlays
         g.drawString(mc.font, line, sw - mc.font.width(line) - 4, y, color);
     }
 
+    /** Whether the aircraft watches the ground for its pilot, a line above what it does about hovering. */
+    private static void drawCrashPrevention(GuiGraphics g, Minecraft mc, Plane plane, int sw, int sh)
+    {
+        if (!plane.hasCrashPrevention() || plane.hasLanded() || plane.isWalking())
+            return;
+        String key = "off";
+        int color = 0xFFFF55;
+        if (plane.isCrashPreventionOn())
+        {
+            key = plane.isPullingUp() ? "pulling_up" : "on";
+            color = plane.isPullingUp() ? 0xFF5555 : 0xFFFFFF;
+        }
+        g.pose().pushPose();
+        g.pose().translate(0F, -mc.font.lineHeight - 2F, 0F);
+        drawAboveChat(g, mc, Component.translatable("gui.flansmodultimate.crash_prevention." + key, KeyInputHandler.getCrashPreventionKeyName()), sw, sh, color);
+        g.pose().popPose();
+    }
+
     /** The seat the player sits in, or the driver seat of the remote drone they fly when it shows its pilot HUD. */
     @Nullable
     private static Seat pilotSeat(@Nullable LocalPlayer player)
@@ -287,6 +305,7 @@ public final class ClientHudOverlays
             drawAboveChat(g, mc, line, sw, sh, 0x55FFFF);
             return;
         }
+        drawCrashPrevention(g, mc, plane, sw, sh);
         HoverFlight.State state = plane.getHoverState();
         if (state == HoverFlight.State.STARTING && plane.getThrottle() > 0F)
             return;

@@ -69,7 +69,7 @@ final class DamageEffectEmitter
         if (density <= 0D || minecraft.level == null || entity.level() != minecraft.level)
             return;
         ModClientConfig config = ModClientConfig.get();
-        double reach = DamageParticles.LANDMARK_RANGE * (config == null ? 1D : config.particleDistanceScale);
+        double reach = DamageParticles.LANDMARK_RANGE * (config == null ? 1D : config.particleDistanceScale) + (source.type().isLargeHull() ? source.type().getHullReach() : 0D);
         if (entity.position().distanceToSqr(minecraft.gameRenderer.getMainCamera().getPosition()) > reach * reach)
             return;
         int wreckAge = source.wreckAge();

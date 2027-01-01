@@ -13,6 +13,7 @@ import com.flansmodultimate.common.command.*;
 import com.flansmodultimate.common.digitalammo.DigitalAmmoStorageHandler;
 import com.flansmodultimate.common.digitalammo.DigitalAmmoSupplyHandler;
 import com.flansmodultimate.common.distant.DistantSync;
+import com.flansmodultimate.common.distant.LargeHullLoader;
 import com.flansmodultimate.common.driveables.collision.DriveableCollisionBypass;
 import com.flansmodultimate.common.entity.*;
 import com.flansmodultimate.common.eras.EraRestrictions;
@@ -293,6 +294,7 @@ public final class CommonEventHandler
         AbilitySupport.tickServer();
         CraterCarver.tick();
         DistantSync.tick(server, ticker);
+        LargeHullLoader.tick(server, ticker);
         Companions.tick(server);
 
         Iterator<UUID> it = nightVisionPlayers.iterator();

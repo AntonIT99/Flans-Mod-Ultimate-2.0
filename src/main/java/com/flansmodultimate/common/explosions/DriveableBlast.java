@@ -1,7 +1,7 @@
 package com.flansmodultimate.common.explosions;
 
+import com.flansmodultimate.common.driveables.collision.DriveableSearch;
 import com.flansmodultimate.common.entity.Driveable;
-import com.flansmodultimate.common.types.DriveableType;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.server.level.ServerLevel;
@@ -26,8 +26,8 @@ public final class DriveableBlast extends FlanExplosion
     @SuppressWarnings("java:S1848")
     public static void detonate(ServerLevel level, Vec3 at, @Nullable Entity direct, @Nullable Entity owner, Stats stats)
     {
-        AABB reach = new AABB(at, at).inflate(stats.blastRadius() + DriveableType.getMaxBulletDetectionRadius());
-        if (!level.getEntitiesOfClass(Driveable.class, reach).isEmpty())
+        AABB reach = new AABB(at, at).inflate(stats.blastRadius());
+        if (!DriveableSearch.reaching(level, null, reach).isEmpty())
             new DriveableBlast(level, direct, owner instanceof LivingEntity living ? living : null, at, stats);
     }
 

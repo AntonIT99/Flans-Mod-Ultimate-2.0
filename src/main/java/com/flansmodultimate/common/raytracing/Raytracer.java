@@ -5,6 +5,7 @@ import com.flansmodultimate.api.entity.HumanoidBody;
 import com.flansmodultimate.api.entity.IFlanHumanoidBody;
 import com.flansmodultimate.common.PlayerData;
 import com.flansmodultimate.common.blockfront.BlockFrontVehicles;
+import com.flansmodultimate.common.driveables.collision.DriveableSearch;
 import com.flansmodultimate.common.driveables.parts.PartBodies;
 import com.flansmodultimate.common.driveables.parts.PartBody;
 import com.flansmodultimate.common.entity.*;
@@ -97,7 +98,7 @@ public class Raytracer
         margin = Math.max(margin, SpeciesBody.getLargestOverhang());
         AABB search = segment.inflate(margin);
         List<Entity> candidates = new ArrayList<>(ModUtils.queryEntities(level, bullet, search, entity -> !(entity instanceof Driveable)));
-        candidates.addAll(ModUtils.queryEntities(level, bullet, segment.inflate(DriveableType.getMaxBulletDetectionRadius()), Driveable.class, null));
+        candidates.addAll(DriveableSearch.reaching(level, bullet, segment));
         candidates.addAll(TankHits.tanksBeyond(level, bullet, segment, search));
 
         checkPartBodyHits(level, entitiesToIgnore, origin, motion, owner, hits);
@@ -609,7 +610,7 @@ public class Raytracer
         boolean found = blocked;
         AABB segment = new AABB(eye, nearest);
         List<Entity> candidates = new ArrayList<>(ModUtils.queryEntities(level, own, segment.inflate(1D), entity -> !(entity instanceof Driveable) && entity.isPickable()));
-        candidates.addAll(ModUtils.queryEntities(level, own, segment.inflate(DriveableType.getMaxBulletDetectionRadius()), Driveable.class, null));
+        candidates.addAll(DriveableSearch.reaching(level, own, segment));
         for (Entity entity : candidates)
         {
             if (own.isPartOfThis(entity) || !ModUtils.canEntityBeHitByBullets(entity))

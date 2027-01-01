@@ -161,7 +161,7 @@ public final class DriveableItemRenderer
             }
         }
 
-        float cameraDistance = Mth.clamp(type.getCameraDistance(), 0.25F, 64F);
+        float cameraDistance = type.isLargeHull() ? type.getCameraDistance() : Mth.clamp(type.getCameraDistance(), 0.25F, 64F);
         float finalScale = scale / cameraDistance;
         poseStack.scale(finalScale, finalScale, finalScale);
     }

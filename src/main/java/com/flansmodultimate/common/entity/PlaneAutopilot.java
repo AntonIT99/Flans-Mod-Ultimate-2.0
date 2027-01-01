@@ -49,6 +49,8 @@ final class PlaneAutopilot implements Autopilot.Surroundings
     /** Keeps the chunks right around the ticket simulated. */
     private static final int TICKET_DISTANCE = 3;
     private static final double TICKET_SPACING = 32D;
+    /** Of a landing place around which the ground below a large hull is kept loaded, beyond the reach of that hull. */
+    private static final double PLACE_DISTANCE = 512D;
     /** How far ahead the area is loaded: a little more than the two seconds the autopilot looks ahead. */
     private static final int AHEAD_TICKS = 60;
     /** Blocks around the goal looked at first. */
@@ -285,7 +287,7 @@ final class PlaneAutopilot implements Autopilot.Surroundings
         // A level without players stops ticking its entities after 300 ticks.
         level().resetEmptyTime();
         Vec3 velocity = plane.getDeltaMovement();
-        double reach = Autopilot.stop(velocity).horizontalDistance() + velocity.horizontalDistance() * AHEAD_TICKS + TICKET_SPACING;
+        double reach = Autopilot.stop(velocity).horizontalDistance() + velocity.horizontalDistance() * AHEAD_TICKS + TICKET_SPACING + (isWide() ? hull.halfLength() : 0D);
         Vec3 ahead = velocity.horizontalDistance() < 0.01D ? plane.flightForwardVector() : velocity;
         double length = Math.max(1.0E-4D, ahead.horizontalDistance());
         for (double distance = 0D; distance <= reach; distance += TICKET_SPACING)
@@ -293,6 +295,23 @@ final class PlaneAutopilot implements Autopilot.Surroundings
             ChunkPos chunk = new ChunkPos(BlockPos.containing(plane.getX() + ahead.x / length * distance, 0D, plane.getZ() + ahead.z / length * distance));
             level().getChunkSource().addRegionTicket(TICKET, chunk, TICKET_DISTANCE, chunk);
         }
+        loadPlace();
+    }
+
+    /** @return whether the hull reaches beyond the chunks a ticket keeps loaded around it */
+    private boolean isWide()
+    {
+        return hull.radius() > TICKET_DISTANCE * 16D;
+    }
+
+    /** Keeps all of the ground loaded that a hull comes down on, where it reaches beyond the area loaded anyway. Ground that is not loaded cannot be judged. */
+    private void loadPlace()
+    {
+        if (place == null || !isWide() || goal instanceof AutopilotGoal.Descend
+            || Math.hypot(plane.getX() - place.x(), plane.getZ() - place.z()) > hull.radius() + PLACE_DISTANCE)
+            return;
+        for (ChunkPos chunk : hull.chunksBelow(place.x(), place.z(), place.heading()))
+            level().getChunkSource().addRegionTicket(TICKET, chunk, 0, chunk);
     }
 
     private Component display()
@@ -385,7 +404,14 @@ final class PlaneAutopilot implements Autopilot.Surroundings
     private void load(ServerLevel ground, double x, double z)
     {
         ChunkPos centre = new ChunkPos(BlockPos.containing(x, 0D, z));
-        ground.getChunkSource().addRegionTicket(TICKET, centre, chunksAround(), centre);
+        int around = chunksAround();
+        if (!isWide())
+        {
+            ground.getChunkSource().addRegionTicket(TICKET, centre, around, centre);
+            return;
+        }
+        // One ticket reaches 33 chunks at most, which a warship needs more than, and would let all of them tick.
+        ChunkPos.rangeClosed(centre, around).forEach(chunk -> ground.getChunkSource().addRegionTicket(TICKET, chunk, 0, chunk));
     }
 
     /** @return whether all of the area to look at is loaded, after asking for it */

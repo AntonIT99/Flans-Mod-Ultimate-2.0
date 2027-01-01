@@ -57,6 +57,14 @@ class PlaneTypeSpaceTest
     }
 
     @Test
+    void onlyAnAircraftThatHoversKeepsItselfOffTheGround()
+    {
+        assertTrue(read(file("ship", "HasHover True", "HasCrashPrevention True")).isHasCrashPrevention());
+        assertFalse(read(file("ship", "HasCrashPrevention True")).isHasCrashPrevention(), "could not stop where it is too late");
+        assertFalse(read(file("ship", "HasHover True")).isHasCrashPrevention());
+    }
+
+    @Test
     void aDefinitionNamesTheRoomsInsideAndTheWayIn()
     {
         PlaneType ship = read(file("ship", "RoomsPlan fury", "AccessPoint -216 -22 0 -160 18 0"));

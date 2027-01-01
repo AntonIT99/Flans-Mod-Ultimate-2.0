@@ -1,6 +1,7 @@
 package com.flansmodultimate.client.particle;
 
 import com.flansmodultimate.FlansModTextures;
+import com.flansmodultimate.client.render.entity.LargeHullView;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -20,6 +21,9 @@ public final class LegacyParticleRenderTypes
 {
     public static final ParticleRenderType TRANSLUCENT = create("FLAN_LEGACY_TRANSLUCENT", false);
     public static final ParticleRenderType PREMULTIPLIED = create("FLAN_LEGACY_PREMULTIPLIED", true);
+    /** As the two above, but seen as far as a large hull is instead of disappearing in the fog at the end of the chunks. */
+    public static final ParticleRenderType HAZE_TRANSLUCENT = create("FLAN_HAZE_TRANSLUCENT", false, true);
+    public static final ParticleRenderType HAZE_PREMULTIPLIED = create("FLAN_HAZE_PREMULTIPLIED", true, true);
     /** Muzzle smoke must never write a depth silhouette over the gun or its flash. */
     public static final ParticleRenderType GUN_SMOKE = new ParticleRenderType()
     {
@@ -138,6 +142,11 @@ public final class LegacyParticleRenderTypes
 
     private static ParticleRenderType create(String name, boolean premultiplied)
     {
+        return create(name, premultiplied, false);
+    }
+
+    private static ParticleRenderType create(String name, boolean premultiplied, boolean haze)
+    {
         return new ParticleRenderType()
         {
             @Override
@@ -156,7 +165,10 @@ public final class LegacyParticleRenderTypes
             @Override
             public void end(Tesselator tesselator)
             {
-                drawWithDepth(tesselator);
+                if (haze)
+                    LargeHullView.inHaze(() -> drawWithDepth(tesselator));
+                else
+                    drawWithDepth(tesselator);
                 RenderSystem.defaultBlendFunc();
                 RenderSystem.depthMask(true);
             }

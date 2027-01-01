@@ -167,7 +167,7 @@ final class FlightSimulator implements Autopilot.Surroundings, Terrain
             yawRate = still ? 0F : LegacyPlanePhysics.approachMomentum(yawRate, rates().yaw(), ship.inertia);
             RotatedAxes heading = new RotatedAxes(axes.getYaw(), 0F, 0F);
             heading.rotateLocalYaw(yawRate);
-            axes = new RotatedAxes(heading.getYaw(), HoverFlight.level(axes.getPitch()), HoverFlight.level(axes.getRoll()));
+            axes = new RotatedAxes(heading.getYaw(), HoverFlight.level(axes.getPitch(), ship.hull.radius()), HoverFlight.level(axes.getRoll(), ship.hull.radius()));
             pitchRate = 0F;
             rollRate = 0F;
             yawRate *= 0.95F;

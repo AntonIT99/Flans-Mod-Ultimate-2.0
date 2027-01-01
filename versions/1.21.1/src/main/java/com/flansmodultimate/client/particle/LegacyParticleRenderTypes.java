@@ -1,6 +1,7 @@
 package com.flansmodultimate.client.particle;
 
 import com.flansmodultimate.FlansModTextures;
+import com.flansmodultimate.client.render.entity.LargeHullView;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -26,6 +27,9 @@ public final class LegacyParticleRenderTypes
     private static final ResourceLocation PARTICLE_ATLAS = ResourceLocation.withDefaultNamespace("textures/atlas/particles.png");
     public static final ParticleRenderType TRANSLUCENT = create("FLAN_LEGACY_TRANSLUCENT", false);
     public static final ParticleRenderType PREMULTIPLIED = create("FLAN_LEGACY_PREMULTIPLIED", true);
+    /** As the two above, but seen as far as a large hull is instead of disappearing in the fog at the end of the chunks. */
+    public static final ParticleRenderType HAZE_TRANSLUCENT = create("FLAN_HAZE_TRANSLUCENT", false);
+    public static final ParticleRenderType HAZE_PREMULTIPLIED = create("FLAN_HAZE_PREMULTIPLIED", true);
     /** Muzzle smoke must never write a depth silhouette over the gun or its flash. */
     public static final ParticleRenderType GUN_SMOKE = new ParticleRenderType()
     {
@@ -87,7 +91,9 @@ public final class LegacyParticleRenderTypes
      */
     public static void drawBatch(@Nullable ParticleRenderType type, MeshData mesh, Consumer<MeshData> draw)
     {
-        if (usesDepthPass(type))
+        if (type == HAZE_TRANSLUCENT || type == HAZE_PREMULTIPLIED)
+            LargeHullView.inHaze(() -> drawWithDepth(mesh));
+        else if (usesDepthPass(type))
             drawWithDepth(mesh);
         else if (type == GUN_SMOKE || type == TracerBeamParticle.RENDER_TYPE)
         {

@@ -353,10 +353,20 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
      * are rounded to floats. Legacy driveables instead define their total as the
      * sum of the authored health of every part.
      * </p>
-     * How far any driveable's hull can reach from its centre, for bounding bullet searches.
+     * How far any driveable's hull can reach from its centre, for bounding bullet searches. Large hulls are left out, as they
+     * would widen every search; {@link com.flansmodultimate.common.driveables.collision.DriveableSearch} finds them separately.
      */
     @Getter
     private static volatile float maxBulletDetectionRadius = 8F;
+    /** A hull that reaches further than this from its centre, in blocks, is large; see {@link #isLargeHull}. */
+    private static final float LARGE_HULL_REACH = 64F;
+    /**
+     * Distance in blocks from the centre to the farthest corner of a part box.
+     * -- GETTER --
+     * How far the hull reaches from its centre, in blocks.
+     */
+    @Getter
+    protected float hullReach;
     protected int animFrames = 2;
 
     protected int startSoundRange = -1;
@@ -1488,9 +1498,13 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
                 bulletDetectionRadius = Math.max(bulletDetectionRadius, box.getRootPosition().length() + box.getRadius());
             bulletDetectionRadius += 1F;
         }
-        synchronized (DriveableType.class)
+        hullReach = (float) health.values().stream().filter(Objects::nonNull).map(CollisionBox::asAabb).mapToDouble(DriveableType::farthestCorner).max().orElse(0D);
+        if (!isLargeHull())
         {
-            maxBulletDetectionRadius = Math.max(maxBulletDetectionRadius, bulletDetectionRadius);
+            synchronized (DriveableType.class)
+            {
+                maxBulletDetectionRadius = Math.max(maxBulletDetectionRadius, bulletDetectionRadius);
+            }
         }
         deriveWheelContactClearance();
         resolvedPhysics = VehiclePhysicsResolver.resolve(physicsCategory(), realWorldSpec, deriveGeometry(), legacyPhysicsHints());
@@ -1498,6 +1512,20 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
         resolvedHealth = VehicleHealthScaler.resolve(useRealisticVehicleHealth, realWorldSpec.massKg(), authoredHealth, ModCommonConfig.realisticVehicleHealthScale());
         health.clear();
         health.putAll(resolvedHealth.boxes());
+    }
+
+    static double farthestCorner(AABB box)
+    {
+        return new Vec3(Math.max(Math.abs(box.minX), Math.abs(box.maxX)), Math.max(Math.abs(box.minY), Math.abs(box.maxY)), Math.max(Math.abs(box.minZ), Math.abs(box.maxZ))).length();
+    }
+
+    /**
+     * Whether the hull reaches so far that its centre says little about where it is, as with a warship of hundreds of metres.
+     * It is then loaded, sent, drawn and hit by its hull rather than by its centre.
+     */
+    public boolean isLargeHull()
+    {
+        return Math.max(hullReach, bulletDetectionRadius) > LARGE_HULL_REACH;
     }
 
     public float getTotalHp()

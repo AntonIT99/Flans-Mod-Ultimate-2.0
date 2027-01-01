@@ -160,6 +160,8 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     protected static final int ENGINE_LOOP_HOLD_TICKS = 10;
     /** How far a player outside the driveable may stand from its origin and still use its inventory. */
     private static final double INVENTORY_REACH_SQUARED = 64D;
+    /** How far from their seat a player's controls are still taken. Measured from the seat, which can be far from the centre of a large hull. */
+    private static final double MAX_INPUT_DISTANCE_SQUARED = 4096D;
     protected static final int FLAG_IT1_CAN_FIRE = 1 << 5;
     protected static final int FLAG_IT1_RELOADING = 1 << 6;
     /** Countermeasures have finished deploying but are not ready to fire again. */
@@ -188,6 +190,10 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     protected static final int FLAG_HELD = 1 << 18;
     /** A walker is in the air from a leap. */
     protected static final int FLAG_LEAPING = 1 << 19;
+    /** An aircraft pulls up by itself before it flies into the ground. */
+    protected static final int FLAG_PULLING_UP = 1 << 20;
+    /** The pilot switched off that it does. */
+    protected static final int FLAG_CRASH_PREVENTION_OFF = 1 << 21;
     private static final String NBT_VELOCITY = "driveable_velocity";
 
     protected static final EntityDataAccessor<Integer> DATA_WEAPON_HEAT = SynchedEntityData.defineId(Driveable.class, EntityDataSerializers.INT);
@@ -261,6 +267,10 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     private static final float BREAK_UP_DAMAGE_SHARE = 0.5F;
     /** The hardest a blast that does not break a wreck up can throw it, in blocks a tick. */
     private static final double MAX_WRECK_SHOVE = 0.8D;
+    /** Length in blocks up to which a blast shoves the wreck of a ship as hard as that of a vehicle. */
+    private static final double SHOVED_SHIP_LENGTH = 8D;
+    /** Fireball of each part of a large hull that strikes the ground, in blocks. */
+    private static final float LARGE_HULL_FIREBALL = 24F;
     /** Matches the radius the server used when it still broadcast emitter particles. */
     private static final double EMITTER_PARTICLE_RANGE = 128D;
     /** Just below what movement packets cut the velocity off at in every direction, in blocks per tick. */
@@ -518,6 +528,9 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     private CrashMode wreckCrashMode = CrashMode.TUMBLE;
     /** Server: the turn a falling aircraft wreck makes each tick, as a world-space rotation vector in degrees. */
     private Vec3 wreckCrashRotation = Vec3.ZERO;
+    /** How a ship held up by repulsors goes down, crippled or dead; {@code null} until it does and for anything else. */
+    @Nullable
+    private ShipWreck shipWreck;
     /** Server: whether the blow that destroyed the core was a large blast, which may break an aircraft up in the air. */
     protected boolean blownApart;
     /** Server: the fire stage last sent, so a client is told the moment its wreck's fire changes. */
@@ -1852,6 +1865,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             measureClientVelocity();
             if (collisionHelper != null)
                 collisionHelper.tick(this);
+            DriveableSearch.register(this);
             if (clientWreckAge >= 0)
                 ++clientWreckAge;
             ClientHooks.RENDER.tickDriveableDamageEffects(this);
@@ -1914,6 +1928,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             return;
         if (collisionHelper != null)
             collisionHelper.tick(this);
+        DriveableSearch.register(this);
         externalImpulses.settle(getDeltaMovement());
         if (configType.isEvilGolem())
             evilCommand.tick(this);
@@ -5273,7 +5288,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     }
 
     /**
-     * Exit spot on top of ships, or beside other driveables, preferring the seat being left.
+     * Exit spot on top of ships and large hulls, or beside other driveables, preferring the seat being left.
      *
      * <p>
      * Candidates are tested against the shaped hulls as well as blocks:
@@ -5291,7 +5306,8 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
                 return ramp;
         }
         Vec3 origin = position();
-        if (configType != null && configType.isShip())
+        // Nobody gets off beside an aircraft of several hundred blocks, and its middle is far from the seat.
+        if (configType != null && (configType.isShip() || configType.isLargeHull()))
             return getShipDismountPosition(passenger, seatIndex);
         Vec3 right = getRightVector().multiply(1D, 0D, 1D);
         right = right.lengthSqr() < 1.0E-6D ? new Vec3(1D, 0D, 0D) : right.normalize();
@@ -5410,7 +5426,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         boolean remote = seat == null && isRemotelyPilotedBy(player);
         if (remote)
             seat = getDriverSeat();
-        if (!isAlive() || isHeld() || player.level() != level() || !remote && player.distanceToSqr(this) > 4096D)
+        if (!isAlive() || isHeld() || player.level() != level() || !remote && (seat == null || player.distanceToSqr(seat) > MAX_INPUT_DISTANCE_SQUARED))
             return;
         if (seat == null || seat.getDriveable() != this || !seat.acceptInput(player, mask, aimYaw, aimPitch, sequence))
             return;
@@ -6012,6 +6028,12 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     public boolean isWreckHull(@Nullable EnumDriveablePart part)
     {
         return part == EnumDriveablePart.CORE && isWreck();
+    }
+
+    /** @return whether the part is solid to whoever walks into it or on it, which the hull of a wreck stays until the wreck is gone */
+    public boolean isPartSolid(@Nullable EnumDriveablePart part)
+    {
+        return isPartIntact(part) || isWreckHull(part);
     }
 
     /** Damage penalty used by legacy vehicle acceleration and maximum throttle. */
@@ -7620,7 +7642,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
      */
     private void seedWreckTumble()
     {
-        if (wreckLanded)
+        if (wreckLanded || getShipWreck() != null)
         {
             wreckSpinYaw = 0F;
             wreckSpinPitch = 0F;
@@ -7766,6 +7788,14 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         Vec3 away = from == null ? Vec3.ZERO : position().subtract(from);
         // Straight up for a blast underneath the wreck, otherwise away from it and lifted.
         Vec3 push = away.horizontalDistanceSqr() < 1.0E-4D ? new Vec3(0D, 1D, 0D) : away.normalize().multiply(1D, 0D, 1D).add(0D, 0.6D, 0D).normalize();
+        ShipWreck ship = getShipWreck();
+        if (ship != null)
+        {
+            // It is shaken, but far too heavy to be thrown about.
+            setDeltaMovement(getDeltaMovement().add(push.multiply(1D, wreckLanded ? 0D : 1D, 1D).scale(force * Math.min(1D, SHOVED_SHIP_LENGTH / ship.length()))));
+            hasImpulse = true;
+            return;
+        }
         setDeltaMovement(getDeltaMovement().add(push.scale(force)));
         hasImpulse = true;
         wreckLanded = false;
@@ -7834,6 +7864,12 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         if (wreckImpactCooldown > 0)
             --wreckImpactCooldown;
         boolean water = isInWater();
+        ShipWreck ship = water ? null : getShipWreck();
+        if (ship != null)
+        {
+            tickShipWreck(ship);
+            return;
+        }
         // The ground the wreck was resting on at the start of the tick, which both the slide and the settling read.
         WreckGround ground = !water && onGround() ? sampleWreckGround() : null;
         double fallSpeed = -getDeltaMovement().y;
@@ -7848,6 +7884,47 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         if (contact && (!wreckLanded || wreckImpactCooldown <= 0 && fallSpeed > WreckPhysics.MIN_IMPACT_FALL_SPEED))
             landWreck(fallSpeed, water);
         turnWreck(flying && !contact, contact, water, ground);
+        if (collisionHelper != null)
+            collisionHelper.tick(this);
+        updateProxyPositions();
+        syncChangedPartState();
+    }
+
+    /** @return how this ship goes down, or {@code null} for anything that repulsors do not hold up */
+    @Nullable
+    protected ShipWreck getShipWreck()
+    {
+        ShipWreck known = shipWreck;
+        shipWreck = ShipWreck.of(this, known);
+        // One that lay on the ground already, such as one loaded with the world, does not crash again.
+        if (shipWreck != null && shipWreck != known && wreckLanded)
+            shipWreck.markStruck();
+        return shipWreck;
+    }
+
+    /** Forgets how a crippled ship was turning, once it can be flown again. */
+    protected void steadyShip()
+    {
+        if (shipWreck != null)
+            shipWreck.steady();
+    }
+
+    /** A dead ship sinks out of the sky and ploughs into the ground, which it strikes with one part of its keel after the other. */
+    private void tickShipWreck(ShipWreck ship)
+    {
+        double fallSpeed = -getDeltaMovement().y;
+        List<Vec3> impacts = new ArrayList<>();
+        Vec3 velocity = ship.settle(getDeltaMovement(), 0.08D * ModCommonConfig.gravityFactor(level()), impacts);
+        setDeltaMovement(velocity);
+        // Its keel finds the ground by itself; the small collision box at its middle would only hold it up in the wrong place.
+        setPos(position().add(velocity));
+        setOnGround(ship.isLying());
+        // A small ship strikes as a whole, a large one goes on crashing as its hull comes down.
+        for (Vec3 impact : impacts)
+        {
+            if (!wreckLanded || hasLargeHull())
+                landWreck(fallSpeed, false, impact);
+        }
         if (collisionHelper != null)
             collisionHelper.tick(this);
         updateProxyPositions();
@@ -8136,6 +8213,11 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
      */
     private void landWreck(double fallSpeed, boolean water)
     {
+        landWreck(fallSpeed, water, position());
+    }
+
+    private void landWreck(double fallSpeed, boolean water, Vec3 at)
+    {
         boolean firstImpact = !wreckLanded;
         wreckLanded = true;
         wreckImpactCooldown = WRECK_IMPACT_COOLDOWN;
@@ -8152,10 +8234,10 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
                 if (blast.happens())
                     createExplosion(new DriveableExplosion(water ? 0F : Math.max(configType.getDeathFireRadius(), blast.fireRadius()), blast.radius(),
                         configType.isDeathExplosionBreaksBlocks(), configType.getDeathExplosionDamageVsLiving(), configType.getDeathExplosionDamageVsPlayer(),
-                        configType.getDeathExplosionDamageVsPlane(), configType.getDeathExplosionDamageVsVehicle()), position());
+                        configType.getDeathExplosionDamageVsPlane(), configType.getDeathExplosionDamageVsVehicle()), at);
             }
             if (level() instanceof ServerLevel server)
-                AircraftCrashEffects.crash(server, position(), radius, water, getId());
+                AircraftCrashEffects.crash(server, at, hasLargeHull() ? LARGE_HULL_FIREBALL : radius, water, getId(), hasLargeHull() ? configType.getHullReach() : 0D);
             return;
         }
         // Not a fireball: a burnt-out hull coming down is dust, a scorched patch and a great deal of noise.
@@ -9480,7 +9562,8 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             AABB bounds = configType.getBounds().orElse(null);
             if (bounds != null)
             {
-                double scale = Math.abs(configType.getModelScale());
+                // Definitions give the boxes in blocks whatever the scale. The scale leaves room for models that reach past them, which a large hull does not need
+                double scale = hasLargeHull() ? 1D : Math.abs(configType.getModelScale());
                 double farX = Math.max(Math.abs(bounds.minX), Math.abs(bounds.maxX)) * scale;
                 double farZ = Math.max(Math.abs(bounds.minZ), Math.abs(bounds.maxZ)) * scale;
                 double farY = Math.max(Math.abs(bounds.minY), Math.abs(bounds.maxY)) * scale;
@@ -9497,11 +9580,20 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     @Override
     public boolean shouldRenderAtSqrDistance(double distSq)
     {
+        // Its centre can be out of sight while its hull fills the view, so it is drawn for as long as the server sends it
+        if (hasLargeHull())
+            return true;
         double configuredDistance = EntityDistancePolicy.renderDistance(this, false);
         if (distSq < configuredDistance * configuredDistance)
             return true;
         double distance = DistantRenderRange.driveableRenderDistance();
         return distance > 0D && distSq < distance * distance;
+    }
+
+    /** Whether this is a large hull; see {@link DriveableType#isLargeHull}. */
+    public boolean hasLargeHull()
+    {
+        return configType != null && configType.isLargeHull();
     }
 
     /**

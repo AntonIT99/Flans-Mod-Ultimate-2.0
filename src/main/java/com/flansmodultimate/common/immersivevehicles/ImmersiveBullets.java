@@ -3,8 +3,8 @@ package com.flansmodultimate.common.immersivevehicles;
 import com.flansmodultimate.common.FlanDamageSources;
 import com.flansmodultimate.common.ForeignHullHits;
 import com.flansmodultimate.common.ForeignWeapons;
+import com.flansmodultimate.common.driveables.collision.DriveableSearch;
 import com.flansmodultimate.common.entity.Driveable;
-import com.flansmodultimate.common.types.DriveableType;
 import com.flansmodultimate.config.ForeignMappings.WeaponProfile;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -63,9 +63,10 @@ public final class ImmersiveBullets
             Vec3 from = ImmersiveHooks.vector(ImmersiveHooks.get(ImmersiveHooks.get(damage, "box"), "globalCenter"));
             Vec3 to = from.add(ImmersiveHooks.vector(motion));
             Entity shooter = ImmersiveHooks.unwrap(ImmersiveHooks.get(damage, "entityResponsible"));
-            AABB reach = new AABB(from, to).inflate(DriveableType.getMaxBulletDetectionRadius());
-            for (Driveable driveable : level.getEntitiesOfClass(Driveable.class, reach, candidate -> isTarget(candidate, shooter)))
+            for (Driveable driveable : DriveableSearch.reaching(level, null, new AABB(from, to)))
             {
+                if (!isTarget(driveable, shooter))
+                    continue;
                 Vec3 contact = ForeignHullHits.clip(driveable, from, to);
                 if (contact == null)
                     continue;

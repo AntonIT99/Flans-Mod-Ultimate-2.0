@@ -72,6 +72,7 @@ public final class DriveableDamageEffects
             VehicleAmbientEffects.tick(source);
             DamageEffectEmitter.tick(source);
             AircraftDistressEffects.tick(source);
+            ShipDeathEffects.tick(source);
         }
         CrashSlideEffects.tick(driveable);
         if (driveable.isWreck())

@@ -1,9 +1,9 @@
 package com.flansmodultimate.common.blockfront;
 
+import com.flansmodultimate.common.driveables.collision.DriveableSearch;
 import com.flansmodultimate.common.entity.Driveable;
 import com.flansmodultimate.common.guns.ShootingHelper;
 import com.flansmodultimate.common.raytracing.hits.DriveableHit;
-import com.flansmodultimate.common.types.DriveableType;
 import com.flansmodultimate.config.ForeignMappings;
 import com.flansmodultimate.config.ModCommonConfig;
 import com.flansmodultimate.platform.PlatformEnvironment;
@@ -54,8 +54,8 @@ public final class BlockFrontRounds
         Level level = shooter.level();
         if (from.distanceToSqr(to) < 1.0E-12D || level.isClientSide && PlatformEnvironment.currentServer() == null)
             return null;
-        AABB around = new AABB(from, to).inflate(DriveableType.getMaxBulletDetectionRadius());
-        List<Driveable> driveables = level.getEntitiesOfClass(Driveable.class, around, driveable -> !driveable.isRemoved() && driveable.getConfigType() != null && !driveable.isAboard(shooter));
+        List<Driveable> driveables = DriveableSearch.reaching(level, null, new AABB(from, to));
+        driveables.removeIf(driveable -> driveable.getConfigType() == null || driveable.isAboard(shooter));
         if (driveables.isEmpty() || BlockFrontVehicles.ask(BlockFrontHooks::areHitsVerified).orElse(true))
             return null;
         return driveables.stream().flatMap(driveable -> firstHit(driveable, from, to).stream()).map(hit -> new Contact(hit.getDriveable(), hit.getHitPosition()))

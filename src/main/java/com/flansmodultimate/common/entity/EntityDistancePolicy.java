@@ -5,6 +5,7 @@ import com.flansmodultimate.config.ModClientConfig;
 import com.flansmodultimate.config.ModCommonConfig;
 import org.jetbrains.annotations.Nullable;
 
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 
 import java.util.concurrent.atomic.AtomicLong;
@@ -39,12 +40,28 @@ public final class EntityDistancePolicy
         return root instanceof Driveable driveable ? driveable : null;
     }
 
-    /** Negative means leave the vanilla tracker alone. All returned ranges are blocks. Crews share their driveable's range. */
+    /**
+     * Negative means leave the vanilla tracker alone. All returned ranges are blocks. Crews share their driveable's range, which
+     * counts from the hull where that is large.
+     */
     public static int trackingRange(Entity entity)
     {
         if (entity instanceof Driveable || entity instanceof Seat || entity instanceof Wheel || riddenDriveable(entity) != null)
-            return ModCommonConfig.driveableTrackingRange();
+            return ModCommonConfig.driveableTrackingRange() + largeHullReach(entity);
         return isFlanNpc(entity) ? ModCommonConfig.flanNpcTrackingRange() : -1;
+    }
+
+    /** How far the large hull that an entity is, or belongs to, reaches from its centre in whole blocks; 0 for any other. */
+    private static int largeHullReach(Entity entity)
+    {
+        Driveable driveable = riddenDriveable(entity);
+        if (entity instanceof Driveable self)
+            driveable = self;
+        else if (entity instanceof Seat seat)
+            driveable = seat.getDriveable();
+        else if (entity instanceof Wheel wheel)
+            driveable = wheel.getDriveable();
+        return driveable != null && driveable.hasLargeHull() ? Mth.ceil(driveable.getConfigType().getHullReach()) : 0;
     }
 
     /**
@@ -59,6 +76,9 @@ public final class EntityDistancePolicy
     /** Whether the client draws this entity, a driveable or one of its crew, in chunks it has not loaded or built. */
     public static boolean rendersBeyondChunks(Entity entity)
     {
+        // Part of a large hull is in view long after the chunk of its centre is not
+        if (entity instanceof Driveable driveable && driveable.hasLargeHull())
+            return true;
         ModClientConfig config = ModClientConfig.get();
         return config != null && extendsBeyondChunks(config.driveableRenderDistanceMultiplier) && (entity instanceof Driveable || riddenDriveable(entity) != null);
     }
