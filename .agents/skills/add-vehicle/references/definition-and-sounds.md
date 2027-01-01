@@ -30,6 +30,9 @@ Wrong signs and forgotten offsets show at once. Mounted guns: the round leaves 2
   outside of the track boxes. Paint them in every scheme and make each icon a second time without them (`flansmod:bare` in the item model).
 - The seat of a hull gunner lies in front of the turret, or the turret fills the picture. His eye is 18 units above the y of `Passenger`: about 9 above the hull roof works.
 - Lower the eyes of a crewman behind a sight until no part of the hull stands in the picture: the seat height is not that of the real man.
+- Open fighting compartment: `superstructure` is the fixed part and `turret` the shield that turns with the gun, with their own thin armour, and `ClosedCrew false`. Do not use `frontalArmor` or the
+  `…sideArmor` parts for its plates: they count as plates of the hull. Seated players take no damage, so the boxes may enclose the crew. The gunner's eye must stand about two units above the
+  shield, or he sees only its inside; put the seat of the model below him.
 - Visible passengers sit **on** the cushion: what they sit on is 0.58 m above the point of the seat, and the arms reach 0.46 m to each side. Check both against
   the bench and the walls of the model, above all where a wall leans inwards, and stagger passengers who sit opposite each other.
 - Check with Focused validation: reference, language, icon, category and sound length tests of the pack.

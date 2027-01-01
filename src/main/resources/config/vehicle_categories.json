@@ -22578,9 +22578,142 @@
             ],
             "ClosedCrew": "false"
         },
+        "exceptions": {
+            "PartArmorMm": [
+                "wolffgermany_marder2"
+            ],
+            "UseAmmoGroup": [
+                "wolffgermany_marder2"
+            ]
+        },
         "items": [
             "marder2",
-            "44_marder2"
+            "44_marder2",
+            "wolffgermany_marder2"
+        ]
+    },
+
+    "Marder II (Sd.Kfz. 132)": {
+        "properties": {
+            "IssueDate": "1942-04",
+            "RetirementDate": "~1944",
+            "SquashMobs": "true",
+            "RealTurnRateDegPerSec": 30,
+            "RealMassKg": 11500,
+            "RealEnginePowerPS": 140,
+            "RealMaxSpeedKmh": 55,
+            "DriveType": "TRACKED",
+            "RealMaxReverseSpeedKmh": 10,
+            "ShootDelayPrimarySeconds": 5.5,
+            "ArmorFrontMm": 30,
+            "ArmorSideMm": 14.5,
+            "ArmorRearMm": 14.5,
+            "ArmorTopMm": 10,
+            "ArmorBottomMm": 5,
+            "TurretArmorFrontMm": 14.5,
+            "TurretArmorSideMm": 10,
+            "TurretArmorRearMm": 10,
+            "PartArmorMm": ["superstructure 14.5", "leftTrack 10", "rightTrack 10"],
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "UseAmmoGroup": "76mm PaK 36(r)",
+            "ClosedCrew": "false"
+        },
+        "items": [
+            "wolffgermany_marder2d"
+        ]
+    },
+
+    "Marder III (Sd.Kfz. 139)": {
+        "properties": {
+            "IssueDate": "1942-04",
+            "RetirementDate": "~1945",
+            "SquashMobs": "true",
+            "RealTurnRateDegPerSec": 26,
+            "RealMassKg": 10670,
+            "RealEnginePowerPS": 125,
+            "RealMaxSpeedKmh": 42,
+            "DriveType": "TRACKED",
+            "RealMaxReverseSpeedKmh": 8,
+            "ShootDelayPrimarySeconds": 5.5,
+            "ArmorFrontMm": "50 17",
+            "ArmorSideMm": 15,
+            "ArmorRearMm": "15 12",
+            "ArmorTopMm": 8,
+            "ArmorBottomMm": 8,
+            "TurretArmorFrontMm": 14.5,
+            "TurretArmorSideMm": 10,
+            "TurretArmorRearMm": 10,
+            "PartArmorMm": ["superstructure 15", "leftTrack 10", "rightTrack 10"],
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "UseAmmoGroup": "76mm PaK 36(r)",
+            "ClosedCrew": "false"
+        },
+        "items": [
+            "wolffgermany_marder3"
+        ]
+    },
+
+    "Marder III Ausf. H (Sd.Kfz. 138)": {
+        "properties": {
+            "IssueDate": "1942-11",
+            "RetirementDate": "1945",
+            "SquashMobs": "true",
+            "RealTurnRateDegPerSec": 26,
+            "RealMassKg": 10800,
+            "RealEnginePowerPS": 125,
+            "RealMaxSpeedKmh": 42,
+            "DriveType": "TRACKED",
+            "RealMaxReverseSpeedKmh": 8,
+            "ShootDelayPrimarySeconds": 5,
+            "ArmorFrontMm": "50 17",
+            "ArmorSideMm": 15,
+            "ArmorRearMm": "15 12",
+            "ArmorTopMm": 8,
+            "ArmorBottomMm": 8,
+            "TurretArmorFrontMm": 15,
+            "TurretArmorSideMm": 15,
+            "TurretArmorRearMm": 15,
+            "PartArmorMm": ["superstructure 15", "leftTrack 10", "rightTrack 10"],
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "UseAmmoGroup": "75mm PaK 40",
+            "ClosedCrew": "false"
+        },
+        "items": [
+            "wolffgermany_marder3h"
+        ]
+    },
+
+    "Marder III Ausf. M (Sd.Kfz. 138)": {
+        "properties": {
+            "IssueDate": "1943-05",
+            "RetirementDate": "1945",
+            "SquashMobs": "true",
+            "RealTurnRateDegPerSec": 26,
+            "RealMassKg": 10150,
+            "RealEnginePowerPS": 150,
+            "RealMaxSpeedKmh": 47,
+            "DriveType": "TRACKED",
+            "RealMaxReverseSpeedKmh": 8,
+            "ShootDelayPrimarySeconds": 5,
+            "ArmorFrontMm": "15 30",
+            "ArmorSideMm": 15,
+            "ArmorRearMm": "10 10",
+            "ArmorTopMm": 8,
+            "ArmorBottomMm": 8,
+            "TurretArmorFrontMm": 10,
+            "TurretArmorSideMm": 10,
+            "TurretArmorRearMm": 10,
+            "PartArmorMm": ["superstructure 10", "leftTrack 10", "rightTrack 10"],
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "UseAmmoGroup": "75mm PaK 40",
+            "ClosedCrew": "false"
+        },
+        "items": [
+            "wolffgermany_marder3m"
         ]
     },
 

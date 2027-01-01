@@ -36,6 +36,8 @@ and the `AGENTS.md` of the pack. This skill holds the way of working and does no
 | `scripts/guns.py` | Gun barrels that several vehicles share |
 | `scripts/stug_iv/` | Two finished vehicles joined: hull of the Panzer IV and superstructure of the StuG III, each painted by its own painter. Four production states in one model, shown by the skins |
 | `scripts/panther/` | Four variants from one `build(kind)`, each with an early and a late state. The pattern for a family of vehicles that appears together |
+| `scripts/marder_ii/`, `scripts/marder_iii/` | Five self-propelled guns with an open fighting compartment, on hulls stripped from the finished Panzer II and Panzer 38(t): `open_parts.py` removes parts by their note and holds plates with an inner side, seats, ammunition and radio sets. `spg_build.py` is the build of both |
+| `scripts/at_guns.py`, `scripts/gun_paint.py`, `scripts/at_gun_sounds.py` | The 7.5 cm Pak 40 and the 7.62 cm Pak 36(r): shield, cradle and barrel as functions of their own, for any carriage, with their painter and sounds |
 | `scripts/tiger_ausf_b/` | Two turrets on one hull, each a vehicle of its own with two production states. Sloped plates, turrets lofted from rings of points, side guards as attachment |
 | `scripts/cat_parts.py` | What Panther and Tigers share: track path and link, steel wheel, cupola, ball mount, bow gun, fans, light muzzle brake, spare links, ring and mount of the anti-aircraft gun |
 | `scripts/markings.py` | Balkenkreuz, tactical numbers, words, stencils, bolts and seams for `paint.py` |
