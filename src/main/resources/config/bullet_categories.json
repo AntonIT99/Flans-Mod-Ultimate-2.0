@@ -13503,6 +13503,52 @@
         ]
     },
 
+    "150mm I.Gr. 38 HE (sIG 33)": {
+        "properties": {
+            "AddToAmmoGroup": "150mm sIG 33",
+            "Mass": 38000,
+            "MuzzleVelocity": 240,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTKg": 8.3,
+            "PenetrationAt100m": 30,
+            "FragType": "HE_SHELL"
+        },
+        "items": [
+            "wolffgermany_shell_german150mmsig33he"
+        ]
+    },
+
+    "150mm I.Gr. 38 Nb. Smoke (sIG 33)": {
+        "properties": {
+            "AddToAmmoGroup": "150mm sIG 33",
+            "Mass": 38500,
+            "MuzzleVelocity": 238,
+            "FallSpeed": 1.0,
+            "SmokeTime": 1200,
+            "SmokeRadius": 10,
+            "ExplosiveMassTNTg": 150,
+            "FragType": "LOW_FRAG"
+        },
+        "items": [
+            "wolffgermany_shell_german150mmsig33smoke"
+        ]
+    },
+
+    "150mm I.Gr. 39 Hl/A (sIG 33)": {
+        "properties": {
+            "AddToAmmoGroup": "150mm sIG 33",
+            "Mass": 25000,
+            "MuzzleVelocity": 275,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTKg": 5.4,
+            "PenetrationAt100m": 160,
+            "HEAT": "true"
+        },
+        "items": [
+            "wolffgermany_shell_german150mmsig33heat"
+        ]
+    },
+
     "150mm SK C/25 AA Shell": {
         "properties": {
             "Mass": 45300,

@@ -1,10 +1,11 @@
-"""Writes the projectiles of the German tank guns of 10.5, 8.8, 7.5, 5, 3.7 and 2 cm into the Germany pack: one model per calibre at real size and a skin for
+"""Writes the projectiles of the German guns of 15, 10.5, 8.8, 7.5, 5, 3.7 and 2 cm into the Germany pack: one model per calibre at real size and a skin for
 each kind of round. The KwK 42 fires the same 7.5 cm shells from a longer case and the KwK 37 from a shorter one, and the KwK 43 those of the KwK 36 from a longer case, so
 that they only get icons of their own.
 
 Colours after the Tigerfibel: Pzgr. 39 black with a white tip, older Pzgr. and Pzgr. 40 black, Gr. 39 Hl grey, Sprgr. yellow. Those of the KwK 40 follow
 the icons that its rounds already have: Pzgr. 39 with a red ring, Sprgr. 34 green with a white tip; Gr. 38 Hl grey, Nbgr. green with a white ring. Those of the
-howitzer: Pzgr. rot with a red tip, hollow charges green with a red ring and the letter of their version on the shell.
+howitzer: Pzgr. rot with a red tip, hollow charges green with a red ring and the letter of their version on the shell. Those of the heavy infantry gun were all
+olive green with a fuze of bare metal: the ring of the smoke shell stands for its white "Nb", the letter of the hollow charge for its version Hl/A.
 The armour piercing rounds have a tracer, a glowing tail that the skins of the others leave transparent.
 Run it in the root of the main repository: python .agents/skills/add-vehicle/scripts/shells.py
 """
@@ -31,6 +32,8 @@ GUNS = {
                                                "apcr_heavy": ((34, 36, 42), (104, 108, 116), True, None), "he": ((92, 120, 62), None, False, None)}),
     "105": ("10.5 cm StuH 42", 105 / 88, {"ap": (BLACK, (164, 40, 32), True, None), "ap_early": (BLACK, None, False, None), "heat": ((92, 120, 62), None, False, (164, 40, 32)),
                                           "he": ((92, 120, 62), (168, 170, 166), False, None), "smoke": ((92, 120, 62), None, False, TIP)}),
+    "150": ("15 cm sIG 33", 149.1 / 88, {"he": ((84, 96, 58), (168, 170, 166), False, None), "heat": ((84, 96, 58), (168, 170, 166), True, None),
+                                         "smoke": ((84, 96, 58), (168, 170, 166), False, TIP)}),
     # the Czechoslovak guns: D 435/3 gives black shells for the KwK 34(t) and a red tip to those of the stronger cartridge for the KwK 38(t); the first ones had no tracer
     "37": ("3.7 cm KwK 36, KwK 34(t) and KwK 38(t)", 37 / 88, {"ap": (BLACK, None, True, None), "ap_plain": (BLACK, None, False, None), "ap_red": (BLACK, (164, 40, 32), True, None),
                                                               "ap_red_plain": (BLACK, (164, 40, 32), False, None),
@@ -278,6 +281,12 @@ def main():
     round_icon("wolffgermany_shell_105mmstuh42smoke", (104, 138, 70), ring=TIP, **howitzer)
     for version in "ABC":
         round_icon(f"wolffgermany_shell_105mmstuh42heat{version.lower()}", (104, 138, 70), ring=(206, 46, 38), letter=version, **howitzer)
+    # short case of 158 x 113 mm, loaded after the shell
+    infantry = dict(size=(773, 113, 1, 1, 149, 158), ogive=.62)
+    olive, fuze = (94, 110, 62), (176, 178, 174)
+    round_icon("wolffgermany_shell_150mmsig33he", olive, fuze, **infantry)
+    round_icon("wolffgermany_shell_150mmsig33smoke", olive, fuze, TIP, **infantry)
+    round_icon("wolffgermany_shell_150mmsig33heat", olive, fuze, letter="A", size=(685, 113, 1, 1, 149, 158), ogive=.50)
     # cases of 37 x 249, 50 x 289 and 50 x 420 mm
     green_shell = (104, 138, 70)
     for name, size in (("37mmkwk36", (340, 249, 28, 14, 37, 50)), ("50mmkwk38", (455, 289, 42, 26, 50, 73)), ("50mmkwk39", (590, 420, 48, 34, 50, 73))):

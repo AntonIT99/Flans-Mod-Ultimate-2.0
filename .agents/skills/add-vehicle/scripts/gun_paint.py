@@ -170,8 +170,9 @@ def painter(v, base, clean, scheme):
             C = mix(C, C * 1.25, (E < .010) * .6)
             if hasattr(p, "bore") and nx < -.7:  # the wedge, with the base of the chamber
                 a, b = z - z.mean(), y - (p.bore * v.gunscale + v.trunnion[1])
-                C = lines(C, np.abs(b) - .075, .007)
-                C = mix(C, C * .55, (np.abs(np.hypot(a, b) - .055) < .008) * .9)
+                chamber = getattr(p, "chamber", .055)
+                C = lines(C, np.abs(b) - chamber - .020, .007)
+                C = mix(C, C * .55, (np.abs(np.hypot(a, b) - chamber) < .008) * .9)
                 C = mix(C, (150, 128, 84), (np.hypot(a, b) < .016) * .8)
         if mt == "cradle":
             C = lines(C, (x + .1) % .52 - .26, .007, .35) if max(abs(nz), abs(ny)) > .7 and np.ptp(x) > .6 else C
@@ -185,6 +186,9 @@ def painter(v, base, clean, scheme):
             if rings and np.ptp(x) > 1.2:
                 n = np.round((x - v.rings) / .062)
                 C = mix(C, RING, ((n >= 0) & (n < rings) & (np.abs(x - v.rings - n * .062) < .017)) * .95)
+        if mt == "barrel" and flat and nx > .7 and getattr(p, "mouth", 0):  # a gun without muzzle brake
+            C = mix(C, (120, 116, 108), (np.abs(r - p.mouth * v.gunscale) < .009) * .8)
+            C = mix(C, (12, 12, 12), (r < p.mouth * v.gunscale - .004) * 1.)
         if mt == "brake":
             C = mix(C, (40, 37, 35), np.clip((fbm(X + 9, .7) - .30) * 2.6, 0, 1) * .55)
             if getattr(p, "hole", 0) and nx > .7:
