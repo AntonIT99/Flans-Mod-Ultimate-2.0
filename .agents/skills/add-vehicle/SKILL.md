@@ -34,6 +34,7 @@ and the `AGENTS.md` of the pack. This skill holds the way of working and does no
 | `scripts/panzer_38t/`, `scripts/panzer_35t/` | Riveted light tanks: rows of rivets by edge in `paint.py`, a bow gun, and eight versions from one `build(kind)`. `czech_parts.py` holds their shared machine gun, spare links, leaf springs, track link and the run of the track |
 | `scripts/jagdpanzer_38t/` | A tank destroyer on parts of the Panzer 38(t): gun in the hull with limits of its own to both sides, sloped casemate, roof mount for a handheld machine gun, three production states in one model (`only` may name several) |
 | `scripts/guns.py` | Gun barrels that several vehicles share |
+| `scripts/stug_iv/` | Two finished vehicles joined: hull of the Panzer IV and superstructure of the StuG III, each painted by its own painter. Four production states in one model, shown by the skins |
 | `scripts/panther/` | Four variants from one `build(kind)`, each with an early and a late state. The pattern for a family of vehicles that appears together |
 | `scripts/tiger_ausf_b/` | Two turrets on one hull, each a vehicle of its own with two production states. Sloped plates, turrets lofted from rings of points, side guards as attachment |
 | `scripts/cat_parts.py` | What Panther and Tigers share: track path and link, steel wheel, cupola, ball mount, bow gun, fans, light muzzle brake, spare links, ring and mount of the anti-aircraft gun |

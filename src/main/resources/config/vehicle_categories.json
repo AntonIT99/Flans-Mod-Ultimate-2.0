@@ -35043,21 +35043,21 @@
 
     "Sturmgeschütz IV": {
         "properties": {
-            "IssueDate": "~1943",
+            "IssueDate": "1943-12",
             "RetirementDate": "1945",
             "SquashMobs": "true",
             "RealTurnRateDegPerSec": 12,
-            "RealMassKg": 25900,
+            "RealMassKg": 23000,
             "RealEnginePowerPS": 265,
             "RealMaxSpeedKmh": 38,
             "DriveType": "TRACKED",
             "ShootDelayPrimarySeconds": 6,
-            "ArmorFrontMm": "80 21",
+            "ArmorFrontMm": "80 10",
             "ArmorSideMm": 30,
-            "ArmorRearMm": 30,
+            "ArmorRearMm": 20,
             "ArmorTopMm": 10,
             "ArmorBottomMm": 10,
-            "RealMaxReverseSpeedKmh": 10,
+            "RealMaxReverseSpeedKmh": 7,
             "PartArmorMm": [
                 "leftTrack 15",
                 "rightTrack 15"
@@ -35099,6 +35099,7 @@
             ]
         },
         "items": [
+            "wolffgermany_stug4",
             "44_stugiv",
             "redemption_44_stugiv",
             "stug"
