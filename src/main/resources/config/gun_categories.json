@@ -5452,7 +5452,7 @@
             "Recoil": 0.45,
             "RecoilYaw": 0,
             "RandomRecoilRange": 0.056,
-            "RandomRecoilYawRange": 0.07,
+            "RandomRecoilYawRange": 0.045,
             "CounterRecoilForce": 0.8,
             "CounterRecoilForceSneaking": 0.7,
             "CounterRecoilForceProne": 0.49,
