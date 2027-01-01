@@ -41,6 +41,8 @@ Wrong signs and forgotten offsets show at once. Mounted guns: the round leaves 2
 - Visible passengers sit **on** the cushion: what they sit on is 0.58 m above the point of the seat, and the arms reach 0.46 m to each side. Check both against
   the bench and the walls of the model, above all where a wall leans inwards, and stagger passengers who sit opposite each other.
 - A handheld machine gun on a fixed post: with the fork at P (units), the seat lies at P - (10.4, 15.92, 0) and its `GunOrigin` at the seat + (19.66, -4.92, 0). A round leaves 21.6 units above `GunOrigin`.
+- The eye is 18 units above the point of a seat. In an open fighting compartment a gunner on the real, low seat sees only the shield: render the view from the eye, then raise the seat until it looks over the shield,
+  or put the eye at the periscope above the roof and hide the gunner with `SetPassengerInvisible 0 true`. The limits in the `Driver` line allow any real elevation; `artilleryCalculator true` shows a howitzer's range.
 - `SetPlayerInvisibleOnDoorClose` hides the occupants of **all** seats. If men ride outside, name the hidden ones with `SetPassengerInvisible` instead. A vehicle without a main gun
   gets `ShellDelay 999` and `ShootDelay 999` and no `AddAmmo`.
 - Check with Focused validation: reference, language, icon, category and sound length tests of the pack.
