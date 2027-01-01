@@ -201,18 +201,22 @@ def old_suspension(k, kind):
     return path(SP, R2, ID, RI, (AX[0] + .05, AX[-1] - .05), WY - WR, [(x, y + .11) for x, y in ROLL]), 1.44, .978
 
 
-def link(k, half, wheel):
-    """One link for the left side: inwards is +z, the wheels are at -y. half: half the width of the track, wheel: of the wheels between the horns, in metres."""
+def link(k, half, wheel, f=1., pad=False):
+    """One link for the left side: inwards is +z, the wheels are at -y. half: half the width of the track, wheel: of the wheels between the horns, in metres.
+    f: its pitch in 1.44 units, pad: a broad block to drive on, as on the half-tracks, instead of a bar."""
     k.sec("fancyTrackModel")
 
     def part(x0, x1, y0, u0, u1, y1, z0, z1, v0, v1, mat, note=""):
         """Lower face x0 to x1 and z0 to z1 at y0, upper face u0 to u1 and v0 to v1 at y1, in units."""
-        k.add(Part([(x0, y0, z0), (x1, y0, z0), (u1, y1, z0 if v0 is None else v0), (u0, y1, z0 if v0 is None else v0),
-                    (x0, y0, z1), (x1, y0, z1), (u1, y1, z1 if v1 is None else v1), (u0, y1, z1 if v1 is None else v1)], mat, 1), note)
+        k.add(Part([(x * f, y, z) for x, y, z in ((x0, y0, z0), (x1, y0, z0), (u1, y1, z0 if v0 is None else v0), (u0, y1, z0 if v0 is None else v0),
+                                                  (x0, y0, z1), (x1, y0, z1), (u1, y1, z1 if v1 is None else v1), (u0, y1, z1 if v1 is None else v1))], mat, 1), note)
 
     w, h = half * U, wheel * U
     part(-.68, .68, -.42, -.56, .56, .10, -w, w, None, None, "link", "Track link: plate, bar that grips the ground, guide horns")
-    part(-.34, .34, .10, -.24, .24, .42, -w + .15, w - .15, None, None, "linkbar")
+    if pad:
+        part(-.44, .44, .10, -.34, .34, .42, -w + .3, w - .3, None, None, "linkbar")
+    else:
+        part(-.34, .34, .10, -.24, .24, .42, -w + .15, w - .15, None, None, "linkbar")
     for s in LR:
         a, b = sorted((s * (h + .15), s * (h + .55)))
         part(-.36, .36, -1.35, -.45, .45, -.42, a + .1, b - .1, a, b, "horn")
@@ -241,6 +245,145 @@ def path(sp, rs, idler, ri, ground, low, upper):
         sag = .012 * (b[0] - a[0]) ** 2
         pts += [a] + [(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - sag * 4 * t * (1 - t)) for t in (.25, .5, .75)]
     return pts + [up[0]]
+
+
+# ------------------------------------------------------------------ hull of the cavalry tanks Ausf. D and E (La.S.138) with four large wheels on torsion bars
+def la138_glacis(x):
+    return 1.165 - (x - 1.40) * .225
+
+
+def la138_hull(k, kind):
+    box, side, rod, cyl, sbox, hexa = k.box, k.side, k.rod, k.cyl, k.sbox, k.hexa
+    N, y = .80, la138_glacis
+    k.sec("bodyModel")
+    box(-1.72, 1.44, .34, FY, -HW, HW, "hull", "Hull tub")
+    side([(-2.06, .62), (-1.72, .34), (-1.72, FY), (-2.06, FY)], -HW, HW, "hull")
+    side([(1.44, .34), (2.05, .47), (2.11, y(2.11)), (1.44, y(1.44))], -N, N, "nose2", "Bow: one flat plate of 30 mm")
+    box(2.06, 2.125, y(2.11) - .05, y(2.11) + .012, -N, N, "paint", "Edge of the bow", join=1)
+    # superstructure over the full width, both corners in front drawn in
+    box(-.72, .55, FY, RY, -.99, .99, "super", "Upper hull", join=1)
+    hexa([(.55, FY, -.99), (1.40, FY, -.82), (1.36, RY, -.82), (.55, RY, -.99)], [(.55, FY, .99), (1.40, FY, .82), (1.36, RY, .82), (.55, RY, .99)], "super", join=1)
+    for z in (-.38, .38):  # driver and radio operator sit side by side behind the same visors
+        slab(k, (1.385, 1.265, z), (1, .12, 0), (0, 1, 0), .50, .10, .045, "visor", "Visors of driver and radio operator")
+        slab(k, (1.375, 1.355, z), (1, .12, 0), (0, 1, 0), .52, .075, .085, "slit")
+    for s in LR:
+        visor(k, (1.08, 1.31, s * (.99 - .53 * .2)), (.2, 0, s), .32, .18)
+    visor(k, (-.72, 1.40, -.34), (-1, 0, 0), .30, .10)
+    # engine compartment with slanted sides
+    roof = lambda x: 1.27 + (x + 2.06) * .125
+    x0, x1 = -2.06, -.72
+    box(x0, x1, FY, 1.24, -.86, .86, "deck2", "Engine deck", join=1)
+    hexa([(x0, 1.24, -.86), (x1, 1.24, -.86), (x1, roof(x1), -.74), (x0, roof(x0), -.74)], [(x0, 1.24, .86), (x1, 1.24, .86), (x1, roof(x1), .74), (x0, roof(x0), .74)], "deck2", join=1)
+    for z0, z1 in ((-.66, -.03), (.03, .66)):
+        for x0, x1, mat in ((-1.27, -.78, "hatch2"), (-1.78, -1.31, "hatch2"), (-2.02, -1.83, "grille")):
+            side([(x0, roof(x0) - .02), (x1, roof(x1) - .02), (x1, roof(x1) + .018), (x0, roof(x0) + .018)], z0, z1, mat, "Hatches of the engine deck")
+    for x in (-1.24, -.83, -1.74, -1.36):
+        rod((x, roof(x) + .025, -.07), (x, roof(x) + .025, .07), .05, "steel", "Hinges", h=.03)
+    # glacis: two hatches over the steering, the cap of the gearbox between them
+    for s in LR:
+        z0, z1 = sorted((s * .12, s * .66))
+        side([(1.52, y(1.52) - .02), (2.0, y(2.0) - .02), (2.0, y(2.0) + .018), (1.52, y(1.52) + .018)], z0, z1, "hatch3", "Hatches of the bow")
+    c, n = np.array((1.78, y(1.78), 0.)), np.array((.22, .975, 0))
+    cyl(c - n * .01, c + n * .04, .085, .07, 8, "cast", "Cover of the gearbox", up=(1, 0, 0))
+    # track guards: smooth curve at both ends, a lip along the outer edge
+    for s in LR:
+        z0, z1 = sorted((s * .79, s * 1.175))
+        box(-2.0, 1.72, FY - .012, FY + .012, z0, z1, "guard", "Track guards")
+        sbox(s, -2.0, 1.72, FY - .075, FY - .012, 1.165, 1.175, "guard")
+        for (xa, ya), (xb, yb) in (((1.72, FY), (1.98, 1.105)), ((1.98, 1.105), (2.21, .965)), ((2.21, .965), (2.37, .76))):
+            side([(xa, ya - .012), (xb, yb - .012), (xb, yb + .012), (xa, ya + .012)], z0, z1, "guard")
+        for (xa, ya), (xb, yb) in (((-2.30, 1.06), (-2.0, FY)), ((-2.50, .80), (-2.30, 1.06))):
+            side([(xa, ya - .012), (xb, yb - .012), (xb, yb + .012), (xa, ya + .012)], z0, z1, "guard")
+        sbox(s, 1.90, 2.13, .94, 1.0, .74, .80, "cast", "Towing hooks")
+        rod((2.14, .99, s * .70), (2.14, .86, s * .70), .05, "cast", h=.06)
+    # rear: silencer across the whole plate, fed from above
+    cyl((-2.19, .92, -.58), (-2.19, .92, .58), .105, .105, 8, "exhaust", "Silencer", flat=1)
+    rod((-2.06, 1.13, -.30), (-2.19, .99, -.30), .07, "exhaust")
+    rod((-2.19, .92, .58), (-2.22, .95, .72), .06, "exhaust")
+    for z in (-.42, .42):
+        box(-2.20, -2.05, .80, .84, z - .03, z + .03, "cast")
+    box(-2.20, -1.98, .62, .73, -.08, .08, "cast", "Tow coupling")
+    rod((-2.16, .76, 0), (-2.16, .58, 0), .045, "steel")
+    box(-2.12, -2.05, 1.06, 1.13, -.72, -.55, "lamp2", "Rear lamp")
+    for s in LR:
+        cyl((-1.90, .64, s * .74), (-1.90, .64, s * .90), .10, .075, 6, "cast", "Track tensioners")
+
+
+def la138_suspension(k, kind):
+    """Four wheels on swing arms, no return rollers. Returns the path of the track."""
+    AX, WY, WR = (1.08, .345, -.39, -1.12), .407, .357
+    SP, ID, R1, R2, RI = (1.83, .69), (-1.90, .64), .40, .37, .31
+    k.sec("bodyModel")
+    for s in LR:
+        for x in AX:
+            k.cyl((x + .36, .42, s * .74), (x + .36, .42, s * .85), .065, .065, 6, "cast", "Torsion bars")
+            k.rod((x + .36, .42, s * .83), (x, WY, s * .83), .09, "cast", "Arms of the wheels", h=.08)
+        for x in (AX[0], AX[-1]):
+            k.rod((x + .05, WY + .04, s * .80), (x + .30, .92, s * .80), .07, "cast", "Shock absorbers")
+        k.cyl((SP[0], SP[1], s * .74), (SP[0], SP[1], s * .93), .25, .20, 8, "cast", "Final drives")
+
+    def wheels(s):
+        def w(c, z0, z1, r0, r1, n, mat, note=None, **extra):
+            k.cyl((c[0], c[1], s * z0), (c[0], c[1], s * z1), r0, r1, n, mat, note, up=(0, 1, 0), **extra)
+
+        for x in AX:
+            w((x, WY), .94, 1.085, WR, WR, 12, "star" if kind == "d" else "disc", "Road wheels")
+            w((x, WY), 1.085, 1.125, .10, .065, 6, "roadhub")
+            if kind == "d":  # ribs of the dish
+                for a in np.radians(np.arange(0, 360, 60) + 30):
+                    c = np.array((np.cos(a), np.sin(a), 0))
+                    k.rod(c * .08 + (x, WY, s * 1.088), c * .245 + (x, WY, s * 1.088), .045, "rib", "Ribs of the road wheels", up=(0, 0, s), h=.03, pivot=k.t.units([(x, WY, s * 1.0)])[0])
+        w(SP, .98, 1.045, R1, R1, 12, "drive2", "Sprocket")
+        w(SP, 1.045, 1.095, .15, .11, 8, "drivehub")
+        w(ID, .94, 1.085, RI, RI, 12, "spoked", "Idler")
+        w(ID, 1.085, 1.13, .085, .06, 6, "roadhub")
+
+    k.sec("rightTrackWheelModels")
+    wheels(1)
+    k.sec("leftTrackWheelModels")
+    wheels(-1)
+    upper = [(AX[0] - .1, .825), (AX[1], .785), (AX[2], .775), (AX[3], .80)]
+    return path(SP, R2, ID, RI, (AX[0] + .05, AX[-1] - .05), WY - WR, upper), 1.6 if kind == "d" else 2.24, 1.012
+
+
+def la138_fittings(k, kind):
+    box, rod, cyl, side, sbox = k.box, k.rod, k.cyl, k.side, k.sbox
+    k.sec("bodyModel")
+    for s in LR:
+        rod((1.62, FY, s * .95), (1.62, 1.30, s * .95), .035, "paint", "Headlights")
+        cyl((1.55, 1.34, s * .95), (1.62, 1.34, s * .95), .05, .085, 8, "lamp")
+        cyl((1.62, 1.34, s * .95), (1.69, 1.34, s * .95), .085, .085, 8, "lamp", lens=1)
+    # the aerial stands on the right here, its trough runs to the rear
+    for z in (1.045, 1.10):
+        side([(-1.62, 1.235), (.42, 1.235), (.42, 1.31), (-1.62, 1.31)], z - .012, z + .012, "trough", "Trough of the aerial")
+    for x in (-1.5, -.6, .3):
+        box(x - .02, x + .02, FY, 1.235, 1.03, 1.115, "steel")
+    rod((.54, FY, 1.075), (.54, 1.36, 1.075), .07, "cast", "Aerial")
+    rod((.54, 1.36, 1.075), (.54, 3.20, 1.075), .018, "rod")
+    cyl((-2.02, 1.235, 1.03), (-1.69, 1.235, 1.03), .055, .055, 6, "extinguisher", "Fire extinguisher")
+    cyl((-1.69, 1.235, 1.03), (-1.64, 1.235, 1.03), .055, .02, 6, "extinguisher")
+    rod((-1.25, 1.18, .93), (-.80, 1.18, .93), .032, "wood", "Hammer")
+    box(-.80, -.74, FY, 1.22, .87, .99, "steel")
+    box(.95, 1.30, FY, 1.27, .96, 1.15, "bin2", "Box on the right guard")
+    # left guard: jack, its block, boxes, spade
+    box(-1.95, -1.25, FY, 1.21, -.97, -.89, "tool", "Jack")
+    box(-2.0, -1.86, FY, 1.36, -1.02, -.87, "steel")
+    sbox(-1, -1.15, -.80, FY, 1.33, .885, 1.155, "bin2", "Box of the wire cutters")
+    sbox(-1, -.60, .22, FY, 1.31, 1.0, 1.155, "bin2", "Tool box")
+    sbox(-1, .30, .52, FY, 1.27, 1.0, 1.155, "block", "Jack block")
+    rod((.60, 1.18, -1.08), (1.20, 1.18, -1.05), .032, "wood", "Spade")
+    side([(1.20, 1.165), (1.42, 1.165), (1.45, 1.185), (1.20, 1.195)], -1.12, -.95, "steel")
+    rod((-1.90, 1.235, -1.10), (-1.20, 1.235, -1.10), .045, "gun", "Spare barrel")
+    for s in LR:
+        for x in (-1.95, -.80):
+            rod((x, 1.25, s * .875), (x + .09, 1.25, s * .875), .03, "steel", "Lifting hooks", h=.07)
+        for x in (1.56, 1.94):
+            rod((x, la138_glacis(x) + .025, s * .64), (x, la138_glacis(x) + .025, s * .73), .05, "steel", "Hinges", h=.03)
+        rod((-2.27, 1.085, s * .80), (-2.27, 1.085, s * 1.16), .03, "steel", "Hinges of the flaps")
+        rod((1.97, 1.118, s * .80), (1.97, 1.118, s * 1.16), .03, "steel")
+    rod((-.95, 1.17, 1.0), (.45, 1.17, 1.0), .035, "cable", "Towing cable")
+    rod((.62, 1.18, 1.10), (.92, 1.18, 1.10), .03, "steel", "Crowbar")
+    box(-.62, -.58, FY, 1.35, -1.165, -1.0, "steel", "Rack")
 
 
 # ------------------------------------------------------------------ turret of the Ausf. A to F
@@ -387,16 +530,17 @@ def old_fittings(k, kind):
         cyl(c + n * .13, c + n * .15, .10, .07, 6, "roadhub")
 
 
-FAMILY = {"a": "old", "b": "old", "c": "old", "f": "old"}
+FAMILY = {"a": "old", "b": "old", "c": "old", "d": "la138", "e": "la138", "f": "old"}
 
 
 def build(kind):
     k = shell()
-    old_hull(k, kind)
-    TR, pitch, tz = old_suspension(k, kind)
-    link(k, .145, .075)
+    old = FAMILY[kind] == "old"
+    (old_hull if old else la138_hull)(k, kind)
+    TR, pitch, tz = (old_suspension if old else la138_suspension)(k, kind)
+    link(k, .145 if old else .155, .075, pitch / 1.44, kind == "e")
     old_turret(k, kind)
-    old_fittings(k, kind)
+    (old_fittings if old else la138_fittings)(k, kind)
     t = k.t
     return SimpleNamespace(kind=kind, tank=t, parts=t.parts(), TR=TR, pitch=pitch, tz=tz, trunnion=(TX, TY), links=lambda: t.links(TR, pitch, tz))
 

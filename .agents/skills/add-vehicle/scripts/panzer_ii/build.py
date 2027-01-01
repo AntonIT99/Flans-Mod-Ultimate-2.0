@@ -29,7 +29,9 @@ PACKAGE = "com.flansmod.client.model.wolffgermany"
 METHODS = {"bodyModel": "initHull", "turretModel": "initTurret", "turretDoorCloseModel": "initClosedHatches", "turretDoorOpenModel": "initOpenHatches",
            "barrelModel": "initMantlet", "animBarrelModel": "initGun", "leftTrackWheelModels": "initLeftWheels", "rightTrackWheelModels": "initRightWheels",
            "fancyTrackModel": "initTrackLink"}
-STATE = {"a": "as built in early 1938", "b": "as used in France in May 1940", "c": "as refitted in the summer of 1941", "f": "as built in the summer of 1941"}
+STATE = {"a": "as built in early 1938", "b": "as used in France in May 1940", "c": "as refitted in the summer of 1941",
+         "d": "as built in early 1939", "e": "as planned in 1939, when only the chassis was built",
+         "f": "as built in the summer of 1941"}
 
 
 def first(kind):

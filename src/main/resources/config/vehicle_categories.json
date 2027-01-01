@@ -27474,6 +27474,72 @@
         ]
     },
 
+    "Panzerkampfwagen II Ausf. D": {
+        "properties": {
+            "IssueDate": "~1938",
+            "RetirementDate": "~1940",
+            "SquashMobs": "true",
+            "RealTurnRateDegPerSec": 30,
+            "RealMassKg": 11000,
+            "RealEnginePowerPS": 140,
+            "RealMaxSpeedKmh": 55,
+            "DriveType": "TRACKED",
+            "RealMaxReverseSpeedKmh": 8,
+            "RoundsPerMinPrimary": 280,
+            "ReloadTimePrimary": 60,
+            "ReloadRoundsPrimary": 10,
+            "ArmorFrontMm": 30,
+            "ArmorSideMm": 14.5,
+            "ArmorRearMm": 14.5,
+            "ArmorTopMm": 15,
+            "ArmorBottomMm": 5,
+            "TurretArmorFrontMm": 14.5,
+            "TurretArmorSideMm": 14.5,
+            "TurretArmorRearMm": 14.5,
+            "TurretArmorTopMm": 10,
+            "PartArmorMm": ["leftTrack 10", "rightTrack 10"],
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "UseAmmoGroup": "20mm KwK 30/38"
+        },
+        "items": [
+            "wolffgermany_panzer2d"
+        ]
+    },
+
+    "Panzerkampfwagen II Ausf. E": {
+        "properties": {
+            "IssueDate": "~1939",
+            "RetirementDate": "~1940",
+            "SquashMobs": "true",
+            "RealTurnRateDegPerSec": 30,
+            "RealMassKg": 11000,
+            "RealEnginePowerPS": 140,
+            "RealMaxSpeedKmh": 55,
+            "DriveType": "TRACKED",
+            "RealMaxReverseSpeedKmh": 8,
+            "RoundsPerMinPrimary": 280,
+            "ReloadTimePrimary": 60,
+            "ReloadRoundsPrimary": 10,
+            "ArmorFrontMm": 30,
+            "ArmorSideMm": 14.5,
+            "ArmorRearMm": 14.5,
+            "ArmorTopMm": 15,
+            "ArmorBottomMm": 5,
+            "TurretArmorFrontMm": 14.5,
+            "TurretArmorSideMm": 14.5,
+            "TurretArmorRearMm": 14.5,
+            "TurretArmorTopMm": 10,
+            "PartArmorMm": ["leftTrack 10", "rightTrack 10"],
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "UseAmmoGroup": "20mm KwK 30/38"
+        },
+        "items": [
+            "wolffgermany_panzer2e"
+        ]
+    },
+
     "Panzerkampfwagen II Ausf. F": {
         "properties": {
             "IssueDate": "~1941",
