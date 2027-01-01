@@ -27104,6 +27104,37 @@
         ]
     },
 
+    "Panzerbefehlswagen III Ausf. K": {
+        "properties": {
+            "IssueDate": "1942",
+            "RetirementDate": "1945",
+            "SquashMobs": "true",
+            "RealTurnRateDegPerSec": 18,
+            "RealMassKg": 23000,
+            "RealEnginePowerPS": 300,
+            "RealMaxSpeedKmh": 40,
+            "DriveType": "TRACKED",
+            "RealMaxReverseSpeedKmh": 6,
+            "ShootDelayPrimarySeconds": 4,
+            "ArmorFrontMm": "70 9",
+            "ArmorSideMm": 30,
+            "ArmorRearMm": 50,
+            "ArmorTopMm": 17,
+            "ArmorBottomMm": 16,
+            "TurretArmorFrontMm": 57,
+            "TurretArmorSideMm": 30,
+            "TurretArmorRearMm": 30,
+            "TurretArmorTopMm": 10,
+            "PartArmorMm": ["leftTrack 15", "rightTrack 15"],
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "UseAmmoGroup": "50mm KwK 39"
+        },
+        "items": [
+            "wolffgermany_panzer3k"
+        ]
+    },
+
     "Panzerhaubitze 2000": {
         "properties": {
             "IssueDate": "1998-07",
@@ -27610,6 +27641,161 @@
         ]
     },
 
+    "Panzerkampfwagen III Ausf. A": {
+        "properties": {
+            "IssueDate": "1937",
+            "RetirementDate": "1940",
+            "SquashMobs": "true",
+            "RealTurnRateDegPerSec": 18,
+            "RealMassKg": 15400,
+            "RealEnginePowerPS": 250,
+            "RealMaxSpeedKmh": 35,
+            "DriveType": "TRACKED",
+            "RealMaxReverseSpeedKmh": 6,
+            "ShootDelayPrimarySeconds": 3,
+            "ArmorFrontMm": "14.5 9",
+            "ArmorSideMm": 14.5,
+            "ArmorRearMm": 14.5,
+            "ArmorTopMm": 10,
+            "ArmorBottomMm": 5,
+            "TurretArmorFrontMm": 16,
+            "TurretArmorSideMm": 14.5,
+            "TurretArmorRearMm": 14.5,
+            "TurretArmorTopMm": 10,
+            "PartArmorMm": ["leftTrack 15", "rightTrack 15"],
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "UseAmmoGroup": "37mm KwK 36"
+        },
+        "items": [
+            "wolffgermany_panzer3a"
+        ]
+    },
+
+    "Panzerkampfwagen III Ausf. B": {
+        "properties": {
+            "IssueDate": "1937",
+            "RetirementDate": "1940",
+            "SquashMobs": "true",
+            "RealTurnRateDegPerSec": 18,
+            "RealMassKg": 16000,
+            "RealEnginePowerPS": 250,
+            "RealMaxSpeedKmh": 35,
+            "DriveType": "TRACKED",
+            "RealMaxReverseSpeedKmh": 6,
+            "ShootDelayPrimarySeconds": 3,
+            "ArmorFrontMm": "14.5 9",
+            "ArmorSideMm": 14.5,
+            "ArmorRearMm": 14.5,
+            "ArmorTopMm": 10,
+            "ArmorBottomMm": 5,
+            "TurretArmorFrontMm": 16,
+            "TurretArmorSideMm": 14.5,
+            "TurretArmorRearMm": 14.5,
+            "TurretArmorTopMm": 10,
+            "PartArmorMm": ["leftTrack 15", "rightTrack 15"],
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "UseAmmoGroup": "37mm KwK 36"
+        },
+        "items": [
+            "wolffgermany_panzer3b"
+        ]
+    },
+
+    "Panzerkampfwagen III Ausf. C": {
+        "properties": {
+            "IssueDate": "1937",
+            "RetirementDate": "1940",
+            "SquashMobs": "true",
+            "RealTurnRateDegPerSec": 18,
+            "RealMassKg": 16000,
+            "RealEnginePowerPS": 250,
+            "RealMaxSpeedKmh": 35,
+            "DriveType": "TRACKED",
+            "RealMaxReverseSpeedKmh": 6,
+            "ShootDelayPrimarySeconds": 3,
+            "ArmorFrontMm": "14.5 9",
+            "ArmorSideMm": 14.5,
+            "ArmorRearMm": 14.5,
+            "ArmorTopMm": 10,
+            "ArmorBottomMm": 5,
+            "TurretArmorFrontMm": 16,
+            "TurretArmorSideMm": 14.5,
+            "TurretArmorRearMm": 14.5,
+            "TurretArmorTopMm": 10,
+            "PartArmorMm": ["leftTrack 15", "rightTrack 15"],
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "UseAmmoGroup": "37mm KwK 36"
+        },
+        "items": [
+            "wolffgermany_panzer3c"
+        ]
+    },
+
+    "Panzerkampfwagen III Ausf. D": {
+        "properties": {
+            "IssueDate": "1938",
+            "RetirementDate": "1941",
+            "SquashMobs": "true",
+            "RealTurnRateDegPerSec": 18,
+            "RealMassKg": 16000,
+            "RealEnginePowerPS": 250,
+            "RealMaxSpeedKmh": 35,
+            "DriveType": "TRACKED",
+            "RealMaxReverseSpeedKmh": 6,
+            "ShootDelayPrimarySeconds": 3,
+            "ArmorFrontMm": "14.5 9",
+            "ArmorSideMm": 14.5,
+            "ArmorRearMm": 14.5,
+            "ArmorTopMm": 10,
+            "ArmorBottomMm": 5,
+            "TurretArmorFrontMm": 16,
+            "TurretArmorSideMm": 14.5,
+            "TurretArmorRearMm": 14.5,
+            "TurretArmorTopMm": 10,
+            "PartArmorMm": ["leftTrack 15", "rightTrack 15"],
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "UseAmmoGroup": "37mm KwK 36"
+        },
+        "items": [
+            "wolffgermany_panzer3d"
+        ]
+    },
+
+    "Panzerkampfwagen III Ausf. E": {
+        "properties": {
+            "IssueDate": "1939",
+            "RetirementDate": "1943",
+            "SquashMobs": "true",
+            "RealTurnRateDegPerSec": 18,
+            "RealMassKg": 19500,
+            "RealEnginePowerPS": 285,
+            "RealMaxSpeedKmh": 40,
+            "DriveType": "TRACKED",
+            "RealMaxReverseSpeedKmh": 12,
+            "ShootDelayPrimarySeconds": 3,
+            "ArmorFrontMm": "30 9",
+            "ArmorSideMm": 30,
+            "ArmorRearMm": 20,
+            "ArmorTopMm": 17,
+            "ArmorBottomMm": 16,
+            "TurretArmorFrontMm": 30,
+            "TurretArmorSideMm": 30,
+            "TurretArmorRearMm": 30,
+            "TurretArmorTopMm": 10,
+            "PartArmorMm": ["leftTrack 15", "rightTrack 15"],
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "UseAmmoGroup": "37mm KwK 36"
+        },
+        "items": [
+            "wolffgermany_panzer3e"
+        ]
+    },
+
     "Panzerkampfwagen III Ausf. F": {
         "properties": {
             "IssueDate": "~1939",
@@ -27621,7 +27807,7 @@
             "RealMaxSpeedKmh": 40,
             "DriveType": "TRACKED",
             "RealMaxReverseSpeedKmh": 12,
-            "ShootDelayPrimarySeconds": 3.5,
+            "ShootDelayPrimarySeconds": 4,
             "ArmorFrontMm": 30,
             "ArmorSideMm": 30,
             "ArmorRearMm": 20,
@@ -27659,20 +27845,114 @@
         ]
     },
 
-    "Panzerkampfwagen III Ausf. J": {
+    "Panzerkampfwagen III Ausf. F (3.7 cm KwK 36)": {
         "properties": {
-            "IssueDate": "1941",
+            "IssueDate": "~1939",
             "RetirementDate": "~1943",
             "SquashMobs": "true",
             "RealTurnRateDegPerSec": 18,
-            "RealMassKg": 21600,
-            "RealEnginePowerPS": 285,
+            "RealMassKg": 19500,
+            "RealEnginePowerPS": 300,
             "RealMaxSpeedKmh": 40,
             "DriveType": "TRACKED",
-            "RealMaxReverseSpeedKmh": 10,
-            "ArmorFrontMm": 53,
+            "RealMaxReverseSpeedKmh": 12,
+            "ShootDelayPrimarySeconds": 3,
+            "ArmorFrontMm": "30 9",
             "ArmorSideMm": 30,
-            "ArmorRearMm": 53,
+            "ArmorRearMm": 20,
+            "ArmorTopMm": 17,
+            "ArmorBottomMm": 16,
+            "TurretArmorFrontMm": 30,
+            "TurretArmorSideMm": 30,
+            "TurretArmorRearMm": 30,
+            "TurretArmorTopMm": 10,
+            "PartArmorMm": ["leftTrack 15", "rightTrack 15"],
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "UseAmmoGroup": "37mm KwK 36"
+        },
+        "items": [
+            "wolffgermany_panzer3f"
+        ]
+    },
+
+    "Panzerkampfwagen III Ausf. G": {
+        "properties": {
+            "IssueDate": "1940",
+            "RetirementDate": "~1943",
+            "SquashMobs": "true",
+            "RealTurnRateDegPerSec": 18,
+            "RealMassKg": 20300,
+            "RealEnginePowerPS": 300,
+            "RealMaxSpeedKmh": 40,
+            "DriveType": "TRACKED",
+            "RealMaxReverseSpeedKmh": 12,
+            "ShootDelayPrimarySeconds": 4,
+            "ArmorFrontMm": "30 9",
+            "ArmorSideMm": 30,
+            "ArmorRearMm": 30,
+            "ArmorTopMm": 17,
+            "ArmorBottomMm": 16,
+            "TurretArmorFrontMm": 35,
+            "TurretArmorSideMm": 30,
+            "TurretArmorRearMm": 30,
+            "TurretArmorTopMm": 10,
+            "PartArmorMm": ["leftTrack 15", "rightTrack 15"],
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "UseAmmoGroup": "50mm KwK 38"
+        },
+        "items": [
+            "wolffgermany_panzer3g"
+        ]
+    },
+
+    "Panzerkampfwagen III Ausf. H": {
+        "properties": {
+            "IssueDate": "1940",
+            "RetirementDate": "~1943",
+            "SquashMobs": "true",
+            "RealTurnRateDegPerSec": 18,
+            "RealMassKg": 21800,
+            "RealEnginePowerPS": 300,
+            "RealMaxSpeedKmh": 40,
+            "DriveType": "TRACKED",
+            "RealMaxReverseSpeedKmh": 6,
+            "ShootDelayPrimarySeconds": 4,
+            "ArmorFrontMm": "60 9",
+            "ArmorSideMm": 30,
+            "ArmorRearMm": 60,
+            "ArmorTopMm": 17,
+            "ArmorBottomMm": 16,
+            "TurretArmorFrontMm": 35,
+            "TurretArmorSideMm": 30,
+            "TurretArmorRearMm": 30,
+            "TurretArmorTopMm": 10,
+            "PartArmorMm": ["leftTrack 15", "rightTrack 15"],
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "UseAmmoGroup": "50mm KwK 38"
+        },
+        "items": [
+            "wolffgermany_panzer3h"
+        ]
+    },
+
+    "Panzerkampfwagen III Ausf. J": {
+        "properties": {
+            "IssueDate": "1941",
+            "RetirementDate": "1944",
+            "SquashMobs": "true",
+            "RealTurnRateDegPerSec": 18,
+            "RealMassKg": 21500,
+            "RealEnginePowerPS": 300,
+            "RealMaxSpeedKmh": 40,
+            "DriveType": "TRACKED",
+            "RealMaxReverseSpeedKmh": 6,
+            "ShootDelayPrimarySeconds": 4,
+            "ArmorFrontMm": "50 9",
+            "ArmorSideMm": 30,
+            "ArmorRearMm": 50,
             "ArmorTopMm": 17,
             "ArmorBottomMm": 16,
             "TurretArmorFrontMm": 50,
@@ -27681,9 +27961,11 @@
             "TurretArmorTopMm": 10,
             "PartArmorMm": ["leftTrack 15", "rightTrack 15"],
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "UseAmmoGroup": "50mm KwK 38"
         },
         "items": [
+            "wolffgermany_panzer3j",
             "panzerkampfvageniii"
         ]
     },
@@ -27695,17 +27977,48 @@
             "SquashMobs": "true",
             "RealTurnRateDegPerSec": 18,
             "RealMassKg": 22500,
-            "RealEnginePowerPS": 285,
+            "RealEnginePowerPS": 300,
             "RealMaxSpeedKmh": 40,
             "DriveType": "TRACKED",
-            "RealMaxReverseSpeedKmh": 10,
-            "ShootDelayPrimarySeconds": 3.5,
-            "ArmorFrontMm": 53,
+            "RealMaxReverseSpeedKmh": 6,
+            "ShootDelayPrimarySeconds": 4,
+            "ArmorFrontMm": "70 9",
             "ArmorSideMm": 30,
-            "ArmorRearMm": 53,
+            "ArmorRearMm": 50,
             "ArmorTopMm": 17,
             "ArmorBottomMm": 16,
-            "TurretArmorFrontMm": 50,
+            "TurretArmorFrontMm": 70,
+            "TurretArmorSideMm": 30,
+            "TurretArmorRearMm": 30,
+            "TurretArmorTopMm": 10,
+            "PartArmorMm": ["leftTrack 15", "rightTrack 15"],
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "UseAmmoGroup": "50mm KwK 39"
+        },
+        "items": [
+            "wolffgermany_panzer3l"
+        ]
+    },
+
+    "Panzerkampfwagen III Ausf. M": {
+        "properties": {
+            "IssueDate": "1942",
+            "RetirementDate": "1945",
+            "SquashMobs": "true",
+            "RealTurnRateDegPerSec": 18,
+            "RealMassKg": 22700,
+            "RealEnginePowerPS": 300,
+            "RealMaxSpeedKmh": 40,
+            "DriveType": "TRACKED",
+            "RealMaxReverseSpeedKmh": 6,
+            "ShootDelayPrimarySeconds": 4,
+            "ArmorFrontMm": "70 9",
+            "ArmorSideMm": 30,
+            "ArmorRearMm": 50,
+            "ArmorTopMm": 17,
+            "ArmorBottomMm": 16,
+            "TurretArmorFrontMm": 70,
             "TurretArmorSideMm": 30,
             "TurretArmorRearMm": 30,
             "TurretArmorTopMm": 10,
@@ -27731,6 +28044,7 @@
             "UseAmmoGroup": "50mm KwK 39"
         },
         "items": [
+            "wolffgermany_panzer3m",
             "panzer3m",
             "44_panzeriiim"
         ]
@@ -27742,26 +28056,29 @@
             "RetirementDate": "1945",
             "SquashMobs": "true",
             "RealTurnRateDegPerSec": 18,
-            "RealMassKg": 23400,
-            "RealEnginePowerPS": 285,
+            "RealMassKg": 23000,
+            "RealEnginePowerPS": 300,
             "RealMaxSpeedKmh": 40,
             "DriveType": "TRACKED",
-            "RealMaxReverseSpeedKmh": 10,
-            "ArmorFrontMm": 53,
+            "RealMaxReverseSpeedKmh": 6,
+            "ShootDelayPrimarySeconds": 6,
+            "ArmorFrontMm": "70 9",
             "ArmorSideMm": 30,
-            "ArmorRearMm": 53,
+            "ArmorRearMm": 50,
             "ArmorTopMm": 17,
             "ArmorBottomMm": 16,
-            "TurretArmorFrontMm": 50,
+            "TurretArmorFrontMm": 57,
             "TurretArmorSideMm": 30,
             "TurretArmorRearMm": 30,
             "TurretArmorTopMm": 10,
+            "PartArmorMm": ["leftTrack 15", "rightTrack 15"],
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true",
-            "ShootDelayPrimarySeconds": 5,
-            "ShootDelaySecondarySeconds": 0.12
+            "ShootDelaySecondarySeconds": 0.12,
+            "UseAmmoGroup": "75mm KwK 37"
         },
         "items": [
+            "wolffgermany_panzer3n",
             "ez8ww2classic_mediumtank_pz.3n",
             "mediumtank_pz.3n",
             "pz3",

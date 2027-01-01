@@ -28,6 +28,7 @@ Wrong signs and forgotten offsets show at once. Mounted guns: the round leaves 2
 - **Skirts and other parts that can come off** are vehicle attachments (wiki, "Vehicle Attachments"): own definition in `vehicleAttachments`, own model
   class from the texture of the tank (`Model.attachment` and `write_attachment`), `AttachmentPoint` and `DefaultAttachment` in the tank. Their boxes lie
   outside of the track boxes. Paint them in every scheme and make each icon a second time without them (`flansmod:bare` in the item model).
+- The seat of a hull gunner lies in front of the turret, or the turret fills the picture. His eye is 18 units above the y of `Passenger`: about 9 above the hull roof works.
 - Lower the eyes of a crewman behind a sight until no part of the hull stands in the picture: the seat height is not that of the real man.
 - Visible passengers sit **on** the cushion: what they sit on is 0.58 m above the point of the seat, and the arms reach 0.46 m to each side. Check both against
   the bench and the walls of the model, above all where a wall leans inwards, and stagger passengers who sit opposite each other.
@@ -61,6 +62,7 @@ Loudness that fits the pack: idle 0.15 (RMS), drive 0.20, traverse 0.07, elevati
 sounds have no position in the world.
 
 - Name the length in ticks in the definition as it is in the file. No test compares them: measure with `ffprobe` (seconds times 20).
+- New sounds need `scripts/buildSoundLengthIndexes.py`. On Windows it writes CRLF: turn `sound-lengths.json` back to LF before staging.
 - War Thunder keeps sounds in FMOD banks, Forgotten Hope 2 as plain `.ogg` or `.wav` files in zip archives. Gates of Hell has
   `.wav` files in `resource/sound/sound.pak`, a zip archive.
 - An event of War Thunder mixes several recordings and changes with its parameters. Render the whole event with FMOD Studio instead of cutting single
