@@ -1,14 +1,17 @@
-"""The anti-aircraft gun 2 cm Flak 38, alone or four of them as the Flakvierling 38, for self-propelled mounts and towed carriages.
+"""The anti-aircraft guns 2 cm Flak 38, alone or four of them as the Flakvierling 38, and 3.7 cm Flak 43, for self-propelled mounts and towed carriages.
 
 Each gun is made of functions of its own: gun and magazine, cradle (both elevate) and mount with seat, handwheels and sight (turns). They take a Mount of at_guns.py, a
 frame with its origin on the axis of the trunnions: real metres, x forward, y up, z to the right. The single gun lies on that axis, its turntable turns on the axis
-at FLAK38["turntable"]. Shapes were measured on reference meshes and checked against published lengths: barrel of 1.30 m, 2.25 m from the rear to the flash hider.
+at FLAK38["turntable"]. Shapes were measured on reference meshes and checked against published lengths: barrel of 1.30 m, 2.25 m from the rear to the flash hider of the
+Flak 38; barrel of 2.11 m, 3.30 m in all of the Flak 43.
 """
 import numpy as np
 
 from at_guns import LR, handwheel
 
 FLAK38 = dict(breech=-.514, muzzle=1.757, turntable=-.37, floor=-.56)  # rear of the gun, front of the flash hider, axis of the turntable, underside of the turntable
+VIERLING = dict(z=.323, low=-.093, high=.166, back=-.10, muzzle=1.657, floor=-.70)  # the four guns beside, below, above and behind the trunnions, underside of the mount
+FLAK43 = dict(breech=-.50, muzzle=2.80, floor=-1.0)
 
 
 def flak38_magazine(m, x=0., y=0., z=0., side=-1, section="barrelModel", lying=False):
@@ -112,3 +115,184 @@ def flak_sight(m, x, y, z, arm=None, section="turretModel"):
     m.box(x - .02, x + .09, y + .07, y + .17, z - .004, z + .075, "gun")
     if arm:
         m.rod(arm, (x - .04, y - .03, z), .045, "paint", "Arm of the sight")
+
+
+# ------------------------------------------------------------------ 2 cm Flakvierling 38
+def vierling_guns(m):
+    """The four guns with the frames that join them in pairs. Their magazines point outwards."""
+    V = VIERLING
+    for s in LR:
+        for y, buffer in ((V["low"], -1), (V["high"], 1)):
+            flak38_gun(m, V["back"], y, s * V["z"], s, buffer)
+        z = lambda a, b: (min(s * a, s * b), max(s * a, s * b))
+        m.side([(-.36, V["low"] - .050), (.06, V["low"] - .050), (.06, V["high"] + .046), (-.24, V["high"] + .046)], *z(.255, .277), "cradle", "Frames of the gun pairs")
+        m.side([(.10, V["low"] - .062), (.24, V["low"] - .062), (.24, V["high"] + .062), (.10, V["high"] + .062)], *z(.262, .276), "cradle")
+        m.cyl((0, 0, s * .17), (0, 0, s * .262), .075, .075, 6, "cast", "Trunnions")
+
+
+def vierling_mount(m, floor=VIERLING["floor"], racks=True):
+    """Housing between the gun pairs, turntable, the gunner's seat behind them, handwheels and the sight on its arm. floor: underside of the turntable."""
+    m.section("turretModel")
+    m.cyl((.0, floor, 0), (.0, floor + .035, 0), .60, .60, 12, "cast", "Turntable of the 2 cm Flakvierling 38")
+    m.side([(-.40, floor + .035), (.52, floor + .035), (.36, -.16), (-.34, -.16)], -.165, .165, "paint", "Housing of the mount")
+    m.cyl((.03, .02, -.165), (.03, .02, .165), .33, .33, 10, "paint", flat=1)
+    for s in LR:
+        m.cyl((.03, .02, s * .165), (.03, .02, s * .195), .20, .17, 8, "cast", flat=1)
+    m.box(-.62, -.30, -.10, .22, -.12, .12, "paint", "Gearbox with the pedals")
+    m.rod((-.60, -.04, 0), (-.90, -.24, 0), .07, "paint", "Seat of the gunner")
+    m.box(-1.03, -.72, -.235, -.20, -.17, .17, "leather")
+    m.side([(-1.06, -.16), (-1.03, -.16), (-1.10, .08), (-1.13, .08)], -.17, .17, "leather")
+    m.rod((-.96, -.22, 0), (-1.07, -.10, 0), .04, "steel")
+    handwheel(m, (-.67, .12, -.25), (1, 0, 0), .12)
+    handwheel(m, (-.67, .05, .25), (1, 0, 0), .12)
+    m.rod((-.60, .05, -.25), (-.60, .05, .25), .045, "steel")
+    for s in LR:
+        m.rod((-.42, .20, s * .09), (-.80, .30, s * .09), .035, "paint", "Arm of the sight")
+    m.rod((-.80, .30, -.11), (-.80, .30, .11), .04, "paint")
+    m.rod((-.79, .30, 0), (-.66, .38, 0), .045, "paint")
+    m.rod((-.50, .42, .11), (.28, .30, .20), .022, "steel", "Link of the sight")
+    flak_sight(m, -.60, .42, 0)
+    if racks:
+        for s in LR:
+            m.side([(-.14, floor + .035), (.36, floor + .035), (.36, floor + .055), (-.14, floor + .055)], min(s * .20, s * .62), max(s * .20, s * .62), "paint", "Racks of the magazines")
+            for x in (.005, .235):
+                for i in range(4):
+                    flak38_magazine(m, x, floor + .09 + .070 * i, s * .22, s, "turretModel", lying=True)
+            m.rod((.355, floor + .05, s * .58), (.355, floor + .36, s * .58), .025, "steel")
+            m.rod((-.135, floor + .05, s * .58), (-.135, floor + .36, s * .58), .025, "steel")
+
+
+def vierling_loaders(m):
+    """Seats and foot boards of the two loaders, for a mount that stands free."""
+    m.section("turretModel")
+    for s in LR:
+        m.side([(-.78, -.66), (-.22, -.66), (-.22, -.63), (-.78, -.63)], min(s * .28, s * .86), max(s * .28, s * .86), "floor", "Foot boards of the loaders")
+        m.rod((-.34, -.63, s * .80), (-.34, -.22, s * .98), .04, "steel", "Seats of the loaders")
+        m.box(-.49, -.20, -.215, -.18, s * .98 - .15, s * .98 + .15, "leather")
+
+
+def vierling_shield(m):
+    """Shield of the Flakvierling: two wide wings, bent back above, and the strips beside the guns, which rise with them."""
+    m.section("turretModel")
+    for s in LR:
+        m.hexa([(.58, -.65, s * .42), (.60, .12, s * .42), (.60, .12, s * 1.15), (.58, -.65, s * 1.02),
+                (.565, -.65, s * .42), (.585, .12, s * .42), (.585, .12, s * 1.15), (.565, -.65, s * 1.02)], "shield", "Shield of the 2 cm Flakvierling 38", wing=1)
+        m.hexa([(.60, .12, s * .42), (.13, .72, s * .42), (.13, .72, s * .98), (.60, .12, s * 1.15),
+                (.585, .11, s * .42), (.115, .71, s * .42), (.115, .71, s * .98), (.585, .11, s * 1.15)], "shield", wing=1)
+        m.rod((.05, -.30, s * .20), (.57, -.20, s * .50), .030, "steel")
+        m.rod((.20, -.55, s * .20), (.57, -.50, s * .50), .030, "steel")
+    m.box(.60, .615, -.65, -.02, -.24, .24, "shield", wing=1)
+    m.section("barrelModel")
+    for s in LR:
+        for (x0, y0), (x1, y1) in (((.52, -.25), (.62, .02)), ((.62, .02), (.50, .34))):
+            for a, b in ((.17, .288), (.358, .41)):
+                m.hexa([(x0, y0, s * a), (x1, y1, s * a), (x1, y1, s * b), (x0, y0, s * b), (x0 - .012, y0, s * a), (x1 - .012, y1, s * a), (x1 - .012, y1, s * b), (x0 - .012, y0, s * b)],
+                       "shield", "Strips of the shield beside the guns", wing=1)
+
+
+def vierling(m):
+    """The complete Flakvierling as it stood on the ground or on a platform."""
+    vierling_guns(m)
+    vierling_mount(m)
+    vierling_loaders(m)
+    vierling_shield(m)
+
+
+# ------------------------------------------------------------------ 3.7 cm Flak 43
+def flak43_clip(m, x, y, z, side, section="turretModel", n=8):
+    """A clip of 8 rounds side by side, the points forward. x, y, z: base of the round next to the gun; the others lie towards side."""
+    m.section(section)
+    for i in range(n):
+        c = z + side * .048 * i
+        m.cyl((x, y, c), (x + .265, y, c), .023, .023, 4, "case", "Clips of 8 rounds", flat=0)
+        m.cyl((x + .265, y, c), (x + .365, y, c), .018, .006, 4, "shell", flat=0)
+    a, b = sorted((z - side * .026, z + side * (.048 * (n - 1) + .026)))
+    m.box(x + .005, x + .035, y - .028, y + .010, a, b, "steel")
+
+
+def flak43_gun(m, z=0., side=-1, strip=.15, loaded=True):
+    """Receiver with the tray that feeds the clips from side, barrel with its large flash hider, cradle, and the curved strip of armour that closes the slot of a turret.
+    strip: half its width, 0 without it."""
+    at = lambda a, b=0.: (a, b, z)
+    m.section("barrelModel")
+    m.box(-.50, .22, -.085, .075, z - .085, z + .085, "gun", "Gun 3.7 cm Flak 43")
+    m.side([(-.44, .075), (.14, .075), (.08, .125), (-.38, .125)], z - .060, z + .060, "gun")
+    m.box(.22, .62, -.070, .065, z - .070, z + .070, "gun")
+    m.cyl(at(-.56), at(-.50), .045, .055, 8, "gun")
+    m.cyl(at(.62), at(.72), .060, .046, 8, "gun")
+    m.box(-.40, .80, -.150, -.085, z - .060, z + .060, "cradle", "Cradle with the recoil brake")
+    m.cyl(at(.80, -.117), at(.90, -.117), .032, .032, 6, "steel")
+    m.cyl((0, -.04, z - .15), (0, -.04, z + .15), .045, .045, 6, "cast", "Trunnions")
+    w = lambda a, b: (min(z + side * a, z + side * b), max(z + side * a, z + side * b))
+    m.box(-.44, -.02, -.045, -.030, *w(.085, .50), "gun", "Tray for the clips")
+    m.box(-.455, -.44, -.045, .030, *w(.085, .50), "gun")
+    m.box(-.38, .02, -.02, .04, *w(-.085, -.13), "gun")
+    if loaded:
+        flak43_clip(m, -.42, -.005, z + side * .115, side, "barrelModel")
+    m.section("animBarrelModel")
+    m.cyl(at(.68), at(1.20), .036, .034, 8, "barrel", "Barrel")
+    m.cyl(at(1.20), at(2.42), .032, .028, 8, "barrel")
+    m.cyl(at(2.42), at(2.52), .042, .042, 8, "hider", "Flash hider")
+    m.cyl(at(2.52), at(2.80), .040, .078, 8, "hider", slots=1, hole=1)
+    if strip:
+        m.section("barrelModel")
+        r, a = .80, np.radians((-24, -8, 8, 24, 40))
+        for i, (p, q) in enumerate(zip(a, a[1:])):
+            for u, v in ((-strip, -.05), (.05, strip)) if i == 1 else ((-strip, strip),):
+                P = [(k * np.cos(b), k * np.sin(b), z + e) for k in (r, r - .014) for b, e in ((p, u), (q, u), (q, v), (p, v))]
+                m.hexa(P, "shield", "Strip of armour behind the slot", wing=1)
+        for e in (-strip * .75, strip * .75):
+            m.rod((.45, -.05, z + e * .6), (.785, .05, z + e), .028, "steel")
+
+
+def flak43_mount(m, floor=-.50, half=.0, drum=True, loaders=True, sight=.30):
+    """Turntable, cheeks, the drum of the equilibrator on the right, the gunner's seat beside the gun on the right with handwheels and sight.
+    floor: underside of the turntable; half: half the distance of two guns on one mount; drum: without it a second gun can be fed from the right;
+    sight: height of the sight, low enough that the eye of a seated player looks over it."""
+    m.section("turretModel")
+    k = .155 + half
+    m.cyl((0, floor, 0), (0, floor + .04, 0), .62 + half, .62 + half, 12, "cast", "Turntable of the 3.7 cm Flak 43")
+    z = lambda s, a, b: (min(s * (k + a), s * (k + b)), max(s * (k + a), s * (k + b)))
+    for s in LR:
+        m.side([(-.42, floor + .04), (.46, floor + .04), (.14, .05), (-.14, .05)], *z(s, 0, .030), "paint", "Cheeks of the mount")
+    m.box(-.40, .44, floor + .04, floor + .14, -k, k, "paint")
+    if drum:
+        m.cyl((.02, -.03, k + .03), (.02, -.03, k + .13), .27, .27, 10, "paint", "Drum of the equilibrator", flat=1)
+        m.cyl((.02, -.03, k + .13), (.02, -.03, k + .155), .11, .09, 8, "cast", flat=1)
+    m.cyl((.02, -.03, -k - .03), (.02, -.03, -k - .07), .15, .13, 8, "cast", flat=1)
+    g = k + .36  # the gunner's place
+    m.box(.02, .58, floor + .05, floor + .08, k + .03, g + .18, "floor", "Seat of the gunner")
+    m.rod((.20, floor + .08, g), (.20, -.33, g), .05, "steel")
+    m.box(.05, .35, -.335, -.30, g - .15, g + .15, "leather")
+    m.side([(.0, -.26), (.03, -.26), (-.01, -.02), (-.04, -.02)], g - .15, g + .15, "leather")
+    m.rod((.08, -.31, g), (.005, -.20, g), .035, "steel")
+    m.rod((.44, floor + .08, k + .10), (.44, .10, k + .10), .07, "paint", "Column of the sight")
+    handwheel(m, (.50, -.12, g - .02), (1, 0, 0), .115)
+    m.rod((.44, -.12, k + .10), (.44, -.12, g), .04, "steel")
+    handwheel(m, (.44, -.27, k + .22), (0, 0, 1), .10)
+    flak_sight(m, .46, sight, g - .03, arm=(.44, .08, k + .10))
+    if loaders:
+        x, z, r = -.52 + half, -k - .30 + half / 3, .17 - half / 5  # in the narrower turret of the twin gun nearer to the middle, or the seat reaches through the wall
+        m.cyl((x, floor + .28, z), (x, floor + .32, z), r, r + .01, 8, "leather", "Seat of the loader", flat=1)
+        m.rod((x, floor + .02, z), (x, floor + .28, z), .045, "steel")
+
+
+def flak43_shield(m, low=-.62, high=.37):
+    """Shield of the free mount: two plates with rounded upper corners, the one on the gunner's side narrower, and a strip over the slot that rises with the gun."""
+    m.section("turretModel")
+    x = lambda y: .78 - max(y, 0) * .45
+    for s, w in ((-1, .80), (1, .74)):
+        mid = high - .22
+        for (y0, a0), (y1, a1) in (((low, w - .10), (0, w)), ((0, w), (mid, w)), ((mid, w), (high - .07, w - .10)), ((high - .07, w - .10), (high, w - .25))):
+            i = .16
+            P = [(x(y) - e, y, s * v) for e in (0, .018) for y, v in ((y0, i), (y1, i), (y1, a1), (y0, a0))]
+            m.hexa(P, "shield", "Shield of the 3.7 cm Flak 43", wing=1)
+        m.rod((.14, -.20, s * .20), (.76, -.10, s * .40), .035, "steel")
+    m.box(.765, .78, low, -.16, -.16, .16, "shield", wing=1)
+
+
+def flak43(m):
+    """The gun on a free mount with its shield."""
+    flak43_gun(m)
+    flak43_mount(m)
+    flak43_shield(m)

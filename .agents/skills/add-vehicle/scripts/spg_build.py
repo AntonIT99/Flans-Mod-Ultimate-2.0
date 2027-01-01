@@ -23,7 +23,8 @@ JAVA = PACK / "java/com/flansmod/client/model/wolffgermany"
 PACKAGE = "com.flansmod.client.model.wolffgermany"
 METHODS = {"bodyModel": "initHull", "turretModel": "initMount", "turretDoorCloseModel": "initClosedHatches", "turretDoorOpenModel": "initOpenHatches",
            "barrelModel": "initCradle", "animBarrelModel": "initGun", "leftTrackWheelModels": "initLeftWheels", "rightTrackWheelModels": "initRightWheels",
-           "fancyTrackModel": "initTrackLink", "gunModel": "initBowGun", "mountModel": "initMachineGunMount"}
+           "fancyTrackModel": "initTrackLink", "gunModel": "initBowGun", "mountModel": "initMachineGunMount",
+           "bodyDoorCloseModel": "initRaisedWalls", "bodyDoorOpenModel": "initLoweredWalls"}
 
 
 def suffix(schemes, name):
@@ -58,6 +59,7 @@ def images(vehicles, kind, name):
     v, T, (_, skin, item, *_), end = paint.vehicle(kind), paint.skin(kind, name), vehicles[kind], suffix(paint.SCHEMES[kind], name)
     Image.fromarray(T).save(ASSETS / f"textures/skins/wolffgermany_{skin}{end}.png", optimize=True)
     drawn = [copy(p) for p in scene(v, paint.SCHEMES[kind][name][0]) if p.mat not in ("rod", "lamp")]
+    drawn = getattr(paint, "icon_parts", lambda _, parts: parts)(v, drawn)
     icon(drawn, T).save(ASSETS / f"textures/item/wolffgermany_{item}{end}.png", optimize=True)
 
 

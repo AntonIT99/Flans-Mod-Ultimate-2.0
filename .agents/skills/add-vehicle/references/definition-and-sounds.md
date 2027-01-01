@@ -31,6 +31,10 @@ Wrong signs and forgotten offsets show at once. Mounted guns: the round leaves 2
   outside of the track boxes. Give the set its `RealMassKg` (`docs/vehicle-norms.md`): its health comes from it. Paint them in every scheme and make each icon a second time without them (`flansmod:bare` in the item model).
 - The seat of a hull gunner lies in front of the turret, or the turret fills the picture. His eye is 18 units above the y of `Passenger`: about 9 above the hull roof works.
 - Lower the eyes of a crewman behind a sight until no part of the hull stands in the picture: the seat height is not that of the real man.
+- Anti-aircraft gun: draw the gunner's view at -5, 0, 20, 45, 65 and 85° before the definition is written. The guns pitch and the seat does not, so a wall, a shield
+  or the box of the sight that is harmless at 0° can cover the target higher up. Put the eye over the edge of the armour and the sight of the model below it.
+- Several barrels: `AlternatePrimary false` fires all shoot points at once with one sound, `true` takes them in turn. `RoundsPerMinPrimary` counts these events and
+  `ReloadRoundsPrimary` the rounds, so four guns of 450 rounds a minute with magazines of 20 are 450 and 80.
 - Open fighting compartment: `superstructure` is the fixed part and `turret` the shield that turns with the gun, with their own thin armour, and `ClosedCrew false`. Do not use `frontalArmor` or the
   `…sideArmor` parts for its plates: they count as plates of the hull. Seated players take no damage, so the boxes may enclose the crew. The gunner's eye must stand about two units above the
   shield, or he sees only its inside; put the seat of the model below him.

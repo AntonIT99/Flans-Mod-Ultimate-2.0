@@ -42,9 +42,16 @@ GUNS = {
     # the Pzgr. 43 has the ballistic cap that the older Pzgr. 39 lacks. No colour plate of the L/5.0 was found: green like the other shells of the army
     "128": ("12.8 cm Pak 44 and KwK 44", 128 / 88, {"ap": (BLACK, TIP, True, None), "ap_early": (BLACK, None, True, None), "he": ((92, 120, 62), None, False, None)}),
     # the Czechoslovak guns: D 435/3 gives black shells for the KwK 34(t) and a red tip to those of the stronger cartridge for the KwK 38(t); the first ones had no tracer
-    "37": ("3.7 cm KwK 36, KwK 34(t) and KwK 38(t)", 37 / 88, {"ap": (BLACK, None, True, None), "ap_plain": (BLACK, None, False, None), "ap_red": (BLACK, (164, 40, 32), True, None),
+    "37": ("3.7 cm KwK 36, KwK 34(t), KwK 38(t) and Flak 43", 37 / 88, {"ap": (BLACK, None, True, None), "ap_plain": (BLACK, None, False, None), "ap_red": (BLACK, (164, 40, 32), True, None),
                                                               "ap_red_plain": (BLACK, (164, 40, 32), False, None),
-                                                              "apcr": ((34, 36, 42), (104, 108, 116), True, None), "he": ((92, 120, 62), None, False, None)}),
+                                                              "apcr": ((34, 36, 42), (104, 108, 116), True, None), "he": ((92, 120, 62), None, False, None),
+                                                              # the same shells of the Flak 43 in the yellow of the air force: blue for incendiary, light blue for the
+                                                              # larger charge, a white band for the mine shell; the one without tracer has no band
+                                                              "flak_he": ((206, 164, 54), None, True, (196, 70, 52)),
+                                                              "flak_hei": ((206, 164, 54), (64, 104, 168), True, (196, 70, 52)),
+                                                              "flak_heiheavy": ((206, 164, 54), (126, 168, 214), True, (196, 70, 52)),
+                                                              "flak_heinotracer": ((206, 164, 54), (64, 104, 168), False, None),
+                                                              "flak_mine": ((206, 164, 54), None, True, TIP)}),
     # the rocket of the Sturmtiger: the "tracer" is the fire of its motor. No colour plate was found: olive like the 15 cm shells, grey for the hollow charge like Gr. 39 Hl
     "380": ("38 cm RW 61", 380 / 88, {"he": ((84, 96, 58), (168, 170, 166), True, None), "heat": ((122, 130, 130), (168, 170, 166), True, None)}),
 }
@@ -285,6 +292,40 @@ def curved_magazine_icon(target, body, tip=None, ring=None, slim=False):
     Image.fromarray(out.clip(0, 255).astype("uint8")).save(ASSETS / f"item/{target}.png", optimize=True)
 
 
+def clip_icon(target, body, tip=None, ring=None, slim=False):
+    """Icon of a clip with the eight rounds of 37 x 263 mm of the Flak 43, one above the other with their bases in the strip."""
+    S, N = 8, 64
+    x, y = np.meshgrid((np.arange(N * S) + .5) / S, (np.arange(N * S) + .5) / S)
+    C, inside = np.zeros((N * S, N * S, 3)), np.zeros((N * S, N * S), bool)
+    for i in range(8):
+        a, b = x - 1.5, y - 4.5 - 7.85 * i  # a from the tip to the base of the cartridge
+        r = np.select([a < 0, a < 17, a < 22, a < 26, a < 56], [-1, 2.4 * np.clip(a / (16 if slim else 12), 0, 1) ** (1.1 if slim else .62) + .3, 2.5, 2.5 + (a - 22) / 4 * .8, 3.35], -1)
+        light = .62 + .52 * np.clip(1 - np.abs(np.clip(b / np.maximum(r, .1), -1, 1) + .45) / 1.3, 0, 1) ** 1.2
+        colour = np.where((a < 17)[..., None], np.array(body) * 1., np.array((226, 180, 88)))
+        if tip:
+            colour = np.where((a < 6)[..., None], np.array(tip), colour)
+        if ring:
+            colour = np.where(((a > 9) & (a < 12))[..., None], np.array(ring), colour)
+        colour = np.where(((a > 14.5) & (a < 17))[..., None], np.array((206, 120, 58)), colour)
+        m, edge = np.abs(b) < r, (np.abs(b) < r + .8) & (r > 0)
+        C[edge & ~inside] = (24, 24, 28)
+        C[m] = (colour * light[..., None])[m]
+        inside |= edge
+    strip = (x > 53) & (x < 61.5) & (y > 1.5) & (y < 62.5)
+    light = np.where(x < 54.2, 1.3, np.where(x > 60, .6, 1.)) * np.where(np.abs((y - 4.5) % 7.85 - 3.9) < .6, .55, 1)
+    C[strip] = (np.array((78, 84, 92)) * light[..., None])[strip]
+    inside |= strip
+    small = inside.reshape(N, S, N, S).mean((1, 3)) > .5
+    weight = inside.reshape(N, S, N, S).sum((1, 3))[..., None].clip(1)
+    C = (C * inside[..., None]).reshape(N, S, N, S, 3).sum((1, 3)) / weight
+    pad = np.pad(small, 1)
+    edge = (pad[:-2, 1:-1] | pad[2:, 1:-1] | pad[1:-1, :-2] | pad[1:-1, 2:]) & ~small
+    out = np.zeros((N, N, 4))
+    out[small] = np.c_[C[small], np.full(small.sum(), 255)]
+    out[edge] = (18, 18, 22, 255)
+    Image.fromarray(out.clip(0, 255).astype("uint8")).save(ASSETS / f"item/{target}.png", optimize=True)
+
+
 def belt_icon(target, body, rounds=5):
     """Icon of a belt with the rounds of 7.92 x 94 mm of the EW 141, standing side by side in their links."""
     S, N = 8, 64
@@ -390,6 +431,10 @@ def main():
                        "api": (dark, None, blue), "aphe": (dark, yellow, (224, 184, 56))}.items():
         curved_magazine_icon(f"wolffgermany_shell_20mmflak38{name}", *look)
     curved_magazine_icon("wolffgermany_shell_20mmflak38apcr", dark, slim=True)
+    for name, look in {"he": (yellow, None, red), "hei": (yellow, blue, red), "heiheavy": (yellow, (126, 176, 226), red), "heinotracer": (yellow, blue), "mine": (yellow, None, TIP),
+                       "aphe": (dark,)}.items():
+        clip_icon(f"wolffgermany_shell_37mmflak43{name}", *look)
+    clip_icon("wolffgermany_shell_37mmflak43apcr", dark, (122, 126, 136), slim=True)
     belt_icon("wolffgermany_belt_79mmew141", dark)
 
 

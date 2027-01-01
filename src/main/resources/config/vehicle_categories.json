@@ -10750,6 +10750,85 @@
         ]
     },
 
+
+
+
+
+
+    "Flakpanzer IV Moebelwagen (Germany Pack)": {
+        "properties": {
+            "IssueDate": "1944",
+            "RetirementDate": "1945",
+            "SquashMobs": "true",
+            "RealTurnRateDegPerSec": 12,
+            "RealMassKg": 24000,
+            "RealEnginePowerPS": 265,
+            "RealMaxSpeedKmh": 38,
+            "RealMaxReverseSpeedKmh": 7,
+            "DriveType": "TRACKED",
+            "RoundsPerMinPrimary": 250,
+            "ReloadTimePrimary": 20,
+            "ReloadRoundsPrimary": 8,
+            "ArmorFrontMm": "80 10",
+            "ArmorSideMm": 30,
+            "ArmorRearMm": 20,
+            "ArmorTopMm": 11,
+            "ArmorBottomMm": 10,
+            "TurretArmorFrontMm": 30,
+            "TurretArmorSideMm": 0,
+            "TurretArmorRearMm": 0,
+            "TurretArmorTopMm": 0,
+            "PartArmorMm": [
+                "leftTrack 15",
+                "rightTrack 15",
+                "superstructure 25"
+            ],
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "UseAmmoGroup": "37mm Flak 43"
+        },
+        "items": [
+            "wolffgermany_moebelwagen"
+        ]
+    },
+
+    "Flakpanzer IV Moebelwagen Flakvierling (Germany Pack)": {
+        "properties": {
+            "IssueDate": "1943",
+            "RetirementDate": "1943",
+            "SquashMobs": "true",
+            "RealTurnRateDegPerSec": 12,
+            "RealMassKg": 24000,
+            "RealEnginePowerPS": 265,
+            "RealMaxSpeedKmh": 38,
+            "RealMaxReverseSpeedKmh": 7,
+            "DriveType": "TRACKED",
+            "RoundsPerMinPrimary": 450,
+            "ReloadTimePrimary": 69,
+            "ReloadRoundsPrimary": 80,
+            "ArmorFrontMm": "80 10",
+            "ArmorSideMm": 30,
+            "ArmorRearMm": 20,
+            "ArmorTopMm": 11,
+            "ArmorBottomMm": 10,
+            "TurretArmorFrontMm": 10,
+            "TurretArmorSideMm": 0,
+            "TurretArmorRearMm": 0,
+            "TurretArmorTopMm": 0,
+            "PartArmorMm": [
+                "leftTrack 15",
+                "rightTrack 15",
+                "superstructure 20"
+            ],
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "UseAmmoGroup": "20mm Flak 38"
+        },
+        "items": [
+            "wolffgermany_moebelwagenvierling"
+        ]
+    },
+
     "Flakpanzer IV Ostwind": {
         "properties": {
             "IssueDate": "1944",
@@ -10776,6 +10855,78 @@
         },
         "items": [
             "ostwind"
+        ]
+    },
+
+    "Flakpanzer IV Ostwind (Germany Pack)": {
+        "properties": {
+            "IssueDate": "1944",
+            "RetirementDate": "1945",
+            "SquashMobs": "true",
+            "RealTurnRateDegPerSec": 12,
+            "RealMassKg": 25000,
+            "RealEnginePowerPS": 265,
+            "RealMaxSpeedKmh": 38,
+            "RealMaxReverseSpeedKmh": 7,
+            "DriveType": "TRACKED",
+            "RoundsPerMinPrimary": 250,
+            "ReloadTimePrimary": 20,
+            "ReloadRoundsPrimary": 8,
+            "ArmorFrontMm": "80 10",
+            "ArmorSideMm": 30,
+            "ArmorRearMm": 20,
+            "ArmorTopMm": 11,
+            "ArmorBottomMm": 10,
+            "TurretArmorFrontMm": 25,
+            "TurretArmorSideMm": 25,
+            "TurretArmorRearMm": 25,
+            "TurretArmorTopMm": 0,
+            "PartArmorMm": [
+                "leftTrack 15",
+                "rightTrack 15"
+            ],
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "UseAmmoGroup": "37mm Flak 43"
+        },
+        "items": [
+            "wolffgermany_ostwind"
+        ]
+    },
+
+    "Flakpanzer IV Ostwind II (Germany Pack)": {
+        "properties": {
+            "IssueDate": "1945",
+            "RetirementDate": "1945",
+            "SquashMobs": "true",
+            "RealTurnRateDegPerSec": 12,
+            "RealMassKg": 25500,
+            "RealEnginePowerPS": 265,
+            "RealMaxSpeedKmh": 38,
+            "RealMaxReverseSpeedKmh": 7,
+            "DriveType": "TRACKED",
+            "RoundsPerMinPrimary": 500,
+            "ReloadTimePrimary": 20,
+            "ReloadRoundsPrimary": 16,
+            "ArmorFrontMm": "80 10",
+            "ArmorSideMm": 30,
+            "ArmorRearMm": 20,
+            "ArmorTopMm": 11,
+            "ArmorBottomMm": 10,
+            "TurretArmorFrontMm": 25,
+            "TurretArmorSideMm": 25,
+            "TurretArmorRearMm": 25,
+            "TurretArmorTopMm": 0,
+            "PartArmorMm": [
+                "leftTrack 15",
+                "rightTrack 15"
+            ],
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "UseAmmoGroup": "37mm Flak 43"
+        },
+        "items": [
+            "wolffgermany_ostwind2"
         ]
     },
 
@@ -10815,6 +10966,42 @@
             "ww2_vehicle_flakpanzeriv_1a",
             "tapmk5_ww2_vehicle_flakpanzeriv_1a",
             "aatank_flakpanzeriv"
+        ]
+    },
+
+    "Flakpanzer IV Wirbelwind (Germany Pack)": {
+        "properties": {
+            "IssueDate": "1944",
+            "RetirementDate": "1945",
+            "SquashMobs": "true",
+            "RealTurnRateDegPerSec": 12,
+            "RealMassKg": 22000,
+            "RealEnginePowerPS": 265,
+            "RealMaxSpeedKmh": 38,
+            "RealMaxReverseSpeedKmh": 7,
+            "DriveType": "TRACKED",
+            "RoundsPerMinPrimary": 450,
+            "ReloadTimePrimary": 69,
+            "ReloadRoundsPrimary": 80,
+            "ArmorFrontMm": "80 10",
+            "ArmorSideMm": 30,
+            "ArmorRearMm": 20,
+            "ArmorTopMm": 11,
+            "ArmorBottomMm": 10,
+            "TurretArmorFrontMm": 16,
+            "TurretArmorSideMm": 16,
+            "TurretArmorRearMm": 16,
+            "TurretArmorTopMm": 0,
+            "PartArmorMm": [
+                "leftTrack 15",
+                "rightTrack 15"
+            ],
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "UseAmmoGroup": "20mm Flak 38"
+        },
+        "items": [
+            "wolffgermany_wirbelwind"
         ]
     },
 

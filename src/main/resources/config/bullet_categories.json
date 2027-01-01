@@ -7174,6 +7174,103 @@
         ]
     },
 
+    "37x263mmB Sprgr. 18 Lspur HE-T (Flak 43)": {
+        "properties": {
+            "AddToAmmoGroup": "37mm Flak 43",
+            "Mass": 623,
+            "MuzzleVelocity": 835,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTg": 44,
+            "PenetrationAt100m": 5
+        },
+        "items": [
+            "wolffgermany_shell_german37mmflak43he"
+        ]
+    },
+
+    "37x263mmB Brsprgr. Lspur HEI-T (Flak 43)": {
+        "properties": {
+            "AddToAmmoGroup": "37mm Flak 43",
+            "Mass": 623,
+            "MuzzleVelocity": 835,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTg": 40,
+            "PenetrationAt100m": 5
+        },
+        "items": [
+            "wolffgermany_shell_german37mmflak43hei"
+        ]
+    },
+
+    "37x263mmB Brsprgr. vk. Lspur HEI-T (Flak 43)": {
+        "properties": {
+            "AddToAmmoGroup": "37mm Flak 43",
+            "Mass": 644,
+            "MuzzleVelocity": 820,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTg": 67,
+            "PenetrationAt100m": 5
+        },
+        "items": [
+            "wolffgermany_shell_german37mmflak43heiheavy"
+        ]
+    },
+
+    "37x263mmB Brsprgr. o. Lspur HEI (Flak 43)": {
+        "properties": {
+            "AddToAmmoGroup": "37mm Flak 43",
+            "Mass": 620,
+            "MuzzleVelocity": 835,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTg": 110,
+            "PenetrationAt100m": 5
+        },
+        "items": [
+            "wolffgermany_shell_german37mmflak43heinotracer"
+        ]
+    },
+
+    "37x263mmB M-Gr. 18 Lspur HE-T (Flak 43)": {
+        "properties": {
+            "AddToAmmoGroup": "37mm Flak 43",
+            "Mass": 550,
+            "MuzzleVelocity": 914,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTg": 108,
+            "PenetrationAt100m": 5
+        },
+        "items": [
+            "wolffgermany_shell_german37mmflak43mine"
+        ]
+    },
+
+    "37x263mmB Pzgr. 18 Lspur APHE-T (Flak 43)": {
+        "properties": {
+            "AddToAmmoGroup": "37mm Flak 43",
+            "Mass": 685,
+            "MuzzleVelocity": 770,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTg": 22,
+            "PenetrationAt100m": 40
+        },
+        "items": [
+            "wolffgermany_shell_german37mmflak43aphe"
+        ]
+    },
+
+    "37x263mmB H-Pzgr. Lspur APCR-T (Flak 43)": {
+        "properties": {
+            "AddToAmmoGroup": "37mm Flak 43",
+            "Mass": 405,
+            "MuzzleVelocity": 1150,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 140
+        },
+        "items": [
+            "wolffgermany_shell_german37mmflak43apcr"
+        ]
+    },
+
     "37x263mmB Hartkern Pzgr.40 (BK 3.7)": {
         "properties": {
             "Mass": 405,
