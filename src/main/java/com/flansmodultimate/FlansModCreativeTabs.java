@@ -1,6 +1,7 @@
 package com.flansmodultimate;
 
 import com.flansmodultimate.api.content.IContentType;
+import com.flansmodultimate.api.driveables.IDriveableType;
 import com.flansmodultimate.apocalyse.ApocalypseContent;
 import com.flansmodultimate.common.creative.ArmorSets;
 import com.flansmodultimate.common.driveables.DriveableData;
@@ -9,6 +10,7 @@ import com.flansmodultimate.common.item.*;
 import com.flansmodultimate.common.paintjob.Paintjob;
 import com.flansmodultimate.common.types.EnumType;
 import com.flansmodultimate.common.types.PaintedType;
+import com.flansmodultimate.common.types.PlaneType;
 import com.flansmodultimate.config.ModApocalypseConfig;
 import com.flansmodultimate.config.ModCommonConfig;
 import com.flansmodultimate.hooks.ClientHooks;
@@ -46,6 +48,7 @@ public final class FlansModCreativeTabs
     public static final String TAB_AA_GUNS = "aaguns";
     public static final String TAB_MECHAS = "mechas";
     public static final String TAB_PLANES = "planes";
+    public static final String TAB_SPACESHIPS = "spaceships";
     public static final String TAB_VEHICLES = "vehicles";
     public static final String TAB_SHIPS = "ships";
     public static final String TAB_PARTS = "parts";
@@ -164,7 +167,9 @@ public final class FlansModCreativeTabs
         registerCreativeTab(registerTab, TAB_AA_GUNS, FlansMod.getItems(EnumType.AA_GUN), List.of(EnumType.AA_GUN), creativeTabMainKey, creativeTabsFlansModReloadedKey);
         registerCreativeTab(registerTab, TAB_MECHAS, FlansMod.getItems(EnumSet.of(EnumType.MECHA, EnumType.MECHA_ITEM)), List.of(EnumType.MECHA), creativeTabMainKey, creativeTabsFlansModReloadedKey);
         registerCreativeTab(registerTab, TAB_PLANES, FlansMod.getItems(EnumSet.of(EnumType.PLANE)), List.of(EnumType.PLANE), creativeTabMainKey, creativeTabsFlansModReloadedKey);
-        registerCreativeTab(registerTab, TAB_VEHICLES, FlansMod.getItems(EnumSet.of(EnumType.VEHICLE)), List.of(EnumType.VEHICLE), creativeTabMainKey, creativeTabsFlansModReloadedKey);
+        // Few packs have spaceships. The game hides the tab when it is empty.
+        registerCreativeTab(registerTab, TAB_SPACESHIPS, FlansMod.getItems(EnumSet.of(EnumType.PLANE)), List.of(EnumType.PLANE), tabKey(TAB_PLANES), creativeTabsFlansModReloadedKey);
+        registerCreativeTab(registerTab, TAB_VEHICLES, FlansMod.getItems(EnumSet.of(EnumType.VEHICLE)), List.of(EnumType.VEHICLE), tabKey(TAB_SPACESHIPS), creativeTabsFlansModReloadedKey);
         ResourceKey<CreativeModeTab> vehiclesKey = ResourceKey.create(Registries.CREATIVE_MODE_TAB, ResourceLocation.fromNamespaceAndPath(FlansMod.MOD_ID, TAB_VEHICLES));
         registerCreativeTab(registerTab, TAB_SHIPS, FlansMod.getItems(EnumSet.of(EnumType.VEHICLE, EnumType.PLANE)), List.of(EnumType.VEHICLE, EnumType.PLANE), vehiclesKey,
             creativeTabsFlansModReloadedKey);
@@ -281,11 +286,19 @@ public final class FlansModCreativeTabs
     {
         if (getAddedTab(item, ADDED_TABS) != null)
             return false;
-        boolean ship = item instanceof DriveableItem<?, ?> driveable && driveable.getConfigType().isShip();
+        return !(item instanceof DriveableItem<?, ?> driveable) || belongsInTab(tabName, driveable.getConfigType());
+    }
+
+    /** @return whether a tab shows a driveable; each is in one of the tabs for planes, spaceships, vehicles and ships only */
+    static boolean belongsInTab(String tabName, IDriveableType type)
+    {
+        // What others have to carry to orbit is no spaceship, unless it can jump from there
+        boolean spaceship = type instanceof PlaneType plane && plane.isCanReachOrbit() && (plane.isCanClimbToOrbit() || plane.getHyperdriveClass() > 0F);
         return switch (tabName)
         {
-            case TAB_SHIPS -> ship;
-            case TAB_VEHICLES, TAB_PLANES -> !ship;
+            case TAB_SPACESHIPS -> spaceship;
+            case TAB_SHIPS -> !spaceship && type.isShip();
+            case TAB_VEHICLES, TAB_PLANES -> !spaceship && !type.isShip();
             default -> true;
         };
     }
