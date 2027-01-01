@@ -10,6 +10,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -105,6 +106,16 @@ class GermanyPackReferencesTest
             for (String[] line : vehicle.stream().filter(line -> line[0].equals("defaultattachment")).toList())
                 assertTrue(pairs.contains(line[1] + " at " + value(vehicle, "attachmentpoint") + " on " + value(vehicle, "shortname")), line[1]);
         }
+    }
+
+    /** With the same ingredients the crafting table would only ever offer one of them. */
+    @Test
+    void vehicleAttachmentsHaveRecipesOfTheirOwn() throws IOException
+    {
+        List<List<String>> recipes = definitions(PACK).stream().filter(definition -> hasKey(definition, "modelonvehicle")).flatMap(List::stream)
+            .filter(line -> line[0].equals("shapelessrecipe")).map(line -> Arrays.stream(line).skip(1).sorted().toList()).toList();
+        assertFalse(recipes.isEmpty());
+        assertEquals(List.of(), recipes.stream().filter(recipe -> Collections.frequency(recipes, recipe) > 1).distinct().toList());
     }
 
     private static String value(List<String[]> definition, String key)
