@@ -1428,7 +1428,7 @@
   "key.flansmodultimate.driveable.door": "Открыть/закрыть двери",
   "key.flansmodultimate.driveable.engine": "Включить/выключить двигатель",
   "key.flansmodultimate.driveable.extended_hud": "Переключить расширенный интерфейс техники",
-  "key.flansmodultimate.driveable.fire_empty_guns": "Огонь из пустых орудийных мест",
+  "key.flansmodultimate.driveable.fire_empty_guns": "Огонь из пустых и общих орудийных мест",
   "key.flansmodultimate.driveable.flare": "Выпустить тепловые ловушки / дым",
   "key.flansmodultimate.driveable.inventory": "Открыть инвентарь техники",
   "key.flansmodultimate.driveable.lock_passengers": "Закрыть / открыть места пассажиров",

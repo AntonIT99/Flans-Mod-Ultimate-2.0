@@ -1428,7 +1428,7 @@
   "key.flansmodultimate.driveable.door": "Abrir/fechar portas",
   "key.flansmodultimate.driveable.engine": "Ligar/desligar motor",
   "key.flansmodultimate.driveable.extended_hud": "Alternar HUD estendido do veículo",
-  "key.flansmodultimate.driveable.fire_empty_guns": "Disparar armas sem artilheiro",
+  "key.flansmodultimate.driveable.fire_empty_guns": "Disparar armas sem artilheiro e compartilhadas",
   "key.flansmodultimate.driveable.flare": "Lançar flares / fumaça",
   "key.flansmodultimate.driveable.inventory": "Abrir inventário do veículo",
   "key.flansmodultimate.driveable.lock_passengers": "Bloquear / desbloquear assentos de passageiros",

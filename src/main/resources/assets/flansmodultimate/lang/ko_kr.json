@@ -1428,7 +1428,7 @@
   "key.flansmodultimate.driveable.door": "문 열기/닫기",
   "key.flansmodultimate.driveable.engine": "엔진 켜기/끄기",
   "key.flansmodultimate.driveable.extended_hud": "차량 확장 HUD 전환",
-  "key.flansmodultimate.driveable.fire_empty_guns": "빈 사수석 무기 발사",
+  "key.flansmodultimate.driveable.fire_empty_guns": "빈 사수석 및 공용 무기 발사",
   "key.flansmodultimate.driveable.flare": "플레어 / 연막 전개",
   "key.flansmodultimate.driveable.inventory": "차량 인벤토리 열기",
   "key.flansmodultimate.driveable.lock_passengers": "승객석 잠금 / 잠금 해제",

@@ -1,6 +1,7 @@
 package com.flansmodultimate.common.driveables;
 
 import com.flansmodultimate.common.entity.Driveable;
+import com.flansmodultimate.common.entity.Mecha;
 import com.flansmodultimate.common.entity.Seat;
 import org.jetbrains.annotations.Nullable;
 
@@ -13,7 +14,9 @@ import java.util.UUID;
 /**
  * The Labjac fork's central gun control, for a driveable whose definition sets {@code centralControl}. Every gun seat nobody sits
  * in turns to where the player at the controls looks, at its own speed and within its own limits, and fires while that player
- * holds the key, as soon as it bears. A seat with an occupant is left to its occupant. One per driveable, server side and transient.
+ * holds the key, as soon as it bears. A seat with an occupant is left to its occupant, unless its definition shares the gun
+ * ({@code SharedGun}): then the occupant aims and both fire. A shared gun needs no {@code centralControl}. One per driveable,
+ * server side and transient.
  */
 public final class CentralGunControl
 {
@@ -58,10 +61,23 @@ public final class CentralGunControl
     /** Turns an empty gun seat after the driver's look. Called every tick. @return whether its gun fires */
     public boolean operate(Driveable driveable, Seat gunSeat)
     {
-        if (!driveable.hasCentralGunControl() || gunSeat.isDriverSeat() || !(driveable.getOperator() instanceof Player driver))
+        if (!driveable.hasCentralGunControl() && !isShared(driveable, gunSeat) || gunSeat.isDriverSeat() || !(driveable.getOperator() instanceof Player driver))
             return false;
         Seat driverSeat = driveable.getDriverSeat();
         return driverSeat != null && gunSeat.followAim(driverSeat) && isTriggerHeld(driver);
+    }
+
+    /** @return whether the driver holds the trigger of a shared gun, which fires wherever its gunner points it */
+    public boolean firesShared(Driveable driveable, Seat gunSeat)
+    {
+        return isShared(driveable, gunSeat) && driveable.getOperator() instanceof Player driver && isTriggerHeld(driver);
+    }
+
+    /** Whether the driver shares the gun of a passenger seat. */
+    public static boolean isShared(Driveable driveable, Seat gunSeat)
+    {
+        SeatInfo info = gunSeat.getSeatInfo();
+        return info != null && info.isSharedGun() && !gunSeat.isDriverSeat() && !(driveable instanceof Mecha);
     }
 
     /** Whether a gun points close enough to where it should to fire. */

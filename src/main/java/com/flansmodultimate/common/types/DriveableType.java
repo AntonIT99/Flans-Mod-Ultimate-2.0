@@ -754,6 +754,7 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
         readSeatIntLines("barrels", file, (seat, count) -> seat.setAuthoredBarrels(Math.max(1, Math.min(64, count))));
         readSeatIntLines("SeatGuns", file, (seat, count) -> seat.setAuthoredBarrels(Math.max(1, Math.min(64, count))));
         readSeatBooleanLines("PassengerHasParticles", file, SeatInfo::setPassengerHasParticles);
+        readSeatBooleanLines("SharedGun", file, SeatInfo::setSharedGun);
         for (String key : List.of("barrelSpread", "SeatGunSpread"))
             forEachLine(key, file, 2, values ->
             {
@@ -2653,6 +2654,15 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
     {
         if (seat != null && seat.getHandheldGun() != null)
             update.accept(seat.getHandheldGun());
+    }
+
+    /** @return whether the driver shares the gun of any passenger seat */
+    public boolean hasSharedGun()
+    {
+        for (SeatInfo seat : seats)
+            if (seat != null && !seat.isDriver() && seat.isSharedGun())
+                return true;
+        return false;
     }
 
     private void readSeatBooleanLines(String key, TypeFile file, SeatBooleanSetter setter)

@@ -1428,7 +1428,7 @@
   "key.flansmodultimate.driveable.door": "Türen umschalten",
   "key.flansmodultimate.driveable.engine": "Motor ein-/ausschalten",
   "key.flansmodultimate.driveable.extended_hud": "Erweitertes Fahrzeug-HUD umschalten",
-  "key.flansmodultimate.driveable.fire_empty_guns": "Unbesetzte Geschütze abfeuern",
+  "key.flansmodultimate.driveable.fire_empty_guns": "Unbesetzte und geteilte Geschütze abfeuern",
   "key.flansmodultimate.driveable.flare": "Täuschkörper / Rauch ausbringen",
   "key.flansmodultimate.driveable.inventory": "Fahrzeuginventar öffnen",
   "key.flansmodultimate.driveable.lock_passengers": "Passagiersitze sperren / freigeben",

@@ -3,6 +3,7 @@ package com.flansmodultimate.client.render.hud;
 import com.flansmodultimate.client.ModClient;
 import com.flansmodultimate.client.RemoteDroneClient;
 import com.flansmodultimate.client.input.KeyInputHandler;
+import com.flansmodultimate.common.driveables.CentralGunControl;
 import com.flansmodultimate.common.driveables.DriveableData;
 import com.flansmodultimate.common.driveables.DriveablePart;
 import com.flansmodultimate.common.driveables.EnumWeaponType;
@@ -389,6 +390,8 @@ public final class VehicleHud
         // behind it, including a driver whose own seat mounts one.
         if (ridden != null && addSeatGunLine(weapons, driveable, ridden, extended))
             addAmmoName(weapons, ammoNames, ridden.getGunAmmoName(), extended);
+        if (atDriverControls)
+            addSharedGuns(weapons, ammoNames, driveable, extended);
         panel.lines(weapons);
 
         VehicleStatusLines.Line countermeasures = atDriverControls ? VehicleStatusLines.countermeasures(driveable) : null;
@@ -521,8 +524,16 @@ public final class VehicleHud
         // lag behind rounds if a restock has not been seen yet; max keeps the pair sane.
     }
 
+    /** The guns the driver shares with their gunners, which the driver has to see the rounds and the reload of as well. */
+    private static void addSharedGuns(List<VehicleStatusLines.Line> weapons, List<Component> ammoNames, Driveable driveable, boolean extended)
+    {
+        for (Seat seat : driveable.getSeats())
+            if (seat != null && CentralGunControl.isShared(driveable, seat) && addSeatGunLine(weapons, driveable, seat, extended))
+                addAmmoName(weapons, ammoNames, seat.getGunAmmoName(), extended);
+    }
+
     /**
-     * The seat gun line for the seat a player is riding. The gun's name comes from
+     * The seat gun line for the seat a player is riding, or for one whose gun the driver shares. The gun's name comes from
      * the driveable's own definition, which the client already has, so only the
      * numbers travel.
      *

@@ -1223,14 +1223,20 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         return configType != null && configType.isCentralControl() && !(this instanceof Mecha);
     }
 
-    /** The player at the controls fires the guns of the empty seats, or locks the passenger seats. Server side. */
+    /** @return whether the one at the controls fires guns of passenger seats, all those of empty seats or only shared ones */
+    public boolean hasDriverFiredSeatGuns()
+    {
+        return hasCentralGunControl() || configType != null && configType.hasSharedGun() && !(this instanceof Mecha);
+    }
+
+    /** The player at the controls fires the guns of the empty seats and the shared guns, or locks the passenger seats. Server side. */
     public void orderCentralGuns(@NotNull Player player, @NotNull CentralGunControl.Order order, boolean held)
     {
-        if (!hasCentralGunControl() || isWreck() || getOperator() != player)
+        if (!hasDriverFiredSeatGuns() || isWreck() || getOperator() != player)
             return;
         if (order == CentralGunControl.Order.FIRE)
             centralGuns.setTrigger(player, held);
-        else if (order == CentralGunControl.Order.TOGGLE_LOCK && held)
+        else if (order == CentralGunControl.Order.TOGGLE_LOCK && held && hasCentralGunControl())
         {
             boolean lock = !getFlag(FLAG_PASSENGERS_LOCKED);
             setFlag(FLAG_PASSENGERS_LOCKED, lock);
@@ -4148,12 +4154,14 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             beginPassengerReload(index, gun, magazineSize(ammo, 0));
     }
 
-    /** A seat gun answers to its occupant's trigger, or with nobody in the seat to the driver's {@link CentralGunControl}. */
+    /** A seat gun answers to its occupant's trigger, and with nobody in the seat or as a shared gun to the driver's {@link CentralGunControl}. */
     private void operatePassengerGun(Seat seat, SeatInfo info, GunType gun, int index)
     {
         if (seat.getRiddenByEntity() != null)
         {
-            tickPassengerGunFire(seat, info, gun, index, seat.isInputDown(DriveableInput.PRIMARY_FIRE), seat.isInputRising(DriveableInput.PRIMARY_FIRE));
+            boolean driverFires = centralGuns.firesShared(this, seat);
+            tickPassengerGunFire(seat, info, gun, index, driverFires || seat.isInputDown(DriveableInput.PRIMARY_FIRE),
+                driverFires && passengerBurstRemaining[index] <= 0 || seat.isInputRising(DriveableInput.PRIMARY_FIRE));
             return;
         }
         if (centralGuns.operate(this, seat))
@@ -4216,6 +4224,14 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             ammo.isEmpty() ? Component.empty() : ammo.getHoverName());
     }
 
+    /** Who answers for a seat gun's shot: its gunner, or whoever is at the controls for an empty seat or a shared gun that only they fire. */
+    @Nullable
+    private LivingEntity seatGunAttacker(Seat seat)
+    {
+        boolean driverAlone = centralGuns.firesShared(this, seat) && !seat.isInputDown(DriveableInput.PRIMARY_FIRE);
+        return !driverAlone && seat.getRiddenByEntity() instanceof LivingEntity gunner ? gunner : getOperator();
+    }
+
     /** One shot from a seat gun. Returns false when the seat had nothing to fire. */
     private boolean firePassengerGun(Seat seat, SeatInfo info, GunType gun, int index)
     {
@@ -4233,8 +4249,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
 
         ShootableType shootableType = shootable.getConfigType();
         FireableGun fireable = new FireableGun(gun);
-        // Whoever is at the controls answers for a gun they fire from an empty seat.
-        LivingEntity attacker = seat.getRiddenByEntity() instanceof LivingEntity living ? living : getOperator();
+        LivingEntity attacker = seatGunAttacker(seat);
         // A twin or quad seat gun takes its barrels in turn, keeping the gun's own cadence.
         int barrel = index < passengerBarrelIndices.length ? Math.floorMod(passengerBarrelIndices[index], info.getGunBarrelCount()) : 0;
         if (index < passengerBarrelIndices.length)

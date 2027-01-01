@@ -108,6 +108,42 @@ class CentralGunControlTest
     }
 
     @Test
+    void aSharedGunAnswersToTheDriverWithoutCentralControl()
+    {
+        try (EntityTestWorld world = new EntityTestWorld())
+        {
+            ServerPlayer driver = mock(ServerPlayer.class);
+            when(driver.getUUID()).thenReturn(UUID.randomUUID());
+            Vehicle walker = ship(driver);
+            when(walker.hasCentralGunControl()).thenReturn(false);
+            SeatInfo shared = info(1, -90F, 90F);
+            shared.setSharedGun(true);
+            Seat driverSeat = seat(world, walker, info(0, -180F, 180F));
+            Seat sharedSeat = seat(world, walker, shared);
+            Seat ownSeat = seat(world, walker, info(2, -90F, 90F));
+            when(walker.getDriverSeat()).thenReturn(driverSeat);
+            assertTrue(driverSeat.acceptInput(driver, 0, 30F, -10F, 1));
+
+            CentralGunControl control = new CentralGunControl();
+            assertFalse(control.firesShared(walker, sharedSeat), "nobody holds the trigger");
+            control.setTrigger(driver, true);
+            assertTrue(control.firesShared(walker, sharedSeat), "it fires wherever its gunner points it");
+            assertFalse(control.firesShared(walker, ownSeat));
+            for (int tick = 0; tick < 20; tick++)
+            {
+                control.operate(walker, sharedSeat);
+                assertFalse(control.operate(walker, ownSeat));
+            }
+            assertTrue(control.operate(walker, sharedSeat), "with nobody in the seat it follows the driver's look");
+            assertEquals(30F, sharedSeat.getAimYaw(), 1.0E-3F);
+            assertEquals(0F, ownSeat.getAimYaw(), 1.0E-3F, "the other guns stay with their gunners");
+
+            when(walker.getOperator()).thenReturn(null);
+            assertFalse(control.firesShared(walker, sharedSeat));
+        }
+    }
+
+    @Test
     void theLockKeepsNewcomersOutOfThePassengerSeats()
     {
         try (EntityTestWorld world = new EntityTestWorld())

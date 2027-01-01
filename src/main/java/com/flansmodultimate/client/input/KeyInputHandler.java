@@ -180,6 +180,7 @@ public final class KeyInputHandler
         doorKey, engineKey, flareKey, repairKey, driveablePlayerInventoryKey, turretStabilizerKey, diveKey, surfaceKey, deployTroopsKey, recallTroopsKey, radarKey, extendedHudKey, shellCameraKey);
     /** Binds that claim their key only in a driveable with central gun control. */
     private static final List<KeyMapping> CENTRAL_GUN_BINDS = List.of(fireEmptyGunsKey, lockPassengersKey);
+    private static final List<KeyMapping> SHARED_GUN_BINDS = List.of(fireEmptyGunsKey);
     /** Binds that claim their key only in an aircraft that has an autopilot. */
     private static final List<KeyMapping> AUTOPILOT_BINDS = List.of(autopilotKey);
     /** Ticks after which a press of the autopilot key counts as held. */
@@ -545,7 +546,9 @@ public final class KeyInputHandler
 
     private static boolean isClaimedByGunControl(KeyMapping vanilla, Driveable driveable)
     {
-        return driveable.hasCentralGunControl() && isClaimedBy(vanilla, CENTRAL_GUN_BINDS);
+        if (driveable.hasCentralGunControl())
+            return isClaimedBy(vanilla, CENTRAL_GUN_BINDS);
+        return driveable.hasDriverFiredSeatGuns() && isClaimedBy(vanilla, SHARED_GUN_BINDS);
     }
 
     private static boolean isClaimedByHover(KeyMapping vanilla, Driveable driveable)
@@ -978,12 +981,12 @@ public final class KeyInputHandler
         boolean toggled = false;
         while (lockPassengersKey.consumeClick())
             toggled = true;
-        boolean active = atControls && acceptInput && driveable.hasCentralGunControl();
+        boolean active = atControls && acceptInput && driveable.hasDriverFiredSeatGuns();
         boolean firing = active && fireEmptyGunsKey.isDown();
         if (firing != wasFiringEmptyGuns)
             PacketHandler.sendToServer(new PacketCentralGunOrder(driveable.getId(), CentralGunControl.Order.FIRE, firing));
         wasFiringEmptyGuns = firing;
-        if (active && toggled)
+        if (active && toggled && driveable.hasCentralGunControl())
             PacketHandler.sendToServer(new PacketCentralGunOrder(driveable.getId(), CentralGunControl.Order.TOGGLE_LOCK, true));
     }
 

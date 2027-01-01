@@ -1426,7 +1426,7 @@
   "key.flansmodultimate.driveable.door": "Toggle Doors",
   "key.flansmodultimate.driveable.engine": "Toggle Engine",
   "key.flansmodultimate.driveable.extended_hud": "Switch Extended Vehicle HUD",
-  "key.flansmodultimate.driveable.fire_empty_guns": "Fire Empty Gun Seats",
+  "key.flansmodultimate.driveable.fire_empty_guns": "Fire Empty and Shared Guns",
   "key.flansmodultimate.driveable.flare": "Deploy Flares / Smoke",
   "key.flansmodultimate.driveable.inventory": "Open Driveable Inventory",
   "key.flansmodultimate.driveable.lock_passengers": "Lock / Unlock Passenger Seats",

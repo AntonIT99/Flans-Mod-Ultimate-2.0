@@ -1428,7 +1428,7 @@
   "key.flansmodultimate.driveable.door": "Apri/chiudi porte",
   "key.flansmodultimate.driveable.engine": "Accendi/spegni motore",
   "key.flansmodultimate.driveable.extended_hud": "Attiva/disattiva HUD esteso del veicolo",
-  "key.flansmodultimate.driveable.fire_empty_guns": "Spara con le postazioni vuote",
+  "key.flansmodultimate.driveable.fire_empty_guns": "Spara con le postazioni vuote e condivise",
   "key.flansmodultimate.driveable.flare": "Dispiega flare / fumo",
   "key.flansmodultimate.driveable.inventory": "Apri inventario veicolo",
   "key.flansmodultimate.driveable.lock_passengers": "Blocca / sblocca i posti passeggeri",

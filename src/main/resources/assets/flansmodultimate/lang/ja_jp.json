@@ -1428,7 +1428,7 @@
   "key.flansmodultimate.driveable.door": "ドアを開閉",
   "key.flansmodultimate.driveable.engine": "エンジンのオン/オフ",
   "key.flansmodultimate.driveable.extended_hud": "車両の詳細HUDを切り替え",
-  "key.flansmodultimate.driveable.fire_empty_guns": "無人の銃座を発射",
+  "key.flansmodultimate.driveable.fire_empty_guns": "無人・共用の銃座を発射",
   "key.flansmodultimate.driveable.flare": "フレア / 煙幕を展開",
   "key.flansmodultimate.driveable.inventory": "ビークルのインベントリを開く",
   "key.flansmodultimate.driveable.lock_passengers": "乗客席のロック / 解除",

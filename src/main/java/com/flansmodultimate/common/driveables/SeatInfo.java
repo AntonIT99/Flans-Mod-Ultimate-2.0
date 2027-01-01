@@ -102,6 +102,9 @@ public final class SeatInfo
     private float barrelSpread = 2F;
     @Setter
     private boolean passengerHasParticles;
+    /** Whether the driver fires this seat's gun too: with a gunner in the seat where they point it, otherwise where the driver looks. */
+    @Setter
+    private boolean sharedGun;
 
     /**
      * Where the seat gun turns round as it aims, in blocks in the same frame as {@link #gunOrigin}, measured off the model

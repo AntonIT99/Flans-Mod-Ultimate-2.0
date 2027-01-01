@@ -1426,7 +1426,7 @@
   "key.flansmodultimate.driveable.door": "Otwórz/zamknij drzwi",
   "key.flansmodultimate.driveable.engine": "Włącz/wyłącz silnik",
   "key.flansmodultimate.driveable.extended_hud": "Przełącz rozszerzony HUD pojazdu",
-  "key.flansmodultimate.driveable.fire_empty_guns": "Strzelaj z nieobsadzonych stanowisk",
+  "key.flansmodultimate.driveable.fire_empty_guns": "Strzelaj z nieobsadzonych i wspólnych stanowisk",
   "key.flansmodultimate.driveable.flare": "Wypuść flary / dym",
   "key.flansmodultimate.driveable.inventory": "Otwórz ekwipunek pojazdu",
   "key.flansmodultimate.driveable.lock_passengers": "Zablokuj / odblokuj miejsca pasażerów",

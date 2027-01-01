@@ -1428,7 +1428,7 @@
   "key.flansmodultimate.driveable.door": "Ouvrir/fermer les portes",
   "key.flansmodultimate.driveable.engine": "Démarrer / arrêter le moteur",
   "key.flansmodultimate.driveable.extended_hud": "Basculer le HUD de véhicule étendu",
-  "key.flansmodultimate.driveable.fire_empty_guns": "Tirer avec les postes de tir vides",
+  "key.flansmodultimate.driveable.fire_empty_guns": "Tirer avec les postes de tir vides et partagés",
   "key.flansmodultimate.driveable.flare": "Déployer leurres / fumée",
   "key.flansmodultimate.driveable.inventory": "Ouvrir l'inventaire du véhicule",
   "key.flansmodultimate.driveable.lock_passengers": "Verrouiller / déverrouiller les places passagers",

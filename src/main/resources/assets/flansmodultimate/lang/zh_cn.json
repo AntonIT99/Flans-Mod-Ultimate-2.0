@@ -1428,7 +1428,7 @@
   "key.flansmodultimate.driveable.door": "开关车门",
   "key.flansmodultimate.driveable.engine": "开关发动机",
   "key.flansmodultimate.driveable.extended_hud": "切换载具扩展HUD",
-  "key.flansmodultimate.driveable.fire_empty_guns": "发射无人炮位的武器",
+  "key.flansmodultimate.driveable.fire_empty_guns": "发射无人炮位和共用的武器",
   "key.flansmodultimate.driveable.flare": "释放热焰弹 / 烟幕",
   "key.flansmodultimate.driveable.inventory": "打开载具物品栏",
   "key.flansmodultimate.driveable.lock_passengers": "锁定 / 解锁乘客座位",

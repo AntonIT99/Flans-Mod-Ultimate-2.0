@@ -81,6 +81,17 @@ class DriveableTypeSeatTest
     }
 
     @Test
+    void onlyAPassengerSeatSharesItsGunWithTheDriver()
+    {
+        VehicleType type = readVehicle("Driver 0 0 0", "Passenger 1 0 0 0 core", "Passenger 2 0 0 0 core", "SharedGun 1 True", "SharedGun 9 True");
+        assertTrue(type.getSeat(1).isSharedGun());
+        assertFalse(type.getSeat(2).isSharedGun());
+        assertTrue(type.hasSharedGun());
+        assertFalse(type.isCentralControl(), "sharing a gun does not hand over the other seats");
+        assertFalse(readVehicle("Driver 0 0 0", "Passenger 1 0 0 0 core", "SharedGun 0 True").hasSharedGun());
+    }
+
+    @Test
     void handheldGunMountsAreReadForTheirSeat()
     {
         VehicleType type = readVehicle("Driver 0 0 0", "Passenger 1 0 0 0 turret", "Passenger 2 0 0 0 turret", "HandheldGun 1 16 32 48", "HandheldGunAxis 1 -16 0 48", "HandheldGunGrip 1 5.5 1.75 0",
