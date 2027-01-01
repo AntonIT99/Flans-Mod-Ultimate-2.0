@@ -51,6 +51,9 @@ and the `AGENTS.md` of the pack. This skill holds the way of working and does no
 | `scripts/cat_parts.py` | What Panther and Tigers share: track path and link, steel wheel, cupola, ball mount, bow gun, fans, light muzzle brake, spare links, ring and mount of the anti-aircraft gun |
 | `scripts/markings.py` | Balkenkreuz, tactical numbers, words, stencils, bolts and seams for `paint.py` |
 | `scripts/sdkfz_251_ausf_d/` | An open half-track: interior, doors, steered front wheels, steering wheel and two mounts for handheld machine guns. `sounds.py` makes its engine sounds |
+| `scripts/neubaufahrzeug/` | Two main turrets with two cannons each on one hull, and small turrets that aim with a seat of their own (`turrets.py`) |
+| `scripts/tank_paint.py` | `Painter`, the part of `paint.py` that every tank shares: steel, tools, track links, wear, dust. Start new tanks from it |
+| `scripts/cannon_icons.py` | Icons of tank guns that are items, because they are the second cannon of a turret |
 | `scripts/camouflage.py` | The patterns that several vehicles share |
 | `scripts/shells.py` | Projectile models with a glowing tracer, a skin for each kind of round, one entry in `GUNS` per calibre. Also the icons of magazines and belts |
 | `scripts/compare_reference.py` | Overlap of the silhouettes with a reference mesh, and cross-sections of both |

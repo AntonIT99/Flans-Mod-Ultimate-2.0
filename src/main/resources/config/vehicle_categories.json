@@ -25714,6 +25714,40 @@
         ]
     },
 
+    "Neubaufahrzeug (Rheinmetall turret)": {
+        "properties": {
+            "IssueDate": "1934",
+            "RetirementDate": "~1940",
+            "SquashMobs": "true",
+            "RealTurnRateDegPerSec": 10,
+            "RealMassKg": 23400,
+            "RealEnginePowerPS": 290,
+            "RealMaxSpeedKmh": 30,
+            "DriveType": "TRACKED",
+            "RealMaxReverseSpeedKmh": 4,
+            "ShootDelayPrimarySeconds": 6,
+            "ArmorFrontMm": "20 10",
+            "ArmorSideMm": 13,
+            "ArmorRearMm": 13,
+            "ArmorTopMm": 10,
+            "ArmorBottomMm": 8,
+            "TurretArmorFrontMm": 15,
+            "TurretArmorSideMm": 13,
+            "TurretArmorRearMm": 13,
+            "TurretArmorTopMm": 10,
+            "PartArmorMm": [
+                "leftTrack 13",
+                "rightTrack 13"
+            ],
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "UseAmmoGroup": "75mm KwK 37"
+        },
+        "items": [
+            "wolffgermany_neubaufahrzeugrheinmetall"
+        ]
+    },
+
     "Neubaufahrzeug (Krupp turret)": {
         "properties": {
             "IssueDate": "1940-04",
@@ -25729,12 +25763,12 @@
             "ArmorFrontMm": "20 10",
             "ArmorSideMm": 13,
             "ArmorRearMm": 13,
-            "ArmorTopMm": 13,
-            "ArmorBottomMm": 13,
+            "ArmorTopMm": 10,
+            "ArmorBottomMm": 8,
             "TurretArmorFrontMm": 15,
             "TurretArmorSideMm": 13,
             "TurretArmorRearMm": 13,
-            "TurretArmorTopMm": 13,
+            "TurretArmorTopMm": 10,
             "PartArmorMm": ["leftTrack 13", "rightTrack 13"],
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true",
@@ -25745,7 +25779,8 @@
             "UseAmmoGroup": "75mm KwK 37"
         },
         "items": [
-            "nbfz"
+            "nbfz",
+            "wolffgermany_neubaufahrzeug"
         ]
     },
 

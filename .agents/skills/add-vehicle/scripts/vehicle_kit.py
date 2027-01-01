@@ -366,7 +366,7 @@ def read_back(arguments):
                      (X + e[6][0], Y + e[6][1], Z + e[6][2]), (x - e[7][0], Y + e[7][1], Z + e[7][2])])
 
 
-def write_class(model, path, name, package, doc, texture, trunnion, methods, bow_gun=None, links=(), mount=None, mounts=None, suppress=None):
+def write_class(model, path, name, package, doc, texture, trunnion, methods, bow_gun=None, links=(), mount=None, mounts=None, suppress=None, turrets=None):
     """Writes the ModelVehicle class and checks every box against the numbers written.
 
     texture: width and height in units; trunnion: x and y in metres, None without a main gun; methods: section -> name of its init method;
@@ -374,6 +374,7 @@ def write_class(model, path, name, package, doc, texture, trunnion, methods, bow
     links: the placed track links, on whose underside the vehicle rests;
     mount: name of the seat gun and a point in metres of the vertical axis, for an open mount in section mountModel that carries a handheld weapon;
     mounts: the same for several mounts, section -> (name of the seat gun, point in metres, name of the array).
+    turrets: small turrets that aim with a seat of their own, section -> (name of the seat gun, pivot in metres, section of what also pitches).
     suppress: rule and reason of a false alarm of the static analysis, such as a coordinate taken for a constant.
     A part with the attribute pivot, a point in units, turns about it. Wheels that steer and a steering wheel need one for all their parts.
     """
@@ -385,6 +386,10 @@ def write_class(model, path, name, package, doc, texture, trunnion, methods, bow
     mounts = mounts or ({} if mount is None else {"mountModel": (*mount, "roofMountModel")})
     for k, (gun, point, array) in mounts.items():
         seat_guns[k] = gun, model.units([point])[0], array
+    for k, (gun, point, pitching) in (turrets or {}).items():
+        for section in (k, pitching):
+            seat_guns[section] = gun, model.units([point])[0], section
+    fields = [section for k, (_, _, pitching) in (turrets or {}).items() for section in (k, pitching)]  # kept until both rows of the gun are there
     o = [f"package {package};", "", "import com.flansmod.client.model.ModelVehicle;", "import com.flansmod.client.tmt.ModelRendererTurbo;",
          *(["import com.flansmod.common.vector.Vector3f;"] if trunnion else []), "", "/**"] + [" * " + line for line in doc] + [" */", *([f'@SuppressWarnings("{suppress[0]}") // {suppress[1]}'] if suppress else []),
          f"public class {name} extends ModelVehicle", "{",
@@ -392,9 +397,14 @@ def write_class(model, path, name, package, doc, texture, trunnion, methods, bow
     if trunnion:
         o += ["    /** Trunnions of the main gun, about which mantlet and barrel pitch. */", f"    private static final float TRUNNION_X = {number(pivot[0])};",
               f"    private static final float TRUNNION_Y = {number(pivot[1])};", ""]
+    if fields:
+        o += [f"    private final ModelRendererTurbo[] {k} = new ModelRendererTurbo[{len(model.sections[k])}];" for k in fields] + [""]
     o += [f"    public {name}()", "    {"]
     for k, method in methods.items():
         o += ([] if k in seat_guns else [f"        {k} = new ModelRendererTurbo[{len(model.sections[k])}];"]) + [f"        {method}();"]
+    for k, (gun, _, pitching) in (turrets or {}).items():
+        o += [*(["", "        // Small turrets: the first row only traverses, the second also pitches."] if k == fields[0] else []),
+              f'        registerGunModel("{gun}", new ModelRendererTurbo[][]{{{k}, {pitching}}});']
     o += ["", *(["        barrelAttach = new Vector3f(TRUNNION_X / 16F, TRUNNION_Y / 16F, 0F);"] if trunnion else []),
           "        // The horns of a link are not in its middle, so the right track needs the links turned round.", "        flipLeftFancyTrack = true;", "    }"]
     if len(links):
@@ -405,7 +415,7 @@ def write_class(model, path, name, package, doc, texture, trunnion, methods, bow
     for k, method in methods.items():
         array, note = seat_guns[k][2] if k in seat_guns else k, None
         o += ["", f"    private void {method}()", "    {"]
-        if k in seat_guns:
+        if k in seat_guns and k not in fields:
             o.append(f"        ModelRendererTurbo[] {array} = new ModelRendererTurbo[{len(model.sections[k])}];")
         for i, p in enumerate(model.sections[k]):
             origin = p.pivot if hasattr(p, "pivot") else pivot if k in ("barrelModel", "animBarrelModel") else p.cen if "Wheel" in k else seat_guns[k][1] if k in seat_guns \

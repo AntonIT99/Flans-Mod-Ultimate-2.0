@@ -5445,6 +5445,36 @@
         ]
     },
 
+    "37mm KwK 36 L/46.5": {
+        "properties": {
+            "IssueDate": "1934",
+            "RetirementDate": "1945-05",
+            "Recoil": 0.45,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.056,
+            "RandomRecoilYawRange": 0.07,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "MuzzleVelocity": 745,
+            "RoundsPerMin": 20,
+            "Dispersion": 0.15,
+            "UseAmmoGroup": "37mm KwK 36"
+        },
+        "items": [
+            "wolffgermany_kwk36_37mm"
+        ]
+    },
+
     "37mm M4 Aircraft Cannon": {
         "properties": {
             "IssueDate": "1941",

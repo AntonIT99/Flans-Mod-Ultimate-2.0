@@ -18,6 +18,7 @@ Wrong signs and forgotten offsets show at once. Mounted guns: the round leaves 2
 | Armour | `"<mm> [slope]"` per side. **The same values in the category**, so that both ways of loading agree |
 | Seats | Commander waist-deep in the cupola: the eye is about 18 units above the y of `Driver`. Turret axis, limits and speeds from the research |
 | Weapons | Main gun at the muzzle, coaxial gun with `AddGun … turret`, for a tank with machine guns only the other one with `ShootPointPrimary x y z turret <gun>`, bow gun as passenger seat with its sight |
+| Second cannon in the turret | A gun definition of its own (`UsableByPlayers false`) with the shells as `Ammo`, its cadence, `ReloadTime` and `ReloadSound`, mounted with `AddGun x y z turret <gun>`: the gunner fires it as the second weapon. Example: `KwK 36 37mm.txt`. The coaxial machine gun then belongs to another seat |
 | Smoke dischargers | `AddSmokePoint` with 30 ticks: shells fly ahead and burst into a screen. With 20 the smoke stays at the tube and is gone after 2 s. The shells pass through the ground, so candles dropped flat at the rear need 10 ticks |
 | Ammunition | All kinds the gun fired, each with category, icon, names, and a projectile skin in its historical colour. Glowing tracer only where the round had one |
 | Shake | `FancyScreenShake` with a short range, so that those close to the gun feel the shot |

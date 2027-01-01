@@ -68,6 +68,12 @@ Two states of one variant can share a model and a definition, such as the Tiger 
   long arm with the hull and let only the fork turn, or the arm swings out of the vehicle.
 - The fork point is where the weapon rests, the grip the same point in pixels of the weapon's model. Take both from the finished model, not by eye.
 
+## Small turrets with a gunner of their own
+
+- `write_class(…, turrets={section: (<name of the seat gun>, <pivot in metres>, <section of what also pitches>)})`: the first section only traverses, the second one
+  also pitches. Add both sections to `tank.sections` and `METHODS`.
+- Both look forward (+x) in the class, also for a turret that faces the rear: the yaw range of the seat turns it, such as `core 105 335` around 180.
+
 ## Class file
 
 `write_class` writes the arrays, checks every box by reading its numbers back, and checks that each box gets exactly one shape. The last check exists because a

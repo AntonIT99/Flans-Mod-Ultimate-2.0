@@ -89,3 +89,17 @@ def save(folder, name, x):
                     "-c:a", "libvorbis", "-q:a", "4", str(Path(folder) / (name + ".ogg"))], input=x.astype("<f8").tobytes(), check=True)
     seam = abs(x[0] - x[-1]) / max(np.abs(np.diff(x)).max(), 1e-9)
     print("%-20s %6.1f ticks  loudness %.3f  peak %.2f  seam %.2f of the largest step" % (name, len(x) / RATE * 20, rms(x), np.abs(x).max(), seam))
+
+
+def pitch(x, factor):
+    """Faster and higher, or slower and lower below 1."""
+    return np.interp(np.arange(0, len(x) - 1, factor), np.arange(len(x)), x)
+
+
+def engine(folder, name, idle, motor, tracks, start, stop, *, share=.11, start_ticks=60, stop_ticks=60):
+    """The four sounds of an engine from its loops and the cuttings of start and stop. share: loudness of the tracks next to .18 of the engine."""
+    idle = level(idle, .15)
+    save(folder, name + "_idle", idle)
+    save(folder, name + "_drive", level(motor * (.18 / rms(motor)) + tracks * (share / rms(tracks)), .2))
+    save(folder, name + "_start", lead_in(level(fade(start, .05), .13), idle, start_ticks))
+    save(folder, name + "_stop", fit(fade(level(stop, .115), .02, .4), stop_ticks))
