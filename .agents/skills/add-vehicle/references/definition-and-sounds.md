@@ -89,3 +89,13 @@ sounds have no position in the world.
   pack does not work: the sound priority of the mod lies above all of them.
 - **The set for comparison**: `resources/resourcepacks/FH2 sounds/` of the pack with `pack.mcmeta` and `assets/flansmod/sounds/`, the same file
   names and the same loop lengths as the main set. Players turn it on in the resource pack screen. It may hold only sounds that may be published.
+
+## Ships and submarines
+
+- `RealDraftM` sinks the bottom of the `core` box below the surface, by at most 60 % of the height of that box. So the core reaches from the keel up into the tower or the
+  superstructure, or the ship floats too high; keep it narrow, and cover the rest of the hull with `citadel`, `engineRoom1`, `bow`, `stern`, `bulgel` and `bulger`.
+- Part boxes cannot follow a hull that narrows towards its ends. `FancyCollision True` with one `AddCollisionMesh` between every two stations makes it walkable; hits still use the
+  part boxes.
+- A gunner on deck circles the mount with `PassengerTurnAxis`. Place `GunOrigin` 21.6 units below the muzzle and the seat 18 units below the eye.
+- Torpedo tubes: `FixedPrimary` with `PrimaryAngle 1 0 0` for the bow, `FixedSecondary` with `SecondaryAngle -1 0 0` for the stern. Put the muzzles below the waterline.
+- Draw hitboxes, seats and muzzles over the boxes of the model before the first build: on a hull of 67 m an error of a metre is hard to see in the game.

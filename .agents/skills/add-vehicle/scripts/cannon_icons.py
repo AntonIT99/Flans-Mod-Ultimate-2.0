@@ -15,6 +15,8 @@ STEEL, LIGHT, DARK, BRASS = (88, 93, 96), (134, 139, 141), (54, 58, 62), (168, 1
 GUNS = {
     "wolffgermany_kwk36_37mm": [(2, 2.6, DARK), (30, 2.0, STEEL), (10, 2.9, STEEL), (2, 4.6, DARK), (14, 4.2, STEEL), (12, 6.4, STEEL), (4, 4.6, DARK)],
     "wolffgermany_kwk44_75mm": [(2, 4.0, DARK), (20, 3.4, STEEL), (12, 4.4, STEEL), (2, 6.6, DARK), (18, 6.0, STEEL), (16, 8.6, STEEL), (4, 6.0, DARK)],
+    "wolffgermany_skc35_88mm": [(2, 4.2, DARK), (26, 3.6, STEEL), (16, 4.8, STEEL), (2, 6.8, DARK), (12, 6.4, STEEL), (12, 8.8, STEEL), (4, 6.0, DARK)],
+    "wolffgermany_c30_20mm": [(7, 2.4, DARK), (34, 1.5, STEEL), (10, 2.5, STEEL), (2, 3.6, DARK), (17, 4.0, STEEL), (4, 3.0, DARK)],
 }
 
 

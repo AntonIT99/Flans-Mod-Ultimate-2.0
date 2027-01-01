@@ -10821,14 +10821,41 @@
 
     "88mm SK C/35 Naval AP Shell": {
         "properties": {
-            "Mass": 9500,
+            "Mass": 10200,
             "MuzzleVelocity": 700,
             "FallSpeed": 1.0,
-            "ExplosiveMassTNTg": 100,
+            "ExplosiveMassTNTg": 64,
             "PenetrationAt100m": 90
         },
         "items": [
-            "88mmsubshellap"
+            "88mmsubshellap",
+            "wolffgermany_shell_german88mmskc35ap"
+        ]
+    },
+    "88mm SK C/35 Naval HE Shell": {
+        "properties": {
+            "Mass": 9000,
+            "MuzzleVelocity": 700,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTg": 698,
+            "FragType": "HE_SHELL",
+            "PenetrationAt100m": 14
+        },
+        "items": [
+            "wolffgermany_shell_german88mmskc35he"
+        ]
+    },
+    "88mm SK C/35 Naval Incendiary Shell": {
+        "properties": {
+            "Mass": 9500,
+            "MuzzleVelocity": 700,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTg": 560,
+            "FragType": "HE_SHELL",
+            "PenetrationAt100m": 14
+        },
+        "items": [
+            "wolffgermany_shell_german88mmskc35incendiary"
         ]
     },
 
@@ -16510,7 +16537,19 @@
             "FragType": "THICK_CASE"
         },
         "items": [
-            "533mmg7atorpedo"
+            "533mmg7atorpedo",
+            "wolffgermany_torpedo_g7a"
+        ]
+    },
+    "533mm G7e T2 Torpedo": {
+        "properties": {
+            "Mass": 1603000,
+            "ExplosiveMassTNTKg": 390,
+            "FallSpeed": 1.0,
+            "FragType": "THICK_CASE"
+        },
+        "items": [
+            "wolffgermany_torpedo_g7e"
         ]
     },
 
@@ -16535,7 +16574,8 @@
             "FragType": "THICK_CASE"
         },
         "items": [
-            "533mmg7estorpedo"
+            "533mmg7estorpedo",
+            "wolffgermany_torpedo_g7es"
         ]
     },
 

@@ -436,6 +436,11 @@ def main():
     round_icon("wolffgermany_shell_88mmkwk43apcr", dark, core=True, size=size)
     round_icon("wolffgermany_shell_88mmkwk43he", (230, 186, 62), size=size)
     round_icon("wolffgermany_shell_88mmkwk43heat", (134, 142, 142), size=size)
+    # naval gun of the submarines, case of 88 x 385 mm
+    size = (760, 385, 60, 30, 88, 100)
+    round_icon("wolffgermany_shell_88mmskc35ap", dark, TIP, size=size)
+    round_icon("wolffgermany_shell_88mmskc35he", (230, 186, 62), size=size)
+    round_icon("wolffgermany_shell_88mmskc35incendiary", (230, 186, 62), ring=(206, 46, 38), size=size)
     # case of 105 x 155 mm, loaded after the shell
     howitzer = dict(size=(600, 155, 1, 1, 105, 118), ogive=.58)
     round_icon("wolffgermany_shell_105mmstuh42ap", dark, (206, 46, 38), **howitzer)

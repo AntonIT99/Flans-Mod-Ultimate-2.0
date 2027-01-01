@@ -197,14 +197,15 @@ def pack(parts, width, limit=1024, G=None):
 
     G: places already taken. Parts packed first with an empty G of their own get the same places in every model that begins with them.
     """
-    G, top = np.zeros((limit, width), bool) if G is None else G, 0
+    G, top, tried = np.zeros((limit, width), bool) if G is None else G, 0, {}  # tried: layout of a box -> rows above this one have no place for it
     for p in sorted(parts, key=lambda p: (-(p.d + p.h), -(p.d + p.w))):
         m = np.zeros((p.d + p.h, 2 * (p.d + p.w)), bool)
         for (face, _), (u1, v1, u2, v2) in zip(FACES, rects(p.w, p.h, p.d, 0, 0)):
             if face not in p.hide:
                 m[v1:v2, u1:u2] = True
         h, w = m.shape
-        for y in range(limit - h):
+        key = m.shape, m.tobytes()
+        for y in range(tried.get(key, 0), limit - h):
             row = G[y:y + h]
             if row[p.d:].sum() > row[p.d:].size - m[p.d:].sum():
                 continue
@@ -212,7 +213,7 @@ def pack(parts, width, limit=1024, G=None):
             if len(free):
                 x = int(free[0])
                 G[y:y + h, x:x + w] |= m
-                p.uv, top = (x, y), max(top, y + h)
+                p.uv, top, tried[key] = (x, y), max(top, y + h), y
                 break
         else:
             raise ValueError("texture is full, make it wider")

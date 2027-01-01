@@ -58,6 +58,8 @@ and the `AGENTS.md` of the pack. This skill holds the way of working and does no
 | `scripts/jagdtiger/` | Hull of the Tiger Ausf. B made longer under a casemate, with a second running gear and a second gun as vehicles of their own. Gun in a fixed casemate, machine gun on the engine deck |
 | `scripts/sturmtiger/` | Hull and painter of the Tiger Ausf. E under a casemate, prototype and production in one class. Mortar right of the middle, rocket launch through a ring of vents |
 | `scripts/plane_kit.py`, `scripts/bf_109/` | Planes: lofted hull and wings, moving parts, and the Bf 109 with 36 versions from eight models. Tables feed definitions and categories, `machine_guns.py` makes its guns for the hand |
+| `scripts/type_vii_c/` | A submarine: hull lofted from a table of stations, `collision.py` derives the walkable hull (`AddCollisionMesh`) from the same table, `sounds.py` cuts diesels, torpedo launch and deck gun |
+| `scripts/torpedoes.py` | Model, skins and icons of the 53.3 cm torpedoes |
 | `scripts/cat_parts.py` | What Panther and Tigers share: track path and link, steel wheel, cupola, ball mount, bow gun, fans, light muzzle brake, spare links, ring and mount of the anti-aircraft gun |
 | `scripts/markings.py` | Balkenkreuz, tactical numbers, words, stencils, bolts and seams for `paint.py` |
 | `scripts/sdkfz_251_ausf_d/` | An open half-track: interior, doors, steered front wheels, steering wheel and two mounts for handheld machine guns. `sounds.py` makes its engine sounds |

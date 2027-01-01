@@ -62,6 +62,35 @@
             "flakratte"
         ]
     },
+    "2 cm C/30": {
+        "properties": {
+            "IssueDate": "1934",
+            "RetirementDate": "1945-05",
+            "Recoil": 0.4,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.032,
+            "RandomRecoilYawRange": 0.04,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "MuzzleVelocity": 899.0,
+            "RoundsPerMin": 280.0,
+            "Dispersion": 0.35,
+            "UseAmmoGroup": "20mm Flak 38"
+        },
+        "items": [
+            "wolffgermany_c30_20mm"
+        ]
+    },
 
     "2-pdr QF": {
         "properties": {
@@ -6610,7 +6639,8 @@
             "Dispersion": 0.12
         },
         "items": [
-            "88mmsubgun"
+            "88mmsubgun",
+            "wolffgermany_skc35_88mm"
         ]
     },
 

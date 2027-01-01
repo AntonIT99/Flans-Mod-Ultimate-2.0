@@ -8791,6 +8791,34 @@
             "u88"
         ]
     },
+    "Unterseeboot Type VII C, 1941": {
+        "properties": {
+            "IssueDate": "1940",
+            "RetirementDate": "1945-05",
+            "RealTurnRateDegPerSec": 2.73,
+            "RealDisplacementT": 769,
+            "RealEnginePowerHp": 3200,
+            "RealMaxSpeedKn": 17.7,
+            "DriveType": "MARINE",
+            "RealMaxReverseSpeedKn": 6,
+            "RealDraftM": 4.74,
+            "ArmorBeltMm": 18.5,
+            "ArmorDeckMm": 18.5,
+            "ArmorCitadelMm": 18.5,
+            "ArmorBulkheadMm": 0,
+            "ArmorConningTowerMm": 18.5,
+            "ArmorTorpedoBulgeMm": 0,
+            "ArmorMachineryMm": 18.5,
+            "ArmorSuperstructureMm": 0,
+            "ArmorBowMm": 18.5,
+            "ArmorSternMm": 18.5,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "wolffgermany_typeviic"
+        ]
+    },
 
     "DKM U-505 (Type IXC)": {
         "properties": {
