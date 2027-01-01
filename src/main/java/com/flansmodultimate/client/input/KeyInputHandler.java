@@ -258,6 +258,12 @@ public final class KeyInputHandler
         return autopilotKey.getTranslatedKeyMessage();
     }
 
+    /** The key with which the driver fires the guns of empty seats and the shared guns. */
+    public static Component getFireSeatGunsKeyName()
+    {
+        return fireEmptyGunsKey.getTranslatedKeyMessage();
+    }
+
     /** The current ammunition-switch binding, including whether it is unbound. */
     public static Component getPreferredAmmoKeyName()
     {

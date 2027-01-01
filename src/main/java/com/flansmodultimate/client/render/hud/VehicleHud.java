@@ -388,7 +388,7 @@ public final class VehicleHud
         }
         // A seat gun is named, with its rounds and its readiness, whoever sits
         // behind it, including a driver whose own seat mounts one.
-        if (ridden != null && addSeatGunLine(weapons, driveable, ridden, extended))
+        if (ridden != null && addSeatGunLine(weapons, driveable, ridden, null, extended))
             addAmmoName(weapons, ammoNames, ridden.getGunAmmoName(), extended);
         if (atDriverControls)
             addSharedGuns(weapons, ammoNames, driveable, extended);
@@ -524,11 +524,11 @@ public final class VehicleHud
         // lag behind rounds if a restock has not been seen yet; max keeps the pair sane.
     }
 
-    /** The guns the driver shares with their gunners, which the driver has to see the rounds and the reload of as well. */
+    /** The guns the driver shares with their gunners, each with the key that fires it, which is not that of the driver's own weapons. */
     private static void addSharedGuns(List<VehicleStatusLines.Line> weapons, List<Component> ammoNames, Driveable driveable, boolean extended)
     {
         for (Seat seat : driveable.getSeats())
-            if (seat != null && CentralGunControl.isShared(driveable, seat) && addSeatGunLine(weapons, driveable, seat, extended))
+            if (seat != null && CentralGunControl.isShared(driveable, seat) && addSeatGunLine(weapons, driveable, seat, KeyInputHandler.getFireSeatGunsKeyName(), extended))
                 addAmmoName(weapons, ammoNames, seat.getGunAmmoName(), extended);
     }
 
@@ -537,9 +537,11 @@ public final class VehicleHud
      * the driveable's own definition, which the client already has, so only the
      * numbers travel.
      *
+     * @param fireKey
+     *            the key to name before the gun, or null where it is the usual fire key
      * @return whether the seat mounts a gun and so got a line
      */
-    private static boolean addSeatGunLine(List<VehicleStatusLines.Line> lines, Driveable driveable, Seat seat, boolean extended)
+    private static boolean addSeatGunLine(List<VehicleStatusLines.Line> lines, Driveable driveable, Seat seat, @Nullable Component fireKey, boolean extended)
     {
         if (seat.getGunRounds() < 0 || driveable.getConfigType() == null)
             return false;
@@ -547,7 +549,10 @@ public final class VehicleHud
         GunType gun = info == null ? null : info.getGunType();
         if (gun == null)
             return false;
-        addGunAmmoLines(lines, ModUtils.getDisplayName(gun), seat.getGunRounds(), seat.getGunMagazineSize(), seat.getGunReloadTicks(), extended);
+        Component name = ModUtils.getDisplayName(gun);
+        if (fireKey != null)
+            name = Component.literal("[").append(fireKey).append("] ").append(name);
+        addGunAmmoLines(lines, name, seat.getGunRounds(), seat.getGunMagazineSize(), seat.getGunReloadTicks(), extended);
         return true;
     }
 
