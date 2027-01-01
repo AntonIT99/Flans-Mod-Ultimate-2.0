@@ -500,6 +500,30 @@
         ]
     },
 
+    "7.5 cm Pak 40 (wheels of 1943)": {
+        "properties": {
+            "IssueDate": "1942",
+            "RetirementDate": "1945-05",
+            "RealMassKg": 1425,
+            "ShootDelayPrimarySeconds": 5,
+            "ArmorFrontMm": 4,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0,
+            "TurretArmorFrontMm": 8,
+            "TurretArmorSideMm": 0,
+            "TurretArmorRearMm": 0,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "UseAmmoGroup": "75mm PaK 40",
+            "ClosedCrew": "false"
+        },
+        "items": [
+            "wolffgermany_pak40"
+        ]
+    },
+
     "8 cm Krupp C/64 breech-loading field gun (4-pounder)": {
         "properties": {
             "IssueDate": "~1864",
@@ -811,6 +835,36 @@
         ]
     },
 
+
+    "10.5 cm leFH 18 (pushed by its crew)": {
+        "properties": {
+            "IssueDate": "1935",
+            "RetirementDate": "1945-05",
+            "RealMassKg": 1985,
+            "PushSpeedKmh": 3,
+            "MaxNegativeThrottle": 1,
+            "TurnLeftSpeed": 1,
+            "TurnRightSpeed": 1,
+            "Tank": "false",
+            "RotateWheels": "true",
+            "ShootDelayPrimarySeconds": 10,
+            "ArmorFrontMm": 4,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0,
+            "TurretArmorFrontMm": 4,
+            "TurretArmorSideMm": 0,
+            "TurretArmorRearMm": 0,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "UseAmmoGroup": "105mm StuH 42",
+            "ClosedCrew": "false"
+        },
+        "items": [
+            "wolffgermany_lefh18"
+        ]
+    },
 
     "12-pounder field howitzer (Generic, M1841 exemplar)": {
         "properties": {
@@ -23024,7 +23078,8 @@
             "type_94_at",
             "zis2",
             "redemption_pak40",
-            "taphip_pak40"
+            "taphip_pak40",
+            "wolffgermany_pak40"
         ]
     },
 

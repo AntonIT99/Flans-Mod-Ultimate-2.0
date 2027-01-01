@@ -44,6 +44,9 @@ Wrong signs and forgotten offsets show at once. Mounted guns: the round leaves 2
 - The eye is 18 units above the point of a seat. In an open fighting compartment a gunner on the real, low seat sees only the shield: render the view from the eye, then raise the seat until it looks over the shield,
   or put the eye at the periscope above the roof and hide the gunner with `SetPassengerInvisible 0 true`. The limits in the `Driver` line allow any real elevation; `artilleryCalculator true` shows a howitzer's range.
 - `SetPlayerInvisibleOnDoorClose` hides the occupants of **all** seats. If men ride outside, name the hidden ones with `SetPassengerInvisible` instead. A vehicle without a main gun
+- **Towed gun**: `PushSpeedKmh` lets the crew push it without engine or fuel, at a speed that weight and slope do not change, so set it by the weight (Pak 40: 4, leFH 18: 3). It steers only while it rolls.
+  Call the wheels `leftBackWheelModel` and `rightBackWheelModel`, which turn but do not steer, with their parts `backLeftWheel` and `backRightWheel`. `RotatedDriverOffset` moves the gunner along with the gun.
+  Leave such guns out of categories with an engine power.
   gets `ShellDelay 999` and `ShootDelay 999` and no `AddAmmo`.
 - Check with Focused validation: reference, language, icon, category and sound length tests of the pack.
 
