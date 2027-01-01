@@ -1,4 +1,4 @@
-"""Writes the projectiles of the 8.8 cm KwK 36 and the 7.5 cm KwK 40 into the Germany pack: one model per calibre at real size and a skin for
+"""Writes the projectiles of the German tank guns of 8.8, 7.5, 5 and 3.7 cm into the Germany pack: one model per calibre at real size and a skin for
 each kind of round. The KwK 42 fires the same 7.5 cm shells from a longer case and the KwK 37 from a shorter one, so that they only get icons of their own.
 
 Colours after the Tigerfibel: Pzgr. 39 black with a white tip, older Pzgr. and Pzgr. 40 black, Gr. 39 Hl grey, Sprgr. yellow. Those of the KwK 40 follow
@@ -23,6 +23,9 @@ GUNS = {
                                  "heat": ((122, 130, 130), None, False, None), "he": ((206, 164, 54), None, False, None)}),
     "75": ("7.5 cm KwK 40", 75 / 88, {"ap": (BLACK, TIP, True, (150, 40, 34)), "apcr": ((34, 36, 42), None, True, None), "heat": ((122, 130, 130), None, False, None),
                                       "he": ((92, 120, 62), TIP, False, None), "smoke": ((92, 120, 62), None, False, TIP)}),
+    "50": ("5 cm KwK 38 and KwK 39", 50 / 88, {"ap": (BLACK, TIP, True, None), "ap_early": (BLACK, None, True, None), "apcr": ((34, 36, 42), None, True, None),
+                                               "apcr_heavy": ((34, 36, 42), (104, 108, 116), True, None), "he": ((92, 120, 62), None, False, None)}),
+    "37": ("3.7 cm KwK 36", 37 / 88, {"ap": (BLACK, None, True, None), "apcr": ((34, 36, 42), (104, 108, 116), True, None), "he": ((92, 120, 62), None, False, None)}),
 }
 
 
@@ -111,9 +114,10 @@ def white_ring(a):
     a[y[ring], x[ring], :3] = a[y[ring], x[ring], :3].mean(-1, keepdims=True) * 2.1 + 20
 
 
-def round_icon(target, body, tip=None, ring=None, core=False, short=False):
+def round_icon(target, body, tip=None, ring=None, core=False, short=False, size=None):
     """Icon of a round with the bottle-necked case of 75 x 640 mm, in the diagonal and the colours of the others. core: the slim shell with a hard core.
-    short: the straight case of 75 x 243 mm, drawn larger, so that the round fills the icon as well."""
+    short: the straight case of 75 x 243 mm, drawn larger, so that the round fills the icon as well.
+    size: any other round in mm: whole length, length of the case, of its neck and of its shoulder, diameter of the shell and of the case."""
     S, N = 8, 64
     along, width = np.meshgrid((np.arange(N * S) + .5) / S, (np.arange(N * S) + .5) / S)
     # a from the tip to the base, b across
@@ -126,7 +130,13 @@ def round_icon(target, body, tip=None, ring=None, core=False, short=False):
         K = 78 / 500
         nose, base = 257 * K, 78.
         r = np.select([a < 0, a < nose, a < base - 2, a <= base], [-1, 5.5 * np.clip(a / (nose * .80), 0, 1) ** .62 + .5, 6.3, 7.0], -1)
-    if core:
+    if size:
+        whole, case, neck, shoulder, shell_width, case_width = size
+        K = 76 / whole
+        nose, neck, shoulder, base, R0, R1 = (whole - case) * K, (whole - case + neck) * K, (whole - case + neck + shoulder) * K, 76., shell_width * K / 2, case_width * K / 2
+        r = np.select([a < 0, a < nose, a < neck, a < shoulder, a < base - 2, a <= base], [
+            -1, (R0 - .45) * np.clip(a / (nose * (.80 if not core else .95)), 0, 1) ** (.62 if not core else 1.1) + .5, R0 + .25, R0 + .25 + (a - neck) / (shoulder - neck) * (R1 - R0 - .25), R1, R1 + .6], -1)
+    elif core:
         r = np.where((a > nose * .62) & (a < nose * .74), 3.9, r)
     inside = np.abs(b) < r
     t = np.clip(b / np.maximum(r, .1), -1, 1)  # light from the upper right
@@ -161,6 +171,16 @@ def main():
     round_icon("wolffgermany_shell_75mmkwk37he", (104, 138, 70), TIP, short=True)
     round_icon("wolffgermany_shell_75mmkwk37heat", (134, 142, 142), short=True)
     round_icon("wolffgermany_shell_75mmkwk37smoke", (104, 138, 70), ring=TIP, short=True)
+    # cases of 37 x 249, 50 x 289 and 50 x 420 mm
+    green_shell = (104, 138, 70)
+    for name, size in (("37mmkwk36", (340, 249, 28, 14, 37, 50)), ("50mmkwk38", (455, 289, 42, 26, 50, 73)), ("50mmkwk39", (590, 420, 48, 34, 50, 73))):
+        long = name != "37mmkwk36"
+        round_icon(f"wolffgermany_shell_{name}ap", dark, TIP if long else None, size=size)
+        round_icon(f"wolffgermany_shell_{name}apcr", dark, None if long else (122, 126, 136), core=True, size=size)
+        round_icon(f"wolffgermany_shell_{name}he", green_shell, size=size)
+        if long:
+            round_icon(f"wolffgermany_shell_{name}apearly", dark, size=size)
+    round_icon("wolffgermany_shell_50mmkwk39apcrheavy", dark, (122, 126, 136), core=True, size=(590, 420, 48, 34, 50, 73))
 
 
 if __name__ == "__main__":

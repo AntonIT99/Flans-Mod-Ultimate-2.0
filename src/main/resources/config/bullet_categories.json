@@ -6740,6 +6740,7 @@
 
     "37mm Pzgr. 18 APHE": {
         "properties": {
+            "AddToAmmoGroup": "37mm KwK 36",
             "Mass": 685,
             "MuzzleVelocity": 745,
             "FallSpeed": 1.0,
@@ -6747,6 +6748,7 @@
             "PenetrationAt100m": 38
         },
         "items": [
+            "wolffgermany_shell_german37mmkwk36ap",
             "37mmpak36",
             "3.7cm_sd.kfz.251_10_shell_ap_",
             "3.7cm_sd.kfz.25110_shell_ap_"
@@ -6777,6 +6779,34 @@
         },
         "items": [
             "44_37apcrshell"
+        ]
+    },
+
+    "37mm Pzgr. 40 APCR (KwK 36)": {
+        "properties": {
+            "AddToAmmoGroup": "37mm KwK 36",
+            "Mass": 368,
+            "MuzzleVelocity": 1020,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 77
+        },
+        "items": [
+            "wolffgermany_shell_german37mmkwk36apcr"
+        ]
+    },
+
+    "37mm Sprgr. 18 (KwK 36)": {
+        "properties": {
+            "AddToAmmoGroup": "37mm KwK 36",
+            "Mass": 625,
+            "MuzzleVelocity": 725,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTg": 44,
+            "PenetrationAt100m": 5,
+            "FragType": "HE_SHELL"
+        },
+        "items": [
+            "wolffgermany_shell_german37mmkwk36he"
         ]
     },
 
@@ -7404,8 +7434,24 @@
         ]
     },
 
+    "50mm KwK 38 Sprgr. 38": {
+        "properties": {
+            "AddToAmmoGroup": "50mm KwK 38",
+            "Mass": 1820,
+            "MuzzleVelocity": 450,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTg": 175,
+            "PenetrationAt100m": 6,
+            "FragType": "HE_SHELL"
+        },
+        "items": [
+            "wolffgermany_shell_german50mmkwk38he"
+        ]
+    },
+
     "50mm KwK 39 Sprgr. 38": {
         "properties": {
+            "AddToAmmoGroup": "50mm KwK 39",
             "Mass": 1820,
             "MuzzleVelocity": 550,
             "FallSpeed": 1.0,
@@ -7413,6 +7459,7 @@
             "PenetrationAt100m": 6
         },
         "items": [
+            "wolffgermany_shell_german50mmkwk39he",
             "5cmkwk39shellhe"
         ]
     },
@@ -7431,6 +7478,7 @@
 
     "50mm PzGr. 39 APC (L/60)": {
         "properties": {
+            "AddToAmmoGroup": "50mm KwK 39",
             "Mass": 2060,
             "MuzzleVelocity": 835,
             "FallSpeed": 1.0,
@@ -7438,6 +7486,7 @@
             "PenetrationAt100m": 101
         },
         "items": [
+            "wolffgermany_shell_german50mmkwk39ap",
             "50mmap",
             "5cmkwk39shellap"
         ]
@@ -7445,6 +7494,7 @@
 
     "50mm PzGr. 39 APCBC (L/42)": {
         "properties": {
+            "AddToAmmoGroup": "50mm KwK 38",
             "Mass": 2060,
             "MuzzleVelocity": 685,
             "FallSpeed": 1.0,
@@ -7452,6 +7502,7 @@
             "PenetrationAt100m": 76
         },
         "items": [
+            "wolffgermany_shell_german50mmkwk38ap",
             "50mmapshort"
         ]
     },
@@ -7465,6 +7516,7 @@
             "PenetrationAt100m": 94
         },
         "items": [
+            "wolffgermany_shell_german50mmkwk38apcr",
             "50mmapcrshort",
             "44_50apcrshell"
         ]
@@ -7479,6 +7531,7 @@
             "PenetrationAt100m": 130
         },
         "items": [
+            "wolffgermany_shell_german50mmkwk39apcr",
             "50mmapcr",
             "44_50apcrshelllong",
             "50mmshell"
@@ -7494,7 +7547,22 @@
             "PenetrationAt100m": 121
         },
         "items": [
+            "wolffgermany_shell_german50mmkwk39apcrheavy",
             "44_50apcrheavyshell"
+        ]
+    },
+
+    "50mm PzGr. APHE (L/42)": {
+        "properties": {
+            "AddToAmmoGroup": "50mm KwK 38",
+            "Mass": 2060,
+            "MuzzleVelocity": 685,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTg": 17,
+            "PenetrationAt100m": 74
+        },
+        "items": [
+            "wolffgermany_shell_german50mmkwk38apearly"
         ]
     },
 
