@@ -46,6 +46,14 @@ the Minecraft EULA in the isolated server's `eula.txt`, or set
 Preparation does not accept the EULA for you. `gradlew clean` removes this
 disposable world and the NeoForge runtime export; Node dependencies remain.
 
+Two real clients can join this server as well, for what bots cannot show, such as how players see each other:
+
+- Let them join one after the other. Two that join at the same moment time out at the login.
+- Commands need an operator: put the player into the `ops.json` of the isolated server before the start.
+- When the clients run on the second PC and only this one has an accepted EULA, run the server here and forward its port there with
+  `ssh -N -R <port>:127.0.0.1:<port>`.
+- A client that ran before keeps its saved key bindings, also after a default key changed in the code. Use "Reset Keys" in its controls.
+
 On NeoForge only, `-PwithMineflayer` also loads the separate `mineflayerdev`
 source set. Once the server starts, it writes `runtime.json` containing the
 loaded payload registrations, port, version and PID. This includes channels
