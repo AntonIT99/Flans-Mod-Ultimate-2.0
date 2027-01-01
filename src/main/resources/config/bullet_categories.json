@@ -5324,6 +5324,116 @@
         }
     },
 
+    "20x138mmB Sprgr. Lspur HE-T (Flak 30/38)": {
+        "properties": {
+            "AddToAmmoGroup": "20mm Flak 38",
+            "Mass": 115,
+            "MuzzleVelocity": 930,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTg": 10,
+            "PenetrationAt100m": 5
+        },
+        "items": [
+            "wolffgermany_shell_german20mmflak38he"
+        ]
+    },
+
+    "20x138mmB Brsprgr. Lspur HEI-T (Flak 30/38)": {
+        "properties": {
+            "AddToAmmoGroup": "20mm Flak 38",
+            "Mass": 120,
+            "MuzzleVelocity": 900,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTg": 8,
+            "PenetrationAt100m": 5
+        },
+        "items": [
+            "wolffgermany_shell_german20mmflak38hei"
+        ]
+    },
+
+    "20x138mmB M-Geschoss Lspur HEI-T (Flak 30/38)": {
+        "properties": {
+            "AddToAmmoGroup": "20mm Flak 38",
+            "Mass": 109,
+            "MuzzleVelocity": 950,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTg": 38,
+            "PenetrationAt100m": 4
+        },
+        "items": [
+            "wolffgermany_shell_german20mmflak38mine"
+        ]
+    },
+
+    "20x138mmB Sprgr. 39 Erd HE (Flak 30/38)": {
+        "properties": {
+            "AddToAmmoGroup": "20mm Flak 38",
+            "Mass": 120,
+            "MuzzleVelocity": 900,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTg": 18,
+            "PenetrationAt100m": 5
+        },
+        "items": [
+            "wolffgermany_shell_german20mmflak38heground"
+        ]
+    },
+
+    "20x138mmB Pzgr. Lspur AP-T (Flak 30/38)": {
+        "properties": {
+            "AddToAmmoGroup": "20mm Flak 38",
+            "Mass": 148,
+            "MuzzleVelocity": 800,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTg": 4,
+            "PenetrationAt100m": 31
+        },
+        "items": [
+            "wolffgermany_shell_german20mmflak38ap"
+        ]
+    },
+
+    "20x138mmB Pzbrgr. Lspur API-T (Flak 30/38)": {
+        "properties": {
+            "AddToAmmoGroup": "20mm Flak 38",
+            "Mass": 148,
+            "MuzzleVelocity": 800,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 31
+        },
+        "items": [
+            "wolffgermany_shell_german20mmflak38api"
+        ]
+    },
+
+    "20x138mmB Pzsprgr. Lspur APHE-T (Flak 30/38)": {
+        "properties": {
+            "AddToAmmoGroup": "20mm Flak 38",
+            "Mass": 121,
+            "MuzzleVelocity": 900,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTg": 6,
+            "PenetrationAt100m": 27
+        },
+        "items": [
+            "wolffgermany_shell_german20mmflak38aphe"
+        ]
+    },
+
+    "20x138mmB Pzgr. 40 APCR (Flak 38, Germany Pack)": {
+        "properties": {
+            "AddToAmmoGroup": "20mm Flak 38",
+            "Mass": 100,
+            "MuzzleVelocity": 1050,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 54
+        },
+        "items": [
+            "wolffgermany_shell_german20mmflak38apcr"
+        ]
+    },
+
     "20x138mmB Pzgr. 40 APCR (KwK 30/38)": {
         "properties": {
             "AddToAmmoGroup": "20mm KwK 30/38",

@@ -71,6 +71,16 @@ def painter(v, base, clean, scheme):
             if getattr(p, "eye", 0) and flat:
                 C = mix(C, (70, 104, 116) if nx > 0 else (22, 24, 28), (r < p.rad / U * .68) * 1.)
             return mix(C, C * 1.35, (E < .006) * .4)
+        if mt in ("hider", "magazine"):
+            C = o * (A(44, 44, 47) if mt == "hider" else A(66, 69, 74)) * (.92 + .2 * fbm(X, .5))[..., None] * g
+            if mt == "magazine":  # pressed ribs along the curve
+                C = mix(C, C * 1.30, (E < .007) * .6)
+                C = mix(C, C * .66, ((np.abs(np.abs(tall - tall.mean()) - .05) < .006) & (abs(ny) > .7)) * .7)
+            elif flat and nx > 0 and getattr(p, "hole", 0):
+                C = mix(C, (10, 10, 11), (r < .028) * 1.)
+            elif getattr(p, "slots", 0) and not flat:  # slots for the gas
+                C = mix(C, (14, 14, 15), ((np.abs(x - x.mean()) < .020) & (np.abs(np.sin(th * 2)) > .55)) * .9)
+            return C
         if mt == "handwheel":
             C = o * A(56, 56, 58) * g
             if flat:  # rim, two spokes, and what is seen between them

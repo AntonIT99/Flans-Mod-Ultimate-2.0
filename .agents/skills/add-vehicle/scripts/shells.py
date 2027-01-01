@@ -25,7 +25,12 @@ GUNS = {
     "88": ("8.8 cm KwK 36", 1., {"ap": (BLACK, TIP, True, None), "ap_early": (BLACK, None, True, None), "apcr": ((34, 36, 42), None, True, None),
                                  "heat": ((122, 130, 130), None, False, None), "he": ((206, 164, 54), None, False, None)}),
     # 2 cm after the German marks: armour piercing with tracer black with a yellow ring, Pzgr. 40 black, high explosive yellow
-    "20": ("2 cm KwK 30 and KwK 38", 20 / 88, {"ap": (BLACK, None, True, (214, 176, 52)), "apcr": ((34, 36, 42), None, True, None), "he": ((206, 164, 54), None, False, None)}),
+    "20": ("2 cm KwK 30 and KwK 38", 20 / 88, {"ap": (BLACK, None, True, (214, 176, 52)), "apcr": ((34, 36, 42), None, True, None), "he": ((206, 164, 54), None, False, None),
+                                              # more rounds of the Flak 30 and 38: yellow high explosive with the red band of a day tracer, blue for incendiary, a white
+                                              # band for the mine shell, black with blue for phosphorus and with a yellow tip for the explosive armour piercing shell
+                                              "flak_he": ((206, 164, 54), None, True, (196, 70, 52)), "flak_hei": ((206, 164, 54), (64, 104, 168), True, (196, 70, 52)),
+                                              "flak_mine": ((206, 164, 54), None, True, TIP), "flak_api": (BLACK, None, True, (64, 104, 168)),
+                                              "flak_aphe": (BLACK, (214, 176, 52), True, (214, 176, 52))}),
     "75": ("7.5 cm KwK 40", 75 / 88, {"ap": (BLACK, TIP, True, (150, 40, 34)), "apcr": ((34, 36, 42), None, True, None), "heat": ((122, 130, 130), None, False, None),
                                       "he": ((92, 120, 62), TIP, False, None), "smoke": ((92, 120, 62), None, False, TIP)}),
     "50": ("5 cm KwK 38 and KwK 39", 50 / 88, {"ap": (BLACK, TIP, True, None), "ap_early": (BLACK, None, True, None), "apcr": ((34, 36, 42), None, True, None),
@@ -223,6 +228,48 @@ def magazine_icon(target, body, ring=None, slim=False):
     Image.fromarray(out.clip(0, 255).astype("uint8")).save(ASSETS / f"item/{target}.png", optimize=True)
 
 
+def curved_magazine_icon(target, body, tip=None, ring=None, slim=False):
+    """Icon of two curved magazines with 20 rounds of the 2 cm Flak 30 and 38, one behind the other, with two rounds on top of the front one."""
+    S, N = 8, 64
+    x, y = np.meshgrid((np.arange(N * S) + .5) / S, (np.arange(N * S) + .5) / S)
+    C, inside = np.zeros((N * S, N * S, 3)), np.zeros((N * S, N * S), bool)
+    for dx, dy, shade in ((8, -6, .72), (0, 0, 1.)):
+        t = np.clip((y - 15 - dy) / 47, 0, 1)
+        u, low = x - 11.5 - dx + 11 * t ** 1.9, 61 + dy - .09 * (x - dx)  # the magazine bends to the side of the tips
+        line = (np.abs(u) < .7) | (np.abs(u - 43) < .7) | (np.abs(y - low) < .7) | (np.abs(y - 15 - dy) < .7)
+        box = (u > -.7) & (u < 43.7) & (y > 14.3 + dy) & (y < low + .7)
+        light = .84 + .26 * np.clip(1 - u / 43, 0, 1)
+        for a in (11, 30):
+            light = np.where((u > a) & (u < a + 2.2), light * 1.28, np.where((u >= a + 2.2) & (u < a + 3.6), light * .66, light))
+        light = np.where((y > low - 4) | (y < 17.5 + dy), light * 1.20, light)
+        C[box] = (np.array((78, 84, 92)) * (light * shade * np.where(line, .25, 1))[..., None])[box]
+        inside |= box
+    for row, top in ((1, 8.2), (0, 1.2)):
+        a, b = (x - 4 - row * .6) / .86, y - top - 3.7  # a from the tip to the base of the cartridge
+        r = np.select([a < 0, a < 20, a < 25, a < 30, a < 55, a < 58], [
+            -1, 2.5 * np.clip(a / (18 if slim else 14), 0, 1) ** (1.1 if slim else .62) + .35, 2.7, 2.7 + (a - 25) / 5 * .8, 3.5, 3.7], -1)
+        light = .62 + .52 * np.clip(1 - np.abs(np.clip(b / np.maximum(r, .1), -1, 1) + .45) / 1.3, 0, 1) ** 1.2
+        colour = np.where((a < 20)[..., None], np.array(body) * 1., np.array((226, 180, 88)))
+        if tip:
+            colour = np.where((a < 7)[..., None], np.array(tip), colour)
+        if ring:
+            colour = np.where(((a > 11) & (a < 14.5))[..., None], np.array(ring), colour)
+        colour = np.where(((a > 17.5) & (a < 20))[..., None], np.array((206, 120, 58)), colour)
+        m, edge = np.abs(b) < r, (np.abs(b) < r + .9) & (r > 0)
+        C[edge] = (24, 24, 28)
+        C[m] = (colour * light[..., None])[m]
+        inside |= edge
+    small = inside.reshape(N, S, N, S).mean((1, 3)) > .5
+    weight = inside.reshape(N, S, N, S).sum((1, 3))[..., None].clip(1)
+    C = (C * inside[..., None]).reshape(N, S, N, S, 3).sum((1, 3)) / weight
+    pad = np.pad(small, 1)
+    edge = (pad[:-2, 1:-1] | pad[2:, 1:-1] | pad[1:-1, :-2] | pad[1:-1, 2:]) & ~small
+    out = np.zeros((N, N, 4))
+    out[small] = np.c_[C[small], np.full(small.sum(), 255)]
+    out[edge] = (18, 18, 22, 255)
+    Image.fromarray(out.clip(0, 255).astype("uint8")).save(ASSETS / f"item/{target}.png", optimize=True)
+
+
 def belt_icon(target, body, rounds=5):
     """Icon of a belt with the rounds of 7.92 x 94 mm of the EW 141, standing side by side in their links."""
     S, N = 8, 64
@@ -314,6 +361,11 @@ def main():
     magazine_icon("wolffgermany_shell_20mmkwk30ap", dark, (224, 184, 56))
     magazine_icon("wolffgermany_shell_20mmkwk30apcr", dark, slim=True)
     magazine_icon("wolffgermany_shell_20mmkwk30he", (230, 186, 62))
+    yellow, red, blue = (230, 186, 62), (206, 62, 44), (62, 112, 196)
+    for name, look in {"he": (yellow, None, red), "hei": (yellow, blue, red), "mine": (yellow, None, TIP), "heground": (yellow,), "ap": (dark, None, (224, 184, 56)),
+                       "api": (dark, None, blue), "aphe": (dark, yellow, (224, 184, 56))}.items():
+        curved_magazine_icon(f"wolffgermany_shell_20mmflak38{name}", *look)
+    curved_magazine_icon("wolffgermany_shell_20mmflak38apcr", dark, slim=True)
     belt_icon("wolffgermany_belt_79mmew141", dark)
 
 
