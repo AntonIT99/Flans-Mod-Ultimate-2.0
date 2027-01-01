@@ -324,11 +324,11 @@ def sheet(parts, T, path, zoom=9, views=VIEWS, cols=3, size=(1300, 640), c=(20, 
     o.save(path)
 
 
-def icon(parts, T, size=64, fill=62):
-    """Side view as an item icon: few shades and a dark outline of one pixel, see docs/icon-norms.md."""
+def icon(parts, T, size=64, fill=62, yaw=0, pitch=0):
+    """Side view as an item icon: few shades and a dark outline of one pixel, see docs/icon-norms.md. fill: width of the model in pixels."""
     P, n = np.concatenate([p.P for p in parts]), size * 4
     c, zoom = (P.min(0) + P.max(0)) / 2, fill / (P.max(0) - P.min(0))[0]
-    im = np.asarray(render(parts, T, 0, 0, n, n, zoom * 4, c=c, ss=1, alpha=True)).astype(float)
+    im = np.asarray(render(parts, T, yaw, pitch, n, n, zoom * 4, c=c, ss=1, alpha=True)).astype(float)
     solid = im[..., 3] > 0
     count = solid.reshape(size, 4, size, 4).sum((1, 3))
     C = (im[..., :3] * solid[..., None]).reshape(size, 4, size, 4, 3).sum((1, 3)) / np.maximum(count, 1)[..., None]
