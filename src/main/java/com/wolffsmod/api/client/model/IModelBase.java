@@ -30,6 +30,12 @@ public interface IModelBase
         return 1F;
     }
 
+    /** Whether see-through parts are drawn after the solid ones, for models that show some of their own solid parts through them, such as a cockpit behind its windows. */
+    default boolean isSolidDrawnFirst()
+    {
+        return false;
+    }
+
     default void renderToBuffer(@NotNull PoseStack poseStack, @NotNull VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue,
         float alpha)
     {

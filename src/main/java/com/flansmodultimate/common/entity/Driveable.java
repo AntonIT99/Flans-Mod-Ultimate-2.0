@@ -5083,9 +5083,10 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     private Vec3 getSeatLocalPosition(@NotNull SeatInfo info, float turretYaw, float turretPitch, float partialTick)
     {
         Vec3 localPosition = attachmentModelLocal(info.getPosition());
-        Seat mountedSeat = HandheldGunMount.isMounted(info) ? getSeat(info.getId()) : null;
-        if (mountedSeat != null)
-            localPosition = HandheldGunMount.follow(localPosition, attachmentModelLocal(info.getHandheldGun().getAxis()), info.getYawCentre(), mountedSeat.getInterpolatedAimYaw(partialTick));
+        com.flansmod.common.vector.Vector3f turnAxis = HandheldGunMount.isMounted(info) ? info.getHandheldGun().getAxis() : info.getTurnAxis();
+        Seat circlingSeat = turnAxis == null ? null : getSeat(info.getId());
+        if (circlingSeat != null)
+            localPosition = HandheldGunMount.follow(localPosition, attachmentModelLocal(turnAxis), info.getYawCentre(), circlingSeat.getInterpolatedAimYaw(partialTick));
         if (isTurretMountedPart(info.getPart()))
             localPosition = turretPointToLocal(localPosition, turretYaw, info.getPart() == EnumDriveablePart.BARREL ? turretPitch : 0F);
 

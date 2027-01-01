@@ -734,6 +734,7 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
         driver.setTraverseSounds(readValue("DriverTraverseSounds", driver.isTraverseSounds(), file));
 
         readSeatVectorLines("RotatedPassengerOffset", file, SeatInfo::setRotatedOffset, true);
+        readSeatVectorLines("PassengerTurnAxis", file, SeatInfo::setTurnAxis, true);
         readSeatVectorLines("PassengerAimSpeed", file, SeatInfo::setAimingSpeed, false);
         readSeatVectorLines("GunOrigin", file, SeatInfo::setGunOrigin, true);
         readSeatBooleanLines("invisiblePassenger", file, SeatInfo::setInvisiblePassenger);

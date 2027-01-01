@@ -393,7 +393,7 @@ public final class ModelCache
 
         if (passes.isEmpty())
             passes.add(EnumRenderPass.DEFAULT);
-        return (model instanceof ModelProp ? EnumRenderPass.SOLID_FIRST : EnumRenderPass.ORDER).stream().filter(passes::contains).toList();
+        return (model.isSolidDrawnFirst() ? EnumRenderPass.SOLID_FIRST : EnumRenderPass.ORDER).stream().filter(passes::contains).toList();
     }
 
     @SuppressWarnings("unchecked")

@@ -12,7 +12,7 @@ public enum EnumRenderPass
     DEFAULT, GLOW_ALPHA_NO_DEPTH_WRITE, GLOW_ALPHA, GLOW_ADDITIVE;
 
     public static final List<EnumRenderPass> ORDER = List.of(GLOW_ALPHA_NO_DEPTH_WRITE, GLOW_ALPHA, GLOW_ADDITIVE, DEFAULT);
-    /** For models whose see-through parts stand in front of their own solid parts, such as the fluid of a tank. */
+    /** For models whose see-through parts stand in front of their own solid parts, such as the fluid of a tank or the windows of a cockpit. */
     public static final List<EnumRenderPass> SOLID_FIRST = List.of(DEFAULT, GLOW_ALPHA, GLOW_ALPHA_NO_DEPTH_WRITE, GLOW_ADDITIVE);
 
     /** Additive glow and glow that writes no depth add light rather than block it, so they cast no shadow. */

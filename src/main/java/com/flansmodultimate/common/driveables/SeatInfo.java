@@ -41,6 +41,9 @@ public final class SeatInfo
     private int gunnerID = -1;
     @Setter
     private Vector3f rotatedOffset = new Vector3f();
+    /** A point of the vertical axis this seat circles round with its own aim, in blocks, for a gunner who sits on the gun; null for a seat that stays in its place. */
+    @Setter @Nullable
+    private Vector3f turnAxis;
     @Setter
     private Vector3f gunOrigin;
     @Setter

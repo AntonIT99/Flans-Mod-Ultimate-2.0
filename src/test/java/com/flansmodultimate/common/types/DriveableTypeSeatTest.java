@@ -35,7 +35,7 @@ class DriveableTypeSeatTest
         {
             paths.when(PlatformPaths::gameDir).thenReturn(gameFolder);
             paths.when(PlatformPaths::configDir).thenReturn(gameFolder.resolve("config"));
-            assertNull(InfoType.getInfoType("no such type"));
+            assertNull(InfoType.getInfoType("no such type", null));
         }
     }
 
@@ -69,6 +69,15 @@ class DriveableTypeSeatTest
         assertEquals(4F, seat.getGunOrigin().x);
         assertEquals(5F, seat.getGunOrigin().y);
         assertEquals(6F, seat.getGunOrigin().z);
+    }
+
+    @Test
+    void aSeatCirclesOnlyRoundAnAxisOfItsOwn()
+    {
+        VehicleType type = readVehicle("Driver 0 0 0", "Passenger 1 0 0 0 core", "Passenger 2 0 0 0 core", "PassengerTurnAxis 1 16 32 48", "PassengerTurnAxis 9 1 2 3");
+        assertEquals(1F, type.getSeat(1).getTurnAxis().x);
+        assertEquals(3F, type.getSeat(1).getTurnAxis().z);
+        assertNull(type.getSeat(2).getTurnAxis());
     }
 
     @Test

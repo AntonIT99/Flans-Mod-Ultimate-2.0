@@ -9,6 +9,13 @@ public class ModelProp extends ModelBase
 {
     public ModelRendererTurbo[] propModel = new ModelRendererTurbo[0];
 
+    /** Fluids and glass show the parts behind them. */
+    @Override
+    public boolean isSolidDrawnFirst()
+    {
+        return true;
+    }
+
     /**
      * Moves the parts of the model that are in motion. Called before each prop is drawn, after {@link #flipAll()} has run.
      * All props of a type share one model, so every part that moves must be set each time.
