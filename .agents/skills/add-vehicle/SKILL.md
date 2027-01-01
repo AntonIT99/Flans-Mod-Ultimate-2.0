@@ -1,6 +1,6 @@
 ---
 name: add-vehicle
-description: Add or remodel a vehicle, towed gun or plane of Wolff's packs from research to the tested pack (references, model, camouflage, icons, sounds, definition, armour), with a modelling kit and the Tiger Ausf. H1 as example; not for the Star Wars pack, or for single definition, hitbox, category or effect changes.
+description: Add or remodel a vehicle, towed gun or plane of Wolff's packs from research to the tested pack (references, model, camouflage, icons, sounds, definition, armour), with a modelling kit and the Tiger Ausf. H1 as example; not for the Star Wars pack, which has a skill of its own, or for single definition, hitbox, category or effect changes.
 ---
 
 # Add a vehicle
