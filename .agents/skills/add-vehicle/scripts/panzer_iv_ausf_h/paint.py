@@ -59,9 +59,10 @@ PLAIN = dict(steel=(80, 76, 70), gun=(50, 49, 50), rod=(40, 40, 42), hole=(16, 1
 RUNNING = {"tyre", "drum", "hub", "hub2", "roller", "sprocket", "idler"}
 
 
-def fn(name, schemes=None, shift=0., spokes=7):
+def fn(name, schemes=None, shift=0., spokes=7, mark=lambda s: (.69, 1.43)):
+    """Colour for the parts. mark: middle of the cross on the left (-1) and right (1) side of the superstructure."""
     state, _, _, _, dust, amount, kind, paste = (schemes or SCHEMES)[name]
-    dust, white = A(*dust), kind == "winter"
+    dust, white = A(*dust), kind.endswith("winter")
 
     def disc(p, X, N):
         D = X - p.cen
@@ -182,7 +183,7 @@ def fn(name, schemes=None, shift=0., spokes=7):
                 C = lines(C, x - .90, .010)
                 C = C * (1 - .35 * np.clip((1.0 - np.hypot(x, z - TZ0)) / .10, 0, 1))[..., None]
             elif abs(nz) > .7:
-                C = cross(C, x - .69, y - 1.43, .085, np.full(x.shape, True))
+                C = cross(C, x - mark(s)[0], y - mark(s)[1], .085, np.full(x.shape, True))
                 C = bolts(C, x - .1, y - 1.265, .22, 0, .011)
                 C = C * (1 - .22 * np.clip((1.30 - y) / .07, 0, 1))[..., None]
             elif nx > .5:  # driver's plate, interlocked with the sides

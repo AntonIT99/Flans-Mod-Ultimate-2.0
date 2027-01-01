@@ -8303,6 +8303,7 @@
             "HEAT": "true"
         },
         "items": [
+            "wolffgermany_shell_german75mmkwk37heat",
             "75mmheatgermany",
             "44_75heatshell",
             "pz.3n_shell_heat_",
@@ -8335,6 +8336,7 @@
             "PenetrationAt100m": 41
         },
         "items": [
+            "wolffgermany_shell_german75mmkwk37ap",
             "german75short",
             "44_75apshellshort"
         ]
@@ -8474,6 +8476,22 @@
         },
         "items": [
             "75mmapfrance"
+        ]
+    },
+
+    "75mm Nbgr. Patr. (KwK 37)": {
+        "properties": {
+            "AddToAmmoGroup": "75mm KwK 37",
+            "Mass": 6214,
+            "MuzzleVelocity": 420,
+            "FallSpeed": 1.0,
+            "SmokeTime": 700,
+            "SmokeRadius": 6,
+            "ExplosiveMassTNTg": 62,
+            "FragType": "LOW_FRAG"
+        },
+        "items": [
+            "wolffgermany_shell_german75mmkwk37smoke"
         ]
     },
 
@@ -8652,6 +8670,21 @@
         },
         "items": [
             "swiss75short"
+        ]
+    },
+
+    "75mm Sprgr.34 (KwK 37)": {
+        "properties": {
+            "AddToAmmoGroup": "75mm KwK 37",
+            "Mass": 5700,
+            "MuzzleVelocity": 420,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTg": 686,
+            "PenetrationAt100m": 10,
+            "FragType": "HE_SHELL"
+        },
+        "items": [
+            "wolffgermany_shell_german75mmkwk37he"
         ]
     },
 

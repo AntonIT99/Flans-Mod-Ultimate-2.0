@@ -1,5 +1,5 @@
 """Writes the projectiles of the 8.8 cm KwK 36 and the 7.5 cm KwK 40 into the Germany pack: one model per calibre at real size and a skin for
-each kind of round. The KwK 42 fires the same 7.5 cm shells from a longer case, so that it only gets icons of its own.
+each kind of round. The KwK 42 fires the same 7.5 cm shells from a longer case and the KwK 37 from a shorter one, so that they only get icons of their own.
 
 Colours after the Tigerfibel: Pzgr. 39 black with a white tip, older Pzgr. and Pzgr. 40 black, Gr. 39 Hl grey, Sprgr. yellow. Those of the KwK 40 follow
 the icons that its rounds already have: Pzgr. 39 with a red ring, Sprgr. 34 green with a white tip; Gr. 38 Hl grey, Nbgr. green with a white ring.
@@ -111,8 +111,9 @@ def white_ring(a):
     a[y[ring], x[ring], :3] = a[y[ring], x[ring], :3].mean(-1, keepdims=True) * 2.1 + 20
 
 
-def round_icon(target, body, tip=None, ring=None, core=False):
-    """Icon of a round with the bottle-necked case of 75 x 640 mm, in the diagonal and the colours of the others. core: the slim shell with a hard core."""
+def round_icon(target, body, tip=None, ring=None, core=False, short=False):
+    """Icon of a round with the bottle-necked case of 75 x 640 mm, in the diagonal and the colours of the others. core: the slim shell with a hard core.
+    short: the straight case of 75 x 243 mm, drawn larger, so that the round fills the icon as well."""
     S, N = 8, 64
     along, width = np.meshgrid((np.arange(N * S) + .5) / S, (np.arange(N * S) + .5) / S)
     # a from the tip to the base, b across
@@ -121,6 +122,10 @@ def round_icon(target, body, tip=None, ring=None, core=False):
     nose, neck, shoulder, base = 290 * K, 395 * K, 470 * K, 80.
     r = np.select([a < 0, a < nose, a < neck, a < shoulder, a < base - 2, a <= base], [
         -1, 3.7 * np.clip(a / (nose * (.80 if not core else .92)), 0, 1) ** (.62 if not core else 1.25) + .55, 3.9, 3.9 + (a - neck) / (shoulder - neck) * 1.5, 5.4, 6.0], -1)
+    if short:
+        K = 78 / 500
+        nose, base = 257 * K, 78.
+        r = np.select([a < 0, a < nose, a < base - 2, a <= base], [-1, 5.5 * np.clip(a / (nose * .80), 0, 1) ** .62 + .5, 6.3, 7.0], -1)
     if core:
         r = np.where((a > nose * .62) & (a < nose * .74), 3.9, r)
     inside = np.abs(b) < r
@@ -152,6 +157,10 @@ def main():
     round_icon("wolffgermany_shell_75mmkwk42ap", dark, TIP, (196, 44, 38))
     round_icon("wolffgermany_shell_75mmkwk42apcr", dark, core=True)
     round_icon("wolffgermany_shell_75mmkwk42he", (104, 138, 70), TIP)
+    round_icon("wolffgermany_shell_75mmkwk37ap", dark, TIP, (196, 44, 38), short=True)
+    round_icon("wolffgermany_shell_75mmkwk37he", (104, 138, 70), TIP, short=True)
+    round_icon("wolffgermany_shell_75mmkwk37heat", (134, 142, 142), short=True)
+    round_icon("wolffgermany_shell_75mmkwk37smoke", (104, 138, 70), ring=TIP, short=True)
 
 
 if __name__ == "__main__":

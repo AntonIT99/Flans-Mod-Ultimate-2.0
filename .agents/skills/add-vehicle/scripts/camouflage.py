@@ -28,6 +28,12 @@ def camouflage(kind, M, shift=0.):
     stripe = lambda s, f: noise(q * A(1, .35, .8) + s, f) + .20 * noise(M + s * 2, 4.2)
     if kind in ("grey", "grey_winter"):
         return o * GRY
+    if kind == "grey_brown":  # dark grey and a third of dark brown with blurred borders, 1937 to 1940
+        return mix(o * GRY, (78, 66, 56), ramp(stripe(21.4, 1.05), .66, 5))
+    if kind == "africa41":  # yellow brown with a third of grey green, March 1941
+        return mix(o * A(160, 132, 84), (124, 112, 80), ramp(stripe(14.1, 1.0), .66, 5))
+    if kind == "africa42":  # brown with a third of grey, March 1942
+        return mix(o * A(166, 142, 104), (122, 116, 102), ramp(stripe(37.9, 1.0), .66, 5))
     if kind in ("yellow", "winter"):
         return o * YEL
     if kind == "stripes":
