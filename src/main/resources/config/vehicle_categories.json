@@ -27324,16 +27324,17 @@
             "ArmorFrontMm": 13,
             "ArmorSideMm": 13,
             "ArmorRearMm": 13,
-            "ArmorTopMm": 6,
+            "ArmorTopMm": 8,
             "ArmorBottomMm": 6,
-            "TurretArmorFrontMm": 13,
+            "TurretArmorFrontMm": 14,
             "TurretArmorSideMm": 13,
             "TurretArmorRearMm": 13,
-            "TurretArmorTopMm": 6,
+            "TurretArmorTopMm": 8,
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
+            "wolffgermany_panzer1a",
             "panzer1",
             "panzer1nazi",
             "panzer1party"
@@ -27354,18 +27355,112 @@
             "ArmorFrontMm": 13,
             "ArmorSideMm": 13,
             "ArmorRearMm": 13,
-            "ArmorTopMm": 6,
+            "ArmorTopMm": 8,
             "ArmorBottomMm": 6,
-            "TurretArmorFrontMm": 13,
+            "TurretArmorFrontMm": 14,
             "TurretArmorSideMm": 13,
             "TurretArmorRearMm": 13,
-            "TurretArmorTopMm": 6,
+            "TurretArmorTopMm": 8,
             "PartArmorMm": ["leftTrack 10", "rightTrack 10"],
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
+            "wolffgermany_panzer1b",
             "panzeri"
+        ]
+    },
+
+    "Panzerkampfwagen I Ausf. C": {
+        "properties": {
+            "IssueDate": "1942",
+            "RetirementDate": "1944",
+            "SquashMobs": "true",
+            "RealTurnRateDegPerSec": 30,
+            "RealMassKg": 8000,
+            "RealEnginePowerPS": 150,
+            "RealMaxSpeedKmh": 65,
+            "DriveType": "TRACKED",
+            "RealMaxReverseSpeedKmh": 10,
+            "RoundsPerMinPrimary": 120,
+            "ReloadTimePrimary": 60,
+            "ReloadRoundsPrimary": 10,
+            "ArmorFrontMm": 30,
+            "ArmorSideMm": 20,
+            "ArmorRearMm": 20,
+            "ArmorTopMm": 10,
+            "ArmorBottomMm": 10,
+            "TurretArmorFrontMm": 30,
+            "TurretArmorSideMm": 14.5,
+            "TurretArmorRearMm": 14.5,
+            "TurretArmorTopMm": 10,
+            "PartArmorMm": ["leftTrack 10", "rightTrack 10"],
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "wolffgermany_panzer1c"
+        ]
+    },
+
+    "Panzerkampfwagen I Ausf. D": {
+        "properties": {
+            "IssueDate": "~1942",
+            "RetirementDate": "~1942",
+            "SquashMobs": "true",
+            "RealTurnRateDegPerSec": 30,
+            "RealMassKg": 8000,
+            "RealEnginePowerPS": 200,
+            "RealMaxSpeedKmh": 80,
+            "DriveType": "TRACKED",
+            "RealMaxReverseSpeedKmh": 10,
+            "RoundsPerMinPrimary": 120,
+            "ReloadTimePrimary": 60,
+            "ReloadRoundsPrimary": 10,
+            "ArmorFrontMm": 30,
+            "ArmorSideMm": 20,
+            "ArmorRearMm": 20,
+            "ArmorTopMm": 10,
+            "ArmorBottomMm": 10,
+            "TurretArmorFrontMm": 30,
+            "TurretArmorSideMm": 14.5,
+            "TurretArmorRearMm": 14.5,
+            "TurretArmorTopMm": 10,
+            "PartArmorMm": ["leftTrack 10", "rightTrack 10"],
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "wolffgermany_panzer1d"
+        ]
+    },
+
+    "Panzerkampfwagen I Ausf. F": {
+        "properties": {
+            "IssueDate": "1942",
+            "RetirementDate": "1944",
+            "SquashMobs": "true",
+            "RealTurnRateDegPerSec": 20,
+            "RealMassKg": 21000,
+            "RealEnginePowerPS": 150,
+            "RealMaxSpeedKmh": 25,
+            "DriveType": "TRACKED",
+            "RealMaxReverseSpeedKmh": 5,
+            "ArmorFrontMm": 80,
+            "ArmorSideMm": 50,
+            "ArmorRearMm": 50,
+            "ArmorTopMm": 25,
+            "ArmorBottomMm": 25,
+            "TurretArmorFrontMm": 80,
+            "TurretArmorSideMm": 50,
+            "TurretArmorRearMm": 50,
+            "TurretArmorTopMm": 25,
+            "PartArmorMm": ["leftTrack 10", "rightTrack 10"],
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "wolffgermany_panzer1f"
         ]
     },
 

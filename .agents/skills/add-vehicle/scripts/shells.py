@@ -208,6 +208,36 @@ def magazine_icon(target, body, ring=None, slim=False):
     Image.fromarray(out.clip(0, 255).astype("uint8")).save(ASSETS / f"item/{target}.png", optimize=True)
 
 
+def belt_icon(target, body, rounds=5):
+    """Icon of a belt with the rounds of 7.92 x 94 mm of the EW 141, standing side by side in their links."""
+    S, N = 8, 64
+    x, y = np.meshgrid((np.arange(N * S) + .5) / S, (np.arange(N * S) + .5) / S)
+    C, inside = np.zeros((N * S, N * S, 3)), np.zeros((N * S, N * S), bool)
+    step = 60 / rounds
+    for i in range(rounds):
+        middle = 2 + step * (i + .5)
+        a, b = y - 2, x - middle  # a from the tip to the base, 118 mm are 60 pixels
+        # long tapering case with a sharp shoulder; the thin bullet is drawn wider than it is, or it would vanish
+        r = np.select([a < 0, a < 12, a < 17, a < 23, a < 57, a < 60], [-1, 1.9 * np.clip(a / 10, 0, 1) ** .7 + .2, 2.3, 2.3 + (a - 17) / 6 * 2.1, 4.4 + (a - 23) / 34 * .5, 5.2], -1)
+        light = .62 + .52 * np.clip(1 - np.abs(np.clip(b / np.maximum(r, .1), -1, 1) + .45) / 1.3, 0, 1) ** 1.2
+        colour = np.where((a < 12)[..., None], np.array(body) * 1., np.array((226, 180, 88)))
+        link = ((a > 29) & (a < 34)) | ((a > 43) & (a < 48))
+        m = np.abs(b) < np.where(link, np.maximum(r, step / 2 + .1), r)
+        colour = np.where(link[..., None], np.array((112, 118, 128)), colour)
+        C[m] = (colour * light[..., None])[m]
+        inside |= m
+        C[(np.abs(np.abs(b) - r) < .5) & (r > 0) & inside] *= .5
+    small = inside.reshape(N, S, N, S).mean((1, 3)) > .5
+    weight = inside.reshape(N, S, N, S).sum((1, 3))[..., None].clip(1)
+    C = (C * inside[..., None]).reshape(N, S, N, S, 3).sum((1, 3)) / weight
+    pad = np.pad(small, 1)
+    edge = (pad[:-2, 1:-1] | pad[2:, 1:-1] | pad[1:-1, :-2] | pad[1:-1, 2:]) & ~small
+    out = np.zeros((N, N, 4))
+    out[small] = np.c_[C[small], np.full(small.sum(), 255)]
+    out[edge] = (18, 18, 22, 255)
+    Image.fromarray(out.clip(0, 255).astype("uint8")).save(ASSETS / f"item/{target}.png", optimize=True)
+
+
 def main():
     for calibre in GUNS:
         write(calibre)
@@ -242,6 +272,7 @@ def main():
     magazine_icon("wolffgermany_shell_20mmkwk30ap", dark, (224, 184, 56))
     magazine_icon("wolffgermany_shell_20mmkwk30apcr", dark, slim=True)
     magazine_icon("wolffgermany_shell_20mmkwk30he", (230, 186, 62))
+    belt_icon("wolffgermany_belt_79mmew141", dark)
 
 
 if __name__ == "__main__":

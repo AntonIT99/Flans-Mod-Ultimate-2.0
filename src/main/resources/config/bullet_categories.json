@@ -2215,6 +2215,19 @@
         ]
     },
 
+    "7.92x94mm P318 belt (EW 141)": {
+        "properties": {
+            "Mass": 14.58,
+            "MuzzleVelocity": 1170,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 30,
+            "FlakParticles": 0
+        },
+        "items": [
+            "wolffgermany_belt_german79mmew141"
+        ]
+    },
+
     "7.92x107mm DS": {
         "properties": {
             "Mass": 12.8,
