@@ -12,9 +12,9 @@ Only on the user's request. Follow the skill `flans-game-testing` and `docs/test
 | Turret and gun | `flansmodultimate.turn_seat`, then a picture | Mantlet leaves its opening, gun cuts the deck |
 | Shot | Hold the mouse button, picture each tick | Flash beside the muzzle, no recoil |
 | Coaxial and bow gun | Fire, second seat | Ball does not turn with the gun |
-| Projectile | `summon flansmodultimate:bullet` with `type`, a small `Motion` and `NoGravity:1b`; for the impact 9 blocks per tick at a wall | Skin of another round, tail first |
+| Projectile | `summon flansmodultimate:bullet` with `type` and `Motion:[-0.04d,0.36d,0d]`, picture 2.4 blocks higher at the top of the arc (shells fall even with `NoGravity`); for the impact 9 blocks per tick at a wall | Skin of another round, tail first |
 | Driving | Hold `key.flansmodultimate.vehicle.forward`, pictures from a fixed point 16 blocks ahead beside its path | Wheels wobble or stand still, tracks run backwards |
-| Smoke dischargers | `key.flansmodultimate.driveable.flare`, pictures after 1 and 3 s | Cloud at the turret instead of ahead of it |
+| Smoke dischargers | `key.flansmodultimate.driveable.flare`, pictures after 1 and 3 s | Cloud at the turret instead of ahead of it, or none at all: it burst below the ground |
 | Skirts | Fire a machine gun, an anti-tank rifle and a shell at the side; take them off in the inventory, mount them on the placed tank | Shell stops at the skirt, skirt in another paintjob |
 | Roof machine gun | Aim it fully up, down and round, `ui_capture` each | Butt or receiver before the eyes |
 | Every seat | Board, picture from outside on both sides | Arms or legs of the crew reach through the hull |
@@ -31,6 +31,7 @@ Only on the user's request. Follow the skill `flans-game-testing` and `docs/test
 - `run_action` for `turn_seat`: `name` and `parameters` with `yaw` and `pitch`. Change the seat with `key.flansmodultimate.driveable.change_seat`, or its key `keypad.enter` over HTTP.
   Check with the HUD in a `ui_capture` that the seat really changed.
 - Wait 10 ticks between `take_picture` and `ui_capture`, or the view from the seat is taken from a wrong place, for example inside the turret.
-- A picture takes about 15 ticks. For flash and short puffs start it in one thread and fire in another.
+- `take_picture` takes about 15 ticks and blocks the trigger meanwhile. For flash and short puffs hold the mouse button, wait 4 ticks and use `ui_capture`, from
+  outside with the action `flansmodultimate.camera` and `view` 1 or 2.
 - Try particles without a restart: `/particle flansmod:<name> x y z vx vy vz 1 0 force`.
 - Collect the faults of one run, fix them together, then start once more.

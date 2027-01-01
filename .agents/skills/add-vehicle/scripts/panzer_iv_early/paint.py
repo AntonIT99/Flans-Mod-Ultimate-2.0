@@ -64,15 +64,17 @@ SCHEMES = {
 SHIFT = dict(zip(SCHEMES, (0., 3.1, 7.7, 11.9, 17.3, 23.9, 29.3, 2.2)))  # another part of the pattern for every version
 
 
-def mark(s):
-    """Middle of the cross: on the right it stays clear of the aerial and the boxes."""
-    return (1.08, 1.505) if s > 0 else (.69, 1.43)
+def mark(kind, s):
+    """Middle of the cross: on the right clear of the aerial and the boxes, on the left of the E ahead of its armour plate."""
+    if s > 0:
+        return 1.08, 1.505
+    return (1.08 if kind == "e" else .69), 1.43
 
 
 def painter(v, name):
     """Colour for the parts of version v: the painter of the H first, then the details the H does not have."""
     kind, schemes = v.kind, SCHEMES[v.kind]
-    base = h.fn(name, schemes, SHIFT[kind], 12 if kind in "abcde" else 7, mark)
+    base = h.fn(name, schemes, SHIFT[kind], 12 if kind in "abcde" else 7, lambda s: mark(kind, s))
     text, fill, outline = schemes[name][1:4]
     poland = kind == "a" and name == "brown"
     (cx, cz), short = v.cupola, v.muzzle < 2.5
@@ -131,7 +133,7 @@ def painter(v, name):
             elif nx < -.5 and abs(nz) < .7:
                 C = number(C, text, fill, outline, z - TZ0, y - 2.0, .40)
         if poland and p.note == "Superstructure" and abs(nz) > .7:  # plain white cross of September 1939
-            u, v = np.abs(x - mark(s)[0]), np.abs(y - mark(s)[1])
+            u, v = np.abs(x - mark(kind, s)[0]), np.abs(y - mark(kind, s)[1])
             C = mix(C, WHITE, (((u < .035) & (v < .10)) | ((v < .035) & (u < .10))) * .95)
         return C
 
