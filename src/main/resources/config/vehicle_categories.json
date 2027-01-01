@@ -27392,24 +27392,68 @@
         ]
     },
 
+    "Panzerjäger Tiger (P) (8.8 cm Pak 43/2 ammunition)": {
+        "properties": {
+            "ShootDelayPrimarySeconds": 8,
+            "UseAmmoGroup": "88mm KwK/Pak 43"
+        },
+        "items": [
+            "wolffgermany_ferdinand",
+            "wolffgermany_elefant"
+        ]
+    },
+
+    "Panzerjäger Tiger (P) Elefant (Sd.Kfz. 184)": {
+        "properties": {
+            "IssueDate": "1944-02",
+            "RetirementDate": "1945-05",
+            "SquashMobs": "true",
+            "RealMassKg": 70000,
+            "RealEnginePowerPS": 530,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 30,
+            "RealMaxReverseSpeedKmh": 30,
+            "RealTurnRateDegPerSec": 9.53,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "200 20",
+            "ArmorSideMm": "80 30",
+            "ArmorRearMm": "80 20",
+            "ArmorTopMm": 30,
+            "ArmorBottomMm": 20,
+            "PartArmorMm": [
+                "leftTrack 20",
+                "rightTrack 20"
+            ]
+        },
+        "items": [
+            "wolffgermany_elefant"
+        ]
+    },
+
     "Panzerjäger Tiger (P) Ferdinand (Sd.Kfz. 184)": {
         "properties": {
             "IssueDate": "1943-05",
             "RealMassKg": 65000,
-            "RealEnginePowerPS": 600,
+            "RealEnginePowerPS": 530,
             "DriveType": "TRACKED",
             "RealMaxSpeedKmh": 30,
-            "RealMaxReverseSpeedKmh": 20,
+            "RealMaxReverseSpeedKmh": 30,
             "RealTurnRateDegPerSec": 9.53,
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true",
-            "ArmorFrontMm": "200",
-            "ArmorSideMm": "80 0",
-            "ArmorRearMm": "80 0",
+            "ArmorFrontMm": "200 20",
+            "ArmorSideMm": "80 30",
+            "ArmorRearMm": "80 20",
             "ArmorTopMm": "30",
-            "ArmorBottomMm": "20"
+            "ArmorBottomMm": "20",
+            "PartArmorMm": [
+                "leftTrack 20",
+                "rightTrack 20"
+            ]
         },
         "items": [
+            "wolffgermany_ferdinand",
             "ferdinandgpan",
             "ferdinand",
             "taphip_ferdinand"
@@ -29398,6 +29442,40 @@
         ]
     },
 
+    "Panzerbefehlswagen VI (P) Tiger (P)": {
+        "properties": {
+            "IssueDate": "1944-04",
+            "RetirementDate": "1944-07",
+            "SquashMobs": "true",
+            "RealTurnRateDegPerSec": 16,
+            "RealMassKg": 61000,
+            "RealEnginePowerPS": 530,
+            "RealMaxSpeedKmh": 30,
+            "DriveType": "TRACKED",
+            "ShootDelayPrimarySeconds": 8,
+            "ArmorFrontMm": "200 9",
+            "ArmorSideMm": 80,
+            "ArmorRearMm": 80,
+            "ArmorTopMm": 25,
+            "ArmorBottomMm": 20,
+            "TurretArmorFrontMm": 100,
+            "TurretArmorSideMm": 80,
+            "TurretArmorRearMm": 80,
+            "TurretArmorTopMm": 25,
+            "RealMaxReverseSpeedKmh": 30,
+            "PartArmorMm": [
+                "leftTrack 20",
+                "rightTrack 20"
+            ],
+            "UseAmmoGroup": "88mm KwK/Flak 36",
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "wolffgermany_tigerpcommand"
+        ]
+    },
+
     "Panzerkampfwagen VI (P) Tiger (P)": {
         "properties": {
             "IssueDate": "1942",
@@ -29408,11 +29486,12 @@
             "RealMaxSpeedKmh": 35,
             "DriveType": "TRACKED",
             "ShootDelayPrimarySeconds": 8,
-            "ArmorFrontMm": 100,
+            "ArmorFrontMm": "100 9",
             "ArmorSideMm": 80,
             "ArmorRearMm": 80,
             "ArmorTopMm": 25,
-            "ArmorBottomMm": 25,
+            "ArmorBottomMm": 20,
+            "TurretArmorFrontMm": 100,
             "TurretArmorSideMm": 80,
             "TurretArmorRearMm": 80,
             "TurretArmorTopMm": 25,
@@ -29450,6 +29529,7 @@
             ]
         },
         "items": [
+            "wolffgermany_tigerp",
             "44_tigerp",
             "porsche",
             "taphip_porsche",

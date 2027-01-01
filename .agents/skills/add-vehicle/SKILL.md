@@ -41,6 +41,7 @@ and the `AGENTS.md` of the pack. This skill holds the way of working and does no
 | `scripts/at_guns.py`, `scripts/gun_paint.py`, `scripts/at_gun_sounds.py` | The 7.5 cm Pak 40 and the 7.62 cm Pak 36(r): shield, cradle and barrel as functions of their own, for any carriage, with their painter and sounds |
 | `scripts/howitzers.py`, `scripts/howitzer_sounds.py` | The 15 cm sIG 33 in the same way: mount, cradle and barrel for any carriage, with its sounds; `gun_paint.py` paints it too |
 | `scripts/tiger_ausf_b/` | Two turrets on one hull, each a vehicle of its own with two production states. Sloped plates, turrets lofted from rings of points, side guards as attachment |
+| `scripts/tiger_p/` | One hull along its history: two turret tanks with the engines at the rear, then two tank destroyers with the engines in the middle and the casemate at the rear. `build(kind)` takes the turret from the Tiger Ausf. H1 |
 | `scripts/cat_parts.py` | What Panther and Tigers share: track path and link, steel wheel, cupola, ball mount, bow gun, fans, light muzzle brake, spare links, ring and mount of the anti-aircraft gun |
 | `scripts/markings.py` | Balkenkreuz, tactical numbers, words, stencils, bolts and seams for `paint.py` |
 | `scripts/sdkfz_251_ausf_d/` | An open half-track: interior, doors, steered front wheels, steering wheel and two mounts for handheld machine guns. `sounds.py` makes its engine sounds |

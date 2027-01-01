@@ -51,6 +51,7 @@ The Forgotten Hope 2 version of every sound **always** goes into the built-in re
 that players can compare the sets. Leave out only what that game does not have. Name in the report the source of each sound.
 
 Vehicles with the same engine share its sounds, and the same gun sounds the same on every vehicle. Look for both in the pack before making new ones.
+The unit file of a vehicle in War Thunder names its engine sound (`EngineName`): two vehicles with the same name there have the same recording.
 
 | Sound | How |
 | --- | --- |

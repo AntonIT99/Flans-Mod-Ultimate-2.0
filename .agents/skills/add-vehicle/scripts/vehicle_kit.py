@@ -459,5 +459,5 @@ def save_class(path, name, lines, count, worst):
     text = "\n".join(lines + ["}"]) + "\n"
     # The compiler does not notice two shapes on one box, and the game would then draw the tank in pieces.
     assert re.findall(r"(\w+\[\d+]) = new ModelRendererTurbo\(", text) == re.findall(r"(\w+\[\d+])\.addShapeBox", text)
-    path.write_text(text, newline="\n")
+    path.write_text(text, encoding="utf-8", newline="\n")
     print(name, count, "boxes, largest error in units", worst)
