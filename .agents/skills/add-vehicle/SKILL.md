@@ -29,6 +29,7 @@ and the `AGENTS.md` of the pack. This skill holds the way of working and does no
 | `scripts/panzer_i/` | Small tanks armed with machine guns only, and the overlapping road wheels of the later ones in `kniepkamp.py`. `sounds.py` cuts three engines |
 | `scripts/panzer_ii/` | A light tank with a turret off the middle of the hull and an autocannon. Families of hulls share turret, gun and fittings. `late.py` holds the versions with overlapping wheels: tables of dimensions, one function for hull, running gear and turret |
 | `scripts/panzer_iii/` | Thirteen versions from one `build(kind)`, edited backwards and forwards from the Ausf. E, with skirts on hull and turret as one attachment. `paint.py` lets the painter of the Panzer IV draw what both tanks share |
+| `scripts/stug_iii/` | A gun in the hull: turretless superstructure on the hull and running gear of the Panzer III, whose script it edits. Superstructure, cupola, mantlets, gun and roof mounts are functions of their own that `moved()` puts on another hull |
 | `scripts/panzer_38t/`, `scripts/panzer_35t/` | Riveted light tanks: rows of rivets by edge in `paint.py`, a bow gun, and eight versions from one `build(kind)`. `czech_parts.py` holds their shared machine gun and spare links |
 | `scripts/panther/` | Four variants from one `build(kind)`, each with an early and a late state. The pattern for a family of vehicles that appears together |
 | `scripts/markings.py` | Balkenkreuz, tactical numbers, bolts and seams for `paint.py` |

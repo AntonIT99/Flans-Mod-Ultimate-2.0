@@ -34685,21 +34685,21 @@
 
     "Sturmgeschütz III Ausf. G": {
         "properties": {
-            "IssueDate": "~1942",
+            "IssueDate": "1942-12",
             "RetirementDate": "1945-05",
             "SquashMobs": "true",
             "RealTurnRateDegPerSec": 18,
             "RealMassKg": 23900,
-            "RealEnginePowerPS": 265,
+            "RealEnginePowerPS": 300,
             "RealMaxSpeedKmh": 40,
             "DriveType": "TRACKED",
             "ShootDelayPrimarySeconds": 6,
             "ArmorFrontMm": "80 21",
             "ArmorSideMm": 30,
-            "ArmorRearMm": 30,
+            "ArmorRearMm": 50,
             "ArmorTopMm": 10,
             "ArmorBottomMm": 15,
-            "RealMaxReverseSpeedKmh": 8,
+            "RealMaxReverseSpeedKmh": 6,
             "PartArmorMm": ["leftTrack 15", "rightTrack 15"],
             "UseAmmoGroup": "75mm KwK/PaK 40",
             "UseRealisticVehicleHealth": "true",
@@ -34722,6 +34722,7 @@
             ]
         },
         "items": [
+            "wolffgermany_stug3g",
             "stug3",
             "44_stug3g"
         ]
