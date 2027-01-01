@@ -11545,6 +11545,36 @@
         ]
     },
 
+    "105mm Pzgr. rot APCBC (K 18)": {
+        "properties": {
+            "AddToAmmoGroup": "105mm K 18",
+            "Mass": 15560,
+            "MuzzleVelocity": 822,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTg": 250,
+            "PenetrationAt100m": 184,
+            "HasSubmunitions": "false"
+        },
+        "items": [
+            "wolffgermany_shell_german105mmk18ap"
+        ]
+    },
+
+    "105mm Gr. 19 HE (K 18)": {
+        "properties": {
+            "AddToAmmoGroup": "105mm K 18",
+            "Mass": 15140,
+            "MuzzleVelocity": 835,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTKg": 1.75,
+            "PenetrationAt100m": 30,
+            "FragType": "HE_SHELL"
+        },
+        "items": [
+            "wolffgermany_shell_german105mmk18he"
+        ]
+    },
+
     "105mm SK C/32 HE Shell": {
         "properties": {
             "Mass": 15100,
@@ -13360,6 +13390,36 @@
         ]
     },
 
+    "128mm Pzgr. (K 40)": {
+        "properties": {
+            "AddToAmmoGroup": "128mm K 40",
+            "Mass": 26350,
+            "MuzzleVelocity": 880,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTg": 700,
+            "PenetrationAt100m": 201,
+            "HasSubmunitions": "false"
+        },
+        "items": [
+            "wolffgermany_shell_german128mmk40ap"
+        ]
+    },
+
+    "128mm Sprgr. L/4.5 (K 40)": {
+        "properties": {
+            "AddToAmmoGroup": "128mm K 40",
+            "Mass": 26000,
+            "MuzzleVelocity": 880,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTKg": 3.5,
+            "PenetrationAt100m": 37,
+            "FragType": "HE_SHELL"
+        },
+        "items": [
+            "wolffgermany_shell_german128mmk40he"
+        ]
+    },
+
     "128mm Naval Shell": {
         "properties": {
             "Mass": 26000,
@@ -13770,6 +13830,98 @@
         "items": [
             "rshell",
             "taphip_rshell"
+        ]
+    },
+
+    "150mm Gr. 19 HE (sFH 18)": {
+        "properties": {
+            "AddToAmmoGroup": "150mm sFH 18",
+            "Mass": 43500,
+            "MuzzleVelocity": 520,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTKg": 4.5,
+            "PenetrationAt100m": 38,
+            "FragType": "HE_SHELL"
+        },
+        "items": [
+            "wolffgermany_shell_german150mmsfh18he"
+        ]
+    },
+
+    "150mm Gr. 36 FES HE (sFH 18)": {
+        "properties": {
+            "AddToAmmoGroup": "150mm sFH 18",
+            "Mass": 38500,
+            "MuzzleVelocity": 520,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTKg": 5.1,
+            "PenetrationAt100m": 38,
+            "FragType": "HE_SHELL"
+        },
+        "items": [
+            "wolffgermany_shell_german150mmsfh18hefes"
+        ]
+    },
+
+    "150mm Gr. 19 Be Concrete-Piercing (sFH 18)": {
+        "properties": {
+            "AddToAmmoGroup": "150mm sFH 18",
+            "Mass": 43500,
+            "MuzzleVelocity": 520,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTKg": 3.2,
+            "PenetrationAt100m": 71,
+            "FragType": "HE_SHELL"
+        },
+        "items": [
+            "wolffgermany_shell_german150mmsfh18concrete"
+        ]
+    },
+
+    "150mm Gr. 39 Hl/A (sFH 18)": {
+        "properties": {
+            "AddToAmmoGroup": "150mm sFH 18",
+            "Mass": 24600,
+            "MuzzleVelocity": 460,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTKg": 4.2,
+            "PenetrationAt100m": 185,
+            "HEAT": "true"
+        },
+        "items": [
+            "wolffgermany_shell_german150mmsfh18heat"
+        ]
+    },
+
+    "150mm Gr. 38 Nb. Smoke (sFH 18)": {
+        "properties": {
+            "AddToAmmoGroup": "150mm sFH 18",
+            "Mass": 43500,
+            "MuzzleVelocity": 520,
+            "FallSpeed": 1.0,
+            "SmokeTime": 1200,
+            "SmokeRadius": 10,
+            "ExplosiveMassTNTg": 150,
+            "FragType": "LOW_FRAG"
+        },
+        "items": [
+            "wolffgermany_shell_german150mmsfh18smoke"
+        ]
+    },
+
+    "150mm Gr. 19 Nb. Smoke (sFH 18)": {
+        "properties": {
+            "AddToAmmoGroup": "150mm sFH 18",
+            "Mass": 39000,
+            "MuzzleVelocity": 520,
+            "FallSpeed": 1.0,
+            "SmokeTime": 1200,
+            "SmokeRadius": 10,
+            "ExplosiveMassTNTg": 150,
+            "FragType": "LOW_FRAG"
+        },
+        "items": [
+            "wolffgermany_shell_german150mmsfh18smokeearly"
         ]
     },
 

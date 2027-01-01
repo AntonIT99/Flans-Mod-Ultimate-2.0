@@ -38,10 +38,12 @@ GUNS = {
     # the handbook OP 1666 describes black shells with a tracer; the white tip of the rebuilt Pzgr. 36(t) umg., which got a cap, follows the general rule
     "47": ("4.7 cm Pak(t)", 47 / 88, {"ap": (BLACK, None, True, None), "ap_capped": (BLACK, TIP, True, None), "apcr": ((34, 36, 42), None, True, None),
                                       "he": ((92, 120, 62), None, False, None)}),
-    "105": ("10.5 cm StuH 42", 105 / 88, {"ap": (BLACK, (164, 40, 32), True, None), "ap_early": (BLACK, None, False, None), "heat": ((92, 120, 62), None, False, (164, 40, 32)),
+    "105": ("10.5 cm StuH 42 and K 18", 105 / 88, {"ap": (BLACK, (164, 40, 32), True, None), "ap_early": (BLACK, None, False, None), "heat": ((92, 120, 62), None, False, (164, 40, 32)),
                                           "he": ((92, 120, 62), (168, 170, 166), False, None), "smoke": ((92, 120, 62), None, False, TIP)}),
-    "150": ("15 cm sIG 33", 149.1 / 88, {"he": ((84, 96, 58), (168, 170, 166), False, None), "heat": ((84, 96, 58), (168, 170, 166), True, None),
-                                         "smoke": ((84, 96, 58), (168, 170, 166), False, TIP)}),
+    "150": ("15 cm sIG 33 and sFH 18", 149.1 / 88, {"he": ((84, 96, 58), (168, 170, 166), False, None), "heat": ((84, 96, 58), (168, 170, 166), True, None),
+                                         "smoke": ((84, 96, 58), (168, 170, 166), False, TIP),
+                                         # the shell against concrete has its fuze in the base
+                                         "concrete": ((84, 96, 58), None, False, None)}),
     # the Pzgr. 43 has the ballistic cap that the older Pzgr. 39 lacks. No colour plate of the L/5.0 was found: green like the other shells of the army
     "128": ("12.8 cm Pak 44 and KwK 44", 128 / 88, {"ap": (BLACK, TIP, True, None), "ap_early": (BLACK, None, True, None), "he": ((92, 120, 62), None, False, None)}),
     # the Czechoslovak guns: D 435/3 gives black shells for the KwK 34(t) and a red tip to those of the stronger cartridge for the KwK 38(t); the first ones had no tracer
@@ -402,6 +404,21 @@ def main():
     round_icon("wolffgermany_shell_128mmpak44ap", dark, TIP, size=size)
     round_icon("wolffgermany_shell_128mmpak44apearly", dark, size=size)
     round_icon("wolffgermany_shell_128mmpak44he", (104, 138, 70), size=size)
+    # case of 158 x 260 mm, loaded after the shell: letters for the concrete piercing shell and the hollow charge, a second light ring tells Gr. 36 from Gr. 19
+    field = dict(size=(930, 260, 1, 1, 149, 158), ogive=.66)
+    round_icon("wolffgermany_shell_150mmsfh18he", olive, fuze, **field)
+    round_icon("wolffgermany_shell_150mmsfh18hefes", olive, fuze, (118, 122, 126), **field)
+    round_icon("wolffgermany_shell_150mmsfh18concrete", olive, letter="B", **field)
+    round_icon("wolffgermany_shell_150mmsfh18heat", olive, fuze, letter="A", size=(840, 260, 1, 1, 149, 158), ogive=.55)
+    round_icon("wolffgermany_shell_150mmsfh18smoke", olive, fuze, TIP, **field)
+    round_icon("wolffgermany_shell_150mmsfh18smokeearly", (122, 128, 104), fuze, TIP, **field)
+    # case of 105 x 445 mm, and of 128 x 958 mm of the K 40: shell and cartridge apart as well
+    gun = dict(size=(900, 445, 1, 1, 105, 118), ogive=.62)
+    round_icon("wolffgermany_shell_105mmk18ap", dark, (206, 46, 38), **gun)
+    round_icon("wolffgermany_shell_105mmk18he", (104, 138, 70), (176, 178, 174), **gun)
+    flak = dict(size=(1440, 958, 110, 70, 128, 170))
+    round_icon("wolffgermany_shell_128mmk40ap", dark, **flak)
+    round_icon("wolffgermany_shell_128mmk40he", (104, 138, 70), (176, 178, 174), **flak)
     # cases of 37 x 249, 50 x 289 and 50 x 420 mm
     green_shell = (104, 138, 70)
     for name, size in (("37mmkwk36", (340, 249, 28, 14, 37, 50)), ("50mmkwk38", (455, 289, 42, 26, 50, 73)), ("50mmkwk39", (590, 420, 48, 34, 50, 73))):

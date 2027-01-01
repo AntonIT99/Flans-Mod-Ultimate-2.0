@@ -8527,23 +8527,32 @@
             "SquashMobs": "true",
             "RealTurnRateDegPerSec": 20,
             "RealMassKg": 22000,
-            "RealEnginePowerPS": 300,
+            "RealEnginePowerPS": 180,
             "RealMaxSpeedKmh": 27,
             "DriveType": "TRACKED",
             "RealMaxReverseSpeedKmh": 6,
-            "ShootDelayPrimarySeconds": 12,
+            "ShootDelayPrimarySeconds": 10,
             "ArmorFrontMm": 50,
             "ArmorSideMm": 20,
-            "ArmorRearMm": 20,
+            "ArmorRearMm": 10,
             "ArmorTopMm": 0,
-            "ArmorBottomMm": 15,
+            "ArmorBottomMm": 10,
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true"
+        },
+        "exceptions": {
+            "ArmorTopMm": [
+                "wolffgermany_dickermax"
+            ],
+            "ArmorFrontMm": [
+                "wolffgermany_dickermax"
+            ]
         },
         "items": [
             "dickermax",
             "dicker_max",
-            "cowpack_dickermax"
+            "cowpack_dickermax",
+            "wolffgermany_dickermax"
         ]
     },
 
@@ -8553,7 +8562,8 @@
         },
         "items": [
             "cowpack_dickermax",
-            "dicker_max"
+            "dicker_max",
+            "wolffgermany_dickermax"
         ]
     },
 
@@ -15124,7 +15134,7 @@
 
     "Hummel (Sd.Kfz. 165)": {
         "properties": {
-            "IssueDate": "1943-03",
+            "IssueDate": "1943-02",
             "RetirementDate": "1945-05",
             "SquashMobs": "true",
             "RealTurnRateDegPerSec": 20,
@@ -15138,7 +15148,7 @@
             "ArmorRearMm": 20,
             "RealMaxReverseSpeedKmh": 7,
             "ArmorTopMm": 10,
-            "ArmorBottomMm": 10,
+            "ArmorBottomMm": 15,
             "TurretArmorFrontMm": 10,
             "TurretArmorSideMm": 10,
             "TurretArmorRearMm": 10,
@@ -15151,11 +15161,17 @@
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true"
         },
+        "exceptions": {
+            "PartArmorMm": [
+                "wolffgermany_hummel"
+            ]
+        },
         "items": [
             "legacymanushummel",
             "ww2_vehicle_panzerhaubitzehummel_1a",
             "spg_hummel",
-            "redemption_ww2_vehicle_panzerhaubitzehummel_1a"
+            "redemption_ww2_vehicle_panzerhaubitzehummel_1a",
+            "wolffgermany_hummel"
         ]
     },
 
@@ -23157,6 +23173,68 @@
         },
         "items": [
             "wolffgermany_marder3m"
+        ]
+    },
+
+    "Nashorn (Sd.Kfz. 164)": {
+        "properties": {
+            "IssueDate": "1943-02",
+            "RetirementDate": "1945-05",
+            "SquashMobs": "true",
+            "RealTurnRateDegPerSec": 20,
+            "RealMassKg": 23000,
+            "RealEnginePowerPS": 265,
+            "RealMaxSpeedKmh": 40,
+            "DriveType": "TRACKED",
+            "RealMaxReverseSpeedKmh": 8,
+            "ShootDelayPrimarySeconds": 9,
+            "ArmorFrontMm": "30 12",
+            "ArmorSideMm": 20,
+            "ArmorRearMm": "20 10",
+            "ArmorTopMm": 10,
+            "ArmorBottomMm": 15,
+            "TurretArmorFrontMm": 15,
+            "TurretArmorSideMm": 10,
+            "TurretArmorRearMm": 10,
+            "PartArmorMm": ["superstructure 10", "leftTrack 15", "rightTrack 15"],
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "UseAmmoGroup": "88mm KwK/Pak 43",
+            "ClosedCrew": "false"
+        },
+        "items": [
+            "wolffgermany_nashorn"
+        ]
+    },
+
+    "Sturer Emil": {
+        "properties": {
+            "IssueDate": "1942-06",
+            "RetirementDate": "~1943-01",
+            "SquashMobs": "true",
+            "RealTurnRateDegPerSec": 14,
+            "RealMassKg": 35000,
+            "RealEnginePowerPS": 300,
+            "RealMaxSpeedKmh": 25,
+            "DriveType": "TRACKED",
+            "RealMaxReverseSpeedKmh": 5,
+            "ShootDelayPrimarySeconds": 15,
+            "ArmorFrontMm": 50,
+            "ArmorSideMm": 20,
+            "ArmorRearMm": 15,
+            "ArmorTopMm": 10,
+            "ArmorBottomMm": 15,
+            "TurretArmorFrontMm": 50,
+            "TurretArmorSideMm": 30,
+            "TurretArmorRearMm": 15,
+            "PartArmorMm": ["superstructure 30", "leftTrack 15", "rightTrack 15"],
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "UseAmmoGroup": "128mm K 40",
+            "ClosedCrew": "false"
+        },
+        "items": [
+            "wolffgermany_stureremil"
         ]
     },
 
