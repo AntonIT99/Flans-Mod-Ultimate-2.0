@@ -943,6 +943,12 @@ public class Seat extends FlanEntity implements IControllable, ISeat, SeatVisual
         rider.setYRot(head);
     }
 
+    /** The aim the seat's gun is drawn with at one moment. */
+    public float getInterpolatedAimYaw(float partialTick)
+    {
+        return Mth.rotLerp(partialTick, prevAimYaw, getAimYaw());
+    }
+
     /** The rider's offset at one moment: a gunner behind a handheld weapon keeps the head behind its sights. */
     public double getPassengerRidingOffset(@NotNull Entity passenger, float partialTick)
     {

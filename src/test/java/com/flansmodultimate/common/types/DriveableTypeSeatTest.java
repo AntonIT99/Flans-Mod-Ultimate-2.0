@@ -3,11 +3,14 @@ package com.flansmodultimate.common.types;
 import com.flansmod.common.vector.Vector3f;
 import com.flansmodultimate.common.driveables.HandheldGunMount;
 import com.flansmodultimate.common.driveables.SeatInfo;
+import com.flansmodultimate.platform.PlatformPaths;
 import com.flansmodultimate.platform.entity.EntityTestBootstrap;
 import com.flansmodultimate.content.ContentPack;
 import com.flansmodultimate.content.IContentProvider;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.mockito.MockedStatic;
 
 import net.minecraft.world.phys.Vec3;
 
@@ -16,14 +19,24 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mockStatic;
 
 class DriveableTypeSeatTest
 {
     @BeforeAll
-    static void bootstrap() throws ReflectiveOperationException
+    static void bootstrap(@TempDir Path gameFolder) throws ReflectiveOperationException
     {
         EntityTestBootstrap.initialize();
+        // ContentManager reads the game and config folders as it initializes, and the loader does not set them here. Without
+        // them it stays broken for all later tests.
+        try (MockedStatic<PlatformPaths> paths = mockStatic(PlatformPaths.class))
+        {
+            paths.when(PlatformPaths::gameDir).thenReturn(gameFolder);
+            paths.when(PlatformPaths::configDir).thenReturn(gameFolder.resolve("config"));
+            assertNull(InfoType.getInfoType("no such type"));
+        }
     }
 
     @Test
@@ -71,7 +84,7 @@ class DriveableTypeSeatTest
         assertEquals(0.5F, mount.getScale());
         assertEquals(1F, type.getSeat(2).getHandheldGun().getAxis().x, "Without an axis the mount turns about the fork");
         assertEquals(HandheldGunMount.DEFAULT_SCALE, type.getSeat(2).getHandheldGun().getScale());
-        org.junit.jupiter.api.Assertions.assertNull(type.getSeat(0).getHandheldGun());
+        assertNull(type.getSeat(0).getHandheldGun());
     }
 
     @Test
@@ -94,6 +107,23 @@ class DriveableTypeSeatTest
         assertEquals(0F, mount.getHeadLift(seat.getPosition(), 0F));
         assertEquals(0.5F, mount.getHeadLift(seat.getPosition(), 30F), 1.0E-5F, "Aiming down lifts the butt and the eye with it");
         assertEquals(-0.25F, mount.getHeadLift(seat.getPosition(), -60F), 1.0E-5F, "The gunner does not duck through the roof");
+    }
+
+    @Test
+    void theGunnerWalksRoundTheMountWithTheGun()
+    {
+        // Local frame: ahead is -z. The gunner stands one block from the axis, on the side the butt points to.
+        Vec3 axis = new Vec3(0D, 1D, -1D);
+        Vec3 behind = new Vec3(0D, 0D, 0D);
+        for (float rest : new float[] {0F, 180F})
+        {
+            assertEquals(0D, HandheldGunMount.follow(behind, axis, rest, rest).distanceTo(behind), 1.0E-6D, "At rest the seat is where the definition puts it");
+            Vec3 butt = HandheldGunMount.aim(new Vec3(0D, 1D, 0D), axis, axis, 40F, 0F);
+            Vec3 gunner = HandheldGunMount.follow(behind, axis, rest, rest + 40F);
+            assertEquals(butt.x, gunner.x, 1.0E-6D);
+            assertEquals(butt.z, gunner.z, 1.0E-6D);
+            assertEquals(0D, gunner.y, 1.0E-6D);
+        }
     }
 
     @Test

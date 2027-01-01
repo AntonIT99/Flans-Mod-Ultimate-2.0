@@ -71,6 +71,19 @@ public final class HandheldGunMount
     }
 
     /**
+     * Carries the gunner round the traverse axis with the weapon, so that the sights stay in front of the eyes.
+     *
+     * @param seat
+     *            where the gunner stands while the weapon points to the centre of its traverse, in the frame of the axis
+     * @param restYaw
+     *            the centre of the traverse in degrees
+     */
+    public static Vec3 follow(@NotNull Vec3 seat, @NotNull Vec3 axis, float restYaw, float yaw)
+    {
+        return LegacyDriveableCoordinates.aimAroundPivot(seat, axis, restYaw, yaw, 0F);
+    }
+
+    /**
      * How far the head behind the weapon rises when it points down, or sinks when it points up, in blocks. The butt swings
      * the other way as the muzzle, so eyes that stayed in place would look into it.
      *

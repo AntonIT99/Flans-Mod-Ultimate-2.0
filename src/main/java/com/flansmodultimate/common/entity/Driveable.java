@@ -4997,7 +4997,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         SeatInfo info = configType == null ? null : configType.getSeat(index);
         if (info == null)
             return position().add(0D, getBbHeight() * 0.5D, 0D);
-        Vec3 localPosition = getSeatLocalPosition(info, getTurretYaw(), getTurretPitch());
+        Vec3 localPosition = getSeatLocalPosition(info, getTurretYaw(), getTurretPitch(), 1F);
         return modelLocalToWorld(localPosition);
     }
 
@@ -5021,7 +5021,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         float roll = Mth.rotLerp(partial, prevRoll, getRoll());
         float turretYaw = Mth.rotLerp(partial, prevTurretYaw, getTurretYaw());
         float turretPitch = Mth.rotLerp(partial, prevTurretPitch, getTurretPitch());
-        Vec3 localPosition = getSeatLocalPosition(info, turretYaw, turretPitch);
+        Vec3 localPosition = getSeatLocalPosition(info, turretYaw, turretPitch, partial);
         return root.add(modelLocalDirectionToWorld(localPosition, yaw, pitch, roll));
     }
 
@@ -5080,9 +5080,12 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         return attachmentModelLocal(new Vec3(legacy.x, legacy.y, legacy.z));
     }
 
-    private Vec3 getSeatLocalPosition(@NotNull SeatInfo info, float turretYaw, float turretPitch)
+    private Vec3 getSeatLocalPosition(@NotNull SeatInfo info, float turretYaw, float turretPitch, float partialTick)
     {
         Vec3 localPosition = attachmentModelLocal(info.getPosition());
+        Seat mountedSeat = HandheldGunMount.isMounted(info) ? getSeat(info.getId()) : null;
+        if (mountedSeat != null)
+            localPosition = HandheldGunMount.follow(localPosition, attachmentModelLocal(info.getHandheldGun().getAxis()), info.getYawCentre(), mountedSeat.getInterpolatedAimYaw(partialTick));
         if (isTurretMountedPart(info.getPart()))
             localPosition = turretPointToLocal(localPosition, turretYaw, info.getPart() == EnumDriveablePart.BARREL ? turretPitch : 0F);
 
