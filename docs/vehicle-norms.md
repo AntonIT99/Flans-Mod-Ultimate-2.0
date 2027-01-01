@@ -1,6 +1,6 @@
 # Vehicle and plane models of Wolff's packs
 
-These norms hold for every new or reworked vehicle, towed gun and plane of Wolff's packs, except the Star Wars pack, which has its own
+These norms hold for every new or reworked vehicle, ship, towed gun and plane of Wolff's packs, except the Star Wars pack, which has its own
 in `src/wolffstarwarspack/docs/model-norms.md`. Finished models stay as they are until one is picked for a rework.
 
 ## Names and tooltips
@@ -37,7 +37,7 @@ Example: `Description Medium tank with the 7.5 cm KwK 40 L/48 and 80 mm front_Pz
 
 ## Boxes
 
-Track links and mounted weapons are not counted here, they have their own sections below.
+Track links and mounted weapons are not counted here, they have their own sections below. So do [ships and submarines](#ships-and-submarines).
 
 | Kind | Boxes |
 | --- | --- |
@@ -95,3 +95,38 @@ Tracks are separate links that run along a path, not solid blocks with a moving 
 - The weapon's 7 texture pixels per unit next to the vehicle's 4 are fine. Do not paint either one to match the other.
 - The definition names such a mount with `HandheldGun`, `HandheldGunAxis`, `HandheldGunGrip` and `HandheldGunScale` (wiki, `ConfigReference.md`). The vehicle
   model holds only the fork or arm, in `mountModel` if it turns with the gun. The roof gun of the Panzer IV Ausf. J is the example. Planes cannot do this yet.
+
+## Ships and submarines
+
+Ships have their real size like everything else. Their detail follows the distance to the player, not the size of the ship: fine where the
+crew stands, plain on the hull. The boxes include the weapons.
+
+| Class, by length | Boxes | Pixels per unit |
+| --- | --- | --- |
+| Up to 15 m: assault boat, dinghy | 150-400 | 4 |
+| 15-45 m: S-boat, submarine Type II and XXIII | 500-900 | 2 |
+| 45-80 m: submarine Type VII, IX and XXI, minesweeper | 700-1200 | 2 |
+| 80-130 m: torpedo boat, destroyer | 1200-2000 | 1 |
+| 130-215 m: cruiser | 2000-3500 | 1 |
+| Above 215 m: battleship | 3000-4500 | 1 |
+
+- A submarine somewhat longer than 80 m, such as the Type IX D, stays in the row of its relatives.
+- The ranges above 1200 boxes are **provisional**: no frame rate was measured for them. Aim for the lower end, about 3000 for the Bismarck.
+  Before such a ship is finished, check the frame rate with several in view, with and without a shader pack. Shader packs are the main risk,
+  because the GPU model cache does not work with them.
+- The pixels per unit are the minimum and hold for the hull. One pixel per unit is as fine as a vanilla block. Unlike on other vehicles, the
+  near zone may be finer. Split long hulls into sections, so that no texture exceeds 4096 pixels.
+
+| Zone | What is modelled | Smallest modelled part | Pixels per unit |
+| --- | --- | --- | --- |
+| Near: bridge, conning tower, gun stations | Railings, sights, hatches, instruments | About 6 cm (1 unit) | 2-4 |
+| Middle: deck, superstructure | Main shapes | About 12 cm (2 units) | As the hull |
+| Far: hull sides, keel, mast tops | Large plain shapes | About 25 cm (4 units) | As the hull |
+
+- **Paint** whatever is smaller, and always portholes, rivets, planks, weld seams and most free-flooding slots of a submarine.
+- **Share of the boxes**: about 40% weapons, 35% bridge and superstructure, 25% hull and deck. Submarines put most into the tower and the deck gun.
+- **Shared parts**: build each gun, torpedo tube, boat, raft and searchlight once and use it on every ship that carried it.
+- **Moving parts** cost more to draw than the fixed hull, so turrets and anti-aircraft guns use their boxes sparingly.
+- **Railings and rigging**: posts with one or two rails where players walk, and only the main cables.
+- **Interiors**: none by default, only an open bridge or a visible wheelhouse.
+- **Variants** of a class share one hull, such as the Type VII B, C and C/41, and differ in towers, guns and other parts.
