@@ -1786,6 +1786,8 @@
   "options.flansmodultimate.classAttachmentChoice.tooltip": "Los jugadores pueden cambiar en el menú de clases lo que lleva el uniforme de su clase en sus puntos de acople, como parches de cuello, medallas o gafas. Si se desactiva, todos llevan los accesorios de la clase. Las elecciones se conservan y vuelven a contar al activarlo.",
   "options.flansmodultimate.classSpeciesChoice": "Elegir la especie en el menú de clases",
   "options.flansmodultimate.classSpeciesChoice.tooltip": "Los jugadores pueden elegir una de las especies de su clase en el menú de clases. Si se desactiva, se sortea en cada aparición. Las elecciones se conservan y vuelven a contar al activarlo.",
+  "options.flansmodultimate.colouredLights": "Luces de colores",
+  "options.flansmodultimate.colouredLights.tooltip": "Los disparos de bláster, las hojas luminosas, las linternas y los bloques luminosos de este mod iluminan su entorno con su propio color. Sin efecto mientras haya un paquete de shaders activo.",
   "options.flansmodultimate.combineAmmoOnReload": "Combinar munición al recargar",
   "options.flansmodultimate.defaultADSSpreadMultiplier": "Multiplicador predeterminado de dispersión al apuntar",
   "options.flansmodultimate.defaultADSSpreadMultiplierShotgun": "Dispersión predeterminada al apuntar (escopeta)",

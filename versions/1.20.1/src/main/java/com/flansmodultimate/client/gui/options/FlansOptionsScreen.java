@@ -90,7 +90,7 @@ public class FlansOptionsScreen extends Screen
                 ModClientConfig.MUZZLE_FLASH_STYLE)),
         new QuickSection("rendering",
             List.of(ModClientConfig.ENABLE_GPU_MODEL_CACHE, ModClientConfig.ENABLE_ARMOR_LOD, ModClientConfig.ARMOR_LOD_DETAIL_MULTIPLIER, ModClientConfig.DRIVEABLE_RENDER_DISTANCE_MULTIPLIER,
-                ModClientConfig.FLAN_NPC_RENDER_DISTANCE_MULTIPLIER, ModClientConfig.SHOW_WEAPON_SMOKE, ModClientConfig.SHOW_BLOOD_EFFECTS, ModClientConfig.BLOOD_SPLATTER_SECONDS,
+                ModClientConfig.FLAN_NPC_RENDER_DISTANCE_MULTIPLIER, ModClientConfig.SHOW_WEAPON_SMOKE, ModClientConfig.COLOURED_LIGHTS, ModClientConfig.SHOW_BLOOD_EFFECTS, ModClientConfig.BLOOD_SPLATTER_SECONDS,
                 ModClientConfig.SHOW_CASING_EJECTIONS,
                 ModClientConfig.DRIVEABLE_DAMAGE_EFFECT_DENSITY, ModClientConfig.MAX_DETACHED_DRIVEABLE_PIECES)),
         new QuickSection("gameplay",

@@ -1784,6 +1784,8 @@
   "options.flansmodultimate.classAttachmentChoice.tooltip": "Players can change what the uniform of their class wears on its attachment points, such as collar tabs, medals or goggles, in the class menu. When off, everyone wears the attachments of the class. Choices are kept and count again once this is switched on.",
   "options.flansmodultimate.classSpeciesChoice": "Choose species in the class menu",
   "options.flansmodultimate.classSpeciesChoice.tooltip": "Players can pick one of the species of their class in the class menu. When off, it is drawn at random for every spawn. Choices are kept and count again once this is turned on.",
+  "options.flansmodultimate.colouredLights": "Coloured Lights",
+  "options.flansmodultimate.colouredLights.tooltip": "Blaster bolts, lit blades, flashlights and glowing blocks of this mod light up their surroundings in their own colour. Has no effect while a shader pack is active.",
   "options.flansmodultimate.combineAmmoOnReload": "Combine Ammo On Reload",
   "options.flansmodultimate.defaultADSSpreadMultiplier": "Default ADS Spread Multiplier",
   "options.flansmodultimate.defaultADSSpreadMultiplierShotgun": "Default ADS Spread (Shotgun)",

@@ -55,6 +55,7 @@ import com.flansmodultimate.network.client.driveable.PacketDriveableDamage;
 import com.flansmodultimate.network.server.driveable.PacketRequestDismount;
 import com.flansmodultimate.platform.client.ClientPlatform;
 import com.flansmodultimate.platform.client.ContentMismatchScreens;
+import com.flansmodultimate.platform.render.ColouredLightRenderer;
 import com.flansmodultimate.util.ModUtils;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -363,6 +364,7 @@ public final class ClientEventHandler
         }
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES)
             return;
+        ColouredLightRenderer.render(event);
         LateArmorGlow.drawAfterWater();
         WeaponShotEffects.captureWorldView(event.getPoseStack().last().pose(), event.getProjectionMatrix());
         float partialTick = ClientPlatform.partialTick(event);

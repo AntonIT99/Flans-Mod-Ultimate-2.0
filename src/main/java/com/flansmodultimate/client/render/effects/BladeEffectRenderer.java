@@ -5,6 +5,7 @@ import com.flansmod.client.model.ModelGun;
 import com.flansmodultimate.client.ModClient;
 import com.flansmodultimate.client.render.CustomRenderType;
 import com.flansmodultimate.client.render.WhiteTexture;
+import com.flansmodultimate.client.render.light.ColouredLights;
 import com.flansmodultimate.client.render.preview.WorldModelPreview;
 import com.flansmodultimate.common.types.BladeEffects;
 import com.flansmodultimate.platform.client.ClientPlatform;
@@ -120,6 +121,8 @@ public final class BladeEffectRenderer
             float modelUnit = (float) Math.cbrt(Math.abs(pose.determinant3x3())) / 16F;
             LivingEntity holder = holder(context);
             float strength = flicker(effects.glow().flicker(), Util.getMillis(), holder == null ? 0 : holder.getId());
+            if (perspective && holder != null && !blade.side())
+                ColouredLights.addBlade(effects, base, tip, strength, context != null && context.firstPerson());
             renderGlow(effects.glow(), strength, base, tip, effects.glow().size() * blade.width() * effects.width() * modelUnit * Mth.sqrt(Math.min(1F, extension)), perspective, buffers);
         }
         if (effects.lightning().visible() && extension > 0F)

@@ -8,6 +8,7 @@ import com.flansmodultimate.client.render.gpu.GpuModelCache;
 import com.flansmodultimate.client.render.hud.ClientHudOverlays;
 import com.flansmodultimate.content.SelectableSoundPacks;
 import com.flansmodultimate.platform.client.HudOverlayPlatform;
+import com.flansmodultimate.platform.render.ColouredLightRenderer;
 import com.flansmodultimate.platform.render.ImpostorShaders;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -63,5 +64,6 @@ public final class ClientModEvents
     {
         GpuModelCache.registerShader(event);
         ImpostorShaders.register(event);
+        ColouredLightRenderer.register(event);
     }
 }

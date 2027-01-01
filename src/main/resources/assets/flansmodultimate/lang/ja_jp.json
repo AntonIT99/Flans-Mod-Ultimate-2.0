@@ -1786,6 +1786,8 @@
   "options.flansmodultimate.classAttachmentChoice.tooltip": "プレイヤーはクラスメニューで、襟章、勲章、ゴーグルなど、クラスの制服の取り付け位置に付けるものを変更できます。オフにすると全員がクラスのアタッチメントを着用します。選択は保存され、オンに戻すと再び有効になります。",
   "options.flansmodultimate.classSpeciesChoice": "クラスメニューで種族を選択",
   "options.flansmodultimate.classSpeciesChoice.tooltip": "プレイヤーはクラスメニューで自分のクラスの種族を選べます。オフの場合は出撃のたびに抽選されます。選択は保存され、オンにすると再び有効になります。",
+  "options.flansmodultimate.colouredLights": "色付きの光",
+  "options.flansmodultimate.colouredLights.tooltip": "ブラスターの光弾、光る刃、フラッシュライト、このMODの光るブロックが周囲をそれぞれの色で照らします。シェーダーパックの使用中は効果がありません。",
   "options.flansmodultimate.combineAmmoOnReload": "リロード時に弾薬をまとめる",
   "options.flansmodultimate.defaultADSSpreadMultiplier": "照準時の既定拡散倍率",
   "options.flansmodultimate.defaultADSSpreadMultiplierShotgun": "ショットガン照準時の既定拡散倍率",

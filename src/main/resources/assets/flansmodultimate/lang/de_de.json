@@ -1786,6 +1786,8 @@
   "options.flansmodultimate.classAttachmentChoice.tooltip": "Spieler können im Klassenmenü ändern, was die Uniform ihrer Klasse an ihren Befestigungspunkten trägt, etwa Kragenspiegel, Orden oder Schutzbrillen. Ausgeschaltet tragen alle die Anbauteile der Klasse. Eine Auswahl bleibt gespeichert und gilt wieder, sobald dies eingeschaltet wird.",
   "options.flansmodultimate.classSpeciesChoice": "Spezies im Klassenmenü wählen",
   "options.flansmodultimate.classSpeciesChoice.tooltip": "Spieler können im Klassenmenü eine der Spezies ihrer Klasse wählen. Ausgeschaltet wird sie bei jedem Einstieg ausgelost. Eine Auswahl bleibt gespeichert und gilt wieder, sobald dies eingeschaltet wird.",
+  "options.flansmodultimate.colouredLights": "Farbiges Licht",
+  "options.flansmodultimate.colouredLights.tooltip": "Blasterschüsse, leuchtende Klingen, Taschenlampen und leuchtende Blöcke dieser Mod beleuchten ihre Umgebung in ihrer eigenen Farbe. Ohne Wirkung, solange ein Shaderpaket aktiv ist.",
   "options.flansmodultimate.combineAmmoOnReload": "Munition beim Nachladen zusammenlegen",
   "options.flansmodultimate.defaultADSSpreadMultiplier": "Standard-Streuungsfaktor beim Zielen",
   "options.flansmodultimate.defaultADSSpreadMultiplierShotgun": "Standard-Streuung beim Zielen (Schrotflinte)",

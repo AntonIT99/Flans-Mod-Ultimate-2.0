@@ -13,6 +13,7 @@ import com.flansmodultimate.client.render.effects.FirstPersonGunEffects;
 import com.flansmodultimate.client.render.effects.InstantBulletRenderer;
 import com.flansmodultimate.client.render.hud.*;
 import com.flansmodultimate.client.render.item.GunItemRenderer;
+import com.flansmodultimate.client.render.light.ColouredLights;
 import com.flansmodultimate.client.render.texture.PackTextures;
 import com.flansmodultimate.client.sound.SoundHelper;
 import com.flansmodultimate.client.teams.ArenaGuideState;
@@ -582,7 +583,8 @@ public class ModClient
             return;
 
         Long2ByteOpenHashMap requested = new Long2ByteOpenHashMap();
-        handlePlayerFlashlights(level, requested);
+        if (!ColouredLights.isActive())
+            handlePlayerFlashlights(level, requested);
         Long2ByteOpenHashMap darkSkyLight = new Long2ByteOpenHashMap();
         handleDynamicEntityLights(level, requested, darkSkyLight);
         dynamicLights.apply(requested, new DynamicLightUpdates.Access()
@@ -641,7 +643,7 @@ public class ModClient
             if (entity.distanceToSqr(localPlayer) > maxDistanceSq)
                 continue;
 
-            if (entity instanceof LivingEntity living)
+            if (entity instanceof LivingEntity living && !ColouredLights.isActive())
                 handleHeldLight(living, requested);
 
             if (entity instanceof Shootable shootable)
@@ -657,8 +659,9 @@ public class ModClient
         }
     }
 
+    /** The flashlight a player has switched on at the gun in their hand. */
     @Nullable
-    private static AttachmentType getFlashlightGrip(Player player)
+    public static AttachmentType getFlashlightGrip(Player player)
     {
         ItemStack stack = player.getMainHandItem();
         if (!(stack.getItem() instanceof GunItem itemGun))

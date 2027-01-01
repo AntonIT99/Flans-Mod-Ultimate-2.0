@@ -1786,6 +1786,8 @@
   "options.flansmodultimate.classAttachmentChoice.tooltip": "Les joueurs peuvent changer dans le menu des classes ce que l'uniforme de leur classe porte sur ses points de fixation, comme les pattes de col, les médailles ou les lunettes. Désactivé, chacun porte les accessoires de la classe. Les choix sont conservés et s'appliquent de nouveau dès la réactivation.",
   "options.flansmodultimate.classSpeciesChoice": "Choisir l’espèce dans le menu des classes",
   "options.flansmodultimate.classSpeciesChoice.tooltip": "Les joueurs peuvent choisir une des espèces de leur classe dans le menu des classes. Désactivé, elle est tirée au sort à chaque apparition. Les choix sont conservés et comptent de nouveau une fois l’option activée.",
+  "options.flansmodultimate.colouredLights": "Lumières colorées",
+  "options.flansmodultimate.colouredLights.tooltip": "Les tirs de blaster, les lames lumineuses, les lampes et les blocs lumineux de ce mod éclairent leur environnement de leur propre couleur. Sans effet lorsqu'un pack de shaders est actif.",
   "options.flansmodultimate.combineAmmoOnReload": "Regrouper les munitions au rechargement",
   "options.flansmodultimate.defaultADSSpreadMultiplier": "Multiplicateur de dispersion par défaut en visée",
   "options.flansmodultimate.defaultADSSpreadMultiplierShotgun": "Dispersion par défaut en visée (fusil à pompe)",
