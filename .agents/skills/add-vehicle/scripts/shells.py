@@ -27,7 +27,10 @@ GUNS = {
                                       "he": ((92, 120, 62), TIP, False, None), "smoke": ((92, 120, 62), None, False, TIP)}),
     "50": ("5 cm KwK 38 and KwK 39", 50 / 88, {"ap": (BLACK, TIP, True, None), "ap_early": (BLACK, None, True, None), "apcr": ((34, 36, 42), None, True, None),
                                                "apcr_heavy": ((34, 36, 42), (104, 108, 116), True, None), "he": ((92, 120, 62), None, False, None)}),
-    "37": ("3.7 cm KwK 36", 37 / 88, {"ap": (BLACK, None, True, None), "apcr": ((34, 36, 42), (104, 108, 116), True, None), "he": ((92, 120, 62), None, False, None)}),
+    # the Czechoslovak guns: D 435/3 gives black shells for the KwK 34(t) and a red tip to those of the stronger cartridge for the KwK 38(t); the first ones had no tracer
+    "37": ("3.7 cm KwK 36, KwK 34(t) and KwK 38(t)", 37 / 88, {"ap": (BLACK, None, True, None), "ap_plain": (BLACK, None, False, None), "ap_red": (BLACK, (164, 40, 32), True, None),
+                                                              "ap_red_plain": (BLACK, (164, 40, 32), False, None),
+                                                              "apcr": ((34, 36, 42), (104, 108, 116), True, None), "he": ((92, 120, 62), None, False, None)}),
 }
 
 
@@ -228,6 +231,13 @@ def main():
         round_icon(f"wolffgermany_shell_{name}he", green_shell, size=size)
         if long:
             round_icon(f"wolffgermany_shell_{name}apearly", dark, size=size)
+    # cases of 37 x 268 mm with a rim; the first armour piercing shells had no ballistic cap
+    for name, tip in (("37mmkwk34t", None), ("37mmkwk38t", (206, 46, 38))):
+        size = (350, 268, 30, 20, 37, 49)
+        round_icon(f"wolffgermany_shell_{name}ap", dark, tip, size=size)
+        round_icon(f"wolffgermany_shell_{name}apearly", dark, tip, size=(335, 268, 30, 20, 37, 47))
+        round_icon(f"wolffgermany_shell_{name}apcr", dark, (122, 126, 136), core=True, size=size)
+        round_icon(f"wolffgermany_shell_{name}he", green_shell, size=size)
     round_icon("wolffgermany_shell_50mmkwk39apcrheavy", dark, (122, 126, 136), core=True, size=(590, 420, 48, 34, 50, 73))
     magazine_icon("wolffgermany_shell_20mmkwk30ap", dark, (224, 184, 56))
     magazine_icon("wolffgermany_shell_20mmkwk30apcr", dark, slim=True)

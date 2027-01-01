@@ -6785,17 +6785,74 @@
         ]
     },
 
-    "37mm Pzgr. 34(t) APC": {
+    "37mm Pzgr. 34(t) APHE": {
         "properties": {
-            "Mass": 815,
-            "MuzzleVelocity": 741,
+            "AddToAmmoGroup": "37mm KwK 34(t)",
+            "Mass": 850,
+            "MuzzleVelocity": 675,
             "FallSpeed": 1.0,
-            "ExplosiveMassTNTg": 11,
-            "PenetrationAt100m": 41
+            "ExplosiveMassTNTg": 8,
+            "PenetrationAt100m": 39
         },
         "items": [
+            "wolffgermany_shell_german37mmkwk34tapearly"
+        ]
+    },
+
+    "37mm Pzgr. 34(t) umg. APHEBC": {
+        "properties": {
+            "AddToAmmoGroup": "37mm KwK 34(t)",
+            "Mass": 815,
+            "MuzzleVelocity": 675,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTg": 13,
+            "PenetrationAt100m": 38
+        },
+        "items": [
+            "wolffgermany_shell_german37mmkwk34tap"
+        ]
+    },
+
+    "37mm Pzgr. 37(t) APHE": {
+        "properties": {
+            "AddToAmmoGroup": "37mm KwK 38(t)",
+            "Mass": 850,
+            "MuzzleVelocity": 741,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTg": 8,
+            "PenetrationAt100m": 40
+        },
+        "items": [
+            "wolffgermany_shell_german37mmkwk38tapearly"
+        ]
+    },
+
+    "37mm Pzgr. 37(t) umg. APHEBC": {
+        "properties": {
+            "AddToAmmoGroup": "37mm KwK 38(t)",
+            "Mass": 815,
+            "MuzzleVelocity": 750,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTg": 13,
+            "PenetrationAt100m": 46
+        },
+        "items": [
+            "wolffgermany_shell_german37mmkwk38tap",
             "37mmpz38",
             "pz.38_t__shell_ap_"
+        ]
+    },
+
+    "37mm Pzgr. 40(t) APCR (KwK 34(t))": {
+        "properties": {
+            "AddToAmmoGroup": "37mm KwK 34(t)",
+            "Mass": 368,
+            "MuzzleVelocity": 980,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 72
+        },
+        "items": [
+            "wolffgermany_shell_german37mmkwk34tapcr"
         ]
     },
 
@@ -6808,6 +6865,7 @@
             "PenetrationAt100m": 77
         },
         "items": [
+            "wolffgermany_shell_german37mmkwk38tapcr",
             "44_37apcrshell"
         ]
     },
@@ -6837,6 +6895,36 @@
         },
         "items": [
             "wolffgermany_shell_german37mmkwk36he"
+        ]
+    },
+
+    "37mm Sprgr. 34(t) (KwK 34(t))": {
+        "properties": {
+            "AddToAmmoGroup": "37mm KwK 34(t)",
+            "Mass": 825,
+            "MuzzleVelocity": 687,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTg": 77,
+            "PenetrationAt100m": 5,
+            "FragType": "HE_SHELL"
+        },
+        "items": [
+            "wolffgermany_shell_german37mmkwk34the"
+        ]
+    },
+
+    "37mm Sprgr. (KwK 38(t))": {
+        "properties": {
+            "AddToAmmoGroup": "37mm KwK 38(t)",
+            "Mass": 825,
+            "MuzzleVelocity": 730,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTg": 77,
+            "PenetrationAt100m": 5,
+            "FragType": "HE_SHELL"
+        },
+        "items": [
+            "wolffgermany_shell_german37mmkwk38the"
         ]
     },
 
