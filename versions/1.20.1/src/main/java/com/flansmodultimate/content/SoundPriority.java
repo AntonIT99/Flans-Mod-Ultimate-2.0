@@ -203,7 +203,7 @@ public final class SoundPriority
                 return;
             int format = SharedConstants.getCurrentVersion().getPackVersion(PackType.CLIENT_RESOURCES);
             Pack.Info info = new Pack.Info(Component.literal("Flan sound priority"), format, format, FeatureFlagSet.of(), false);
-            Pack.ResourcesSupplier resources = id -> new SoundPriorityPackResources(id, current.sources(), current.plan(), current.json());
+            Pack.ResourcesSupplier resources = id -> new SoundPriorityPackResources(id, current.sources(), SelectableSoundPacks.selected(), current.plan(), current.json());
             acceptor.accept(Pack.create(PACK_ID, Component.literal("Flan sound priority"), true, resources, info, PackType.CLIENT_RESOURCES, Pack.Position.TOP, true, PackSource.BUILT_IN));
         };
     }

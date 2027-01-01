@@ -88,6 +88,10 @@ preserve the sound-only scope and priority above packaged assets. The ordinary
 Minecraft resource-pack order
 cannot override this configured selection. Changing just the list does not
 invalidate content generation or trigger audio remeasurement.
+The exception are the packs a content mod ships in `resourcepacks/<name>/`:
+`SelectableSoundPacks` offers them in the resource pack screen, and the overlay
+serves the audio of the selected ones first. The client registers the selected
+IDs, so common code stays free of client classes.
 
 ### NPC ranged projectile integration
 

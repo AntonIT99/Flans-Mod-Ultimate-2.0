@@ -9,6 +9,7 @@ import com.flansmodultimate.client.render.gpu.GpuModelCache;
 import com.flansmodultimate.client.render.hud.ClientHudOverlays;
 import com.flansmodultimate.common.item.CustomArmorItem;
 import com.flansmodultimate.common.item.ICustomRendereredItem;
+import com.flansmodultimate.content.SelectableSoundPacks;
 import com.flansmodultimate.hooks.ClientHooks;
 import com.flansmodultimate.platform.client.HudOverlayPlatform;
 import com.flansmodultimate.platform.render.ImpostorShaders;
@@ -27,7 +28,9 @@ import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 import net.neoforged.neoforge.client.event.RegisterSpriteSourceTypesEvent;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
+import net.neoforged.neoforge.event.AddPackFindersEvent;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
 
@@ -40,6 +43,12 @@ import net.minecraft.world.item.Item;
 @EventBusSubscriber(modid = FlansMod.MOD_ID, value = Dist.CLIENT)
 public final class ClientModEvents
 {
+    @SubscribeEvent
+    public static void registerSoundPackSelection(AddPackFindersEvent event)
+    {
+        SelectableSoundPacks.setSelection(() -> Minecraft.getInstance().getResourcePackRepository().getSelectedIds());
+    }
+
     @SubscribeEvent
     public static void clientSetup(FMLClientSetupEvent event)
     {

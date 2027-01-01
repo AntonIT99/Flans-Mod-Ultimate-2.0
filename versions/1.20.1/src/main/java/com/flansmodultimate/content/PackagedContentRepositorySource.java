@@ -46,6 +46,7 @@ public final class PackagedContentRepositorySource
                     }
                 }
                 addEncryptedResourcePack(acceptor, module);
+                addSelectableSoundPacks(acceptor, module);
                 continue;
             }
 
@@ -76,6 +77,18 @@ public final class PackagedContentRepositorySource
         Pack pack = Pack.create(id, Component.literal("Optional uncensored Flan content"), true, resources, info, PackType.CLIENT_RESOURCES, Pack.Position.TOP, true,
             PackSource.BUILT_IN);
         acceptor.accept(pack);
+    }
+
+    /** Unlike the packs above, these are off until the player selects them. */
+    private static void addSelectableSoundPacks(Consumer<Pack> acceptor, PackagedContentLoader.RegisteredModule module)
+    {
+        for (SelectableSoundPacks.SoundPack soundPack : SelectableSoundPacks.find(module.modId(), module.resourceRoot()))
+        {
+            Pack pack = Pack.readMetaAndCreate(soundPack.id(), Component.literal(soundPack.title()), false, id -> soundPack.open(), PackType.CLIENT_RESOURCES, Pack.Position.TOP,
+                PackSource.BUILT_IN);
+            if (pack != null)
+                acceptor.accept(pack);
+        }
     }
 
     static String encryptedPackId(String modId)

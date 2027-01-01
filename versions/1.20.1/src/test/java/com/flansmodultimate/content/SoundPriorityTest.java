@@ -160,7 +160,7 @@ class SoundPriorityTest
         var low = source("pack:low", root.resolve("low"), 20);
         var plan = SoundPriorityPlan.create(List.of(SoundAssetIndex.read(high), SoundAssetIndex.read(low)));
         byte[] json = new Gson().toJson(plan.events()).getBytes(StandardCharsets.UTF_8);
-        try (var overlay = new SoundPriorityPackResources("overlay", List.of(high, low), plan, json))
+        try (var overlay = new SoundPriorityPackResources("overlay", List.of(high, low), List.of(), plan, json))
         {
             var location = ResourceLocation.fromNamespaceAndPath("flansmod", "sounds/engine.ogg");
             try (var stream = overlay.getResource(PackType.CLIENT_RESOURCES, location).get())
@@ -176,6 +176,32 @@ class SoundPriorityTest
             {
                 assertArrayEquals(json, stream.readAllBytes());
             }
+        }
+    }
+
+    @Test
+    void aSelectedSoundPackReplacesAudioAboveEverySource() throws Exception
+    {
+        var source = source("mod:m", root.resolve("m"), 40);
+        Path folder = source.root().resolve("resourcepacks/Old sounds");
+        var old = source("old", folder, 60);
+        Files.writeString(folder.resolve("pack.mcmeta"), "{}");
+        writeAudio(folder.resolve("assets/flansmod/sounds/unknown.ogg"), 20);
+        var available = SelectableSoundPacks.find("m", source.root());
+        assertEquals(List.of("m:resourcepacks/Old sounds"), available.stream().map(SelectableSoundPacks.SoundPack::id).toList());
+        assertEquals("Old sounds", available.get(0).title());
+        assertEquals(List.of(), SelectableSoundPacks.selected(available, List.of("vanilla")));
+        var selected = SelectableSoundPacks.selected(available, List.of("vanilla", "m:resourcepacks/Old sounds"));
+        assertEquals(available, selected);
+
+        var plan = SoundPriorityPlan.create(List.of(SoundAssetIndex.read(source)));
+        try (var overlay = new SoundPriorityPackResources("overlay", List.of(source), selected, plan, new byte[0]))
+        {
+            try (var stream = overlay.getResource(PackType.CLIENT_RESOURCES, ResourceLocation.fromNamespaceAndPath("flansmod", "sounds/engine.ogg")).get())
+            {
+                assertArrayEquals(Files.readAllBytes(old.root().resolve("assets/flansmod/sounds/engine.ogg")), stream.readAllBytes());
+            }
+            assertNull(overlay.getResource(PackType.CLIENT_RESOURCES, ResourceLocation.fromNamespaceAndPath("flansmod", "sounds/unknown.ogg")));
         }
     }
 

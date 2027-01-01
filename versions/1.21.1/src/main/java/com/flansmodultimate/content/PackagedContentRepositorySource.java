@@ -51,6 +51,7 @@ public final class PackagedContentRepositorySource
                     }
                 }
                 addEncryptedResourcePack(acceptor, module);
+                addSelectableSoundPacks(acceptor, module);
                 continue;
             }
 
@@ -94,6 +95,19 @@ public final class PackagedContentRepositorySource
         Pack pack = Pack.readMetaAndCreate(location, resources, PackType.CLIENT_RESOURCES, selection);
         if (pack != null)
             acceptor.accept(pack);
+    }
+
+    /** Unlike the packs above, these are off until the player selects them. */
+    private static void addSelectableSoundPacks(Consumer<Pack> acceptor, PackagedContentLoader.RegisteredModule module)
+    {
+        for (SelectableSoundPacks.SoundPack soundPack : SelectableSoundPacks.find(module.modId(), module.resourceRoot()))
+        {
+            PackLocationInfo location = new PackLocationInfo(soundPack.id(), Component.literal(soundPack.title()), PackSource.BUILT_IN, Optional.empty());
+            Pack pack = Pack.readMetaAndCreate(location, new PathPackResources.PathResourcesSupplier(soundPack.root()), PackType.CLIENT_RESOURCES,
+                new PackSelectionConfig(false, Pack.Position.TOP, false));
+            if (pack != null)
+                acceptor.accept(pack);
+        }
     }
 
     static String encryptedPackId(String modId)

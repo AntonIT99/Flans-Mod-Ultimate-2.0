@@ -221,13 +221,13 @@ public final class SoundPriority
             @Override
             public PackResources openPrimary(PackLocationInfo info)
             {
-                return new SoundPriorityPackResources(info, sources, plan, json);
+                return new SoundPriorityPackResources(info, sources, SelectableSoundPacks.selected(), plan, json);
             }
 
             @Override
             public PackResources openFull(PackLocationInfo info, Pack.Metadata metadata)
             {
-                return new SoundPriorityPackResources(info, sources, plan, json);
+                return new SoundPriorityPackResources(info, sources, SelectableSoundPacks.selected(), plan, json);
             }
         };
         Pack.Metadata metadata = new Pack.Metadata(title, PackCompatibility.COMPATIBLE, FeatureFlagSet.of(), List.of(), false);

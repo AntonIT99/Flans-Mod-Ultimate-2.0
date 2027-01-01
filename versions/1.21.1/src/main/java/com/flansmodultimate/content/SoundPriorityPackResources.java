@@ -20,13 +20,15 @@ final class SoundPriorityPackResources implements PackResources
 {
     private final PackLocationInfo location;
     private final List<PackResources> sources;
+    private final List<PackResources> selected;
     private final SoundPriorityPlan plan;
     private final byte[] json;
 
-    SoundPriorityPackResources(PackLocationInfo location, List<SoundPriority.Source> sources, SoundPriorityPlan plan, byte[] json)
+    SoundPriorityPackResources(PackLocationInfo location, List<SoundPriority.Source> sources, List<SelectableSoundPacks.SoundPack> selected, SoundPriorityPlan plan, byte[] json)
     {
         this.location = location;
         this.sources = sources.stream().map(SoundPriority.Source::open).toList();
+        this.selected = selected.stream().map(SelectableSoundPacks.SoundPack::open).toList();
         this.plan = plan;
         this.json = json;
     }
@@ -42,7 +44,15 @@ final class SoundPriorityPackResources implements PackResources
         if (!path.startsWith("sounds/") || !path.endsWith(".ogg"))
             return null;
         Integer owner = plan.fileOwners().get(path.substring(7, path.length() - 4));
-        return owner == null ? null : sources.get(owner).getResource(type, location);
+        if (owner == null)
+            return null;
+        for (PackResources pack : selected)
+        {
+            IoSupplier<InputStream> sound = pack.getResource(type, location);
+            if (sound != null)
+                return sound;
+        }
+        return sources.get(owner).getResource(type, location);
     }
 
     @Override
@@ -91,5 +101,6 @@ final class SoundPriorityPackResources implements PackResources
     public void close()
     {
         sources.forEach(PackResources::close);
+        selected.forEach(PackResources::close);
     }
 }
