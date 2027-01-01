@@ -86,6 +86,22 @@ class DriveableAmmoLoaderTest
     }
 
     @Test
+    void shellsAndMissilesShareTheirSlotsWhenTheDriveableFiresBoth()
+    {
+        DriveableType type = mock(DriveableType.class);
+        DriveableData data = mock(DriveableData.class);
+        BulletType shell = round(type, EnumWeaponType.SHELL);
+        BulletType missile = round(type, EnumWeaponType.MISSILE);
+        when(data.getNumMissileSlots()).thenReturn(6);
+        when(type.weaponType(false)).thenReturn(EnumWeaponType.SHELL);
+        when(type.weaponType(true)).thenReturn(EnumWeaponType.MISSILE);
+        when(type.getAmmoTypes()).thenReturn(List.of(missile, shell));
+        assertEquals(List.of(shell, missile), List.copyOf(DriveableAmmoLoader.defaultAmmo(type, data)));
+        when(type.weaponType(true)).thenReturn(EnumWeaponType.NONE);
+        assertEquals(List.of(shell), List.copyOf(DriveableAmmoLoader.defaultAmmo(type, data)));
+    }
+
+    @Test
     void onlyRoundsTheWeaponsFireCanBePicked()
     {
         DriveableType type = mock(DriveableType.class);

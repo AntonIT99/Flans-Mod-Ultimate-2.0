@@ -13,6 +13,7 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.*;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /**
  * Fills a driveable's weapon inventory with the ammunition its own definition implies.
@@ -534,16 +535,22 @@ public final class DriveableAmmoLoader
         }
     }
 
-    /** The driveable's declared rounds of the same weapon type as the bank's default round, that one first. */
+    /**
+     * The driveable's declared rounds for the weapons that share the bank of the default round, that one first: those of its
+     * own weapon type, and those of the other weapon where the driveable fires shells with one and missiles with the other.
+     */
     private static List<ShootableType> declaredMix(DriveableType type, ShootableType defaultRound)
     {
         if (!(defaultRound instanceof BulletType defaultBullet))
             return List.of(defaultRound);
         Set<ShootableType> mix = new LinkedHashSet<>();
         mix.add(defaultRound);
+        List<EnumWeaponType> bank = BOMB_BANK.contains(defaultBullet.getWeaponType()) ? BOMB_BANK : MISSILE_BANK;
+        Set<EnumWeaponType> fed = EnumSet.of(defaultBullet.getWeaponType());
+        Stream.of(type.weaponType(false), type.weaponType(true)).filter(bank::contains).forEach(fed::add);
         for (BulletType declared : type.getAmmoTypes())
         {
-            if (declared.getWeaponType() == defaultBullet.getWeaponType())
+            if (fed.contains(declared.getWeaponType()))
                 mix.add(declared);
         }
         // Rounds from the driveable's own content pack only, unless it declares none of this kind.
