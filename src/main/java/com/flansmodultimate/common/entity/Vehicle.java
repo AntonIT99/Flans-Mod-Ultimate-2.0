@@ -94,6 +94,10 @@ public class Vehicle extends Driveable implements VehicleVisual
     private static final byte EVENT_HULL_COOK_OFF = 103;
     /** Degrees per tick the drawn barrel moves toward its fire-control elevation. */
     private static final float FIRE_CONTROL_LAYING_RATE = 1F;
+    /** Share of the leaping pose the legs take on or give up each tick. */
+    private static final float LEAP_POSE_STEP = 0.25F;
+    /** Fuel load of one leap, as much as a mecha's. */
+    private static final float LEAP_FUEL_LOAD = 20F;
     /** Elevation in degrees the fire control adds to the driver's main gun, which clients raise the drawn barrel by. */
     private static final EntityDataAccessor<Float> DATA_FIRE_CONTROL_ELEVATION = SynchedEntityData.defineId(Vehicle.class, EntityDataSerializers.FLOAT);
 
@@ -115,6 +119,11 @@ public class Vehicle extends Driveable implements VehicleVisual
     private float divingRate;
     /** Ticks left of the rebound a ram throws the vehicle into. Transient; the predicting client counts its own. */
     private int ramRebound;
+    /** Leap of a walker. Transient; the predicting client steps its own, and others see {@link #FLAG_LEAPING}. */
+    private final WalkerLeap leap = new WalkerLeap();
+    /** How far the legs are drawn up for a leap this tick and the last one, from 0 to 1. Client side. */
+    private float leapPose;
+    private float prevLeapPose;
     /** Depth of the hull below the water surface measured this tick, or NaN out of water, and the tick it was measured. */
     private double diveDepth = Double.NaN;
     private int diveDepthTick = -1;
@@ -184,7 +193,11 @@ public class Vehicle extends Driveable implements VehicleVisual
         tickAmmoFireWarning();
         tickAmmoRackCookOff(type);
         if (level().isClientSide)
+        {
             tickClientFireControlElevation();
+            prevLeapPose = leapPose;
+            leapPose = approach(leapPose, isLeaping() ? 1F : 0F, LEAP_POSE_STEP);
+        }
         else
         {
             if (tickCount % 5 == 0)
@@ -588,7 +601,7 @@ public class Vehicle extends Driveable implements VehicleVisual
 
         float throttleLimit = DriveableControlPhysics.damagedThrottleLimit(getThrottleDamageNerf());
         float effectiveThrottle = Mth.clamp(getThrottle(), -throttleLimit, throttleLimit);
-        boolean braking = DriveableInput.isDown(getInputMask(), DriveableInput.BRAKE | DriveableInput.ASCEND);
+        boolean braking = DriveableInput.isDown(driveInput(type), DriveableInput.BRAKE | DriveableInput.ASCEND);
         // Steering asks for the brake itself: a walker that merely halts still turns on the spot.
         boolean halting = braking || DriveableControlPhysics.walkerHalts(type.isWalker(), fixedThrottle, getInputMask());
         if (halting || (pushed ? getControllingEntity() == null : !isEngineActive()))
@@ -708,7 +721,13 @@ public class Vehicle extends Driveable implements VehicleVisual
                 grip = 0.035D;
         }
         Vec3 velocity;
-        if (derivedPhysics)
+        // Legs off the ground cannot stop the walker: without a pedal it flies on as it left the ground.
+        boolean coasting = leap.isAirborne() && halting;
+        if (coasting)
+        {
+            velocity = current;
+        }
+        else if (derivedPhysics)
         {
             if (type.isWalker())
                 drivetrain.changeWithoutShift(targetSpeed, VehiclePhysicsUnits.blocksPerTickToMetresPerSecond(current.x * forward.x + current.z * forward.z));
@@ -720,9 +739,13 @@ public class Vehicle extends Driveable implements VehicleVisual
             velocity = new Vec3(Mth.lerp(grip, current.x, desired.x), current.y, Mth.lerp(grip, current.z, desired.z));
         }
 
-        velocity = applyVehicleVerticalPhysics(velocity, type);
+        velocity = applyVehicleVerticalPhysics(stepLeap(type, velocity), type);
         double descent = velocity.y;
-        velocity = keepAirshipLift(applyWheelContactPhysics(velocity, !isFloatingOnWater(), verticalGravity(type)), descent, type);
+        // The suspension would hold a walker that is taking off on the ground.
+        if (leap.isAirborne() && velocity.y > 0D)
+            clearWheelContact();
+        else
+            velocity = keepAirshipLift(applyWheelContactPhysics(velocity, !isFloatingOnWater(), verticalGravity(type)), descent, type);
         double horizontalDrag = GroundPropulsionPhysics.postIntegrationHorizontalDrag(derivedPhysics || pushed, type.getDrag());
         velocity = velocity.multiply(ModPhysics.dragRetention(horizontalDrag, level()), 1D, ModPhysics.dragRetention(horizontalDrag, level()));
 
@@ -737,6 +760,48 @@ public class Vehicle extends Driveable implements VehicleVisual
         harvestConfiguredBlocks();
         if (isEngineActive() && !pushed)
             consumeFuel(DriveableControlPhysics.vehicleFuelLoad(effectiveThrottle, type.getWheelPositions().size()));
+    }
+
+    /** @return the driver's input as the drive reads it: the brake key of a walker that can leap is its jump key */
+    private int driveInput(VehicleType type)
+    {
+        return type.getJumpHeight() > 0F ? getInputMask() & ~DriveableInput.ASCEND : getInputMask();
+    }
+
+    /** Lands or starts a leap. Server and predicting client. */
+    private Vec3 stepLeap(VehicleType type, Vec3 velocity)
+    {
+        if (type.getJumpHeight() <= 0F)
+            return velocity;
+        boolean standing = isSupportedByGround() && !isInWater();
+        boolean landed = leap.land(getDeltaMovement().y, standing || isInWater());
+        boolean wanted = DriveableInput.isDown(getInputMask(), DriveableInput.ASCEND) && getControllingEntity() != null && isEngineActive() && isPartIntact(EnumDriveablePart.LEFT_TRACK)
+            && isPartIntact(EnumDriveablePart.RIGHT_TRACK);
+        if (leap.takeOff(wanted, standing))
+        {
+            // By the gravity of the overworld, so that the same legs leap higher where it is weaker.
+            velocity = new Vec3(velocity.x, WalkerLeap.takeOffSpeed(type.getJumpHeight(), baseGravity(type)), velocity.z);
+            consumeFuel(LEAP_FUEL_LOAD);
+        }
+        if (!level().isClientSide)
+        {
+            setFlag(FLAG_LEAPING, leap.isAirborne());
+            if (landed && !isInWater())
+                playWalkerStomp(type.getStompSoundFrontRight(), true);
+        }
+        return velocity;
+    }
+
+    /** Whether the walker is in the air from a leap. Either side. */
+    public boolean isLeaping()
+    {
+        return isPredictingMovement() ? leap.isAirborne() : getFlag(FLAG_LEAPING);
+    }
+
+    @Override
+    public float getLeapPose(float partialTick)
+    {
+        return Mth.lerp(partialTick, prevLeapPose, leapPose);
     }
 
     /**
@@ -868,7 +933,7 @@ public class Vehicle extends Driveable implements VehicleVisual
 
     private void updateThrottleAndSteering(VehicleType type)
     {
-        int input = DriveableControlPhysics.vehicleThrottleInput(getInputMask());
+        int input = DriveableControlPhysics.vehicleThrottleInput(driveInput(type));
         float throttle = getThrottle();
         boolean canControl = getControllingEntity() != null && (isEngineActive() || type.getPushSpeedKmh() > 0F);
         boolean braking = DriveableInput.isDown(input, DriveableInput.BRAKE | DriveableInput.ASCEND);
@@ -1047,7 +1112,12 @@ public class Vehicle extends Driveable implements VehicleVisual
     /** Per-tick downward velocity gravity contributes, shared with the suspension. */
     private double verticalGravity(VehicleType type)
     {
-        return isFloatingOnWater() || isCarriedByGas(type) ? 0D : ModPhysics.gravity(Math.max(0.005D, Math.min(0.08D, type.getGravity() * 0.08D)), level());
+        return isFloatingOnWater() || isCarriedByGas(type) ? 0D : ModPhysics.gravity(baseGravity(type), level());
+    }
+
+    private static double baseGravity(VehicleType type)
+    {
+        return Math.max(0.005D, Math.min(0.08D, type.getGravity() * 0.08D));
     }
 
     private Vec3 applyVehicleVerticalPhysics(Vec3 velocity, VehicleType type)
@@ -1076,7 +1146,13 @@ public class Vehicle extends Driveable implements VehicleVisual
             wheelAngle = Mth.wrapDegrees(wheelAngle + WheelAnimationPhysics.angularStepDegrees(displacementX, displacementZ, forward.x, forward.z));
         }
         trackTravelStep = TrackAnimationPhysics.travelStep(displacementX, displacementZ, forward.x, forward.z);
-        if (type.isTank())
+        if (isLeaping())
+        {
+            // The legs stay in mid-stride until they have ground under them again.
+            leftTrackStep = 0F;
+            rightTrackStep = 0F;
+        }
+        else if (type.isTank())
         {
             VehicleGeometry geometry = type.getResolvedPhysics().geometry();
             Float width = geometry.trackWidthM() != null ? geometry.trackWidthM() : geometry.widthM();
@@ -1099,7 +1175,7 @@ public class Vehicle extends Driveable implements VehicleVisual
 
     private void tickWalkerStompSounds(VehicleType type, float previousLeftPhase, float previousRightPhase)
     {
-        if (level().isClientSide || !isEngineActive() || Math.abs(getThrottle()) <= 0.01F)
+        if (level().isClientSide || isLeaping() || !isEngineActive() || Math.abs(getThrottle()) <= 0.01F)
             return;
         playWalkerStomp(type.getStompSoundFrontRight(), crossedLegZero(previousRightPhase, rightTrackProgress, 0F));
         playWalkerStomp(type.getStompSoundBackRight(), crossedLegZero(previousRightPhase, rightTrackProgress, 0.75F));

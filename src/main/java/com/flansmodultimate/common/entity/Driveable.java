@@ -185,6 +185,8 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     protected static final int FLAG_CARRIED = 1 << 17;
     /** An addon holds the driveable where it is: it neither moves nor takes damage, input or riders. */
     protected static final int FLAG_HELD = 1 << 18;
+    /** A walker is in the air from a leap. */
+    protected static final int FLAG_LEAPING = 1 << 19;
     private static final String NBT_VELOCITY = "driveable_velocity";
 
     protected static final EntityDataAccessor<Integer> DATA_WEAPON_HEAT = SynchedEntityData.defineId(Driveable.class, EntityDataSerializers.INT);
@@ -1962,6 +1964,12 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
      */
     protected void tickPredictedClientDriveable()
     {}
+
+    /** Whether this is the client of the driver, which moves the driveable itself. */
+    protected final boolean isPredictingMovement()
+    {
+        return prediction != null;
+    }
 
     /** Whether the driver's client may predict this driveable's movement. */
     public boolean supportsClientPrediction()

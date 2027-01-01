@@ -34,6 +34,15 @@ class VehicleTypeSteeringTest
     }
 
     @Test
+    void onlyAWalkerWithAJumpHeightLeaps()
+    {
+        assertEquals(3F, vehicle("Walker true", "JumpHeight 3").getJumpHeight());
+        assertEquals(0F, vehicle("Walker true").getJumpHeight());
+        assertEquals(0F, vehicle("JumpHeight 3").getJumpHeight());
+        assertEquals(0F, vehicle("Walker true", "JumpHeight -2").getJumpHeight());
+    }
+
+    @Test
     void categoryRateAppliesOverAnExistingLegacyDefinition()
     {
         TypeFile file = new TypeFile("steering", EnumType.VEHICLE, new ContentPack("test", Path.of("build", "test-packs", "test")),

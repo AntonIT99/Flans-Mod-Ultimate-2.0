@@ -10,6 +10,7 @@ import com.flansmodultimate.common.driveables.physics.AirshipLift;
 import com.flansmodultimate.common.driveables.physics.EnumVehicleCategory;
 import com.flansmodultimate.common.driveables.physics.LabjacThrottle;
 import com.flansmodultimate.common.driveables.physics.LegacyPhysicsHints;
+import com.flansmodultimate.common.driveables.physics.WalkerLeap;
 import com.flansmodultimate.config.ModCommonConfig;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -70,6 +71,8 @@ public class VehicleType extends DriveableType
     protected boolean tank;
     /** Whether it goes on legs, which stop it as soon as nothing tells them to walk. */
     protected boolean walker;
+    /** How high a walker leaps with the brake key, in blocks; 0 for one that cannot. */
+    protected float jumpHeight;
     protected float throttleDecay = 0.0035F;
     /** Walking-speed movement for a crew-pushed emplacement, in km/h. */
     protected float pushSpeedKmh;
@@ -251,6 +254,8 @@ public class VehicleType extends DriveableType
         tank = readValue("Tank", tank, file);
         tank = readValue("TankMode", tank, file);
         walker = readValue("Walker", walker, file);
+        float leap = readValue("JumpHeight", jumpHeight, file);
+        jumpHeight = walker && Float.isFinite(leap) ? Mth.clamp(leap, 0F, WalkerLeap.MAX_HEIGHT) : 0F;
         throttleDecay = Math.max(0F, readValue("ThrottleDecay", throttleDecay, file));
         float configuredPushSpeed = readValue("PushSpeedKmh", pushSpeedKmh, file);
         pushSpeedKmh = Float.isFinite(configuredPushSpeed) ? Math.max(0F, configuredPushSpeed) : 0F;

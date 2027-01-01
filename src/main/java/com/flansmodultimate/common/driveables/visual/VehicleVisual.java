@@ -23,6 +23,12 @@ public interface VehicleVisual extends DriveableVisual
 
     float getRightTrackStep();
 
+    /** @return how far a leaping walker has drawn up its legs, from 0 on the ground to 1 */
+    default float getLeapPose(float partialTick)
+    {
+        return 0F;
+    }
+
     /** @return degrees the fire control raises the drawn main gun by, above where it is aimed */
     default float getFireControlElevation(float partialTick)
     {
