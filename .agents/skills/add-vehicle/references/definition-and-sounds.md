@@ -41,6 +41,8 @@ Wrong signs and forgotten offsets show at once. Mounted guns: the round leaves 2
 2. Call to Arms - Gates of Hell, if War Thunder has no fitting recording
 3. Forgotten Hope 2, if neither has one
 
+The user has confirmed the permission to publish the sounds of these three games in the Germany Pack. Ask again for models, textures and other games.
+
 The Forgotten Hope 2 version of every sound **always** goes into the built-in resource pack as well (`resources/resourcepacks/FH2 sounds/` of the pack), so
 that players can compare the sets. Leave out only what that game does not have. Name in the report the source of each sound.
 
