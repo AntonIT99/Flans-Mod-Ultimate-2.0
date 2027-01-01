@@ -122,6 +122,19 @@ final class PlaneAutopilot implements Autopilot.Surroundings
             : AutopilotGoals.Choice.of(new AutopilotGoal.LandBelow(Component.translatable(DISPLAY + "below")));
     }
 
+    /** @return where an aircraft in another world flies to get to its owner, or null if it cannot */
+    @Nullable
+    static AutopilotGoal wayToOwner(ServerLevel from, Player owner)
+    {
+        for (AutopilotGoals goals : GOALS)
+        {
+            AutopilotGoal goal = goals.wayToOwner(from, owner).orElse(null);
+            if (goal != null)
+                return goal;
+        }
+        return null;
+    }
+
     static void ended(Plane plane, AutopilotGoal goal, AutopilotEnd end)
     {
         for (AutopilotGoals goals : GOALS)
@@ -142,7 +155,7 @@ final class PlaneAutopilot implements Autopilot.Surroundings
 
     private static boolean hasCrew(Plane plane)
     {
-        if (plane.hasRider())
+        if (plane.hasRider() || plane.isComingToOwner())
             return true;
         for (AutopilotGoals goals : GOALS)
         {
@@ -269,6 +282,8 @@ final class PlaneAutopilot implements Autopilot.Surroundings
     /** Keeps the aircraft and the area it reaches next loaded, also when nobody sits outside to load it. */
     private void loadWay()
     {
+        // A level without players stops ticking its entities after 300 ticks.
+        level().resetEmptyTime();
         Vec3 velocity = plane.getDeltaMovement();
         double reach = Autopilot.stop(velocity).horizontalDistance() + velocity.horizontalDistance() * AHEAD_TICKS + TICKET_SPACING;
         Vec3 ahead = velocity.horizontalDistance() < 0.01D ? plane.flightForwardVector() : velocity;

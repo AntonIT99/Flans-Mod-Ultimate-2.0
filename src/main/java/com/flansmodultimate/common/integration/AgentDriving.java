@@ -17,7 +17,7 @@ import java.util.Set;
  * in degrees, positive to the right; distances in blocks, speeds in blocks per tick. No world access.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-final class AgentDriving
+public final class AgentDriving
 {
     static final double STOPPED = 0.02D;
     /** Degrees off its way within which a driveable does not steer. */
@@ -100,7 +100,7 @@ final class AgentDriving
     }
 
     /** @return degrees from one horizontal direction to another, positive to the right */
-    static float off(Vec3 heading, Vec3 way)
+    public static float off(Vec3 heading, Vec3 way)
     {
         return Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(-way.x, way.z) - Math.atan2(-heading.x, heading.z)));
     }
@@ -109,7 +109,7 @@ final class AgentDriving
      * Where to point a gun so that its rounds come down on the target: above it by what they fall on the way. It does not
      * lead a moving target.
      */
-    static Vec3 aimPoint(Vec3 muzzle, Vec3 target, WeaponBallistics ballistics)
+    public static Vec3 aimPoint(Vec3 muzzle, Vec3 target, WeaponBallistics ballistics)
     {
         double distance = muzzle.distanceTo(target);
         if (ballistics.speed() <= 0D || ballistics.gravity() <= 0D)

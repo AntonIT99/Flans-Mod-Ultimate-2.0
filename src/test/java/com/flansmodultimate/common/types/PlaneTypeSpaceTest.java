@@ -74,6 +74,15 @@ class PlaneTypeSpaceTest
     }
 
     @Test
+    void onlyAWalkerWithAnAutopilotIsACompanion()
+    {
+        assertTrue(read(file("droid", "HasHover True", "HasAutopilot True", "WalkSpeedKmh 15", "IsCompanion True")).isCompanion());
+        assertFalse(read(file("droid", "HasHover True", "HasAutopilot True", "WalkSpeedKmh 15")).isCompanion());
+        assertFalse(read(file("droid", "HasHover True", "WalkSpeedKmh 15", "IsCompanion True")).isCompanion());
+        assertFalse(read(file("droid", "HasHover True", "HasAutopilot True", "IsCompanion True")).isCompanion());
+    }
+
+    @Test
     void onlyAHyperdriveHoldsHyperdriveFuel()
     {
         assertEquals(0, read(file("jet", "HyperdriveTankSize 500")).getHyperdriveTankSize());

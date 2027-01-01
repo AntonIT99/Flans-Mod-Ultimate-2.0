@@ -258,6 +258,7 @@ public final class CommonEventHandler
         DriveableCollisionBypass.reset();
         DistantSync.clear();
         EntityTrackingPins.clear();
+        Companions.clear();
         contentReferencesValidated = false;
     }
 
@@ -284,6 +285,7 @@ public final class CommonEventHandler
         AbilitySupport.tickServer();
         CraterCarver.tick();
         DistantSync.tick(server, ticker);
+        Companions.tick(server);
 
         Iterator<UUID> it = nightVisionPlayers.iterator();
         while (it.hasNext())

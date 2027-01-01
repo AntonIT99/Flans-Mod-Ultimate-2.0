@@ -6215,6 +6215,12 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         return damagePartAfterMelee(partType, amount, source);
     }
 
+    /** Remembers who damaged it last. */
+    protected void noteAttacker(@Nullable Entity attacker)
+    {
+        lastAtkEntity = attacker;
+    }
+
     /** Damage already passed the melee threshold and weapon scaling, before shields or vulnerability are applied. */
     protected boolean damagePartAfterMelee(@Nullable EnumDriveablePart partType, float amount, @Nullable DamageSource source)
     {
@@ -6232,7 +6238,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             return false;
         if (source != null)
         {
-            lastAtkEntity = source.getEntity();
+            noteAttacker(source.getEntity());
             killFeed.hurtBy(this, source);
         }
         boolean fire = source != null && source.is(DamageTypeTags.IS_FIRE);
@@ -6380,7 +6386,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         float damage = ForeignWeapons.damageOnPart(weapon, amount, armor, armourPiercing, configType.getResolvedHealth().enabled());
         if (damage <= 0F)
         {
-            lastAtkEntity = source.getEntity();
+            noteAttacker(source.getEntity());
             return false;
         }
         boolean hurt = damagePartAfterMelee(part, damage, source);

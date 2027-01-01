@@ -22,6 +22,7 @@ import com.flansmodultimate.network.server.PacketSpeciesRequest;
 import com.flansmodultimate.network.server.debug.PacketRequestDebug;
 import com.flansmodultimate.network.server.driveable.PacketAutopilot;
 import com.flansmodultimate.network.server.driveable.PacketCentralGunOrder;
+import com.flansmodultimate.network.server.driveable.PacketCompanionCall;
 import com.flansmodultimate.network.server.driveable.PacketDriveableInput;
 import com.flansmodultimate.network.server.driveable.PacketTroopOrder;
 import com.flansmodultimate.network.server.gun.*;
@@ -85,6 +86,7 @@ public final class KeyInputHandler
     private static final KeyMapping handbookKey = key("handbook", InputConstants.KEY_H, KeyContexts.IN_GAME, CATEGORY_GENERAL);
     private static final KeyMapping toggleAimPoseKey = key("toggle_aim_pose", InputConstants.KEY_N, KeyContexts.IN_GAME, CATEGORY_GENERAL);
     private static final KeyMapping proneKey = key("prone", InputConstants.KEY_Z, KeyContexts.IN_GAME, CATEGORY_GENERAL);
+    private static final KeyMapping companionKey = key("companion", InputConstants.KEY_I, KeyContexts.IN_GAME, CATEGORY_GENERAL);
 
     // Every driveable: planes, ground vehicles and mechas alike.
     private static final KeyMapping driveableInventoryKey = key("driveable.inventory", InputConstants.KEY_R, EnumKeyConflictContext.DRIVEABLE, CATEGORY_DRIVEABLES);
@@ -162,7 +164,7 @@ public final class KeyInputHandler
      * Mounting a driveable takes the other branch, so these can share a key with
      * a driveable bind without either losing anything.
      */
-    private static final List<KeyMapping> ON_FOOT_BINDS = List.of(reloadKey, fireModeKey, lookAtGunKey, preferredAmmoKey, secondaryModeKey, toggleKey, increaseZoomKey, decreaseZoomKey, proneKey);
+    private static final List<KeyMapping> ON_FOOT_BINDS = List.of(reloadKey, fireModeKey, lookAtGunKey, preferredAmmoKey, secondaryModeKey, toggleKey, increaseZoomKey, decreaseZoomKey, proneKey, companionKey);
 
     private static final List<KeyMapping> DRIVEABLE_BINDS = List.of(driveableInventoryKey, driveablePlayerInventoryKey, primaryKey, primaryAlternativeKey, secondaryKey, secondaryAlternativeKey,
         changeSeatKey, doorKey, engineKey, flareKey, repairKey, vehicleZoomKey, cycleSightKey, rangefinderKey, resetRangeKey, opticsEditorKey, radarKey, extendedHudKey, shellCameraKey);
@@ -327,6 +329,7 @@ public final class KeyInputHandler
         register.accept(handbookKey);
         register.accept(toggleAimPoseKey);
         register.accept(proneKey);
+        register.accept(companionKey);
         AbilityKeys.register(register);
         register.accept(driveableInventoryKey);
         register.accept(primaryKey);
@@ -656,6 +659,8 @@ public final class KeyInputHandler
         else
         {
             resetDriveableInputState();
+            if (noScreen && player != null && companionKey.consumeClick())
+                PacketHandler.sendToServer(new PacketCompanionCall());
             if (isGunContext() && noScreen)
             {
                 if (reloadKey.consumeClick())

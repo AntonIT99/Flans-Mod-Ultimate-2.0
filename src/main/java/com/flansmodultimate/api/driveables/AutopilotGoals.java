@@ -9,6 +9,7 @@ import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 
@@ -33,6 +34,20 @@ public interface AutopilotGoals
      * @return the choice, or empty to leave the aircraft to other addons and in the end to a landing on the ground below
      */
     Optional<Choice> choose(Entity aircraft, Player pilot, boolean held);
+
+    /**
+     * Where an aircraft that comes to its owner by itself has to fly to from another dimension.
+     *
+     * @param from
+     *            the dimension of the aircraft
+     * @param owner
+     *            its owner, in a dimension of their own
+     * @return where to fly, or empty if this addon knows no way
+     */
+    default Optional<AutopilotGoal> wayToOwner(ServerLevel from, Player owner)
+    {
+        return Optional.empty();
+    }
 
     /**
      * Whether anybody belongs to the aircraft who is in none of its seats, such as in rooms of its own. The autopilot flies on

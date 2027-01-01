@@ -33,7 +33,7 @@ public final class AbilityTargets
     private static final int GRUDGE_TICKS = 300;
 
     /** Whether friendly fire rules or the protection after a spawn keep the target safe from the caster, or it is their pet. */
-    static boolean isSpared(LivingEntity target, LivingEntity caster)
+    public static boolean isSpared(LivingEntity target, LivingEntity caster)
     {
         return target == caster || target.isSpectator() || isPetOf(target, caster) || FriendlyFireRules.spares(target, caster) || isSpawnProtected(target);
     }

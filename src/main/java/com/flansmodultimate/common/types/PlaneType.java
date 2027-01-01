@@ -262,6 +262,8 @@ public class PlaneType extends DriveableType
     protected boolean hasAutopilot;
     /** Speed in km/h at which it walks on its landing legs. 0 when it cannot. */
     protected float walkSpeedKmh;
+    /** Whether it comes to its owner, follows and defends them while nobody sits in it, for which it has to walk and to have an autopilot. */
+    protected boolean companion;
     /** Whether it can leave the atmosphere. Nothing here uses this and the three values below; mods with a space of their own do. */
     protected boolean canReachOrbit;
     /** Whether it gets to orbit by itself. One that does not is carried there, and only comes down from it. */
@@ -583,6 +585,12 @@ public class PlaneType extends DriveableType
         {
             FlansLog.log.warn("Ignoring WalkSpeedKmh of {}: it needs HasHover to lift off from its legs", getOriginalShortName());
             walkSpeedKmh = 0F;
+        }
+        companion = readValue("IsCompanion", companion, file);
+        if (companion && (!hasAutopilot || walkSpeedKmh <= 0F))
+        {
+            FlansLog.log.warn("Ignoring IsCompanion of {}: it needs HasAutopilot and WalkSpeedKmh to come to its owner", getOriginalShortName());
+            companion = false;
         }
         canReachOrbit = readValue("CanReachOrbit", canReachOrbit, file);
         canClimbToOrbit = readValue("CanClimbToOrbit", canClimbToOrbit, file);

@@ -11,9 +11,12 @@ import com.flansmodultimate.common.FlanParticles;
 import com.flansmodultimate.common.driveables.*;
 import com.flansmodultimate.common.driveables.autopilot.ControlTakeover;
 import com.flansmodultimate.common.driveables.collision.CollisionBox;
+import com.flansmodultimate.common.driveables.companion.CompanionOrder;
+import com.flansmodultimate.common.driveables.companion.CompanionRules;
 import com.flansmodultimate.common.driveables.damage.*;
 import com.flansmodultimate.common.driveables.physics.*;
 import com.flansmodultimate.common.driveables.visual.PlaneVisual;
+import com.flansmodultimate.common.driveables.weapons.ShootPoint;
 import com.flansmodultimate.common.guns.ProjectileChunkLoader;
 import com.flansmodultimate.common.item.PlaneItem;
 import com.flansmodultimate.common.physics.DimensionPhysics;
@@ -163,6 +166,9 @@ public class Plane extends Driveable implements PlaneVisual
     private static final EntityDataAccessor<Optional<UUID>> DATA_REMOTE_PILOT = SynchedEntityData.defineId(Plane.class, EntityDataSerializers.OPTIONAL_UUID);
     /** What the autopilot shows its pilot, and so whether it flies. */
     private static final EntityDataAccessor<Optional<Component>> DATA_AUTOPILOT = SynchedEntityData.defineId(Plane.class, EntityDataSerializers.OPTIONAL_COMPONENT);
+    private static final String NBT_COMPANION_ORDER = "companion_order";
+    /** How much further a turn goes after the key is let go, as the flaps come back a tenth each tick. */
+    private static final float FLAP_COAST = 9F;
     private static final String NBT_REMOTE_OWNER = "remote_drone_owner";
     private static final String NBT_TARGET_FLIGHT = "target_flight";
     /** Mouse flight's stick deflection, in flap degrees, that commands a quadcopter's full yaw or pitch rate. */
@@ -323,6 +329,9 @@ public class Plane extends Driveable implements PlaneVisual
     /** Whether whoever sent it on its way with the autopilot did so without using fuel. Server side. */
     @Getter
     private boolean freeFlight;
+    /** What it does for its owner by itself, once asked for. Server side. */
+    @Nullable
+    private PlaneCompanion companion;
 
     public Plane(EntityType<?> entityType, Level level)
     {
@@ -534,6 +543,9 @@ public class Plane extends Driveable implements PlaneVisual
         flownByPilot = tag.getBoolean(NBT_FLOWN_BY_PILOT);
         freeFlight = tag.getBoolean(NBT_FREE_FLIGHT);
         remoteOwner = tag.hasUUID(NBT_REMOTE_OWNER) ? tag.getUUID(NBT_REMOTE_OWNER) : null;
+        PlaneCompanion ordered = getCompanion();
+        if (ordered != null)
+            ordered.setOrder(CompanionOrder.byName(tag.getString(NBT_COMPANION_ORDER)));
         if (tag.contains(NBT_TARGET_FLIGHT, Tag.TAG_COMPOUND))
             becomeTarget(TargetFlight.load(tag.getCompound(NBT_TARGET_FLIGHT)));
     }
@@ -560,6 +572,8 @@ public class Plane extends Driveable implements PlaneVisual
             tag.putBoolean(NBT_FREE_FLIGHT, true);
         if (remoteOwner != null)
             tag.putUUID(NBT_REMOTE_OWNER, remoteOwner);
+        if (companion != null && companion.getOrder() != CompanionOrder.NONE)
+            tag.putString(NBT_COMPANION_ORDER, companion.getOrder().name());
         if (targetAircraft)
             tag.put(NBT_TARGET_FLIGHT, targetFlight == null ? new CompoundTag() : targetFlight.save());
     }
@@ -584,12 +598,14 @@ public class Plane extends Driveable implements PlaneVisual
         return player != null && isRemoteDrone() && player.getUUID().equals(getRemotePilotId());
     }
 
-    /** A remote drone's pilot fires its weapons from afar and answers for what it hits. */
+    /** A remote drone's pilot fires its weapons from afar and answers for what it hits, as the owner of a companion does that fights for them. */
     @Override
     @Nullable
     public LivingEntity getOperator()
     {
         LivingEntity seated = super.getOperator();
+        if (seated == null && companion != null)
+            return companion.getFightingOwner();
         UUID pilot = seated == null && isRemoteDrone() ? getRemotePilotId() : null;
         return pilot == null ? seated : level().getPlayerByUUID(pilot);
     }
@@ -611,7 +627,76 @@ public class Plane extends Driveable implements PlaneVisual
     @Override
     protected boolean isUnderCommand()
     {
-        return super.isUnderCommand() || targetFlight != null || isAutopilotActive() || isRemoteDrone() && getRemotePilotId() != null;
+        return super.isUnderCommand() || targetFlight != null || isAutopilotActive() || isRemoteDrone() && getRemotePilotId() != null || companion != null && companion.isBusy();
+    }
+
+    // Companion
+
+    /** @return what it does for its owner by itself, or null for an aircraft that does nothing. Server side */
+    @Nullable
+    PlaneCompanion getCompanion()
+    {
+        PlaneType type = getPlaneType();
+        if (companion == null && type != null && type.isCompanion() && !level().isClientSide && !targetAircraft)
+            companion = new PlaneCompanion(this, type);
+        return companion;
+    }
+
+    /** @return whether it is on its way to its owner, with or without anybody aboard. Server side */
+    public boolean isComingToOwner()
+    {
+        return companion != null && companion.isComing();
+    }
+
+    @Override
+    protected void noteAttacker(@Nullable Entity attacker)
+    {
+        super.noteAttacker(attacker);
+        if (companion != null)
+            companion.attackedBy(attacker);
+    }
+
+    /** Stands up to walk, if it stands on the ground. */
+    void beginWalk()
+    {
+        if (!hasLanded())
+            return;
+        setHoverState(HoverFlight.State.WALKING);
+        setThrottle(0F);
+    }
+
+    void stopWalk()
+    {
+        if (isWalking())
+            setHoverState(HoverFlight.State.LANDED);
+    }
+
+    /** @return how many degrees it still turns to the right while it walks once the turn key is let go */
+    float walkingTurnLeft(PlaneType type)
+    {
+        return FLAP_COAST * DriveableControlPhysics.realSteeringYawDelta(walkingTurnRate(type), flapYaw, true, true, 0D, 1D);
+    }
+
+    /** One that fights for its owner points its weapons at the enemy, since nobody turns its nose up and down for it. */
+    @Override
+    protected Vec3 getShootDirection(ShootPoint point, boolean secondary)
+    {
+        Vec3 barrel = super.getShootDirection(point, secondary);
+        Vec3 aim = companionAim();
+        return aim == null ? barrel : CompanionRules.bend(barrel, aim.subtract(getShootOrigin(point)));
+    }
+
+    @Override
+    protected Vec3 getDriverAimDirection()
+    {
+        Vec3 aim = companionAim();
+        return aim == null ? super.getDriverAimDirection() : aim.subtract(getSeatWorldPosition(0)).normalize();
+    }
+
+    @Nullable
+    private Vec3 companionAim()
+    {
+        return companion == null || companion.getFightingOwner() == null ? null : companion.getAim();
     }
 
     /**
@@ -1027,6 +1112,9 @@ public class Plane extends Driveable implements PlaneVisual
     public void tick()
     {
         Vec3 before = position();
+        // Something else moves it then, and it does nothing of its own.
+        if (companion != null && (isCarried() || isHeld()))
+            companion.suspend();
         super.tick();
         // Here rather than in tickDriveable, which a destroyed aircraft no longer runs.
         if (level().isClientSide)
@@ -1041,6 +1129,9 @@ public class Plane extends Driveable implements PlaneVisual
             manoeuvreSounds.tick(this, type);
         if (autopilot != null && (!isAlive() || isWreck()))
             endAutopilot(AutopilotEnd.CANNOT_FLY);
+        PlaneCompanion loyal = getCompanion();
+        if (loyal != null && !isRemoved())
+            loyal.note();
     }
 
     /** Lets whoever it passes closely at speed hear it, which each client decides for itself. */
@@ -1064,6 +1155,8 @@ public class Plane extends Driveable implements PlaneVisual
         if (autopilot != null && reason != RemovalReason.CHANGED_DIMENSION)
             LandingPlaces.release(getUUID());
         autopilot = null;
+        if (companion != null && reason.shouldDestroy() && level() instanceof ServerLevel serverLevel)
+            CompanionSavedData.get(serverLevel.getServer()).forget(getUUID());
         super.remove(reason);
     }
 
@@ -1385,11 +1478,15 @@ public class Plane extends Driveable implements PlaneVisual
         if (!supported)
             return velocity.subtract(0D, groundWeight(type), 0D);
         boolean controlled = hasFlightController() && isEngineActive();
-        float rate = type.getRealTurnRateDegPerSec() > 0F ? type.getRealTurnRateDegPerSec() : AircraftWalk.DEFAULT_TURN_RATE;
-        setOrientation(getYaw() + DriveableControlPhysics.realSteeringYawDelta(rate, flapYaw, true, controlled, 0D, 1D), getPitch(), getRoll());
+        setOrientation(getYaw() + DriveableControlPhysics.realSteeringYawDelta(walkingTurnRate(type), flapYaw, true, controlled, 0D, 1D), getPitch(), getRoll());
         int direction = controlled ? ThrottleLeverRamp.direction(getInputMask(), DriveableInput.FORWARD, DriveableInput.BACKWARD) : 0;
         double top = VehiclePhysicsUnits.kmhToBlocksPerTick(type.getWalkSpeedKmh());
         return AircraftWalk.velocity(velocity, walkHeading(), direction, top).subtract(0D, groundWeight(type), 0D);
+    }
+
+    private static float walkingTurnRate(PlaneType type)
+    {
+        return type.getRealTurnRateDegPerSec() > 0F ? type.getRealTurnRateDegPerSec() : AircraftWalk.DEFAULT_TURN_RATE;
     }
 
     /** @return where the aircraft looks along the ground */
@@ -1471,7 +1568,7 @@ public class Plane extends Driveable implements PlaneVisual
         if (getControllingEntity() != null)
             return;
         setThrottle(0F);
-        if (isWalking())
+        if (isWalking() && (companion == null || !companion.isAfoot()))
             setHoverState(HoverFlight.State.LANDED);
     }
 
@@ -1653,6 +1750,8 @@ public class Plane extends Driveable implements PlaneVisual
             PlaneAutopilot.tell(this, message);
         PlaneAutopilot.playTone(this, false);
         PlaneAutopilot.ended(this, ended.getGoal(), end);
+        if (companion != null)
+            companion.flightEnded(end, message);
     }
 
     /** Leaves the hover for free flight, with the engine on its way. */
@@ -1683,7 +1782,7 @@ public class Plane extends Driveable implements PlaneVisual
         // On autopilot it counts who gave the order, and not who sits at the controls.
         if (autopilot != null)
             return freeFlight;
-        return super.isFuelFree() || freeFlight && isHovering() && getControllingEntity() == null;
+        return super.isFuelFree() || getControllingEntity() == null && (freeFlight && isHovering() || companion != null && companion.isFuelFree());
     }
 
     /** @return the speed the aircraft reaches at full throttle where it is, in blocks per tick */
@@ -2183,6 +2282,9 @@ public class Plane extends Driveable implements PlaneVisual
 
     private void tickFlight(PlaneType type)
     {
+        PlaneCompanion loyal = getCompanion();
+        if (loyal != null)
+            loyal.tick();
         if (autopilot != null)
         {
             inputTimeout = 0;
