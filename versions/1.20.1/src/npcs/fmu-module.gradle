@@ -3,19 +3,15 @@ def npcsSourceSet = sourceSets.npcs
 
 // Custom NPCs is a mandatory dependency of this module; the main mod already loads it in dev runs.
 dependencies.add(obfuscation.createRemappingConfiguration(configurations.named(npcsSourceSet.compileOnlyConfigurationName).get()).name, customNpcsDependency)
-dependencies.add(npcsSourceSet.annotationProcessorConfigurationName, "org.spongepowered:mixin:$version_mixin:processor")
 // MixinExtras lets the module wrap calls that other mods redirect. npcsJar nests it like the main jar does; dev runs use
 // the main mod's runtime classpath.
 dependencies.add(npcsSourceSet.compileOnlyConfigurationName, "io.github.llamalad7:mixinextras-common:$version_mixin_extras")
-dependencies.add(npcsSourceSet.annotationProcessorConfigurationName, "io.github.llamalad7:mixinextras-common:$version_mixin_extras")
 dependencies.add(npcsSourceSet.getTaskName(null, 'jarJar'), "io.github.llamalad7:mixinextras-forge:$version_mixin_extras")
 // Equipment integration tests exercise the installed NPC inventory; dev runtime already provides the dependency.
 dependencies.add(obfuscation.createRemappingConfiguration(configurations.testCompileOnly).name, customNpcsDependency)
 
 // Keep the Custom NPCs hook in this optional artifact, including its own refmap.
-def npcsRefmap = mixin.add(npcsSourceSet, 'wolffsmodnpcs.refmap.json')
-// ModDevGradle feeds every refmap's SRG mappings to every reobfuscation, so all of them must wait for it.
-tasks.matching { it.name.startsWith('reobf') }.configureEach { dependsOn npcsSourceSet.compileJavaTaskName }
+processMixins(npcsSourceSet, 'wolffsmodnpcs.refmap.json')
 // Dev runs load this module's mixins alongside the main mod's.
 mixin.config 'wolffsmodnpcs.mixins.json'
 // ModDevGradle passes every mixin config to every run; a client with a single other module does not have this one.
@@ -25,5 +21,4 @@ loader.runs.configureEach {
 }
 tasks.named('npcsJar', Jar) {
     manifest.attributes('MixinConfigs': 'wolffsmodnpcs.mixins.json')
-    from(npcsRefmap)
 }

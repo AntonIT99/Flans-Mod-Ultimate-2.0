@@ -311,6 +311,7 @@ ext.registerFmuModule = { Map module ->
         tasks.named(source.compileJavaTaskName, JavaCompile) {
             options.fork = true
             options.forkOptions.jvmArgs.addAll(module.javaCompileJvmArgs.collect { it.toString() })
+            options.forkOptions.jvmArgs.add('-XX:+UseParallelGC')
         }
     }
     return source

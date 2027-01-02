@@ -297,7 +297,9 @@ owns the matching version-specific vertex entry point (`vertex` on 1.20.1, `addV
 Forge packages the module's own mixin configuration and generated refmap through
 `npcsJar`, registering the config for dev runs through ModDevGradle Legacy's
 `mixin.config` in `src/npcs/fmu-module.gradle`. Every refmap's SRG mappings feed
-every reobfuscation there, so all `reobf*` tasks depend on `compileNpcsJava`.
+every reobfuscation there, so all `reobf*` tasks depend on `processMixins` and
+`processNpcsMixins`, which run the Mixin processor on the mixin classes alone, so that
+edits elsewhere compile incrementally (`processMixins` in `versions/1.20.1/build.gradle`).
 NeoForge registers `wolffsmodnpcs.mixins.json` in the NPC module's authored
 `neoforge.mods.toml`, so the target has no dev-run config, refmap or reobfuscation
 wiring; its mixin configuration uses Java 21 compatibility

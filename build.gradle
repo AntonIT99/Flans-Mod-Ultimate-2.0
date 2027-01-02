@@ -58,6 +58,18 @@ subprojects {
         if (!rootProject.hasProperty('sonarlintAll'))
             include { it.directory || sonarlintIsChanged(it.file) }
         exclude { !it.directory && !analysesSharedCode && !it.file.path.replace('\\', '/').contains(versionFolder) }
+        // The plugin takes every source set but test for main code, so analysing the tests would first build all packs with their
+        // resources and texture indexes, and analysing main would wait for the tests. Code only sees its own compile classpath.
+        SonarLint task = it
+        def sets = project.extensions.getByType(SourceSetContainer)
+        SourceSet source = sets.find { task.name == it.getTaskName('sonarlint', null) }
+        if (source != null) {
+            boolean tests = source.name == 'test'
+            task.java.mainOutputDirectories.setFrom(tests ? sets.main.output : source.output)
+            task.java.mainClasspath.setFrom(tests ? sets.main.compileClasspath : source.compileClasspath)
+            task.java.testOutputDirectories.setFrom(tests ? source.output : [])
+            task.java.testClasspath.setFrom(tests ? source.compileClasspath : [])
+        }
     }
 }
 

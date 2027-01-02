@@ -108,6 +108,39 @@ ext.configureApiJar = { TaskProvider<Jar> apiJar ->
     tasks.named('assemble') { dependsOn reobfTask }
 }
 
+configurations {
+    mixinProcessor
+}
+dependencies {
+    mixinProcessor "org.spongepowered:mixin:$version_mixin:processor"
+    mixinProcessor "io.github.llamalad7:mixinextras-common:$version_mixin_extras"
+    mixinProcessor "org.projectlombok:lombok:$version_lombok"
+}
+
+// The Mixin processor is not incremental: on the whole source set, each edit would compile every class again. It runs on the
+// mixin classes alone instead, after every compilation, so wrong targets still fail. Only its refmap is used, not its classes.
+ext.processMixins = { SourceSet sourceSet, String refmapName ->
+    mixin.add(sourceSet, refmapName)
+    JavaCompile compile = tasks.named(sourceSet.compileJavaTaskName, JavaCompile).get()
+    def mixinArguments = compile.options.compilerArgumentProviders.findAll { it.class.name.contains('MixinCompilerArgs') }
+    if (mixinArguments.size() != 1)
+        throw new GradleException("Expected the Mixin arguments of ModDevGradle on ${compile.path}, found ${mixinArguments.size()}")
+    compile.options.compilerArgumentProviders.removeAll(mixinArguments)
+    def processTask = tasks.register(sourceSet.getTaskName('process', 'Mixins'), JavaCompile) {
+        description = "Writes the refmap of the mixins in ${sourceSet.name}."
+        source = sourceSet.java.matching { include '**/mixin/**' }
+        classpath = sourceSet.compileClasspath + sourceSet.output.classesDirs
+        options.annotationProcessorPath = configurations.mixinProcessor
+        options.compilerArgumentProviders.addAll(mixinArguments)
+        destinationDirectory = layout.buildDirectory.dir("mixin/classes/${sourceSet.name}")
+        // SonarLint asks every compile task for this folder.
+        options.generatedSourceOutputDirectory = layout.buildDirectory.dir("mixin/generated/${sourceSet.name}")
+    }
+    compile.finalizedBy processTask
+    tasks.withType(Jar).matching { it.name == sourceSet.jarTaskName }.configureEach { dependsOn processTask }
+    // ModDevGradle feeds every refmap's SRG mappings to every reobfuscation, so all of them must wait for it.
+    tasks.matching { it.name.startsWith('reobf') }.configureEach { dependsOn processTask }
+}
 apply from: rootProject.file('gradle/version-module.gradle')
 
 dependencies {
@@ -118,11 +151,9 @@ dependencies {
         implementation('org.apache.logging.log4j:log4j-api:2.19.0')
     }
 
-    annotationProcessor "org.spongepowered:mixin:$version_mixin:processor"
     // MixinExtras lets our mixins wrap calls that other mods redirect. Forge does not provide it, so the jar nests it and
     // Forge loads the newest copy among all installed mods; its processor writes the wrapped targets to the refmap.
     compileOnly "io.github.llamalad7:mixinextras-common:$version_mixin_extras"
-    annotationProcessor "io.github.llamalad7:mixinextras-common:$version_mixin_extras"
     jarJar "io.github.llamalad7:mixinextras-forge:$version_mixin_extras"
     runtimeOnly "io.github.llamalad7:mixinextras-forge:$version_mixin_extras"
     // The Forge JAR nests its classes, so the unit tests calling mixin methods need the plain one.
@@ -154,8 +185,8 @@ dependencies {
         modRuntimeOnly("maven.modrinth:distanthorizons:$version_distant_horizons")
 }
 
+processMixins(sourceSets.main, "${mod_id}.refmap.json")
 mixin {
-    add sourceSets.main, "${mod_id}.refmap.json"
     config "${mod_id}.mixins.json"
 }
 
