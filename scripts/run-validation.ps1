@@ -140,7 +140,9 @@ try
         if ($Tool -eq 'Gradle')
         {
             if (-not @($ToolArguments | Where-Object { $_ -like '--max-workers*' }).Count) { $ToolArguments += "--max-workers=$($limits.Cores)" }
-            if (-not @($ToolArguments | Where-Object { $_ -like '--priority*' }).Count) { $ToolArguments += '--priority=low' }
+            # Low keeps the PC responsive, but made compiling take about 40 % longer. Others wait for a landing, and only one runs at a time.
+            $processPriority = if ($env:FMU_CHECK_PRIORITY -eq 'landing') { 'normal' } else { 'low' }
+            if (-not @($ToolArguments | Where-Object { $_ -like '--priority*' }).Count) { $ToolArguments += "--priority=$processPriority" }
             # Compilers and tests run in Java processes of their own, which would each size their thread pools for the whole PC.
             if ($env:JAVA_TOOL_OPTIONS -notmatch 'ActiveProcessorCount') { $env:JAVA_TOOL_OPTIONS = "$env:JAVA_TOOL_OPTIONS -XX:ActiveProcessorCount=$($limits.Cores)".Trim() }
         }

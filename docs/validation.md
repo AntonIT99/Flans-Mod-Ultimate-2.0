@@ -123,7 +123,8 @@ shared caches. The coordinator therefore limits them for the whole PC (`scripts/
 
 - **Slots:** Gradle and Qodana wait for a slot that all worktrees share, first come first served. Only one SonarLint or Qodana
   run is active at a time. Data checks and games take no slot. `run-validation.ps1 Status` shows who runs and waits.
-- **Cores:** each check gets an equal share of the processors and runs at low priority.
+- **Cores:** each check gets an equal share of the processors and runs at low priority, so that the PC stays responsive. The check of a landing
+  runs at normal priority, because others wait for it.
 - **Settings:** `%USERPROFILE%\.fmu\checks\settings.json`, such as `{ "Slots": 3, "Cores": 7 }`. Without it there is one slot per
   six logical processors.
 - **Waiting has a budget:** run checks in the background, and do not cancel, repeat or bypass one that waits its turn. Each run

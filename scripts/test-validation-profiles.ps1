@@ -159,6 +159,11 @@ while (-not @(Get-CheckTickets 'check').Count) { if ($clock.Elapsed.TotalSeconds
 $occupied.Dispose()
 if (-not $waiting.WaitForExit(240000) -or $waiting.ExitCode -ne 0 -or -not (Test-Path "$fixture/fake-arguments.json")) { throw 'The waiting check did not run here' }
 if ((Get-Content -Raw "$fixture/fake-arguments.json") -notmatch '--max-workers=' ) { throw 'The check got no core limit' }
+if ((Get-Content -Raw "$fixture/fake-arguments.json") -notmatch '--priority=low' ) { throw 'An ordinary check did not run at low priority' }
+$env:FMU_CHECK_PRIORITY = 'landing'
+& powershell -NoProfile -File $runner -Profile Focused -Task 'Fixture landing' -Files src/main/java/Example.java -Tests '*ExampleTest' | Out-Null
+if ($LASTEXITCODE -ne 0 -or (Get-Content -Raw "$fixture/fake-arguments.json") -notmatch '--priority=normal' ) { throw 'The check of a landing did not run at normal priority' }
+$env:FMU_CHECK_PRIORITY = $null
 $envelopes = @(& powershell -NoProfile -File $runner -Profile Analysis -Task 'Fixture analysis' -Files src/main/java/Example.java -Tests '*ExampleTest' -OutputMode Json |
     ForEach-Object { $_ | ConvertFrom-Json })
 if ($LASTEXITCODE -ne 0 -or $envelopes.Count -ne 2 -or $envelopes[0].analysis.Count -ne 1 -or $envelopes[0].analysis.Classification -ne 'unclassified') { throw 'Analysis lost findings in compact/JSON reporting' }
