@@ -2181,6 +2181,30 @@
       },
       "trees": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
+    "Wolff's Star Wars Pack": {
+      "entry": "b984d8aea5c7996f274188d8436cf4681a0cfa7b693f1c50e0871ea606013df6",
+      "inputs": {
+        "model class com.flansmod.client.model.wolffstarwars.ModelAat": "Wolff's Star Wars Pack!com.flansmod.client.model.wolffstarwars.ModelAat!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855!class 69625 172055602",
+        "model class com.flansmod.client.model.wolffstarwars.ModelAtRt": "Wolff's Star Wars Pack!com.flansmod.client.model.wolffstarwars.ModelAtRt!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855!class 29373 2477677296",
+        "model class com.flansmod.client.model.wolffstarwars.ModelAtSt": "Wolff's Star Wars Pack!com.flansmod.client.model.wolffstarwars.ModelAtSt!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855!class 38419 256879532",
+        "model class com.flansmod.client.model.wolffstarwars.ModelAtTe": "Wolff's Star Wars Pack!com.flansmod.client.model.wolffstarwars.ModelAtTe!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855!class 81051 3783263292",
+        "model class com.flansmod.client.model.wolffstarwars.ModelBa2Command": "Wolff's Star Wars Pack!com.flansmod.client.model.wolffstarwars.ModelBa2Command!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855!class 12045 1867590152",
+        "model class com.flansmod.client.model.wolffstarwars.ModelBa2Recon": "Wolff's Star Wars Pack!com.flansmod.client.model.wolffstarwars.ModelBa2Recon!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855!class 28744 1874081862",
+        "model class com.flansmod.client.model.wolffstarwars.ModelBarc": "Wolff's Star Wars Pack!com.flansmod.client.model.wolffstarwars.ModelBarc!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855!class 30669 2714879744",
+        "model class com.flansmod.client.model.wolffstarwars.ModelBasiliskWarDroid": "Wolff's Star Wars Pack!com.flansmod.client.model.wolffstarwars.ModelBasiliskWarDroid!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855!class 71134 2634618692",
+        "model class com.flansmod.client.model.wolffstarwars.ModelFuryInterceptor": "Wolff's Star Wars Pack!com.flansmod.client.model.wolffstarwars.ModelFuryInterceptor!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855!class 33850 526268411",
+        "model class com.flansmod.client.model.wolffstarwars.ModelHarrower": "Wolff's Star Wars Pack!com.flansmod.client.model.wolffstarwars.ModelHarrower!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855!class 297215 3819059478",
+        "model class com.flansmod.client.model.wolffstarwars.ModelLaatC": "Wolff's Star Wars Pack!com.flansmod.client.model.wolffstarwars.ModelLaatC!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855!class 86651 3500921542",
+        "model class com.flansmod.client.model.wolffstarwars.ModelLaatI": "Wolff's Star Wars Pack!com.flansmod.client.model.wolffstarwars.ModelLaatI!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855!class 611 2072385206",
+        "model class com.flansmod.client.model.wolffstarwars.ModelLaatLe": "Wolff's Star Wars Pack!com.flansmod.client.model.wolffstarwars.ModelLaatLe!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855!class 49392 3710159783",
+        "model class com.flansmod.client.model.wolffstarwars.ModelLaatS": "Wolff's Star Wars Pack!com.flansmod.client.model.wolffstarwars.ModelLaatS!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855!class 610 3681681226",
+        "model class com.flansmod.client.model.wolffstarwars.ModelLaatV": "Wolff's Star Wars Pack!com.flansmod.client.model.wolffstarwars.ModelLaatV!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855!class 611 3213860847",
+        "model class com.flansmod.client.model.wolffstarwars.ModelTx130": "Wolff's Star Wars Pack!com.flansmod.client.model.wolffstarwars.ModelTx130!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855!class 26506 1243160268",
+        "seat gun inputs": "8594450d733ea05e29992d045b03611f8e060a193468347cbdb015965617313e",
+        "type values": "c8df563c5f3ee4011a964a4d5738fb3a8850821500bec993638892c817e6e290"
+      },
+      "trees": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
     "World War 3 Pack": {
       "entry": "9fec7c984aefa05f1b090492efc4ff758c9126e00397feed8609501fdef1e217",
       "inputs": {
