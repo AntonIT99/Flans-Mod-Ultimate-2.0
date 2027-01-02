@@ -1383,6 +1383,7 @@
   "hud.flansmodultimate.driveable.repair.running": "수리: 진행 중",
   "hud.flansmodultimate.driveable.repair.throttle": "수리: 먼저 정지",
   "hud.flansmodultimate.driveable.roll": "롤: %s°",
+  "hud.flansmodultimate.driveable.rudder_jammed": "방향타: 고착",
   "hud.flansmodultimate.driveable.shell.no_ammo": "포탄: 탄약 없음",
   "hud.flansmodultimate.driveable.shell.ready": "포탄: 준비 완료",
   "hud.flansmodultimate.driveable.shell.ready_rounds": "포탄: 준비 완료 (%s/%s)",

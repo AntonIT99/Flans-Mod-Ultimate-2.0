@@ -1383,6 +1383,7 @@
   "hud.flansmodultimate.driveable.repair.running": "Reparo: em andamento",
   "hud.flansmodultimate.driveable.repair.throttle": "Reparo: pare primeiro",
   "hud.flansmodultimate.driveable.roll": "Rolagem: %s°",
+  "hud.flansmodultimate.driveable.rudder_jammed": "Leme: TRAVADO",
   "hud.flansmodultimate.driveable.shell.no_ammo": "Projétil: sem munição",
   "hud.flansmodultimate.driveable.shell.ready": "Projétil: pronto",
   "hud.flansmodultimate.driveable.shell.ready_rounds": "Projétil: pronto (%s/%s)",

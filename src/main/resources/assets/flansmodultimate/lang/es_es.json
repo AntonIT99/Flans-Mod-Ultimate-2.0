@@ -1383,6 +1383,7 @@
   "hud.flansmodultimate.driveable.repair.running": "Reparación: en curso",
   "hud.flansmodultimate.driveable.repair.throttle": "Reparación: detente primero",
   "hud.flansmodultimate.driveable.roll": "Alabeo: %s°",
+  "hud.flansmodultimate.driveable.rudder_jammed": "Timón: BLOQUEADO",
   "hud.flansmodultimate.driveable.shell.no_ammo": "Proyectil: sin munición",
   "hud.flansmodultimate.driveable.shell.ready": "Proyectil: listo",
   "hud.flansmodultimate.driveable.shell.ready_rounds": "Proyectil: listo (%s/%s)",

@@ -4,6 +4,8 @@ import com.flansmodultimate.api.driveables.GroundHandling;
 import com.flansmodultimate.api.driveables.GroundPropulsion;
 import com.flansmodultimate.api.driveables.IDriveableType;
 import com.flansmodultimate.api.entity.FlansEntityTypes;
+import com.flansmodultimate.api.parts.FlansRepairs;
+import com.flansmodultimate.api.parts.IPartBody;
 import com.wolffsmod.npcs.combat.NpcWeaponOptions;
 import com.wolffsmod.npcs.combat.NpcWeaponOptions.Feature;
 import com.wolffsmod.npcs.combat.NpcWeaponSettings;
@@ -42,6 +44,8 @@ public final class NpcDriving
     private static final float WHEELED_FLOOR = 0.5F;
     private static final float DEFAULT_WHEELED_RADIUS = 3F;
     private static final float HEAVY_TURN_SHARE = 0.6F;
+    /** Blocks per tick below which a hull has too little way for its rudder to say how it would go on turning. */
+    private static final double MIN_RUDDER_WAY = 0.01D;
     private static final int STUCK_INTERVAL = 20;
     private static final double STUCK_DISTANCE = 0.15D;
     /** Ticks a vehicle may keep steering hard without getting any closer to its heading before it backs up. */
@@ -82,6 +86,8 @@ public final class NpcDriving
     private int anchorTick;
     private float followLimit = 1F;
     private float steeringRate;
+    /** Degrees the hull last turned per block of way, which a rudder that jams goes on giving it. */
+    private double turnPerBlock;
     /** Whether the vehicle was last slowing down for the end of its path, which it then brakes at rather than rolls past. */
     private boolean arriving;
     /** The point the vehicle currently steers for, for the path preview. */
@@ -498,6 +504,27 @@ public final class NpcDriving
      * @return the decision, whose throttle the caller turns into the NPC's forward movement
      */
     public Command travel(EntityNPCInterface npc, float hullYaw, double speed, NpcTuning tuning, NpcWeaponOptions options)
+    {
+        Command command = follow(npc, hullYaw, speed, tuning, options);
+        IPartBody body = options.enabled(Feature.PART_EFFECTS) ? NpcVehicleState.of(npc).getParts().body().orElse(null) : null;
+        return body == null ? command : answerRudder(command, hullYaw, speed, FlansRepairs.rudderShare(body), FlansRepairs.rudderJammed(body));
+    }
+
+    /**
+     * What a ship makes of the ordered turn: a damaged rudder answers it in part, and a jammed one goes on turning the hull as
+     * it did when it jammed, for as long as the ship has way.
+     */
+    Command answerRudder(Command ordered, float hullYaw, double speed, float share, boolean jammed)
+    {
+        double way = Math.abs(speed);
+        if (jammed)
+            return new Command(Mth.wrapDegrees(hullYaw + (float) (turnPerBlock * way)), ordered.throttle());
+        float turn = Mth.wrapDegrees(ordered.hullYaw() - hullYaw) * share;
+        turnPerBlock = way > MIN_RUDDER_WAY ? turn / way : 0D;
+        return share >= 1F ? ordered : new Command(Mth.wrapDegrees(hullYaw + turn), ordered.throttle());
+    }
+
+    private Command follow(EntityNPCInterface npc, float hullYaw, double speed, NpcTuning tuning, NpcWeaponOptions options)
     {
         Settings settings = Settings.of(tuning, options, tracked(npc), handling(npc, options), propulsion(npc, options).orElse(null));
         double topSpeed = NpcMobility.topSpeed(npc);

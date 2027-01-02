@@ -9,6 +9,7 @@ import com.flansmodultimate.common.driveables.damage.AmmoFire;
 import com.flansmodultimate.common.driveables.damage.AmmoFireEffects;
 import com.flansmodultimate.common.driveables.damage.AmmoRackCookOff;
 import com.flansmodultimate.common.driveables.damage.AmmoRackFlames;
+import com.flansmodultimate.common.driveables.damage.AmmunitionAboard;
 import com.flansmodultimate.common.driveables.damage.VehicleLandingDamage;
 import com.flansmodultimate.common.driveables.optics.FireControlSolution;
 import com.flansmodultimate.common.driveables.physics.*;
@@ -100,6 +101,9 @@ public class Vehicle extends Driveable implements VehicleVisual
     private static final EntityDataAccessor<Integer> DATA_TRACTOR = SynchedEntityData.defineId(Vehicle.class, EntityDataSerializers.INT);
     /** Seconds a smouldering ammunition fire leaves the crew, and above them the extinguishers left; 0 for no such fire. */
     private static final EntityDataAccessor<Integer> DATA_AMMO_FIRE = SynchedEntityData.defineId(Vehicle.class, EntityDataSerializers.INT);
+    /** Angle a jammed rudder is stuck at, which clients that did not see it jam cannot know. */
+    private static final EntityDataAccessor<Float> DATA_JAMMED_RUDDER = SynchedEntityData.defineId(Vehicle.class, EntityDataSerializers.FLOAT);
+    private static final String NBT_JAMMED_RUDDER = "jammed_rudder";
     /** Entity events telling clients that a pulse of a cook-off throws up its column of fire, from the turret or the hull. */
     private static final byte EVENT_TURRET_COOK_OFF = 102;
     private static final byte EVENT_HULL_COOK_OFF = 103;
@@ -444,6 +448,7 @@ public class Vehicle extends Driveable implements VehicleVisual
         data.define(DATA_AMMO_FIRE, 0);
         data.define(DATA_TRAILER, -1);
         data.define(DATA_TRACTOR, -1);
+        data.define(DATA_JAMMED_RUDDER, 0F);
     }
 
     @Override
@@ -454,6 +459,12 @@ public class Vehicle extends Driveable implements VehicleVisual
             entityData.set(DATA_OXYGEN, tag.getFloat(NBT_OXYGEN));
         ammoFire.load(tag);
         towHitch.load(tag);
+        float jammed = tag.getFloat(NBT_JAMMED_RUDDER);
+        if (Float.isFinite(jammed))
+        {
+            wheelYaw = prevWheelYaw = jammed;
+            entityData.set(DATA_JAMMED_RUDDER, jammed);
+        }
     }
 
     @Override
@@ -464,6 +475,8 @@ public class Vehicle extends Driveable implements VehicleVisual
             tag.putFloat(NBT_OXYGEN, entityData.get(DATA_OXYGEN));
         ammoFire.save(tag);
         towHitch.save(tag);
+        if (isRudderJammed())
+            tag.putFloat(NBT_JAMMED_RUDDER, wheelYaw);
     }
 
     /** @return the oxygen ticks a diving vehicle's crew has left: a fresh one has its full supply */
@@ -682,10 +695,23 @@ public class Vehicle extends Driveable implements VehicleVisual
         VehicleType type = getVehicleType();
         if (type == null || ammoFire.getPart() != null || driveableData == null || !type.ammoDetonates())
             return;
-        EnumDriveablePart burning = AmmoDetonation.burningPart(type.getPartDamageKind(part));
+        EnumDriveablePart burning = AmmoDetonation.burningPart(part, type.getPartDamageKind(part), type.getMagazineParts());
         DriveablePart struck = driveableData.getPart(part);
         if (burning != null && struck != null && random.nextFloat() < AmmoDetonation.ignitionChance(currentLoad(), damage, struck.getMaxHealth()))
             ammoFire.light(burning, ModCommonConfig.ammoFireWarningSeconds() * 20);
+    }
+
+    /** A magazine that is shot to pieces with ammunition in it blows up without a warning. */
+    @Override
+    protected void onPartDestroyed(EnumDriveablePart part)
+    {
+        boolean lost = !destroyedParts.contains(part);
+        super.onPartDestroyed(part);
+        VehicleType type = getVehicleType();
+        if (!lost || level().isClientSide || destroyed || type == null || !type.getMagazineParts().contains(part) || !type.ammoDetonates() || !isPartIntact(EnumDriveablePart.CORE) || !currentLoad().cooksOff())
+            return;
+        ammoFire.out();
+        ammoFire.light(part, 0);
     }
 
     @Override
@@ -713,6 +739,12 @@ public class Vehicle extends Driveable implements VehicleVisual
         boolean loaded = !type.ammoDetonates() || !carriesAmmunition() || currentLoad().cooksOff();
         if (!loaded)
             ammoFire.out();
+        EnumDriveablePart magazine = ammoFire.burning();
+        if (magazine != null && type.getMagazineParts().contains(magazine))
+        {
+            explodeMagazine(magazine);
+            return;
+        }
         EnumDriveablePart burning = AmmoRackCookOff.burningPart(driveableData == null ? null : driveableData.getParts(), type.isNeedsTurret(), loaded, ammoFire.burning());
         if (burning == null)
             return;
@@ -727,6 +759,24 @@ public class Vehicle extends Driveable implements VehicleVisual
             AmmoFireEffects.cookOff(serverLevel, getPartWorldCentre(burning));
     }
 
+    /** The ammunition of a magazine goes off together and breaks the hull in two, with everyone aboard. Server side. */
+    private void explodeMagazine(EnumDriveablePart magazine)
+    {
+        ammoFire.out();
+        DriveablePart core = driveableData == null ? null : driveableData.getPart(EnumDriveablePart.CORE);
+        if (core == null || core.isDestroyed())
+            return;
+        // Read before the death of the vehicle scatters its cargo.
+        AmmunitionAboard aboard = ammunitionAboard();
+        Vec3 centre = getPartWorldCentre(magazine);
+        level().broadcastEntityEvent(this, EVENT_HULL_COOK_OFF);
+        if (level() instanceof ServerLevel serverLevel)
+            AmmoFireEffects.cookOff(serverLevel, centre);
+        core.damage(Math.max(1F, core.getMaxHealth()), false);
+        onPartDestroyed(EnumDriveablePart.CORE);
+        aboard.detonateMagazine(this, lastAtkEntity instanceof LivingEntity living ? living : null, centre);
+    }
+
     /** A fire in the ammunition smoulders for a while, in which the crew is warned and can put it out or leave. Server side. */
     private void tickAmmoFireWarning()
     {
@@ -737,7 +787,7 @@ public class Vehicle extends Driveable implements VehicleVisual
         else if (ammoFire.smoulders())
         {
             AmmoFireEffects.smoulder(serverLevel, getPartWorldCentre(ammoFire.getPart()), ammoFire, tickCount);
-            if (ammoFire.getPart() == EnumDriveablePart.CORE)
+            if (ammoFire.getPart() == EnumDriveablePart.CORE || initializedType().getMagazineParts().contains(ammoFire.getPart()))
                 letTroopEscape();
             ammoFire.tick();
             // A crew that is not a player looks after itself.
@@ -923,7 +973,7 @@ public class Vehicle extends Driveable implements VehicleVisual
         }
         // Low surface grip costs steering authority gently: a vehicle on ice understeers but still answers.
         yawDelta *= SurfaceTraction.steeringFactor(surface.grip());
-        if ((braking && tracked) || !isPartIntact(EnumDriveablePart.STEERING))
+        if ((braking && tracked) || !isPartIntact(EnumDriveablePart.STEERING) && !isRudderJammed())
             yawDelta = 0F;
         // Only wheel contact keeps the terrain pose: a body resting on a ledge with its wheels over a drop has nothing
         // that aligns it, and would otherwise hold its last angle indefinitely. A wheelless type keeps its placed pose.
@@ -1107,11 +1157,30 @@ public class Vehicle extends Driveable implements VehicleVisual
     {
         VehicleType type = getVehicleType();
         if (type != null)
+            stepRudder(getInputMask());
+    }
+
+    /** Turns the wheels or the rudder by the steering keys; a jammed rudder stays where it is. Either side. */
+    private void stepRudder(int input)
+    {
+        prevWheelYaw = wheelYaw;
+        if (isRudderJammed())
         {
-            float steeringInput = isPartIntact(EnumDriveablePart.STEERING) ? axis(getInputMask(), DriveableInput.RIGHT, DriveableInput.LEFT) : 0F;
-            prevWheelYaw = wheelYaw;
-            wheelYaw = DriveableControlPhysics.dampedControl(wheelYaw, steeringInput, 1F);
+            if (level().isClientSide)
+                wheelYaw = entityData.get(DATA_JAMMED_RUDDER);
+            else if (entityData.get(DATA_JAMMED_RUDDER) != wheelYaw)
+                entityData.set(DATA_JAMMED_RUDDER, wheelYaw);
+            return;
         }
+        float steeringInput = isPartIntact(EnumDriveablePart.STEERING) ? axis(input, DriveableInput.RIGHT, DriveableInput.LEFT) : 0F;
+        wheelYaw = DriveableControlPhysics.dampedControl(wheelYaw, steeringInput, rudderShare());
+    }
+
+    /** @return whether the steering gear is shot away and has left the rudder stuck where it was, until it is rebuilt. Either side. */
+    public boolean isRudderJammed()
+    {
+        VehicleType type = getVehicleType();
+        return type != null && type.isRudderJams() && driveableData != null && isDefinedAndDestroyed(EnumDriveablePart.STEERING);
     }
 
     /** The predicted step steers the wheels; the tick then animates its completed movement. */
@@ -1258,9 +1327,7 @@ public class Vehicle extends Driveable implements VehicleVisual
         throttleRamp.resetOnZeroCrossing(getThrottle(), throttle);
         setThrottle(stepRam(type, throttle));
 
-        float steeringInput = isPartIntact(EnumDriveablePart.STEERING) ? axis(input, DriveableInput.RIGHT, DriveableInput.LEFT) : 0F;
-        prevWheelYaw = wheelYaw;
-        wheelYaw = DriveableControlPhysics.dampedControl(wheelYaw, steeringInput, 1F);
+        stepRudder(input);
     }
 
     /**

@@ -44,11 +44,21 @@ public record AmmunitionAboard(float charges, float explosivesKg)
     }
 
     /** The explosives aboard go off at once. They break no blocks, which only a pack's own death explosion may. Server side. */
-    // The explosion takes place in the constructor, as every one of Flan's does.
-    @SuppressWarnings("java:S1848")
     public void detonate(Entity machine, @Nullable LivingEntity attacker, Vec3 centre)
     {
-        float chargeKg = AmmoDetonation.burstChargeKg(explosivesKg);
+        explode(machine, attacker, centre, AmmoDetonation.burstChargeKg(explosivesKg));
+    }
+
+    /** As {@link #detonate}, for a magazine in which far more goes off together. */
+    public void detonateMagazine(Entity machine, @Nullable LivingEntity attacker, Vec3 centre)
+    {
+        explode(machine, attacker, centre, AmmoDetonation.magazineChargeKg(explosivesKg));
+    }
+
+    // The explosion takes place in the constructor, as every one of Flan's does.
+    @SuppressWarnings("java:S1848")
+    private static void explode(Entity machine, @Nullable LivingEntity attacker, Vec3 centre, float chargeKg)
+    {
         if (chargeKg <= 0F)
             return;
         CommonConfigSnapshot config = ModCommonConfig.get();

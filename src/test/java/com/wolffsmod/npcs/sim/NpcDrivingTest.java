@@ -187,4 +187,17 @@ class NpcDrivingTest
         assertEquals(45, tuning.get(NpcTuning.Value.DRIVE_ACCELERATION));
         assertEquals(0, tuning.get(NpcTuning.Value.DRIVE_PRESET));
     }
+
+    @Test
+    void aDamagedRudderTurnsLessAndAJammedOneKeepsTheShipInItsTurn()
+    {
+        NpcDriving driving = new NpcDriving();
+        Command ordered = new Command(4F, 1F);
+        assertSame(ordered, driving.answerRudder(ordered, 0F, 0.4D, 1F, false));
+        assertEquals(2F, driving.answerRudder(ordered, 0F, 0.4D, 0.5F, false).hullYaw(), 1.0E-4F);
+        Command straight = new Command(90F, 1F);
+        assertEquals(92F, driving.answerRudder(straight, 90F, 0.4D, 0F, true).hullYaw(), 1.0E-4F);
+        assertEquals(91F, driving.answerRudder(straight, 90F, 0.2D, 0F, true).hullYaw(), 1.0E-4F, "less way, less turn");
+        assertEquals(90F, driving.answerRudder(straight, 90F, 0D, 0F, true).hullYaw(), 1.0E-4F);
+    }
 }

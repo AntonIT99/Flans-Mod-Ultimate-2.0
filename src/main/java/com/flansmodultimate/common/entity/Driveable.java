@@ -7752,7 +7752,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     }
 
     /** @return the ammunition in the cargo and the weapon slots */
-    private AmmunitionAboard ammunitionAboard()
+    protected AmmunitionAboard ammunitionAboard()
     {
         return driveableData == null ? AmmunitionAboard.NONE : AmmunitionAboard.of(driveableData.getInventory());
     }
@@ -8760,12 +8760,26 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
 
     protected void applyEpicShipThrottleLimits()
     {
+        // A submarine without naval damage is moved as a broken hull once a section is gone, and makes no more way than one.
+        if (!configType.isEpicShip() && isNavalHull())
+            setThrottle(0F);
         if (!configType.isEpicShip() && !configType.isCrewEngine())
             return;
         float limit = configType.isCrewEngine() ? getCrewShare() : 1F;
         if (configType.isEpicShip())
-            limit = Math.min(limit, EpicShipPhysics.throttleLimit(epicShipDamage(), isEpicShipAtSea(), findFlotationWaterSurfaceY() - getY()));
+            limit = Math.min(limit, EpicShipPhysics.throttleLimit(epicShipDamage(), epicShipMachinery(), isEpicShipAtSea(), findFlotationWaterSurfaceY() - getY()));
         setThrottle(Mth.clamp(getThrottle(), -limit, limit));
+    }
+
+    private float epicShipMachinery()
+    {
+        return EpicShipPhysics.machinery(epicShipPart(EnumDriveablePart.ENGINE), epicShipPart(EnumDriveablePart.STEERING), configType.isRudderJams());
+    }
+
+    /** @return how well the rudder still answers, from 0 to 1: a ship's weakens with its steering gear, as in the Labjac fork */
+    protected float rudderShare()
+    {
+        return configType.isEpicShip() ? EpicShipPhysics.rudderShare(epicShipPart(EnumDriveablePart.STEERING), configType.isRudderJams()) : 1F;
     }
 
     /** Men a ship carries when fully crewed; 0 for a machine without a crew to lose. */

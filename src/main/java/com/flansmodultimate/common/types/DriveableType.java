@@ -332,6 +332,10 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
     protected boolean epicShip;
     /** Whether an {@link #epicShip} heels to the side it takes on water before that side is lost. */
     protected boolean floodingList;
+    /** Whether the rudder stays where it was when the steering gear is destroyed, instead of the ship losing its way. */
+    protected boolean rudderJams;
+    /** The parts that hold the ammunition and blow the whole machine up with it; empty leaves it behind hull and turret. */
+    protected final Set<EnumDriveablePart> magazineParts = EnumSet.noneOf(EnumDriveablePart.class);
     /** Labjac {@code mobileInfantry}: the crew numbers of this machine are the soldiers it carries, not its own crew. */
     protected boolean mobileInfantry;
     /** Labjac {@code damageVsCrew}: men of a ship's crew that fall per point of damage, in the hit points the pack gives its parts. */
@@ -880,6 +884,18 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
                 partDamageKinds.put(part, kind);
         });
 
+        forEachLine("MagazineParts", file, 1, values ->
+        {
+            for (String value : values)
+            {
+                EnumDriveablePart part = EnumDriveablePart.getPart(value);
+                if (part == null)
+                    logError("MagazineParts names an unknown part: " + value, file);
+                else
+                    magazineParts.add(part);
+            }
+        });
+
         readPartRecipes("AddRecipeParts", file);
         readPartRecipes("AddRecipePart", file);
         readPartRecipes("AddRecipieParts", file);
@@ -1347,6 +1363,7 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
         buoyancy = readValue("Buoyancy", buoyancy, file);
         epicShip = readValue("EpicShip", epicShip, file);
         floodingList = readValue("FloodingList", floodingList, file);
+        rudderJams = readValue("RudderJams", rudderJams, file);
         readCrew(file);
         canRepair = readValue("canRepair", canRepair, file);
         canRepair = readValue("NewRepairSystem", canRepair, file);

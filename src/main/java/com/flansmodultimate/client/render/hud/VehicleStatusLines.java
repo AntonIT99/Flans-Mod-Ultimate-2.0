@@ -145,6 +145,12 @@ final class VehicleStatusLines
         return List.of(new Line(text, !Float.isNaN(buoyancy) && buoyancy <= 25F ? RED : flooding.colour));
     }
 
+    /** Says why a ship no longer answers its helm, or nothing while it does. */
+    static List<Line> rudder(Driveable driveable)
+    {
+        return driveable instanceof Vehicle vehicle && vehicle.isRudderJammed() ? List.of(new Line(Component.translatable("hud.flansmodultimate.driveable.rudder_jammed"), RED)) : List.of();
+    }
+
     /** Gear, doors, air brakes, flaps and afterburner, each only where the driveable has it. */
     static List<Setting> settings(Driveable driveable)
     {

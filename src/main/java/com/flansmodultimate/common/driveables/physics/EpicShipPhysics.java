@@ -20,6 +20,7 @@ public final class EpicShipPhysics
     private static final float MAX_FLOODING_LIST = 30F;
     private static final float MAX_FLOODING_TRIM = 10F;
     private static final float FLOODING_STEP = 0.1F;
+    private static final float MIN_JAMMING_RUDDER = 0.5F;
 
     /** Undefined parts are healthy rather than zero-health naval compartments. */
     public record PartHealth(float health, float maximum)
@@ -73,11 +74,33 @@ public final class EpicShipPhysics
         return water.test(origin.add(6D, -4D, 6D)) && water.test(origin.add(-6D, -4D, -6D)) && water.test(origin.add(0D, -6D, 0D));
     }
 
-    public static float throttleLimit(Damage damage, boolean atSea, double depth)
+    /**
+     * @param machinery
+     *            what the engine and the steering gear still allow, as {@link #machinery} counts it
+     */
+    public static float throttleLimit(Damage damage, float machinery, boolean atSea, double depth)
     {
-        if (damage.buoyancyRatio() < 0.1F && depth > 1D)
+        if (damage.hullLost() || damage.buoyancyRatio() < 0.1F && depth > 1D)
             return 0F;
-        return Math.min(damage.buoyancyRatio(), atSea ? 1F : 0.3F);
+        return Math.min(Math.min(damage.buoyancyRatio(), machinery), atSea ? 1F : 0.3F);
+    }
+
+    /**
+     * The share of full throttle a ship keeps by the state of its engine and its steering gear, as in the Labjac fork. A rudder
+     * that can jam holds the ship in its turn instead of costing it speed.
+     */
+    public static float machinery(PartHealth engine, PartHealth steering, boolean rudderJams)
+    {
+        return rudderJams ? engine.ratio() : Math.min(engine.ratio(), steering.ratio());
+    }
+
+    /**
+     * How well the rudder answers by the state of the steering gear. One that can jam keeps at least half of its effect until
+     * then; it would otherwise have come back amidships by the time it jams.
+     */
+    public static float rudderShare(PartHealth steering, boolean rudderJams)
+    {
+        return rudderJams && !steering.destroyed() ? Math.max(MIN_JAMMING_RUDDER, steering.ratio()) : steering.ratio();
     }
 
     public static double verticalVelocity(double current, double healthy, boolean deeplySubmerged, Damage damage)

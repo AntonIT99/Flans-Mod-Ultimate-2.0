@@ -798,6 +798,9 @@ Selected from the Labjac keys that the Tyrants and Plebeians Redemption pack (`r
   - An inrush costs five strokes of the target's pumps, which keeps the fork's ratio for buoyancy parts of any size. Flooding needs `epicShip` and water around the hull, and leaves 1 % of the part. The splash goes to the sections a ship has, where the fork asks for all four, and not to the one that was hit.
   - `FloodingList` is an addition of the target: it heels a flooded hull before a section is lost, and is off by default.
   - Left out: repeated explosions while sinking, and the fork's sound and particle of an overkill hit.
+- **Loss of function of ships (fortieth batch, 2027-01-02):** the health of `steering` scales the rudder of an `epicShip`, `steering` and `engine` cap its throttle, and a lost hull section stops it (`EpicShipPhysics.machinery`, `Driveable`, `Vehicle`). NPC ships follow through `FlansRepairs`.
+  - The fork applies the rudder and throttle rule to every vehicle; the target keeps it to `epicShip`, so that ground vehicles keep their balance. The stop during repairs was already there.
+  - `RudderJams` and `MagazineParts` are additions of the target and off by default.
 - **Not ported:** vehicle `armorPen` / `penDecay` use the fork's unitless armour integers, which conflict with the target's millimetre armour model.
 - Validation: Focused profile, with scoped Spotless, compilation and parser/behaviour tests. Not exercised in a running game.
 

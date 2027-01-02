@@ -7,6 +7,8 @@ import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.util.Mth;
 
+import java.util.Set;
+
 /**
  * What the ammunition aboard a ground vehicle or ship does to it: a hit that gets through can set it off, and how much
  * of it is left decides how hard the vehicle goes up.
@@ -22,6 +24,9 @@ public final class AmmoDetonation
     static final float BURST_SHARE = 0.1F;
     /** Heaviest burst in kg TNT, whatever is stacked in the cargo. */
     static final float MAX_BURST_KG = 25F;
+    /** Share of the explosives aboard that goes off at once with a magazine, and the heaviest burst of one in kg TNT. */
+    static final float MAGAZINE_SHARE = 0.5F;
+    static final float MAX_MAGAZINE_KG = 100F;
     /** Charge in kg TNT assumed of an explosive round whose definition gives only a radius. */
     static final float UNKNOWN_CHARGE_KG = 0.5F;
 
@@ -36,6 +41,19 @@ public final class AmmoDetonation
         if (!load.cooksOff() || Float.isNaN(damage) || damage <= 0F || maxHealth <= 0F)
             return 0F;
         return FULL_LOAD_CHANCE * load.ammunition() * Math.min(1F, damage / maxHealth);
+    }
+
+    /**
+     * @param magazines
+     *            the parts the definition keeps the ammunition in; empty leaves it behind hull and turret
+     * @return the part whose ammunition a hit on this one may set off, or null when there is none behind it
+     */
+    @Nullable
+    public static EnumDriveablePart burningPart(EnumDriveablePart hit, PartDamageKind kind, Set<EnumDriveablePart> magazines)
+    {
+        if (magazines.isEmpty())
+            return burningPart(kind);
+        return magazines.contains(hit) ? hit : null;
     }
 
     /** @return the part that burns when the ammunition behind a hit part of this kind goes up, or null when there is none behind it */
@@ -74,5 +92,11 @@ public final class AmmoDetonation
     public static float burstChargeKg(float explosivesAboardKg)
     {
         return Float.isFinite(explosivesAboardKg) && explosivesAboardKg > 0F ? Math.min(MAX_BURST_KG, explosivesAboardKg * BURST_SHARE) : 0F;
+    }
+
+    /** @return the charge in kg TNT that goes off at once when a magazine blows up, of the explosives aboard */
+    public static float magazineChargeKg(float explosivesAboardKg)
+    {
+        return Float.isFinite(explosivesAboardKg) && explosivesAboardKg > 0F ? Math.min(MAX_MAGAZINE_KG, explosivesAboardKg * MAGAZINE_SHARE) : 0F;
     }
 }

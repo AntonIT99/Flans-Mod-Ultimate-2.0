@@ -1381,6 +1381,7 @@
   "hud.flansmodultimate.driveable.repair.running": "Naprawa: w toku",
   "hud.flansmodultimate.driveable.repair.throttle": "Naprawa: najpierw się zatrzymaj",
   "hud.flansmodultimate.driveable.roll": "Przechylenie: %s°",
+  "hud.flansmodultimate.driveable.rudder_jammed": "Ster: ZABLOKOWANY",
   "hud.flansmodultimate.driveable.shell.no_ammo": "Pocisk: brak amunicji",
   "hud.flansmodultimate.driveable.shell.ready": "Pocisk: gotowy",
   "hud.flansmodultimate.driveable.shell.ready_rounds": "Pocisk: gotowy (%s/%s)",

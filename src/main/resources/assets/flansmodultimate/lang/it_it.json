@@ -1383,6 +1383,7 @@
   "hud.flansmodultimate.driveable.repair.running": "Riparazione: in corso",
   "hud.flansmodultimate.driveable.repair.throttle": "Riparazione: prima fermati",
   "hud.flansmodultimate.driveable.roll": "Rollio: %s°",
+  "hud.flansmodultimate.driveable.rudder_jammed": "Timone: BLOCCATO",
   "hud.flansmodultimate.driveable.shell.no_ammo": "Granata: niente munizioni",
   "hud.flansmodultimate.driveable.shell.ready": "Granata: pronta",
   "hud.flansmodultimate.driveable.shell.ready_rounds": "Granata: pronta (%s/%s)",

@@ -1381,6 +1381,7 @@
   "hud.flansmodultimate.driveable.repair.running": "Repair: In progress",
   "hud.flansmodultimate.driveable.repair.throttle": "Repair: Stop first",
   "hud.flansmodultimate.driveable.roll": "Roll: %s°",
+  "hud.flansmodultimate.driveable.rudder_jammed": "Rudder: JAMMED",
   "hud.flansmodultimate.driveable.shell.no_ammo": "Shell: No Ammo",
   "hud.flansmodultimate.driveable.shell.ready": "Shell: Ready",
   "hud.flansmodultimate.driveable.shell.ready_rounds": "Shell: Ready (%s/%s)",

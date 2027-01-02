@@ -1383,6 +1383,7 @@
   "hud.flansmodultimate.driveable.repair.running": "Réparation : en cours",
   "hud.flansmodultimate.driveable.repair.throttle": "Réparation : s'arrêter d'abord",
   "hud.flansmodultimate.driveable.roll": "Roulis : %s°",
+  "hud.flansmodultimate.driveable.rudder_jammed": "Gouvernail : BLOQUÉ",
   "hud.flansmodultimate.driveable.shell.no_ammo": "Obus : aucune munition",
   "hud.flansmodultimate.driveable.shell.ready": "Obus : prêt",
   "hud.flansmodultimate.driveable.shell.ready_rounds": "Obus : prêt (%s/%s)",

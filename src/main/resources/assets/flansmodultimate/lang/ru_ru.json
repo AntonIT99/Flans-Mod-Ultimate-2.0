@@ -1383,6 +1383,7 @@
   "hud.flansmodultimate.driveable.repair.running": "Ремонт: идёт",
   "hud.flansmodultimate.driveable.repair.throttle": "Ремонт: сначала остановитесь",
   "hud.flansmodultimate.driveable.roll": "Крен: %s°",
+  "hud.flansmodultimate.driveable.rudder_jammed": "Руль: ЗАКЛИНЕН",
   "hud.flansmodultimate.driveable.shell.no_ammo": "Снаряды: нет боеприпасов",
   "hud.flansmodultimate.driveable.shell.ready": "Снаряды: готовы",
   "hud.flansmodultimate.driveable.shell.ready_rounds": "Снаряды: готовы (%s/%s)",

@@ -7,6 +7,36 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class EpicShipPhysicsTest
 {
+    @Test
+    void aRudderThatCanJamStillAnswersUntilItDoes()
+    {
+        EpicShipPhysics.PartHealth weak = new EpicShipPhysics.PartHealth(10F, 100F);
+        assertEquals(0.1F, EpicShipPhysics.rudderShare(weak, false));
+        assertEquals(0.5F, EpicShipPhysics.rudderShare(weak, true));
+        assertEquals(1F, EpicShipPhysics.rudderShare(HEALTHY, true));
+        assertEquals(0F, EpicShipPhysics.rudderShare(new EpicShipPhysics.PartHealth(0F, 100F), true));
+    }
+
+    @Test
+    void aBrokenHullStopsTheShipEvenOnTheSurface()
+    {
+        for (int section = 1; section <= 5; section++)
+            assertEquals(0F, EpicShipPhysics.throttleLimit(damage(1F, section), 1F, true, 0D));
+        assertEquals(1F, EpicShipPhysics.throttleLimit(damage(1F, -1), 1F, true, 0D));
+    }
+
+    @Test
+    void engineAndSteeringGearLimitTheThrottleUnlessTheRudderJams()
+    {
+        EpicShipPhysics.PartHealth half = new EpicShipPhysics.PartHealth(50F, 100F);
+        EpicShipPhysics.PartHealth gone = new EpicShipPhysics.PartHealth(0F, 100F);
+        assertEquals(1F, EpicShipPhysics.machinery(MISSING, MISSING, false), "a ship without these parts loses nothing");
+        assertEquals(0.5F, EpicShipPhysics.machinery(half, HEALTHY, false));
+        assertEquals(0F, EpicShipPhysics.machinery(half, gone, false));
+        assertEquals(0.5F, EpicShipPhysics.machinery(half, gone, true));
+        assertEquals(0.4F, EpicShipPhysics.throttleLimit(damage(0.9F, -1), 0.4F, true, 0D));
+    }
+
     private static final EpicShipPhysics.PartHealth HEALTHY = new EpicShipPhysics.PartHealth(100F, 100F);
     private static final EpicShipPhysics.PartHealth MISSING = new EpicShipPhysics.PartHealth(0F, 0F);
 
@@ -63,9 +93,9 @@ class EpicShipPhysicsTest
     {
         EpicShipPhysics.Damage half = damage(0.5F, -1);
         assertEquals(0.05D, EpicShipPhysics.verticalVelocity(0D, 0.1D, false, half), 1.0E-9D);
-        assertEquals(0.5F, EpicShipPhysics.throttleLimit(half, true, 0D));
-        assertEquals(0.3F, EpicShipPhysics.throttleLimit(half, false, 0D));
-        assertEquals(0F, EpicShipPhysics.throttleLimit(damage(0.09F, -1), true, 1.01D));
+        assertEquals(0.5F, EpicShipPhysics.throttleLimit(half, 1F, true, 0D));
+        assertEquals(0.3F, EpicShipPhysics.throttleLimit(half, 1F, false, 0D));
+        assertEquals(0F, EpicShipPhysics.throttleLimit(damage(0.09F, -1), 1F, true, 1.01D));
     }
 
     @Test

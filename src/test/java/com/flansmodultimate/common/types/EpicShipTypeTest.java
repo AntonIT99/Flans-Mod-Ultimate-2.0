@@ -1,11 +1,13 @@
 package com.flansmodultimate.common.types;
 
+import com.flansmodultimate.common.driveables.EnumDriveablePart;
 import com.flansmodultimate.content.ContentPack;
 import org.junit.jupiter.api.Test;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -34,6 +36,17 @@ class EpicShipTypeTest
         assertEquals(0.05F, type.getBuoyancy());
         assertEquals(-1.8F, type.getFloatOffset());
         assertFalse(read(new VehicleType(), EnumType.VEHICLE, "EpicShip false").isEpicShip());
+    }
+
+    @Test
+    void jammingRuddersAndMagazinesAreOptIn()
+    {
+        DriveableType plain = read(new VehicleType(), EnumType.VEHICLE, "EpicShip true");
+        assertFalse(plain.isRudderJams());
+        assertTrue(plain.getMagazineParts().isEmpty());
+        DriveableType ship = read(new VehicleType(), EnumType.VEHICLE, "EpicShip true", "RudderJams true", "MagazineParts citadel turret1", "MagazineParts turret2 nonsense");
+        assertTrue(ship.isRudderJams());
+        assertEquals(Set.of(EnumDriveablePart.CITADEL, EnumDriveablePart.getPart("turret1"), EnumDriveablePart.getPart("turret2")), ship.getMagazineParts());
     }
 
     private static DriveableType read(DriveableType type, EnumType kind, String... lines)

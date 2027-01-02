@@ -226,6 +226,7 @@ public final class VehicleHud
         }
         addHeat(panel, driveable, extended);
         panel.lines(VehicleStatusLines.hull(driveable, extended));
+        panel.lines(VehicleStatusLines.rudder(driveable));
     }
 
     private static void addHealth(HudPanel panel, DriveableData data, boolean extended)

@@ -1383,6 +1383,7 @@
   "hud.flansmodultimate.driveable.repair.running": "修理: 進行中",
   "hud.flansmodultimate.driveable.repair.throttle": "修理: 先に停止",
   "hud.flansmodultimate.driveable.roll": "ロール: %s°",
+  "hud.flansmodultimate.driveable.rudder_jammed": "舵：固着",
   "hud.flansmodultimate.driveable.shell.no_ammo": "砲弾: 弾切れ",
   "hud.flansmodultimate.driveable.shell.ready": "砲弾: 準備完了",
   "hud.flansmodultimate.driveable.shell.ready_rounds": "砲弾: 準備完了 (%s/%s)",

@@ -223,6 +223,33 @@ class FlansRepairsTest
         assertTrue(FlansRepairs.sunk(diver, 16D));
     }
 
+    @Test
+    void aShipIsSlowedByItsSteeringGearAndStoppedByABrokenHull()
+    {
+        Vec3 way = new Vec3(1D, 0D, 0D);
+        DriveableType ship = mock(DriveableType.class);
+        when(ship.isEpicShip()).thenReturn(true);
+        PartBody hull = steered(ship);
+        hull.damage("steering", 50F, false);
+        assertEquals(0.5F, FlansRepairs.rudderShare(hull));
+        assertEquals(0.5D, FlansRepairs.navalVelocity(hull, way, way, 0D, true).x, 1.0E-5D);
+        assertFalse(FlansRepairs.rudderJammed(hull));
+        hull.damage("bow", 1000F, false);
+        assertEquals(0.95D, FlansRepairs.navalVelocity(hull, way, way, 0D, true).x, 1.0E-5D, "it loses its way gradually");
+
+        when(ship.isRudderJams()).thenReturn(true);
+        PartBody jammed = steered(ship);
+        jammed.damage("steering", 100F, false);
+        assertTrue(FlansRepairs.rudderJammed(jammed));
+        assertEquals(1D, FlansRepairs.navalVelocity(jammed, way, way, 0D, true).x, 1.0E-5D);
+        assertEquals(1F, FlansRepairs.rudderShare(steered(mock(DriveableType.class))));
+    }
+
+    private static PartBody steered(DriveableType type)
+    {
+        return new PartBody(type, Map.of(EnumDriveablePart.CORE, box(5000F), EnumDriveablePart.BOW, box(1000F), EnumDriveablePart.STEERING, box(100F)), Vec3.ZERO, Vec3.ZERO);
+    }
+
     private static float health(PartBody body, String part)
     {
         return body.getPart(part).orElseThrow().health();

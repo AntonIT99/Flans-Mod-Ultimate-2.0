@@ -501,6 +501,7 @@ public final class PartBody implements IPartBody
         if (broken != EnumDriveablePart.CORE)
         {
             breakChildren(broken);
+            lightBrokenMagazine(broken);
             return;
         }
         wreckage.clear();
@@ -673,9 +674,35 @@ public final class PartBody implements IPartBody
         DriveablePart struck = parts.get(part);
         if (vehicle == null || owner == null || struck == null || struck.isDestroyed() || ammoFire.getPart() != null)
             return;
-        EnumDriveablePart burning = AmmoDetonation.burningPart(vehicle.getPartDamageKind(part));
+        EnumDriveablePart burning = AmmoDetonation.burningPart(part, vehicle.getPartDamageKind(part), vehicle.getMagazineParts());
         if (burning != null && owner.level().random.nextFloat() < AmmoDetonation.ignitionChance(load(), healthBefore - struck.getHealth(), struck.getMaxHealth()))
             ammoFire.light(burning, ModCommonConfig.ammoFireWarningSeconds() * 20);
+    }
+
+    /** A magazine that is shot to pieces with ammunition in it blows up without a warning, as on a driveable. */
+    private void lightBrokenMagazine(EnumDriveablePart broken)
+    {
+        VehicleType vehicle = detonatingType();
+        if (vehicle == null || owner == null || owner.level().isClientSide || !vehicle.getMagazineParts().contains(broken) || !load().cooksOff())
+            return;
+        ammoFire.out();
+        ammoFire.light(broken, 0);
+    }
+
+    /** @return the hit points the body loses as the magazine takes the whole hull with it */
+    private float explodeMagazine(ServerLevel level, DriveablePart magazine)
+    {
+        ammoFire.out();
+        DriveablePart core = parts.get(EnumDriveablePart.CORE);
+        if (core == null || core.isDestroyed() || owner == null)
+            return 0F;
+        Vec3 centre = partPointToWorld(magazine, 0.5D, 0.5D, 0.5D);
+        AmmoFireEffects.cookOff(level, centre);
+        float before = getHealth();
+        core.damage(Math.max(1F, core.getMaxHealth()), false);
+        broke(EnumDriveablePart.CORE);
+        ammunition.detonateMagazine(owner, owner instanceof LivingEntity living ? living.getLastHurtByMob() : null, centre);
+        return before - getHealth();
     }
 
     @Override
@@ -685,7 +712,8 @@ public final class PartBody implements IPartBody
             return 0F;
         VehicleType vehicle = detonatingType();
         DriveablePart part = parts.get(ammoFire.getPart());
-        if (vehicle == null || part == null || !enabled(part) || part.isDestroyed() || part.getMaxHealth() <= 0F || !load().cooksOff())
+        boolean magazine = vehicle != null && vehicle.getMagazineParts().contains(ammoFire.getPart());
+        if (vehicle == null || part == null || !enabled(part) || part.isDestroyed() && !magazine || part.getMaxHealth() <= 0F || !load().cooksOff())
         {
             ammoFire.out();
             return 0F;
@@ -701,6 +729,8 @@ public final class PartBody implements IPartBody
         }
         if (owner.tickCount % AmmoRackCookOff.PULSE_TICKS != 0)
             return 0F;
+        if (magazine)
+            return explodeMagazine(level, part);
         AmmoFireEffects.cookOff(level, centre);
         float before = getHealth();
         if (part.damage(AmmoRackCookOff.damagePerPulse(part.getMaxHealth(), vehicle.getWeakspotCookTime()), false))

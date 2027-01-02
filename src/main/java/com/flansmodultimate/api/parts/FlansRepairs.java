@@ -35,6 +35,9 @@ import java.util.function.Predicate;
 public final class FlansRepairs
 {
     private static final String TOOL_TICK = "FlansRepairToolTick";
+    private static final String STEERING = "steering";
+    /** Share of its way a ship keeps per tick once its broken hull has stopped it. */
+    private static final double COASTING = 0.95D;
 
     /** Reads session and servicing settings, or empty for a non-driveable definition. */
     public static Optional<RepairProperties> properties(IContentType content)
@@ -273,8 +276,24 @@ public final class FlansRepairs
     public static Vec3 navalVelocity(IPartBody body, Vec3 previous, Vec3 healthy, double depth, boolean atSea)
     {
         EpicShipPhysics.Damage damage = navalDamage(body);
-        float limit = EpicShipPhysics.throttleLimit(damage, atSea, depth);
-        return new Vec3(healthy.x * limit, EpicShipPhysics.verticalVelocity(previous.y, healthy.y, depth > 1D, damage), healthy.z * limit);
+        double vertical = EpicShipPhysics.verticalVelocity(previous.y, healthy.y, depth > 1D, damage);
+        if (damage.hullLost())
+            return new Vec3(previous.x * COASTING, vertical, previous.z * COASTING);
+        boolean jams = body.getType() instanceof DriveableType type && type.isRudderJams();
+        float limit = EpicShipPhysics.throttleLimit(damage, EpicShipPhysics.machinery(navalPart(body, "engine"), navalPart(body, STEERING), jams), atSea, depth);
+        return new Vec3(healthy.x * limit, vertical, healthy.z * limit);
+    }
+
+    /** How well the rudder of a ship still answers, from 0 to 1; 1 for anything without naval damage. Either side. */
+    public static float rudderShare(IPartBody body)
+    {
+        return body.getType() instanceof DriveableType type && type.isEpicShip() ? EpicShipPhysics.rudderShare(navalPart(body, STEERING), type.isRudderJams()) : 1F;
+    }
+
+    /** Whether the steering gear is gone and has left the rudder stuck where it was, which only some definitions ask for. Either side. */
+    public static boolean rudderJammed(IPartBody body)
+    {
+        return body.getType() instanceof DriveableType type && type.isRudderJams() && navalPart(body, STEERING).destroyed();
     }
 
     /**

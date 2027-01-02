@@ -3,6 +3,9 @@ package com.flansmodultimate.common.driveables.damage;
 import com.flansmodultimate.common.driveables.EnumDriveablePart;
 import org.junit.jupiter.api.Test;
 
+import java.util.EnumSet;
+import java.util.Set;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class AmmoDetonationTest
@@ -51,5 +54,24 @@ class AmmoDetonationTest
         assertEquals(AmmoDetonation.MAX_BURST_KG, AmmoDetonation.burstChargeKg(5000F), "a cargo of bombs has its limit");
         assertTrue(AmmoDetonation.decidesBlast(DriveableDamageClass.TANK));
         assertFalse(AmmoDetonation.decidesBlast(DriveableDamageClass.PLANE));
+    }
+
+    @Test
+    void namedMagazinesHoldAllTheAmmunition()
+    {
+        Set<EnumDriveablePart> magazines = EnumSet.of(EnumDriveablePart.CITADEL);
+        assertEquals(EnumDriveablePart.CITADEL, AmmoDetonation.burningPart(EnumDriveablePart.CITADEL, PartDamageKind.ARMOR, magazines));
+        assertNull(AmmoDetonation.burningPart(EnumDriveablePart.CORE, PartDamageKind.STRUCTURE, magazines));
+        assertEquals(EnumDriveablePart.CORE, AmmoDetonation.burningPart(EnumDriveablePart.BOW, PartDamageKind.STRUCTURE, EnumSet.noneOf(EnumDriveablePart.class)));
+    }
+
+    @Test
+    void aMagazineGoesUpHarderThanBurningAmmunitionButWithinBounds()
+    {
+        assertEquals(50F, AmmoDetonation.magazineChargeKg(100F));
+        assertEquals(AmmoDetonation.MAX_MAGAZINE_KG, AmmoDetonation.magazineChargeKg(1.0E6F));
+        assertEquals(0F, AmmoDetonation.magazineChargeKg(0F));
+        assertEquals(0F, AmmoDetonation.magazineChargeKg(Float.NaN));
+        assertTrue(AmmoDetonation.magazineChargeKg(20F) > AmmoDetonation.burstChargeKg(20F));
     }
 }
