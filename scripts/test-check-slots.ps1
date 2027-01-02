@@ -83,6 +83,8 @@ $null = New-Item -ItemType Directory -Force "$main/scripts", $pack
 foreach ($name in 'land.ps1', 'check-slots.ps1') { Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination "$main/scripts" }
 [IO.File]::WriteAllText("$main/scripts/validate.ps1", "Add-Content -LiteralPath '$fixture/checks.log' (`$args -join ' ')`nif (Test-Path '$fixture/fail') { exit 3 }`n")
 [IO.File]::WriteAllText("$main/.gitignore", "/src/pack/`n")
+# A check during which another worktree lands.
+Add-Content -LiteralPath "$main/scripts/validate.ps1" -Value "if (Test-Path '$fixture/land-meanwhile') { `$file = (Get-Content '$fixture/land-meanwhile').Trim(); Remove-Item '$fixture/land-meanwhile'; Set-Content ('$main/' + `$file) x; git -C '$main' add `$file; git -C '$main' -c core.hooksPath=.git/hooks commit -q -m `$file }; exit 0"
 foreach ($repository in $main, $pack)
 {
     Invoke-FixtureGit init -q -b master $repository
@@ -97,10 +99,10 @@ foreach ($repository in $main, $pack)
 Invoke-FixtureGit -C $main worktree add -q --detach $dev master
 Invoke-FixtureGit -C $pack worktree add -q --detach "$dev/src/pack" master
 function Add-Commit([string]$Repository, [string]$File) { [IO.File]::WriteAllText("$Repository/$File", "$File`n"); Invoke-FixtureGit -C $Repository add $File; Invoke-FixtureGit -C $Repository commit -q -m $File }
-function Start-Landing([string[]]$Options)
+function Start-Landing([string[]]$Options, [string]$Profile = 'Focused')
 {
     $ErrorActionPreference = 'Continue'
-    $script:landingOutput = @(& powershell -NoProfile -ExecutionPolicy Bypass -File "$dev/scripts/land.ps1" @Options -Profile Focused -Task 'two words' 2>&1 | ForEach-Object { "$_" }) -join "`n"
+    $script:landingOutput = @(& powershell -NoProfile -ExecutionPolicy Bypass -File "$dev/scripts/land.ps1" @Options -Profile $Profile -Task 'two words' 2>&1 | ForEach-Object { "$_" }) -join "`n"
     $LASTEXITCODE
 }
 function Get-Checks { @(Get-Content "$fixture/checks.log" -ErrorAction SilentlyContinue).Count }
@@ -130,9 +132,32 @@ Remove-Item "$main/second.txt"
 Assert ((Start-Landing @('-KeepBranch')) -eq 0 -and (& git -C $dev branch --show-current) -eq 'second') "Landing with a kept branch failed: $landingOutput"
 Assert ((Get-Content "$fixture/checks.log" -Tail 1) -match '-Profile Focused -Task two words') 'The options of the check were not forwarded'
 
+# The full check runs before the queue, and only a short one in it if something to build has landed meanwhile.
+foreach ($case in @{ File = 'landed.txt'; Checks = 2 }, @{ File = 'landed.md'; Checks = 1 })
+{
+    Add-Commit $dev "own-$($case.Checks).txt"
+    [IO.File]::WriteAllText("$fixture/land-meanwhile", $case.File)
+    $count = Get-Checks
+    Assert ((Start-Landing @('-KeepBranch') 'Analysis') -eq 0) "Landing after $($case.File) failed: $landingOutput"
+    Assert ((Get-Checks) - $count -eq $case.Checks) "$($case.File) landed meanwhile, but $((Get-Checks) - $count) checks ran"
+    $ran = @(Get-Content "$fixture/checks.log" -Tail $case.Checks)
+    Assert ($ran[0] -match 'Profile Analysis' -and ($case.Checks -eq 1 -or $ran[1] -match 'Profile Focused')) "Wrong checks: $ran"
+    Assert ((Test-Path "$main/own-$($case.Checks).txt") -and (Test-Path "$main/$($case.File)")) 'A commit is missing on master'
+}
+Add-Commit $dev waiting.txt
+$occupied = Enter-CheckQueue 'landing' 1 'Fixture' 5
+$count = Get-Checks
+$early = Start-Process powershell -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$dev/scripts/land.ps1`" -KeepBranch -Profile Focused -Task early" -PassThru -WindowStyle Hidden
+$null = $early.Handle
+$clock = [Diagnostics.Stopwatch]::StartNew()
+while (-not @(Get-CheckTickets 'landing').Count) { if ($clock.Elapsed.TotalSeconds -gt 120) { throw 'The landing did not queue' }; Start-Sleep -Milliseconds 100 }
+Assert ((Get-Checks) -eq $count + 1) 'The full check waited for the landing queue'
+$occupied.Dispose()
+Assert ($early.WaitForExit(120000) -and $early.ExitCode -eq 0 -and (Get-Checks) -eq $count + 1 -and (Test-Path "$main/waiting.txt")) 'The waiting landing failed or checked twice'
+
 [IO.File]::WriteAllText("$main/base.txt", "main`n"); Invoke-FixtureGit -C $main commit -q -am main
 [IO.File]::WriteAllText("$dev/base.txt", "dev`n"); Invoke-FixtureGit -C $dev commit -q -am dev
 $own = Get-Commit $dev HEAD
 Assert ((Start-Landing @()) -ne 0 -and (Get-Commit $dev HEAD) -eq $own -and -not (& git -C $dev status --porcelain)) 'A conflict was not rolled back'
-'PASS: landing of a pack with its main commit, repeated check after a rebase, refusals without side effects, push and clean-up'
+'PASS: landing of a pack with its main commit, full checks before the queue, a short one after a rebase, refusals without side effects, push and clean-up'
 Remove-Item -LiteralPath $fixture -Recurse -Force

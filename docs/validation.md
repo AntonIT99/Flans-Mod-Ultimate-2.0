@@ -145,10 +145,12 @@ Land finished commits with `scripts/land.ps1` and the options of `validate.ps1`:
 powershell -NoProfile -File scripts/land.ps1 -Profile Focused -Task 'Banner editing' -Files '<path1;path2>' -Tests '*TeamBannerBlockEntityTest'
 ```
 
-It lets one worktree land at a time. It rebases the branch and those of changed packs on `master`, runs the check, fast-forwards
-the main checkouts, pushes, and returns the worktree to a detached `master`. Since `master` cannot move meanwhile, one check is
-enough. With `-Checked` the check is only repeated if the rebase brought in something new; a landing that repeats none takes under
-a minute, one with its check prints its budget like a check. A conflict, a failed check or
+It rebases the branch and those of changed packs on `master` and runs the check, at the same time as other worktrees. Then it waits
+for its turn, since only one worktree lands at a time, fast-forwards the main checkouts, pushes, and returns the worktree to a
+detached `master`. If others have landed more than `.md` and `.ps1` files since the check, it rebases again and runs a short check
+during its turn: `Analysis` and `Deep` become `Focused`, so compilation and the selected tests are repeated, SonarLint and
+inspections are not. A test outside that selection which only the combination breaks shows up in a later check. With `-Checked`
+the first check is left out. A landing without a short check takes under a minute, one with it prints its budget. A conflict, a failed check or
 uncommitted edits in the main checkout stop it before anything lands. `-KeepBranch` stays on the branch, `-NoPush` skips the push.
 
 `scripts/test-check-slots.ps1` tests the queues and the landing without Gradle.
