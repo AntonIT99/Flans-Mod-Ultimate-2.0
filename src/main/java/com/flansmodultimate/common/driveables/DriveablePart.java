@@ -22,6 +22,7 @@ public final class DriveablePart
     private static final String LEGACY_MAX_HEALTH_SUFFIX = "_MaxHealth";
     private static final String LEGACY_FIRE_SUFFIX = "_Fire";
     private static final int DEFAULT_FIRE_TICKS = 20;
+    private static final float MIN_FLOODED_SHARE = 0.01F;
 
     private final EnumDriveablePart type;
     @Nullable
@@ -147,6 +148,16 @@ public final class DriveablePart
             if (dead)
                 crew = 0F;
         }
+    }
+
+    /** Takes buoyancy without holding up the pumps. A trace is left, as the part is not shot away. */
+    public boolean flood(float amount)
+    {
+        float next = Math.min(health, Math.max(maxHealth * MIN_FLOODED_SHARE, health - amount));
+        if (amount <= 0F || maxHealth <= 0F || isDestroyed() || next >= health)
+            return false;
+        health = next;
+        return true;
     }
 
     /** Brings one man back into a part that still stands. */

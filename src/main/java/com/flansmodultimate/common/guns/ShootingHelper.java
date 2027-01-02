@@ -393,7 +393,15 @@ public final class ShootingHelper
             PartBody.DamageReceipt previous = body.getLastDamage();
             ModelArmourDamage.Result resolved = new ModelArmourDamage.Result(damage, impact.blocked(), impact.blocked() ? 0F : impact.remainingPower(), impact.damage().shapedCharge(),
                 impact.armor(), impact.damage().penetration());
-            onEntityHit(hit.getEntity().level(), shot, bullet, hit.getEntity(), hit, hit.getHitPosition(), motion, Optional.of(resolved), data);
+            body.setStruckByRound(true);
+            try
+            {
+                onEntityHit(hit.getEntity().level(), shot, bullet, hit.getEntity(), hit, hit.getHitPosition(), motion, Optional.of(resolved), data);
+            }
+            finally
+            {
+                body.setStruckByRound(false);
+            }
             if (impact.damage().shapedCharge())
                 body.markShapedCharge(hit.getPart(), detonation, hit.getEntity().level().getGameTime());
             PartBody.DamageReceipt receipt = body.getLastDamage();

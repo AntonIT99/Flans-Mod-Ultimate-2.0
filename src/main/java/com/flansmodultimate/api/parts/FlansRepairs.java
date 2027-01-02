@@ -9,6 +9,7 @@ import com.flansmodultimate.api.content.IContentType;
 import com.flansmodultimate.common.driveables.*;
 import com.flansmodultimate.common.driveables.parts.PartBody;
 import com.flansmodultimate.common.driveables.physics.EpicShipPhysics;
+import com.flansmodultimate.common.driveables.physics.HullFlooding;
 import com.flansmodultimate.common.entity.AAGun;
 import com.flansmodultimate.common.entity.Driveable;
 import com.flansmodultimate.common.item.*;
@@ -307,10 +308,46 @@ public final class FlansRepairs
         return EpicShipPhysics.shouldDestroy(navalDamage(body), depth);
     }
 
+    /** What the leaks of one hull do over time. Create one per ship and keep it as long as the ship; server thread. */
+    public static final class HullClock
+    {
+        private final HullFlooding flooding = new HullFlooding();
+
+        /** Lets water in through a damaged hull, once per tick of a fully manned ship while it is afloat. Returns whether the hull lost buoyancy. */
+        public boolean leak(IPartBody body)
+        {
+            return body instanceof PartBody parts && flooding.tickInrush(HullFlooding.integrity(parts.enabledParts())) && parts.flood();
+        }
+
+        /** Counts, once per tick, how long a hull section has been gone. Returns whether the ship is lost by now even where it cannot sink. */
+        public boolean lost(IPartBody body)
+        {
+            return flooding.tickLost(navalDamage(body));
+        }
+
+        /** Forgets the leaks and the time, as for a ship made whole. */
+        public void reset()
+        {
+            flooding.reset();
+        }
+    }
+
+    /** Whether the naval rules move this hull: always that of a ship with naval damage, and that of another submarine once a section is gone. Either side. */
+    public static boolean navalHull(IPartBody body)
+    {
+        return body.getType() instanceof DriveableType type && (type.isEpicShip() || type.isSinkable() && navalDamage(body).hullLost());
+    }
+
     private static EpicShipPhysics.Damage navalDamage(IPartBody body)
     {
-        return EpicShipPhysics.damage(navalPart(body, "buoyancy"), navalPart(body, "bow"), navalPart(body, "stern"), navalSide(body, "left", "port"), navalSide(body, "right", "starboard"),
-            navalPart(body, "midsection"));
+        EpicShipPhysics.PartHealth buoyancy = navalPart(body, "buoyancy");
+        EpicShipPhysics.PartHealth bow = navalPart(body, "bow");
+        EpicShipPhysics.PartHealth stern = navalPart(body, "stern");
+        EpicShipPhysics.PartHealth port = navalSide(body, "left", "port");
+        EpicShipPhysics.PartHealth starboard = navalSide(body, "right", "starboard");
+        EpicShipPhysics.PartHealth midsection = navalPart(body, "midsection");
+        return body.getType() instanceof DriveableType type && type.isFloodingList() ? EpicShipPhysics.listingDamage(buoyancy, bow, stern, port, starboard, midsection)
+            : EpicShipPhysics.damage(buoyancy, bow, stern, port, starboard, midsection);
     }
 
     private static EpicShipPhysics.PartHealth navalPart(IPartBody body, String name)

@@ -228,6 +228,12 @@ public class VehicleType extends DriveableType
     }
 
     @Override
+    public boolean isSinkable()
+    {
+        return super.isSinkable() || canDive;
+    }
+
+    @Override
     public boolean isTracked()
     {
         return tank;

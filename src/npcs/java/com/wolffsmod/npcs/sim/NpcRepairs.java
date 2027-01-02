@@ -24,11 +24,15 @@ import java.util.Map;
 /** Per-NPC repair sessions and clocks; all rates operate in model part HP, never Custom NPCs' entity HP. Server thread. */
 public final class NpcRepairs
 {
+    private static final String BUOYANCY = "buoyancy";
+
     private final Map<String, Float> previous = new HashMap<>();
     private final Map<String, Long> damaged = new HashMap<>();
     private final Map<String, Integer> clocks = new HashMap<>();
     private int remaining;
     private int buoyancyClock;
+    private float leakPace;
+    private final FlansRepairs.HullClock hull = new FlansRepairs.HullClock();
     private Vec3 navalVelocity = Vec3.ZERO;
     /** The trim a flooding hull has settled into, in degrees, likewise its list. Server side; synced with the rest of its pose. */
     @Getter
@@ -57,6 +61,7 @@ public final class NpcRepairs
         clocks.clear();
         remaining = 0;
         buoyancyClock = 0;
+        hull.reset();
         navalVelocity = Vec3.ZERO;
         navalPitch = 0F;
         navalRoll = 0F;
@@ -65,7 +70,7 @@ public final class NpcRepairs
     /** Applied after normal floating so flooding can lower a ship instead of the waterline controller cancelling it. */
     public void shipMotion(EntityNPCInterface npc, IPartBody body)
     {
-        if (npc.level().isClientSide || !npc.isAlive() || !FlansRepairs.properties(body.getType()).map(RepairProperties::ship).orElse(false) || !NpcEquipment.enabled(npc, Feature.PART_EFFECTS))
+        if (npc.level().isClientSide || !npc.isAlive() || !FlansRepairs.navalHull(body) || !NpcEquipment.enabled(npc, Feature.PART_EFFECTS))
             return;
         int depth = 0;
         while (depth <= 16 && npc.level().getFluidState(npc.blockPosition().above(depth)).is(FluidTags.WATER))
@@ -75,7 +80,7 @@ public final class NpcRepairs
         FlansRepairs.NavalAttitude attitude = FlansRepairs.navalAttitude(body, navalPitch, navalRoll);
         navalPitch = attitude.pitch();
         navalRoll = attitude.roll();
-        if (FlansRepairs.sunk(body, depth))
+        if ((depth > 0 || npc.onGround()) && hull.lost(body) || FlansRepairs.sunk(body, depth))
             npc.setHealth(0F);
     }
 
@@ -159,7 +164,7 @@ public final class NpcRepairs
             clocks.remove(part.name());
             return;
         }
-        if (settings.ship() && part.name().equalsIgnoreCase("buoyancy") || remaining == 0 && !carrier)
+        if (settings.ship() && part.name().equalsIgnoreCase(BUOYANCY) || remaining == 0 && !carrier)
             return;
         int interval = settings.ship() ? FlansRepairs.shipInterval(crew(npc, body, part.name()), totalCrew) : 20;
         int clock = clocks.getOrDefault(part.name(), 0) + 1;
@@ -172,11 +177,31 @@ public final class NpcRepairs
         clocks.put(part.name(), clock);
     }
 
+    /**
+     * Lets water in through a damaged hull. Only together with the repairs, as every scratch would sink a ship without pumps, and
+     * slowed as they are, as the seats of an NPC ship are seldom manned.
+     */
+    private void tickLeaks(EntityNPCInterface npc, IPartBody body, float crew)
+    {
+        if (!npc.isInWater() || !NpcEquipment.enabled(npc, Feature.PART_EFFECTS))
+            return;
+        leakPace += (float) FlansRepairs.buoyancyInterval(1F) / FlansRepairs.buoyancyInterval(crew);
+        if (leakPace < 1F)
+            return;
+        leakPace -= 1F;
+        if (!hull.leak(body))
+            return;
+        // Water is no hit: it must not hold up the pumps.
+        body.getPart(BUOYANCY).ifPresent(part -> previous.put(part.name(), part.health()));
+        changed(npc, body);
+    }
+
     private void tickBuoyancy(EntityNPCInterface npc, IPartBody body, RepairProperties settings, float crew)
     {
         if (!settings.ship())
             return;
-        PartState part = body.getPart("buoyancy").orElse(null);
+        tickLeaks(npc, body, crew);
+        PartState part = body.getPart(BUOYANCY).orElse(null);
         if (part == null || npc.level().getGameTime() - damaged.getOrDefault(part.name(), -100L) < 100L)
         {
             buoyancyClock = 0;

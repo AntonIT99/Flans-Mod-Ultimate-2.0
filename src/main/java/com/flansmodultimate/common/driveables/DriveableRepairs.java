@@ -1,8 +1,10 @@
 package com.flansmodultimate.common.driveables;
 
 import com.flansmodultimate.api.parts.FlansRepairs;
+import com.flansmodultimate.common.driveables.physics.HullFlooding;
 import com.flansmodultimate.common.entity.Driveable;
 import com.flansmodultimate.common.entity.Plane;
+import lombok.Getter;
 
 import java.util.Collection;
 import java.util.Comparator;
@@ -18,6 +20,9 @@ public final class DriveableRepairs
     public static final int REBUILD_TICKS = 200;
 
     private final Map<EnumDriveablePart, Integer> clocks = new EnumMap<>(EnumDriveablePart.class);
+    /** The leaks the pumps work against */
+    @Getter
+    private final HullFlooding flooding = new HullFlooding();
     private int buoyancyClock;
     private int crewClock;
     private int serviceTicks;
@@ -99,6 +104,8 @@ public final class DriveableRepairs
         if (type == null || !type.isEpicShip() || data == null)
             return;
         DriveablePart buoyancy = data.getPart(EnumDriveablePart.BUOYANCY);
+        if (buoyancy != null && driveable.isAfloat() && flooding.tickInrush(HullFlooding.integrity(data.getParts().values())))
+            buoyancy.flood(HullFlooding.inrushAmount(buoyancy.getMaxHealth()));
         if (buoyancy == null || buoyancy.getRepairDelay() > 0)
         {
             buoyancyClock = 0;

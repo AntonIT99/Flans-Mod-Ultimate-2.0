@@ -180,6 +180,65 @@ class FlansRepairsTest
         verify(stack).shrink(1);
     }
 
+    @Test
+    void aRoundFarTooStrongTearsAtTheWholeHullOfAShipAndABlastDoesNot()
+    {
+        DriveableType ship = mock(DriveableType.class);
+        when(ship.isEpicShip()).thenReturn(true);
+        PartBody hull = hull(ship);
+        hull.damage("turret", 250F, false);
+        assertEquals(1000F, health(hull, "bow"));
+        hull = hull(ship);
+        hull.setStruckByRound(true);
+        hull.damage("turret", 250F, false);
+        assertEquals(900F, health(hull, "bow"));
+        assertEquals(900F, health(hull, "stern"));
+        PartBody tank = hull(mock(DriveableType.class));
+        tank.setStruckByRound(true);
+        tank.damage("turret", 250F, false);
+        assertEquals(1000F, health(tank, "bow"));
+    }
+
+    @Test
+    void aDamagedHullLeaksAndABrokenSubmarineFollowsTheNavalRules()
+    {
+        DriveableType ship = mock(DriveableType.class);
+        when(ship.isEpicShip()).thenReturn(true);
+        PartBody hull = hull(ship);
+        FlansRepairs.HullClock clock = new FlansRepairs.HullClock();
+        for (int tick = 0; tick < 400; ++tick)
+            assertFalse(clock.leak(hull));
+        hull.damage("bow", 500F, false);
+        int leaks = 0;
+        for (int tick = 0; tick < 400; ++tick)
+            leaks += clock.leak(hull) ? 1 : 0;
+        assertTrue(leaks > 0);
+        assertEquals(600F - leaks * 50F, health(hull, "buoyancy"), 0.01F);
+        DriveableType submarine = mock(DriveableType.class);
+        when(submarine.isSinkable()).thenReturn(true);
+        PartBody diver = hull(submarine);
+        assertFalse(FlansRepairs.navalHull(diver));
+        diver.damage("bow", 1000F, false);
+        assertTrue(FlansRepairs.navalHull(diver));
+        assertTrue(FlansRepairs.sunk(diver, 16D));
+    }
+
+    private static float health(PartBody body, String part)
+    {
+        return body.getPart(part).orElseThrow().health();
+    }
+
+    private static PartBody hull(DriveableType type)
+    {
+        return new PartBody(type, Map.of(EnumDriveablePart.CORE, box(5000F), EnumDriveablePart.TURRET, box(100F), EnumDriveablePart.BOW, box(1000F), EnumDriveablePart.STERN, box(1000F),
+            EnumDriveablePart.BUOYANCY, box(600F)), Vec3.ZERO, Vec3.ZERO);
+    }
+
+    private static CollisionBox box(float health)
+    {
+        return CollisionBox.inWorldUnits(health, -1F, 0F, -1F, 2F, 2F, 2F, 1F, 0F);
+    }
+
     private static PartBody body(DriveableType type)
     {
         return new PartBody(type, Map.of(EnumDriveablePart.CORE, CollisionBox.inWorldUnits(1000F, -1F, 0F, -1F, 2F, 2F, 2F, 1F, 0F), EnumDriveablePart.LEFT_TRACK,

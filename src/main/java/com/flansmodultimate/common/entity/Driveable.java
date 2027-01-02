@@ -1909,7 +1909,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             setFlag(FLAG_CARRIED, carry.isActive());
         if (ticksRepairing > 0)
             setThrottle(0F);
-        finishEpicShipSinking();
+        finishSinking();
         if (isRemoved())
             return;
         if (collisionHelper != null)
@@ -6175,6 +6175,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
                 shapedChargeImpact = new ShapedChargeImpact(hit.getPart(), detonation, level().getGameTime());
                 applyHeatSpall(shot, hit.getPart(), armorHit.isArmoured() ? resolvedDamage.penetration().overmatch() : 2F);
             }
+            splashOverkill(hit.getPart(), damage);
             if (!part.isDestroyed())
             {
                 if (!armourBlocked && appliedDamage > 0F)
@@ -6183,6 +6184,26 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             }
             onPartDestroyed(part.getType());
             return Math.max(0F, damage - previousHealth);
+        }
+
+        /** A round far too strong for the part it hits tears at the hull around it, so that a turret does not shield a ship. */
+        private void splashOverkill(EnumDriveablePart hit, float damage)
+        {
+            DriveablePart part = driveableData.getPart(hit);
+            if (destroyed || !configType.isEpicShip() || part == null)
+                return;
+            float splash = HullFlooding.overkillSplash(damage, part.getMaxHealth());
+            if (splash <= 0F)
+                return;
+            for (EnumDriveablePart section : HullFlooding.splashedSections(hit))
+            {
+                DriveablePart hull = driveableData.getPart(section);
+                if (hull == null || hull.getMaxHealth() <= 0F || hull.isDestroyed())
+                    continue;
+                hull.wear(splash);
+                if (hull.isDestroyed())
+                    onPartDestroyed(section);
+            }
         }
 
         /** Spall from a HEAT jet hurts whoever sits in the part it went through. */
@@ -8583,7 +8604,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             if (Double.isFinite(bottom) && flotationPointInWater(new Vec3(getX(), bottom, getZ())))
                 return true;
         }
-        boolean bodyContact = configType.getWheelPositions().isEmpty() || (configType.isEpicShip() && epicShipDamage().sinking());
+        boolean bodyContact = configType.getWheelPositions().isEmpty() || (configType.isSinkable() && epicShipDamage().sinking());
         return submergedFlotationWheels() > 0 || (bodyContact && isInWater()) || Double.isFinite(legacyWaterlineDepth());
     }
 
@@ -8670,8 +8691,14 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
 
     private EpicShipPhysics.Damage epicShipDamage()
     {
-        return EpicShipPhysics.damage(epicShipPart(EnumDriveablePart.BUOYANCY), epicShipPart(EnumDriveablePart.BOW), epicShipPart(EnumDriveablePart.STERN),
-            epicShipSide(EnumDriveablePart.LEFT, EnumDriveablePart.PORT), epicShipSide(EnumDriveablePart.RIGHT, EnumDriveablePart.STARBOARD), epicShipPart(EnumDriveablePart.MIDSECTION));
+        EpicShipPhysics.PartHealth buoyancy = epicShipPart(EnumDriveablePart.BUOYANCY);
+        EpicShipPhysics.PartHealth bow = epicShipPart(EnumDriveablePart.BOW);
+        EpicShipPhysics.PartHealth stern = epicShipPart(EnumDriveablePart.STERN);
+        EpicShipPhysics.PartHealth port = epicShipSide(EnumDriveablePart.LEFT, EnumDriveablePart.PORT);
+        EpicShipPhysics.PartHealth starboard = epicShipSide(EnumDriveablePart.RIGHT, EnumDriveablePart.STARBOARD);
+        EpicShipPhysics.PartHealth midsection = epicShipPart(EnumDriveablePart.MIDSECTION);
+        return configType.isFloodingList() ? EpicShipPhysics.listingDamage(buoyancy, bow, stern, port, starboard, midsection)
+            : EpicShipPhysics.damage(buoyancy, bow, stern, port, starboard, midsection);
     }
 
     private EpicShipPhysics.PartHealth epicShipPart(EnumDriveablePart part)
@@ -8688,7 +8715,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
 
     private Vec3 applyEpicShipFlotation(Vec3 healthy)
     {
-        if (!configType.isEpicShip())
+        if (!isNavalHull())
             return healthy;
         EpicShipPhysics.Damage damage = epicShipDamage();
         double waterline = getY();
@@ -8701,17 +8728,53 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             waterline = bottom + draft;
         boolean deep = findFlotationWaterSurfaceY() > waterline + 1D;
         double vertical = EpicShipPhysics.verticalVelocity(getDeltaMovement().y, healthy.y, deep, damage);
-        setOrientation(getYaw(), EpicShipPhysics.pitch(getPitch(), damage), EpicShipPhysics.roll(getRoll(), damage));
+        settleNavalHull(damage);
         return new Vec3(healthy.x, vertical, healthy.z);
     }
 
-    private void finishEpicShipSinking()
+    /** What is left of the way a submerged hull is steered up or down once it takes on water or breaks. */
+    protected Vec3 applyDivingFlooding(Vec3 ordered)
     {
-        if (!configType.isEpicShip() || level().isClientSide || isRemoved())
+        if (!isNavalHull())
+            return ordered;
+        EpicShipPhysics.Damage damage = epicShipDamage();
+        settleNavalHull(damage);
+        return new Vec3(ordered.x, EpicShipPhysics.divingVelocity(getDeltaMovement().y, ordered.y, damage), ordered.z);
+    }
+
+    /** Whether the hull lies in water, also one whose origin is above the surface. */
+    public boolean isAfloat()
+    {
+        return isInWater() || isFloatingOnWater();
+    }
+
+    private void settleNavalHull(EpicShipPhysics.Damage damage)
+    {
+        setOrientation(getYaw(), EpicShipPhysics.pitch(getPitch(), damage), EpicShipPhysics.roll(getRoll(), damage));
+    }
+
+    /** Whether the naval rules move the hull: always that of an {@code EpicShip}, and that of another submarine once it is broken. */
+    protected boolean isNavalHull()
+    {
+        return configType.isEpicShip() || configType.isSinkable() && epicShipDamage().hullLost();
+    }
+
+    private void finishSinking()
+    {
+        if (!configType.isSinkable() || level().isClientSide || isRemoved() || destroyed || driveableData == null)
             return;
-        double depth = findFlotationWaterSurfaceY() - getY();
-        if (EpicShipPhysics.shouldDestroy(epicShipDamage(), depth))
+        EpicShipPhysics.Damage damage = epicShipDamage();
+        // A hull that flies is not lost to the sea.
+        boolean timeOver = (isAfloat() || onGround()) && repairs.getFlooding().tickLost(damage);
+        if (timeOver || damage.sinking() && EpicShipPhysics.shouldDestroy(damage, sinkingDepth()))
             destroyDriveable();
+    }
+
+    /** How deep the origin is under water. The keel of a deep hull lies too far down to find the surface from there. */
+    private double sinkingDepth()
+    {
+        double surface = findWaterSurfaceY(position());
+        return (Double.isFinite(surface) ? surface : findFlotationWaterSurfaceY()) - getY();
     }
 
     private double findFlotationWaterSurfaceY()

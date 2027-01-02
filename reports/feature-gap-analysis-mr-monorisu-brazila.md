@@ -794,6 +794,10 @@ Selected from the Labjac keys that the Tyrants and Plebeians Redemption pack (`r
   - The model shown is that of the driveable itself, where the fork draws the same tank or biplane for all. The status lines appear only where they apply, and the repair line only when there is damage.
   - Damage control has no resting time after a repair here, so the readout has no such state. Flaps are shown for any aeroplane with landing flaps instead of those faster than 600.
   - Left out: `radarPositionOffset`, as the screen finds its own place; the key for a range of 250 blocks; the readouts of the active protection system, multikills and munition weight.
+- **Flooding and sinking (thirty-ninth batch, 2027-01-02):** hull damage of an `epicShip` floods it at the fork's intervals of 40 to 400 ticks, an overkill round costs bow, sides and stern 0.4 times its damage, a ship with a lost section dies after 1200 or 1800 ticks in shallow water or aground, and `canDive` vehicles sink once a section is lost (`HullFlooding`, `EpicShipPhysics`, `DriveableRepairs`). NPC ships follow through `FlansRepairs.HullClock`.
+  - An inrush costs five strokes of the target's pumps, which keeps the fork's ratio for buoyancy parts of any size. Flooding needs `epicShip` and water around the hull, and leaves 1 % of the part. The splash goes to the sections a ship has, where the fork asks for all four, and not to the one that was hit.
+  - `FloodingList` is an addition of the target: it heels a flooded hull before a section is lost, and is off by default.
+  - Left out: repeated explosions while sinking, and the fork's sound and particle of an overkill hit.
 - **Not ported:** vehicle `armorPen` / `penDecay` use the fork's unitless armour integers, which conflict with the target's millimetre armour model.
 - Validation: Focused profile, with scoped Spotless, compilation and parser/behaviour tests. Not exercised in a running game.
 

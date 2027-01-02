@@ -357,7 +357,7 @@ public class Vehicle extends Driveable implements VehicleVisual
         double depth = getDiveDepth();
         if (!Double.isFinite(depth) || divingRate >= 0F && depth <= SubmarineDiving.SUBMERGED_DEPTH)
             return null;
-        return new Vec3(velocity.x, SubmarineDiving.verticalVelocity(divingRate, type.getDiveSpeed(), type.getSurfaceSpeed()), velocity.z);
+        return applyDivingFlooding(new Vec3(velocity.x, SubmarineDiving.verticalVelocity(divingRate, type.getDiveSpeed(), type.getSurfaceSpeed()), velocity.z));
     }
 
     /** Uses up and refills a diving vehicle's oxygen and crushes a hull below its crush depth. Server side. */
@@ -740,7 +740,7 @@ public class Vehicle extends Driveable implements VehicleVisual
             roll = 0F;
         }
 
-        boolean navalPose = type.isEpicShip() && isFloatingOnWater();
+        boolean navalPose = isNavalHull() && isFloatingOnWater();
         setOrientation(getYaw() + yawDelta, navalPose ? getPitch() : pitch, navalPose ? getRoll() : roll);
 
         Vec3 legacyForward = LegacyDriveableCoordinates.toLocal(new Vec3(1D, 0D, 0D));
@@ -1171,7 +1171,7 @@ public class Vehicle extends Driveable implements VehicleVisual
             return diving;
         if (isFloatingOnWater())
         {
-            if (!type.isEpicShip())
+            if (!isNavalHull())
                 setOrientation(getYaw(), approach(getPitch(), 0F, 1.5F), approach(getRoll(), 0F, 1.5F));
             return applyGravityAndBuoyancy(velocity, 0D);
         }

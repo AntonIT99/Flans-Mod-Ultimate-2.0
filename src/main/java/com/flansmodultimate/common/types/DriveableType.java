@@ -329,6 +329,8 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
     protected float buoyancy = 0.0165F;
     /** Opt-in Labjac naval compartment damage, listing and sinking rules. */
     protected boolean epicShip;
+    /** Whether an {@link #epicShip} heels to the side it takes on water before that side is lost. */
+    protected boolean floodingList;
     /** Labjac {@code mobileInfantry}: the crew numbers of this machine are the soldiers it carries, not its own crew. */
     protected boolean mobileInfantry;
     /** Labjac {@code damageVsCrew}: men of a ship's crew that fall per point of damage, in the hit points the pack gives its parts. */
@@ -1312,6 +1314,7 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
         floatOnWater = readValue("FloatOnWater", floatOnWater, file);
         buoyancy = readValue("Buoyancy", buoyancy, file);
         epicShip = readValue("EpicShip", epicShip, file);
+        floodingList = readValue("FloodingList", floodingList, file);
         readCrew(file);
         canRepair = readValue("canRepair", canRepair, file);
         canRepair = readValue("NewRepairSystem", canRepair, file);
@@ -1804,6 +1807,12 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
     {
         PartDamageKind kind = part == null ? null : partDamageKinds.get(part);
         return kind != null ? kind : PartDamageKind.defaultFor(part);
+    }
+
+    /** Whether the loss of a hull section sends it to the bottom: ships with naval damage, and submarines with or without it. */
+    public boolean isSinkable()
+    {
+        return isEpicShip();
     }
 
     /** Water-only hulls qualify; amphibious ground vehicles and aircraft with flight controls do not. */

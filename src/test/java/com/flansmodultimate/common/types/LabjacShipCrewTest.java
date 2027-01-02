@@ -46,6 +46,16 @@ class LabjacShipCrewTest
         assertEquals(1, vehicle("crewEngine true", BOW).getCrewComplements().size());
     }
 
+    @Test
+    void shipsAndSubmarinesSinkWhenTheirHullBreaksAndAListIsOptional()
+    {
+        assertTrue(vehicle("EpicShip true").isSinkable());
+        assertTrue(vehicle("CanDive true").isSinkable());
+        assertFalse(vehicle(BOW).isSinkable());
+        assertFalse(vehicle("EpicShip true").isFloodingList());
+        assertTrue(vehicle("EpicShip true", "FloodingList true").isFloodingList());
+    }
+
     private static VehicleType vehicle(String... lines)
     {
         List<String> all = new ArrayList<>(List.of("ShortName testCrew"));

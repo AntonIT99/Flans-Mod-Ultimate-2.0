@@ -10,6 +10,7 @@ import com.flansmodultimate.common.driveables.*;
 import com.flansmodultimate.common.driveables.armor.*;
 import com.flansmodultimate.common.driveables.collision.*;
 import com.flansmodultimate.common.driveables.damage.*;
+import com.flansmodultimate.common.driveables.physics.HullFlooding;
 import com.flansmodultimate.common.raytracing.hits.BulletHit;
 import com.flansmodultimate.common.raytracing.hits.PartBodyHit;
 import com.flansmodultimate.common.types.DriveableType;
@@ -76,6 +77,8 @@ public final class PartBody implements IPartBody
     private double reach = -1D;
     @Nullable
     private ShapedChargeImpact shapedChargeImpact;
+    /** Whether the next damage comes from a round rather than a blast, which reaches every part by itself. Server side. */
+    private boolean struckByRound;
     /** Last accepted part damage, after the wearer's own damage modifiers, used to preserve its unspent budget. */
     @Getter
     @Nullable
@@ -457,8 +460,39 @@ public final class PartBody implements IPartBody
         float partHealth = part.getHealth();
         if (part.damage(amount, fire))
             broke(part.getType());
+        if (struckByRound && type instanceof DriveableType driveable && driveable.isEpicShip())
+            splashOverkill(part, amount);
         lastDamage = new DamageReceipt(part.getType(), amount, part.isDestroyed() ? Math.max(0F, amount - partHealth) : 0F);
         return before - getHealth();
+    }
+
+    /** Says that the damage until the next call comes from a round, which tears at the whole hull of a ship when it is far too strong. */
+    public void setStruckByRound(boolean round)
+    {
+        struckByRound = round;
+    }
+
+    private void splashOverkill(DriveablePart hit, float amount)
+    {
+        float splash = HullFlooding.overkillSplash(amount, hit.getMaxHealth());
+        if (splash <= 0F)
+            return;
+        for (EnumDriveablePart section : HullFlooding.splashedSections(hit.getType()))
+        {
+            DriveablePart hull = parts.get(section);
+            if (hull == null || !enabled(hull) || hull.isDestroyed())
+                continue;
+            hull.wear(splash);
+            if (hull.isDestroyed())
+                broke(section);
+        }
+    }
+
+    /** Lets water in through the damaged hull. @return whether it cost the hull buoyancy */
+    public boolean flood()
+    {
+        DriveablePart buoyancy = parts.get(EnumDriveablePart.BUOYANCY);
+        return buoyancy != null && enabled(buoyancy) && buoyancy.flood(HullFlooding.inrushAmount(buoyancy.getMaxHealth()));
     }
 
     /** Breaks what hangs on a part that has just broken, and notes what the core leaves behind as a wreck. */
