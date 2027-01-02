@@ -3,6 +3,7 @@ package com.flansmodultimate.client.render;
 import com.flansmodultimate.client.outside.OutsideScene;
 import com.flansmodultimate.client.render.effects.GlowOverSky;
 import com.flansmodultimate.client.render.gpu.GpuModelCache;
+import com.flansmodultimate.client.render.light.ShaderPackLights;
 import com.flansmodultimate.client.render.texture.PackTextures;
 import com.flansmodultimate.platform.render.ImpostorShaders;
 import com.flansmodultimate.platform.render.ShaderPlatform;
@@ -93,8 +94,10 @@ public class CustomRenderType
         RenderSystem.enableBlend();
         RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ONE,
             GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
+        ShaderPackLights.startLitSurface();
     }, () ->
     {
+        ShaderPackLights.endGlow();
         RenderSystem.disableBlend();
         RenderSystem.defaultBlendFunc();
     });
@@ -104,8 +107,10 @@ public class CustomRenderType
     {
         RenderSystem.enableBlend();
         RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
+        ShaderPackLights.startHalo();
     }, () ->
     {
+        ShaderPackLights.endGlow();
         RenderSystem.disableBlend();
         RenderSystem.defaultBlendFunc();
     });
