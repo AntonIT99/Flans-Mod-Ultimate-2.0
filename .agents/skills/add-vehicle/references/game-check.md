@@ -34,4 +34,9 @@ Only on the user's request. Follow the skill `flans-game-testing` and `docs/test
 - `take_picture` takes about 15 ticks and blocks the trigger meanwhile. For flash and short puffs hold the mouse button, wait 4 ticks and use `ui_capture`, from
   outside with the action `flansmodultimate.camera` and `view` 1 or 2.
 - Try particles without a restart: `/particle flansmod:<name> x y z vx vy vz 1 0 force`.
+- Ships: `summon` ignores `Rotation`, the heading is `driveable_yaw` (0 points the bow west, 180 east). Speed needs a lane of several hundred blocks of deep water: dig it with
+  `fill … water` under `doFluidTick false`, and remove earlier ships first. A heavy ship takes minutes to her full speed.
+- Turn every turret to the side before judging shots: with the gun forward, a muzzle that does not turn with it looks right.
+- Damage below the waterline: `flansmodultimate_explode` with a torpedo type beside the hull. Commands and selectors reach only loaded chunks, so go near a distant ship first.
+- Count the shots of a battery with command blocks that tag each new `flansmodultimate:bullet` and add to a score per `fireable_gun.info_type`.
 - Collect the faults of one run, fix them together, then start once more.

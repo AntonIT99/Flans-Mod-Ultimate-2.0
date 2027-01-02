@@ -114,8 +114,12 @@ sounds have no position in the world.
 - Torpedo tubes: `FixedPrimary` with `PrimaryAngle 1 0 0` for the bow, `FixedSecondary` with `SecondaryAngle -1 0 0` for the stern. Put the muzzles below the waterline.
 - Draw hitboxes, seats and muzzles over the boxes of the model before the first build: on a hull of 67 m an error of a metre is hard to see in the game.
 - A ship with many mounts: `EpicShip true` with the parts `buoyancy`, `bow`, `stern`, `left` and `right` for flooding, and `centralControl true`, so that the mounts without a
-  gunner follow the driver. One gun definition per mount: its `RoundsPerMin` counts all barrels, which fire in turn (`barrels`, `barrelSpread`), so it needs a category of its own.
+  gunner follow the driver. One gun definition per mount: its `RoundsPerMin` counts all barrels, which fire in turn, so it needs a category of its own.
+- Leave out `barrels` and `barrelSpread` for guns of the model: the game measures their barrels and pivot. With these keys `GunOrigin` counts as the pivot, and the gun fires from one
+  fixed point however it is turned.
 - A mount rests in the middle of its arc. Arcs of a turret astern go round 180 (`35 325`), those of an anti-aircraft gun from 0 to 180 on starboard. All mounts are modelled
-  facing forward, and seat, axis and `GunOrigin` are given in that pose as well.
+  facing forward, with axis and `GunOrigin` in that pose. The seat is given where the gunner sits with the mount in the middle of its arc.
+- Muzzle blasts of seat guns need `PassengerHasParticles <seat> true` before `PassengerShootParticles <seat> <particle> <ahead> <up> <speed> <speed up> <speed aside>`. One particle is
+  a speck beside a battleship: string fire and smoke out over the length of the real blast.
 - There are only sixteen parts `turret1` to `turret16` and eight `director1` to `director8`. They take the armour of the main turrets unless `PartArmorMm` gives them thinner walls.
 - War Thunder's gun events must play to their end. Stopped after the first shot, they lose their roar and leave a file of a few kilobytes: compare its size with that of another gun.

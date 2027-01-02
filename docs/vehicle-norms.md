@@ -111,9 +111,9 @@ crew stands, plain on the hull. The boxes include the weapons.
 | Above 215 m: battleship | 3000-4500 | 1 |
 
 - A submarine somewhat longer than 80 m, such as the Type IX D, stays in the row of its relatives.
-- The ranges above 1200 boxes are **provisional**: no frame rate was measured for them. Aim for the lower end, about 3000 for the Bismarck.
-  Before such a ship is finished, check the frame rate with several in view, with and without a shader pack. Shader packs are the main risk,
-  because the GPU model cache does not work with them.
+- Measured with the Bismarck of about 2600 boxes, whole ships in view at 1280 x 800, on a fast PC limited to 120 fps. Without shaders 24 of them still
+  reach the limit. With a shader pack (BSL), which the GPU model cache does not work with, one reaches the limit, two give about 110 fps, four 62, twelve 24.
+  So aim for the lower end of the ranges above 1200 boxes, and check a ship that exceeds the Bismarck with two and four in view under a shader pack.
 - The pixels per unit are the minimum and hold for the hull. One pixel per unit is as fine as a vanilla block. Unlike on other vehicles, the
   near zone may be finer. Split long hulls into sections, so that no texture exceeds 4096 pixels.
 
