@@ -144,4 +144,68 @@ class HoverDriveTest
             drive.stepLean(SPEEDER, 1F, 0F, 1F);
         assertEquals(0F, drive.getLeanRoll(), 0.1F, "stands still");
     }
+
+    /** Holds a turn at full drive, as the vehicle does it, and returns its largest slip in degrees, its lowest speed and how far it turned. */
+    private static double[] turn(float yawPerTick, double grip, double topSpeed, int ticks)
+    {
+        double yaw = 0D;
+        double x = topSpeed;
+        double z = 0D;
+        double slip = 0D;
+        double slowest = topSpeed;
+        for (int tick = 0; tick < ticks; tick++)
+        {
+            double forward = x * Math.cos(yaw) + z * Math.sin(yaw);
+            double side = z * Math.cos(yaw) - x * Math.sin(yaw);
+            yaw += Math.toRadians(yawPerTick * HoverDrive.steeringShare(forward, side, yawPerTick));
+            forward = x * Math.cos(yaw) + z * Math.sin(yaw);
+            side = z * Math.cos(yaw) - x * Math.sin(yaw);
+            double driven = Math.min(topSpeed, forward + 0.01D + HoverDrive.carvedSpeed(forward, side, grip));
+            double slid = side * (1D - grip);
+            x = driven * Math.cos(yaw) - slid * Math.sin(yaw);
+            z = driven * Math.sin(yaw) + slid * Math.cos(yaw);
+            slip = Math.max(slip, Math.toDegrees(Math.atan2(Math.abs(slid), driven)));
+            slowest = Math.min(slowest, Math.hypot(x, z));
+        }
+        return new double[]{slip, slowest, Math.toDegrees(yaw)};
+    }
+
+    @Test
+    void aFastTurnDriftsButDoesNotSpinOut()
+    {
+        double[] result = turn(5.25F, 0.11D, 1.5D, 60);
+        assertTrue(result[0] > 20D && result[0] < 50D, "slips " + result[0]);
+        assertTrue(result[1] > 0.6D, "slows to " + result[1]);
+        assertTrue(result[2] > 120D, "turns " + result[2]);
+    }
+
+    @Test
+    void itTurnsFreelyWhenSlowAndTowardsItsPath()
+    {
+        assertEquals(1F, HoverDrive.steeringShare(0D, 0D, 5F));
+        assertEquals(1F, HoverDrive.steeringShare(0D, -0.3D, 5F), "strafes");
+        assertEquals(0F, HoverDrive.steeringShare(0.5D, -1D, 5F));
+        assertEquals(1F, HoverDrive.steeringShare(0.5D, 1D, 5F));
+    }
+
+    @Test
+    void aSlideNeverAddsEnergy()
+    {
+        for (double side = -1D; side <= 1D; side += 0.1D)
+        {
+            double carved = HoverDrive.carvedSpeed(0.8D, side, 0.1D);
+            assertTrue(carved >= 0D);
+            assertTrue(Math.hypot(0.8D + carved, side * 0.9D) <= Math.hypot(0.8D, side) + 1.0E-9D);
+        }
+        assertEquals(0D, HoverDrive.carvedSpeed(-0.8D, 0.5D, 0.1D), "reversing");
+    }
+
+    @Test
+    void itRisesInTimeForALedge()
+    {
+        assertEquals(0.1D, HoverDrive.clearLedges(0.1D, ticks -> 0D));
+        assertEquals(0.3D, HoverDrive.clearLedges(0D, ticks -> ticks >= 4 ? 1.2D : 0D), 1.0E-9D);
+        assertEquals(0.6D, HoverDrive.clearLedges(0D, ticks -> 2D), 1.0E-9D);
+        assertEquals(0.7D, HoverDrive.clearLedges(0.7D, ticks -> 1D), "it rises already");
+    }
 }

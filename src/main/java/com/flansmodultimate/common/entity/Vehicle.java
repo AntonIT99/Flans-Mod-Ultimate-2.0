@@ -142,6 +142,8 @@ public class Vehicle extends Driveable implements VehicleVisual
     /** How far below its ride height a hover vehicle feels the ground, in blocks and as a share of that height. */
     private static final double HOVER_REACH = 1.5D;
     private static final double HOVER_REACH_SHARE = 0.5D;
+    /** Room a hover vehicle keeps above a ledge it rushes over, in blocks. */
+    private static final double LEDGE_CLEARANCE = 0.3D;
     /** Ride height up to which a hover vehicle follows every slope. Higher up it stays more and more level. */
     private static final float HOVER_LEVEL_HEIGHT = 2F;
     /** Share of the friction of wheels that slows a hover vehicle without drive, or with its brakes on. */
@@ -1150,8 +1152,11 @@ public class Vehicle extends Driveable implements VehicleVisual
         }
         // Low surface grip costs steering authority gently: a vehicle on ice understeers but still answers.
         yawDelta *= SurfaceTraction.steeringFactor(surface.grip());
-        if ((braking && tracked) || !isPartIntact(EnumDriveablePart.STEERING) && !isRudderJammed())
+        // Tracks that are braked do not steer. Repulsors do, and so swing the vehicle round.
+        if (braking && tracked && hovering == null || !isPartIntact(EnumDriveablePart.STEERING) && !isRudderJammed())
             yawDelta = 0F;
+        else if (hovering != null && !braking && forwardLength > 1.0E-8D)
+            yawDelta *= HoverDrive.steeringShare(signedSpeed, (steeringVelocity.z * steeringForward.x - steeringVelocity.x * steeringForward.z) / forwardLength, yawDelta);
         // Only wheel contact keeps the terrain pose: a body resting on a ledge with its wheels over a drop has nothing
         // that aligns it, and would otherwise hold its last angle indefinitely. A wheelless type keeps its placed pose.
         boolean supported = hasWheelContact() || onGround() && type.getWheelPositions().isEmpty();
@@ -1213,7 +1218,7 @@ public class Vehicle extends Driveable implements VehicleVisual
         {
             if (type.isWalker())
                 drivetrain.changeWithoutShift(targetSpeed, VehiclePhysicsUnits.blocksPerTickToMetresPerSecond(current.x * forward.x + current.z * forward.z));
-            velocity = derivedGroundVelocity(physics, current, forward, targetSpeed, traction, grip, halting, speedScale, yawDelta, normalizedThrottle, surface.grip(), boost);
+            velocity = derivedGroundVelocity(physics, current, forward, targetSpeed, traction, grip, halting, speedScale, hovering == null ? yawDelta : 0F, normalizedThrottle, surface.grip(), boost);
         }
         else
         {
@@ -1224,6 +1229,8 @@ public class Vehicle extends Driveable implements VehicleVisual
         boolean strafing = false;
         if (hovering != null)
         {
+            if (!halting)
+                velocity = velocity.add(forward.scale(HoverDrive.carvedSpeed(current.x * forward.x + current.z * forward.z, current.z * forward.x - current.x * forward.z, grip)));
             double sideways = halting || !isEngineActive() || getControllingEntity() == null ? 0D
                 : axis(getInputMask(), DriveableInput.ROLL_RIGHT, DriveableInput.ROLL_LEFT) * hovering.strafeSpeed() * speedScale;
             strafing = sideways != 0D;
@@ -1408,7 +1415,7 @@ public class Vehicle extends Driveable implements VehicleVisual
         if (groundedWheelCount > 0)
         {
             // A bump below one corner counts for more than the level ground below the others
-            vertical = hover.cushion(velocity.y, (sampler.meanError() + sampler.highestError()) / 2D);
+            vertical = HoverDrive.clearLedges(hover.cushion(velocity.y, (sampler.meanError() + sampler.highestError()) / 2D), ticks -> ledgeRise(type, velocity, ticks, step));
             float level = HOVER_LEVEL_HEIGHT / Math.max(HOVER_LEVEL_HEIGHT, hover.getRide());
             float limit = physics.terrainAngleLimitDegrees();
             float spring = Mth.clamp(type.getWheelSpringStrength(), 0F, 1F);
@@ -1424,6 +1431,26 @@ public class Vehicle extends Driveable implements VehicleVisual
         hover.stepLean(spec, turn, speedShare, braking);
         setOrientation(getYaw(), pitch + hover.getLeanPitch(), roll + hover.getLeanRoll());
         return new Vec3(velocity.x, vertical, velocity.z);
+    }
+
+    /** @return how far its front has to rise to clear the ground it reaches in some ticks, in blocks; 0 for a wall higher than it can clear */
+    private double ledgeRise(VehicleType type, Vec3 velocity, int ticks, double step)
+    {
+        double highest = 0D;
+        double reach = hover.getRide() + step + 0.1D;
+        for (int index = 0; index < type.getWheelPositions().size(); index++)
+        {
+            DriveablePosition wheel = type.getWheelPosition(index);
+            if (wheel == null || wheel.getPosition().x * (velocity.dot(heading())) <= 0D)
+                continue;
+            Vec3 place = getWheelWorldPosition(index).add(velocity.x * ticks, 0D, velocity.z * ticks);
+            double underside = place.y - wheelGroundClearance();
+            double level = underside - hover.getRide();
+            BlockHitResult ground = clipTerrain(new Vec3(place.x, level + reach + 0.5D, place.z), new Vec3(place.x, underside - LEDGE_CLEARANCE, place.z), ClipContext.Fluid.NONE);
+            if (ground != null && !ground.isInside() && ground.getLocation().y <= level + reach)
+                highest = Math.max(highest, ground.getLocation().y + LEDGE_CLEARANCE - underside);
+        }
+        return highest;
     }
 
     // Walking
@@ -1543,6 +1570,17 @@ public class Vehicle extends Driveable implements VehicleVisual
     private boolean isOnCliff(VehicleType type)
     {
         return type.getClimbAngle() > 0F && getPitch() > CliffClimb.GROUND_ANGLE;
+    }
+
+    /** Its origin lies between its feet, and so in the rock while it climbs, where it is dark. */
+    @Override
+    @NotNull
+    public Vec3 getLightProbePosition(float partialTick)
+    {
+        VehicleType type = getVehicleType();
+        if (type == null || !isOnCliff(type))
+            return super.getLightProbePosition(partialTick);
+        return getPosition(partialTick).add(modelLocalDirectionToWorld(new Vec3(0D, 1D, 0D)).scale(getBbHeight() * 0.75D));
     }
 
     /** Horizontal direction it is heading, whatever its pitch. */
@@ -1776,6 +1814,10 @@ public class Vehicle extends Driveable implements VehicleVisual
         }
         float steeringInput = isPartIntact(EnumDriveablePart.STEERING) ? axis(input, DriveableInput.RIGHT, DriveableInput.LEFT) : 0F;
         wheelYaw = DriveableControlPhysics.dampedControl(wheelYaw, steeringInput, rudderShare());
+        VehicleType type = getVehicleType();
+        // Repulsors hold the heading as soon as the key is let go, where wheels and tracks swing on
+        if (steeringInput == 0F && type != null && type.getHover() != null)
+            wheelYaw *= HoverDrive.STEERING_RETURN;
     }
 
     /** @return whether the steering gear is shot away and has left the rudder stuck where it was, until it is rebuilt. Either side. */

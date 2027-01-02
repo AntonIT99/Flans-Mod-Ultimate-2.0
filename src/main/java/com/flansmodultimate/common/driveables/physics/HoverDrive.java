@@ -37,6 +37,20 @@ public final class HoverDrive
     /** How far the nose dips under full brakes and rises in a boost, as a share of the lean in turns. */
     private static final float BRAKING_DIP = 0.5F;
 
+    /** Share of the steering that stays each tick after the key is let go. */
+    public static final float STEERING_RETURN = 0.75F;
+    /** Degrees its nose may point away from its path before the steering gives way, and at which it turns no further. */
+    private static final double FREE_SLIP = 20D;
+    private static final double FULL_SLIP = 50D;
+    /** Speeds in blocks per tick between which the path begins to matter. Slower vehicles, also strafing ones, turn freely. */
+    private static final double SLIP_SPEED = 0.35D;
+    private static final double FULL_SLIP_SPEED = 0.7D;
+    /** Share of the speed a slide loses that the lean turns into speed along the new heading. */
+    private static final double CARVED_SHARE = 0.6D;
+    /** Ticks ahead at which the repulsors notice a ledge, and how fast they can lift the vehicle over it. */
+    private static final int[] LEDGE_TICKS = {2, 4, 6};
+    private static final double MAXIMUM_LEDGE_RISE = 0.6D;
+
     /** Height the repulsors hold now, in blocks; 0 for a vehicle that sits on the ground. */
     @Getter
     private float ride;
@@ -170,6 +184,58 @@ public final class HoverDrive
         float share = ride > 0F ? clamp(speedShare, 0F, 1F) : 0F;
         leanRoll += (spec.leanAngle() * clamp(turn, -1F, 1F) * share - leanRoll) * LEAN_RESPONSE;
         leanPitch += (-spec.leanAngle() * BRAKING_DIP * clamp(braking, -1F, 1F) * share - leanPitch) * LEAN_RESPONSE;
+    }
+
+    /**
+     * Keeps a fast vehicle from spinning out: the further its nose points away from its path, the less it turns further away.
+     *
+     * @param forwardSpeed
+     *            speed along its heading, in blocks per tick
+     * @param sideSpeed
+     *            speed to its right
+     * @param yawDelta
+     *            how far the steering would turn it this tick, to the right positive
+     * @return share of that turn it makes
+     */
+    public static float steeringShare(double forwardSpeed, double sideSpeed, float yawDelta)
+    {
+        // Towards its path it always turns
+        if (yawDelta * sideSpeed >= 0D)
+            return 1F;
+        double slip = Math.toDegrees(Math.atan2(Math.abs(sideSpeed), Math.abs(forwardSpeed)));
+        double held = clamp((slip - FREE_SLIP) / (FULL_SLIP - FREE_SLIP), 0D, 1D);
+        double fast = clamp((Math.hypot(forwardSpeed, sideSpeed) - SLIP_SPEED) / (FULL_SLIP_SPEED - SLIP_SPEED), 0D, 1D);
+        return (float) (1D - held * fast);
+    }
+
+    /** @return forward speed a leaning vehicle gains from the slide its grip takes out this tick, in blocks per tick */
+    public static double carvedSpeed(double forwardSpeed, double sideSpeed, double grip)
+    {
+        double speed = Math.hypot(forwardSpeed, sideSpeed);
+        if (forwardSpeed <= 0D || speed < 1.0E-6D)
+            return 0D;
+        return (speed - Math.hypot(forwardSpeed, sideSpeed * (1D - grip))) * CARVED_SHARE * forwardSpeed / speed;
+    }
+
+    /** The ground ahead of the vehicle. */
+    @FunctionalInterface
+    public interface Ledge
+    {
+        /** @return blocks the vehicle has to rise to clear what it reaches in some ticks; 0 or less for free ground, or a wall it cannot clear */
+        double rise(int ticks);
+    }
+
+    /** @return vertical speed that takes the vehicle over the ledges in its way in time */
+    public static double clearLedges(double verticalSpeed, Ledge ledge)
+    {
+        double speed = verticalSpeed;
+        for (int ticks : LEDGE_TICKS)
+        {
+            double rise = ledge.rise(ticks);
+            if (rise > 0D)
+                speed = Math.max(speed, Math.min(MAXIMUM_LEDGE_RISE, rise / ticks));
+        }
+        return speed;
     }
 
     private static float approach(float value, float target, float step)
