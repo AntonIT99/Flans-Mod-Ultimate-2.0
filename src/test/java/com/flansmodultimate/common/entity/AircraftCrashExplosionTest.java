@@ -1,6 +1,7 @@
 package com.flansmodultimate.common.entity;
 
 import com.flansmodultimate.common.FlanDamageSources;
+import com.flansmodultimate.common.driveables.collision.HullContacts;
 import com.flansmodultimate.common.driveables.damage.*;
 import com.flansmodultimate.common.types.PlaneType;
 import com.flansmodultimate.platform.entity.EntityTestBootstrap;
@@ -56,6 +57,8 @@ class AircraftCrashExplosionTest
         when(plane.getUpVector()).thenReturn(new Vec3(0D, 1D, 0D));
         when(plane.position()).thenReturn(Vec3.ZERO);
         when(plane.getFuel()).thenReturn(100F);
+        // No ship near: the ground counts alone.
+        when(plane.hullContacts()).thenReturn(new HullContacts(plane));
         var impact = Plane.class.getDeclaredMethod("handleGroundImpact", PlaneType.class, Vec3.class);
         impact.setAccessible(true);
         try (var effects = mockStatic(AircraftCrashEffects.class))
