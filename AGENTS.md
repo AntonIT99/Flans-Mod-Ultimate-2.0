@@ -20,7 +20,7 @@ script and, below its `src/`, the files only that version uses, in the same modu
 
 ## Work, check, push
 
-The main checkout is the user's test checkout: it only follows commits whose build and tests passed, and nobody edits there or in its
+The main checkout is the user's test checkout: it only follows commits that compile, and nobody edits there or in its
 packs. Work happens in the dev worktrees next to it, `../Flans-Mod-Ultimate-2.0-dev`, `-dev2` and `-dev3`, each with a linked worktree
 of every nested pack repository.
 
@@ -32,9 +32,10 @@ of every nested pack repository.
    never queues. Add `-Full` for both versions when the change touches `versions/`, `platform/` or mixins.
 3. **Commit and push.** Commit in each repository you changed, then `powershell -NoProfile -File scripts/land.ps1`: it rebases on
    `master`, pushes the packs and the main repository, and frees the worktree. On a conflict it says where; resolve, check, run it again.
-4. **Go on.** The whole build and all tests of both versions run after the push, in the background. Read the result with
+4. **Go on.** After the push both versions and all packs are compiled in the background. Read the result with
    `powershell -NoProfile -File scripts/verify.ps1 -Status` when you are next active. If `master` is red and one of the listed commits
-   is yours, fix it with a new commit at once; do not wait for it otherwise.
+   is yours, fix it with a new commit at once; do not wait for it otherwise. All tests run on GitHub: do not run them here or watch
+   the pipeline, the user says when it is red.
 
 - Nothing here waits for another session. Do not build queues, locks or waiting loops around these scripts.
 - Anything that took more than 5 minutes is reported at once: what, how long, why. Then remove the cause before going on, or name it

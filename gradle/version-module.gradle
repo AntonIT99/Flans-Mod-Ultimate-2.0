@@ -193,7 +193,14 @@ tasks.withType(Test).configureEach { Test task ->
 tasks.register('unitTests') {
     group = 'verification'
     description = 'Runs the unit tests of the main mod and of every module, without the checks for a release.'
-    dependsOn tasks.withType(Test).matching { it.name != 'releaseTest' }
+    dependsOn tasks.withType(Test).matching { it.name != 'releaseTest' }, 'checkMuzzleMeasurements'
+}
+
+// What scripts/verify.ps1 runs after a push: no jars, and no tests, which GitHub compiles and runs.
+tasks.register('compileAll') {
+    group = 'build'
+    description = 'Compiles the main mod and every module, without tests and jars.'
+    dependsOn tasks.withType(JavaCompile).matching { !it.name.endsWith('TestJava') }
 }
 
 // The tests of a module are in its folder test/java and run in a task of their own, <module>Test. They also see the tests of the
@@ -362,7 +369,7 @@ ext.registerFmuModule = { Map module ->
     return source
 }
 
-// Keeps the measurements bundled in the modules honest: the build after a push and every release run it with
+// Keeps the measurements bundled in the modules honest: the pipeline after a push and every release run it with
 // the tests, so that no module ships measurements the current measuring code would no longer produce. A jar
 // alone does not, or every jar would compile all tests. Modules add themselves.
 tasks.register('checkMuzzleMeasurements', JavaExec) {

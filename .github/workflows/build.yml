@@ -59,3 +59,67 @@ jobs:
 
       - name: Build with Gradle
         run: ./gradlew "$PROJECT:build" -x "$PROJECT:test" -x "$PROJECT:npcsTest" --stacktrace --console=plain
+
+  # The tests of the Star Wars pack and those of the main mod that read it. The pack's repository is private and these logs are
+  # public: the output of Gradle stays in a file, only the names of failed tasks and tests are printed, and nothing is cached.
+  star-wars-pack:
+    name: Star Wars pack ${{ matrix.minecraft }}
+    # Pull requests from forks get no secrets.
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - minecraft: "1.20.1"
+            project: ":forge-1.20.1"
+          - minecraft: "1.21.1"
+            project: ":neoforge-1.21.1"
+    env:
+      PROJECT: ${{ matrix.project }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Checkout Wolff Star Wars Pack
+        uses: actions/checkout@v5
+        with:
+          repository: AntonIT99/Wolff-Star-Wars-Pack
+          ref: master
+          token: ${{ secrets.PACK_REPOS_TOKEN }}
+          path: src/wolffstarwarspack
+          persist-credentials: false
+
+      - name: Setup JDK 17 and 21
+        uses: actions/setup-java@v5
+        with:
+          java-version: |
+            17
+            21
+          distribution: temurin
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v5
+        with:
+          cache-read-only: true
+
+      - name: Run unit tests with the pack
+        run: |
+          chmod +x gradlew
+          log="$RUNNER_TEMP/pack-tests.log"
+          failed=0
+          # The pack first: some tests of the main mod skip themselves while it is not compiled.
+          for task in wolffstarwarspackTest unitTests; do
+            if ./gradlew "$PROJECT:$task" --continue --no-build-cache --console=plain > "$log" 2>&1; then
+              echo "$task passed"
+            else
+              failed=1
+              echo "::error::$task failed on Minecraft ${{ matrix.minecraft }}"
+              grep -E ' FAILED$|tests completed' "$log" || true
+            fi
+          done
+          exit "$failed"

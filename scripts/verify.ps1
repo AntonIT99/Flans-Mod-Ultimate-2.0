@@ -1,12 +1,12 @@
 <#
 .SYNOPSIS
-    Builds and tests the newest master in a worktree of its own, after the push and without anyone waiting for it.
+    Compiles the newest master, all versions and packs, in a worktree of its own, after the push and without anyone waiting for it.
 .EXAMPLE
     powershell -NoProfile -File scripts/verify.ps1 -Status
 .DESCRIPTION
     scripts/land.ps1 starts it after every push. One runs per PC; it always takes the newest master of origin, so many pushes cost
     one run. When master passes, the main checkout and its packs are fast-forwarded to it: the main checkout only ever holds
-    verified commits. When it fails, -Status names the commits since the last verified state and the errors.
+    commits that compile. The tests run on GitHub. When it fails, -Status names the commits since the last verified state and the errors.
 #>
 param([switch]$Status, [string]$Main, [string[]]$Tasks)
 $ErrorActionPreference = 'Stop'
@@ -75,7 +75,7 @@ try
                 else { Invoke-Git -C $target checkout -q -f --detach $heads[$name] | Out-Null }
             }
             $log = Join-Path $state 'last.log'
-            $run = if ($Tasks) { $Tasks -join ' ' } else { 'build' }
+            $run = if ($Tasks) { $Tasks -join ' ' } else { 'compileAll' }
             $watch = [Diagnostics.Stopwatch]::StartNew()
             $process = Start-Process -FilePath "$env:ComSpec" -ArgumentList "/c `"`"$work\gradlew.bat`" $run --console=plain --continue --priority=low > `"$log`" 2>&1`"" -WorkingDirectory $work -WindowStyle Hidden -PassThru
             $process.WaitForExit()

@@ -11,7 +11,7 @@ Three scripts, none of which waits for another session. The workflow itself is i
 - Formatting never covers the whole project: Spotless reads its files from a list this script writes, and does nothing without it.
 - One Minecraft version: the first one for shared files, its own for a file below `versions/<version>/`. `-Full` compiles all
   versions, `-Versions` names them.
-- `-Tests` runs the named tests. Run only the tests of the change here; all of them run after the push.
+- `-Tests` runs the named tests. Run only the tests of the change here; GitHub runs all of them after the push.
 - Tests of the main mod are in `src/test` and use no module, so they start without compiling a pack. A test that needs the classes of a
   module belongs in `src/<module>/test/java` (one version only: the same folder of that version) and runs in the task `<module>Test`.
   The script finds the task from the filter; `unitTests` runs all of them.
@@ -24,19 +24,27 @@ Three scripts, none of which waits for another session. The workflow itself is i
 ## The push: `scripts/land.ps1`
 
 - `-Start <branch>` takes a free worktree: fetch, a branch at `origin/master`, the packs detached at theirs.
-- Without options it pushes the commits of the worktree: for each pack and then the main repository it fetches, rebases on
-  `origin/master` and pushes `HEAD:master`, again if origin moved in between. Then the worktree returns to a detached `master`, the
+- Without options it pushes the commits of the worktree: it fetches all repositories at the same time, then rebases
+  each pack and last the main repository on `origin/master` and pushes `HEAD:master`, again if origin moved in between. Then the worktree returns to a detached `master`, the
   branch is deleted and the verifier starts.
 - It checks nothing and takes seconds. Several PCs push the same way; origin is the only meeting point.
 
 ## After the push: `scripts/verify.ps1`
 
 - One runs per PC, started by `land.ps1`, in the worktree `../Flans-Mod-Ultimate-2.0-v` that it creates by itself. It takes the
-  newest `master` of origin and of every pack and runs `build` for all versions at low priority. Pushes that arrive during a run are
+  newest `master` of origin and of every pack and runs `compileAll` for all versions at low priority: no tests and no jars. Pushes that arrive during a run are
   covered by one more run.
 - Green: the main checkout and its packs are fast-forwarded to that state. They never receive anything else.
 - Red: `scripts/verify.ps1 -Status` lists the commits since the last green state and the errors; the owner fixes forward.
 - State and the last output are in `%USERPROFILE%\.fmu\verify`.
+
+## After the push: the tests on GitHub
+
+- `.github/workflows/build.yml` runs all tests of both versions and builds the main jars on every push to `master`. A newer push
+  cancels the running one. Nobody waits for it: the user says when it is red.
+- A job of its own repeats the tests with the Star Wars pack. That repository is private and the logs are public, so the log only names
+  the failed tests; run those here with `validate.ps1 -Tests` for the details. Other packs are only there in the release workflow.
+- A push to a pack alone starts nothing; its tests run with the next push to the main repository.
 
 ## On request only
 

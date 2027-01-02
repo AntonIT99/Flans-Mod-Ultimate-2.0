@@ -6,7 +6,7 @@
 .DESCRIPTION
     Gradle keeps running between checks, so a second check of a worktree takes seconds. -Full compiles both Minecraft versions.
     -Sonar adds SonarLint for the given files and gives up without failing when it takes longer than -SonarSeconds.
-    The whole build and all tests run after the push, in scripts/verify.ps1.
+    After the push, scripts/verify.ps1 compiles both versions and GitHub runs all tests.
 #>
 param(
     [Parameter(Mandatory = $true)][string[]]$Files,
