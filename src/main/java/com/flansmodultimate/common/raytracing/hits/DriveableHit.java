@@ -17,7 +17,7 @@ public class DriveableHit extends BulletHit implements VehiclePartHit
     private final EnumDriveablePart part;
     /** World-space impact point. */
     private final Vec3 hitPosition;
-    /** Impact point in the collision frame relevant to this part (turret-local for turret parts). */
+    /** Impact point in the frame armour facings are named in, front at -Z and right at +X (turret-local for turret parts). */
     private final Vec3 localHitPosition;
     /** Full projectile motion in the same local frame; its magnitude remains blocks/tick. */
     private final Vec3 localProjectileDirection;

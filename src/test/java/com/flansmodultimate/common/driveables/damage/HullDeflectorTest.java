@@ -109,24 +109,13 @@ class HullDeflectorTest
     @Test
     void findsTheSideByThePlaceOnTheHull()
     {
-        assertEquals(HullDeflector.FRONT, HullDeflector.region(1, HULL, new Vec3(0D, 0D, 29D), false));
-        assertEquals(HullDeflector.FRONT, HullDeflector.region(2, HULL, new Vec3(9D, 0D, 5D), false));
-        assertEquals(HullDeflector.REAR, HullDeflector.region(2, HULL, new Vec3(9D, 0D, 15D), false));
-        assertEquals(HullDeflector.FRONT, HullDeflector.region(4, HULL, new Vec3(2D, 0D, -9D), false));
-        assertEquals(HullDeflector.REAR, HullDeflector.region(4, HULL, new Vec3(2D, 0D, 29D), false));
-        assertEquals(HullDeflector.RIGHT, HullDeflector.region(4, HULL, new Vec3(9D, 0D, 15D), false));
-        assertEquals(HullDeflector.LEFT, HullDeflector.region(4, HULL, new Vec3(-9D, 0D, 15D), false));
-    }
-
-    /** Seen in the game: a plane's nose is at the other end than a vehicle's front, while its flanks are where a vehicle has them. */
-    @Test
-    void findsTheFrontOfAPlaneAtTheOtherEnd()
-    {
-        assertEquals(HullDeflector.REAR, HullDeflector.region(2, HULL, new Vec3(9D, 0D, 5D), true));
-        assertEquals(HullDeflector.FRONT, HullDeflector.region(2, HULL, new Vec3(9D, 0D, 15D), true));
-        assertEquals(HullDeflector.FRONT, HullDeflector.region(4, HULL, new Vec3(2D, 0D, 29D), true));
-        assertEquals(HullDeflector.RIGHT, HullDeflector.region(4, HULL, new Vec3(9D, 0D, 15D), true));
-        assertEquals(HullDeflector.LEFT, HullDeflector.region(4, HULL, new Vec3(-9D, 0D, 15D), true));
+        assertEquals(HullDeflector.FRONT, HullDeflector.region(1, HULL, new Vec3(0D, 0D, 29D)));
+        assertEquals(HullDeflector.FRONT, HullDeflector.region(2, HULL, new Vec3(9D, 0D, 5D)));
+        assertEquals(HullDeflector.REAR, HullDeflector.region(2, HULL, new Vec3(9D, 0D, 15D)));
+        assertEquals(HullDeflector.FRONT, HullDeflector.region(4, HULL, new Vec3(2D, 0D, -9D)));
+        assertEquals(HullDeflector.REAR, HullDeflector.region(4, HULL, new Vec3(2D, 0D, 29D)));
+        assertEquals(HullDeflector.RIGHT, HullDeflector.region(4, HULL, new Vec3(9D, 0D, 15D)));
+        assertEquals(HullDeflector.LEFT, HullDeflector.region(4, HULL, new Vec3(-9D, 0D, 15D)));
     }
 
     @Test

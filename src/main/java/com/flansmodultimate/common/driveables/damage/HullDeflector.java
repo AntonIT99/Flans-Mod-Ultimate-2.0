@@ -76,16 +76,16 @@ public final class HullDeflector
     }
 
     /**
-     * @param noseAtPositiveZ
-     *            whether the front is at +Z, as of planes, or at -Z, as of other driveables; the right is at +X for both
+     * @param hull
+     *            bounds in the frame armour facings are named in, as the point is: the front is at -Z and the right at +X
      * @return the side at a point of the hull, by where it is nearest to an end or a flank
      */
-    public static int region(int regions, AABB hull, Vec3 point, boolean noseAtPositiveZ)
+    public static int region(int regions, AABB hull, Vec3 point)
     {
         if (regions < 2)
             return FRONT;
         double ahead = offset(point.z, hull.minZ, hull.maxZ);
-        int end = ahead <= 0D ^ noseAtPositiveZ ? FRONT : REAR;
+        int end = ahead <= 0D ? FRONT : REAR;
         if (regions < 4)
             return end;
         double aside = offset(point.x, hull.minX, hull.maxX);

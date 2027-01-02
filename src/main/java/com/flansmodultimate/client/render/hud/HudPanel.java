@@ -290,7 +290,7 @@ final class HudPanel
             for (int dot = 0; dot < DOTS; dot++)
             {
                 double angle = 2D * Math.PI * (dot + 0.5D) / DOTS;
-                int region = HullDeflector.region(shield.regions(), ShieldColours.CRAFT, new Vec3(Math.sin(angle), 0D, -Math.cos(angle)), false);
+                int region = HullDeflector.region(shield.regions(), ShieldColours.CRAFT, new Vec3(Math.sin(angle), 0D, -Math.cos(angle)));
                 int x = left + MIDDLE + (int) Math.round(Math.sin(angle) * (MIDDLE - 1));
                 int top = y + MIDDLE - (int) Math.round(Math.cos(angle) * (MIDDLE - 1));
                 g.fill(x - 1, top - 1, x + 1, top + 1, ShieldColours.of(shield, region, colour, Util.getMillis()));

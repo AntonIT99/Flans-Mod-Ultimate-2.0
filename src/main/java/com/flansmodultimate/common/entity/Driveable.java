@@ -6384,8 +6384,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         @Override
         public List<DriveableHit> traceBehind(DriveableHit hit)
         {
-            Vec3 direction = modelLocalDirectionToWorld(DriveableProjectileCollision.partDirectionToHullLocal(partFrameToModelLocal(hit.getLocalProjectileDirection()), hit.getPart(),
-                getTurretYaw(), getTurretPitch())).normalize();
+            Vec3 direction = partDirectionToWorld(hit.getLocalProjectileDirection(), hit.getPart()).normalize();
             // The culling bounds include all authored boxes. Their summed side lengths exceed their diagonal.
             Vec3 motion = direction.scale(getBoundingBoxForCulling().getSize() * 3D);
             return attackFromBullet(hit.getHitPosition().add(direction.scale(1.0E-5D)), motion).stream().map(DriveableHit.class::cast).toList();
@@ -6481,10 +6480,10 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         }
     }
 
-    /** Turns a direction in the frame of a part's box, as hits report it, into the world. */
+    /** Turns a direction in the armour frame of a part, as hits report it, into the world. */
     private Vec3 partDirectionToWorld(Vec3 direction, EnumDriveablePart part)
     {
-        return modelLocalDirectionToWorld(DriveableProjectileCollision.partDirectionToHullLocal(partFrameToModelLocal(direction), part, getTurretYaw(), getTurretPitch()));
+        return modelLocalDirectionToWorld(DriveableProjectileCollision.partDirectionToHullLocal(armorFrameToModelLocal(direction), part, getTurretYaw(), getTurretPitch()));
     }
 
     /** Charge of a HEAT round in kg TNT, recovered from its legacy explosion when it declares no explosive mass. */
@@ -6533,7 +6532,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         if (driveableData == null || motion.lengthSqr() < 1.0E-12D)
             return Collections.emptyList();
         // Traced in the model-local frame so boxes sit where the model is drawn;
-        // the hit is handed back in the box frame, the one armour facings use.
+        // the hit is handed back in the frame armour facings use.
         Vec3 localOrigin = worldToModelLocal(origin);
         Vec3 localMotion = worldDirectionToModelLocal(motion);
         Vec3 turretPivot = getCollisionTurretPivot();
@@ -6549,9 +6548,9 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             if (intersection == null)
                 continue;
             Vec3 worldHit = origin.add(motion.scale(intersection.fraction()));
-            Vec3 normal = partFrameToModelLocal(intersection.outwardNormal());
-            hits.add(new DriveableHit(this, part.getType(), intersection.fraction(), worldHit, partFrameToModelLocal(intersection.position()),
-                partFrameToModelLocal(intersection.projectileDirection()), normal, EnumArmorFacing.fromOutwardNormal(normal)));
+            Vec3 normal = armorFrameToModelLocal(intersection.outwardNormal());
+            hits.add(new DriveableHit(this, part.getType(), intersection.fraction(), worldHit, armorFrameToModelLocal(intersection.position()),
+                armorFrameToModelLocal(intersection.projectileDirection()), normal, EnumArmorFacing.fromOutwardNormal(normal)));
         }
         hits.sort(Comparator.naturalOrder());
         return hits;
@@ -6746,7 +6745,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         DriveableHit hit = attackFromBullet(origin, motion).stream().filter(DriveableHit.class::isInstance).map(DriveableHit.class::cast).findFirst().orElse(null);
         EnumDriveablePart part = hit == null ? proxyPart : hit.getPart();
         // A shot that struck a seat or wheel proxy without crossing a part box still arrives from its own direction.
-        Vec3 localDirection = hit == null ? partFrameToModelLocal(worldDirectionToModelLocal(shot.direction())) : hit.getLocalProjectileDirection();
+        Vec3 localDirection = hit == null ? armorFrameToModelLocal(worldDirectionToModelLocal(shot.direction())) : hit.getLocalProjectileDirection();
         EnumArmorFacing facing = hit == null ? EnumArmorFacing.fromOutwardNormal(localDirection.reverse()) : hit.getFacing();
         // Kinetic damage comes from the round itself, so the second half of a split hit would count it twice.
         if (weapon != null && weapon.velocityMs() > 0F && amount > 0F && isRepeatedForeignRound(source))
@@ -6842,7 +6841,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
                 Vec3 hullSample = DriveableProjectileCollision.partPointToHullLocal(sample, part.getType(), getTurretYaw(), getTurretPitch(), turretPivot, turretOffset);
                 samples.add(modelLocalToWorld(hullSample));
             }
-            targets.add(new VehicleExplosionTarget(part.getType(), EnumArmorFacing.fromOutwardNormal(partFrameToModelLocal(surface.outwardNormal())), worldSurface, worldPoint.distanceTo(worldSurface),
+            targets.add(new VehicleExplosionTarget(part.getType(), EnumArmorFacing.fromOutwardNormal(armorFrameToModelLocal(surface.outwardNormal())), worldSurface, worldPoint.distanceTo(worldSurface),
                 samples));
         }
         targets.sort(Comparator.comparingDouble(VehicleExplosionTarget::distanceMeters).thenComparing(target -> target.part().ordinal()));
@@ -8664,9 +8663,8 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
      *
      * <p>
      * Boxes are stored as {@link LegacyDriveableCoordinates#toLocal} of the
-     * type file, the frame armour facings are named in, and are authored in the
-     * model's own geometry coordinates on every driveable. Geometry coordinates
-     * land on the drawn model after the lateral mirror alone: unlike shoot
+     * type file, and are authored in the model's own geometry coordinates on
+     * every driveable. Geometry coordinates land on the drawn model after the lateral mirror alone: unlike shoot
      * points, an aircraft's boxes are not written in its flight-facing basis
      * ({@link LegacyDriveableCoordinates#modelPixelsToTypeFile}), so they take no
      * half-turn. Posing boxes with the movement basis instead left them mirrored
@@ -8677,6 +8675,15 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     public Vec3 partFrameToModelLocal(@NotNull Vec3 vector)
     {
         return mirrorAroundLocalZAxis(vector);
+    }
+
+    /**
+     * Converts between the frame armour facings are named in, with the front at -Z and the right at +X, and the
+     * model-local frame; the conversion is its own inverse. Most driveables have their boxes in that frame already.
+     */
+    public Vec3 armorFrameToModelLocal(@NotNull Vec3 vector)
+    {
+        return partFrameToModelLocal(vector);
     }
 
     /** A part box in the model-local frame; see {@link #partFrameToModelLocal}. */

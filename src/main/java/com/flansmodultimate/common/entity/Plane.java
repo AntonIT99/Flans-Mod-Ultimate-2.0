@@ -535,6 +535,13 @@ public class Plane extends Driveable implements PlaneVisual
         return entityData.get(DATA_WING_STORE);
     }
 
+    /** Boxes of planes are turned to face the way they fly, with the nose at +Z, while armour has the front at -Z. */
+    @Override
+    public Vec3 armorFrameToModelLocal(@NotNull Vec3 vector)
+    {
+        return partFrameToModelLocal(new Vec3(-vector.x, vector.y, -vector.z));
+    }
+
     @Override
     protected void readAdditionalSaveData(@NotNull CompoundTag tag)
     {

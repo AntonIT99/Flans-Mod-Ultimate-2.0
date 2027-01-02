@@ -2,7 +2,6 @@ package com.flansmodultimate.common.driveables.damage;
 
 import com.flansmodultimate.common.driveables.EnumDriveablePart;
 import com.flansmodultimate.common.entity.Driveable;
-import com.flansmodultimate.common.entity.Plane;
 import com.flansmodultimate.common.guns.FiredShot;
 import com.flansmodultimate.common.guns.ShootingHelper;
 import com.flansmodultimate.common.raytracing.hits.DriveableHit;
@@ -44,6 +43,7 @@ public final class DriveableDeflector
     private final Driveable driveable;
     private final DriveableType owner;
     private final HullDeflectorType type;
+    /** Bounds of all parts in the frame armour facings are named in. */
     private final AABB hull;
     private final HullDeflector state;
     private int effectTick;
@@ -55,7 +55,9 @@ public final class DriveableDeflector
         this.driveable = driveable;
         this.owner = owner;
         this.type = type;
-        hull = hull(owner);
+        AABB bounds = hull(owner);
+        hull = new AABB(driveable.armorFrameToModelLocal(new Vec3(bounds.minX, bounds.minY, bounds.minZ)),
+            driveable.armorFrameToModelLocal(new Vec3(bounds.maxX, bounds.maxY, bounds.maxZ)));
         state = new HullDeflector(type.getRegions());
     }
 
@@ -85,7 +87,7 @@ public final class DriveableDeflector
     /** @return the side a point in the world belongs to */
     public int regionAt(Vec3 point)
     {
-        return HullDeflector.region(state.regions(), hull, driveable.worldToModelLocal(point), driveable instanceof Plane);
+        return HullDeflector.region(state.regions(), hull, driveable.armorFrameToModelLocal(driveable.worldToModelLocal(point)));
     }
 
     /**
@@ -120,7 +122,7 @@ public final class DriveableDeflector
         return HullDeflector.Load.of(damage, bullet.getDeflectorDamage(), bullet.getDeflectorDamageMultiplier(), bullet.isEnergyBolt() ? 1F : type.getSolidShare(), bullet.getDeflectorPierce());
     }
 
-    private HullDeflector.Outcome take(HullDeflector.Load load, Vec3 position, Vec3 localNormal)
+    private HullDeflector.Outcome take(HullDeflector.Load load, Vec3 position, Vec3 outwardNormal)
     {
         int region = regionAt(position);
         // The client only needs to know that the shot ends here; the server tells it what is left.
@@ -128,7 +130,7 @@ public final class DriveableDeflector
             return state.holds(region) && load.cost() > 0F ? new HullDeflector.Outcome(0F, true, false) : HullDeflector.Outcome.UNSHIELDED;
         HullDeflector.Outcome outcome = state.hit(region, load, type.regionStrength(owner.getTotalHp()));
         if (outcome.held())
-            show(region, position, localNormal, load.cost(), outcome.broke());
+            show(region, position, driveable.armorFrameToModelLocal(outwardNormal), load.cost(), outcome.broke());
         return outcome;
     }
 
