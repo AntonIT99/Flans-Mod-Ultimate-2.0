@@ -390,6 +390,9 @@ def read_back(arguments):
                      (X + e[6][0], Y + e[6][1], Z + e[6][2]), (x - e[7][0], Y + e[7][1], Z + e[7][2])])
 
 
+METHOD_BOXES = 300  # a method of a Java class may hold 64 KB, which is about 400 boxes
+
+
 def write_class(model, path, name, package, doc, texture, trunnion, methods, bow_gun=None, links=(), mount=None, mounts=None, suppress=None, turrets=None):
     """Writes the ModelVehicle class and checks every box against the numbers written.
 
@@ -443,6 +446,10 @@ def write_class(model, path, name, package, doc, texture, trunnion, methods, bow
         if k in seat_guns and k not in fields:
             o.append(f"        ModelRendererTurbo[] {array} = new ModelRendererTurbo[{len(model.sections[k])}];")
         for i, p in enumerate(model.sections[k]):
+            if i and i % METHOD_BOXES == 0:  # the rest goes into a method of its own
+                more = f"{method}{i // METHOD_BOXES + 1}"
+                o += [f"        {more}();", "    }", "", f"    private void {more}()", "    {"]
+                note = None
             origin = p.pivot if hasattr(p, "pivot") else pivot if k in ("barrelModel", "animBarrelModel") else p.cen if "Wheel" in k else seat_guns[k][1] if k in seat_guns \
                 else np.zeros(3) if k == "fancyTrackModel" else p.P.min(0).round(3)
             origin = np.round(origin, 3)

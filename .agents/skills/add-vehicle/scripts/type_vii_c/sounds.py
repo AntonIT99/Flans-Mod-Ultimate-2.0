@@ -3,7 +3,7 @@
 usage: python .agents/skills/add-vehicle/scripts/type_vii_c/sounds.py wt|fh2 <folder with the recordings> <output folder>
 
 wt are War Thunder's events of its ship banks rendered offline at 6 m: eng0 and eng60 are naval/engines/submarine/engine at idle and at 60 % of its speed, wash is
-tracks_submarine, g88_near and g88_far naval/weapon/cannons/88mm_kwk36 and its _ai version at 500 m, rel reload_cannon_manual, relc reload_cannon. torpedo_launch_1 is a
+tracks_submarine, g88_near and g88_far naval/weapon/cannons/88mm_kwk36 and its _ai version at 500 m, both played to their end, rel reload_cannon_manual, relc reload_cannon. torpedo_launch_1 is a
 recording of the bank. fh2 are the submarine sounds of Forgotten Hope 2, which has no deck gun of a submarine: that set covers engine and torpedoes. Both have the same names and lengths.
 """
 import sys

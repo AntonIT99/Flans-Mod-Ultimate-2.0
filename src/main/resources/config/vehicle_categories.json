@@ -8740,7 +8740,8 @@
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
-            "bismarck"
+            "bismarck",
+            "wolffgermany_bismarck"
         ]
     },
 

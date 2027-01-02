@@ -17,6 +17,11 @@ GUNS = {
     "wolffgermany_kwk44_75mm": [(2, 4.0, DARK), (20, 3.4, STEEL), (12, 4.4, STEEL), (2, 6.6, DARK), (18, 6.0, STEEL), (16, 8.6, STEEL), (4, 6.0, DARK)],
     "wolffgermany_skc35_88mm": [(2, 4.2, DARK), (26, 3.6, STEEL), (16, 4.8, STEEL), (2, 6.8, DARK), (12, 6.4, STEEL), (12, 8.8, STEEL), (4, 6.0, DARK)],
     "wolffgermany_c30_20mm": [(7, 2.4, DARK), (34, 1.5, STEEL), (10, 2.5, STEEL), (2, 3.6, DARK), (17, 4.0, STEEL), (4, 3.0, DARK)],
+    "wolffgermany_c38_20mm_quad": [(6, 2.8, DARK), (28, 1.8, STEEL), (12, 3.0, STEEL), (2, 4.4, DARK), (22, 5.4, STEEL), (4, 3.6, DARK)],
+    "wolffgermany_skc30_37mm": [(2, 2.4, DARK), (36, 1.7, STEEL), (14, 2.6, STEEL), (2, 4.0, DARK), (16, 4.6, STEEL), (4, 3.4, DARK)],
+    "wolffgermany_skc33_105mm": [(2, 3.6, DARK), (30, 2.8, STEEL), (16, 4.0, STEEL), (2, 6.2, DARK), (20, 7.2, STEEL), (4, 5.0, DARK)],
+    "wolffgermany_skc28_150mm": [(2, 4.2, DARK), (24, 3.4, STEEL), (16, 4.6, LIGHT), (14, 5.8, STEEL), (2, 7.2, DARK), (12, 8.4, STEEL), (4, 6.0, DARK)],
+    "wolffgermany_skc34_380mm": [(2, 5.4, DARK), (18, 4.6, STEEL), (14, 6.0, LIGHT), (16, 7.6, STEEL), (2, 9.4, DARK), (18, 10.6, STEEL), (4, 7.6, DARK)],
 }
 
 

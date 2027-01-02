@@ -7498,7 +7498,20 @@
             "37mmammobox",
             "37mmammobox240",
             "37mmammobox360",
-            "37mmammoboxtracer"
+            "37mmammoboxtracer",
+            "wolffgermany_shell_german37mmskc30ap"
+        ]
+    },
+    "37x380mmR SK C/30 HE-T": {
+        "properties": {
+            "Mass": 742,
+            "MuzzleVelocity": 1000,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTg": 27.4,
+            "PenetrationAt100m": 5
+        },
+        "items": [
+            "wolffgermany_shell_german37mmskc30he"
         ]
     },
 
@@ -11869,7 +11882,8 @@
         },
         "items": [
             "105mmskc33shellap",
-            "redemption_105mmskc33shellap"
+            "redemption_105mmskc33shellap",
+            "wolffgermany_shell_german105mmskc33ap"
         ]
     },
 
@@ -11882,7 +11896,20 @@
             "PenetrationAt100m": 30
         },
         "items": [
-            "105mmskc33shellhe"
+            "105mmskc33shellhe",
+            "wolffgermany_shell_german105mmskc33he"
+        ]
+    },
+    "105mm SK C/33 Incendiary Shell": {
+        "properties": {
+            "Mass": 15100,
+            "MuzzleVelocity": 900,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTKg": 0.87,
+            "PenetrationAt100m": 30
+        },
+        "items": [
+            "wolffgermany_shell_german105mmskc33incendiary"
         ]
     },
 
@@ -14317,7 +14344,8 @@
         },
         "items": [
             "15cmskc28apshell",
-            "redemption_15cmskc28apshell"
+            "redemption_15cmskc28apshell",
+            "wolffgermany_shell_german150mmskc28ap"
         ]
     },
 
@@ -14330,7 +14358,32 @@
             "PenetrationAt100m": 30
         },
         "items": [
-            "15cmskc28heshell"
+            "15cmskc28heshell",
+            "wolffgermany_shell_german150mmskc28he"
+        ]
+    },
+    "150mm SK C/28 Incendiary Shell": {
+        "properties": {
+            "Mass": 45500,
+            "MuzzleVelocity": 875,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTKg": 3,
+            "PenetrationAt100m": 30
+        },
+        "items": [
+            "wolffgermany_shell_german150mmskc28incendiary"
+        ]
+    },
+    "150mm SK C/28 HE Base-Fuzed Shell": {
+        "properties": {
+            "Mass": 45500,
+            "MuzzleVelocity": 875,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTKg": 3.05,
+            "PenetrationAt100m": 60
+        },
+        "items": [
+            "wolffgermany_shell_german150mmskc28hebase"
         ]
     },
 
@@ -16025,7 +16078,8 @@
         "items": [
             "38cmskc34apshell",
             "38cmskc34apshellsalvo",
-            "38cmshell"
+            "38cmshell",
+            "wolffgermany_shell_german380mmskc34ap"
         ]
     },
 
@@ -16039,7 +16093,20 @@
         },
         "items": [
             "38cmskc34heshell",
-            "38cmskc34heshellsalvo"
+            "38cmskc34heshellsalvo",
+            "wolffgermany_shell_german380mmskc34he"
+        ]
+    },
+    "380mm SK C/34 HE Base-Fuzed Shell": {
+        "properties": {
+            "Mass": 800000,
+            "MuzzleVelocity": 820,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTKg": 35,
+            "PenetrationAt100m": 250
+        },
+        "items": [
+            "wolffgermany_shell_german380mmskc34hebase"
         ]
     },
 

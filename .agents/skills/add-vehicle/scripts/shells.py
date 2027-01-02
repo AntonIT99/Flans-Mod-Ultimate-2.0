@@ -45,11 +45,16 @@ GUNS = {
     "47": ("4.7 cm Pak(t)", 47 / 88, {"ap": (BLACK, None, True, None), "ap_capped": (BLACK, TIP, True, None), "apcr": ((34, 36, 42), None, True, None),
                                       "he": ((92, 120, 62), None, False, None)}),
     "105": ("10.5 cm StuH 42 and K 18", 105 / 88, {"ap": (BLACK, (164, 40, 32), True, None), "ap_early": (BLACK, None, False, None), "heat": ((92, 120, 62), None, False, (164, 40, 32)),
-                                          "he": ((92, 120, 62), (168, 170, 166), False, None), "smoke": ((92, 120, 62), None, False, TIP)}),
+                                          "he": ((92, 120, 62), (168, 170, 166), False, None), "smoke": ((92, 120, 62), None, False, TIP),
+                                          # the 10.5 cm SK C/33 of the navy; for the colours of all naval shells see the 38 cm SK C/34
+                                          "navy_ap": (BLACK, TIP, True, None), "navy_he": ((206, 164, 54), (168, 170, 166), False, None),
+                                          "navy_incendiary": ((206, 164, 54), (168, 170, 166), False, (196, 70, 52))}),
     "150": ("15 cm sIG 33 and sFH 18", 149.1 / 88, {"he": ((84, 96, 58), (168, 170, 166), False, None), "heat": ((84, 96, 58), (168, 170, 166), True, None),
                                          "smoke": ((84, 96, 58), (168, 170, 166), False, TIP),
                                          # the shell against concrete has its fuze in the base
-                                         "concrete": ((84, 96, 58), None, False, None)}),
+                                         "concrete": ((84, 96, 58), None, False, None),
+                                         "navy_ap": (BLACK, TIP, True, None), "navy_he": ((206, 164, 54), (168, 170, 166), False, None), "navy_hebase": ((206, 164, 54), TIP, False, None),
+                                         "navy_incendiary": ((206, 164, 54), (168, 170, 166), False, (196, 70, 52))}),
     # the Pzgr. 43 has the ballistic cap that the older Pzgr. 39 lacks. No colour plate of the L/5.0 was found: green like the other shells of the army
     "128": ("12.8 cm Pak 44 and KwK 44", 128 / 88, {"ap": (BLACK, TIP, True, None), "ap_early": (BLACK, None, True, None), "he": ((92, 120, 62), None, False, None)}),
     # the Czechoslovak guns: D 435/3 gives black shells for the KwK 34(t) and a red tip to those of the stronger cartridge for the KwK 38(t); the first ones had no tracer
@@ -64,6 +69,9 @@ GUNS = {
                                                               "flak_heinotracer": ((206, 164, 54), (64, 104, 168), False, None),
                                                               "flak_mine": ((206, 164, 54), None, True, TIP)}),
     # the rocket of the Sturmtiger: the "tracer" is the fire of its motor. No colour plate was found: olive like the 15 cm shells, grey for the hollow charge like Gr. 39 Hl
+    # naval guns: no colour plate was found, so they follow the other shells. Black with the white tip of the ballistic cap, yellow for high explosive, with bare metal for the fuze
+    # in the nose and a white tip for the cap of the shell with its fuze in the base
+    "380mm_skc34": ("38 cm SK C/34", 380 / 88, {"ap": (BLACK, TIP, True, None), "he": ((206, 164, 54), (168, 170, 166), False, None), "hebase": ((206, 164, 54), TIP, False, None)}),
     "380": ("38 cm RW 61", 380 / 88, {"he": ((84, 96, 58), (168, 170, 166), True, None), "heat": ((122, 130, 130), (168, 170, 166), True, None)}),
 }
 
@@ -109,13 +117,14 @@ def colour(k, body, tip, ring):
 def write(calibre):
     gun, k, rounds = GUNS[calibre]
     parts = rocket(k) if calibre == "380" else shell(k)
+    label = calibre if "mm" in calibre else calibre + "mm"
     height = -(-pack(parts, W) // 32) * 32
     for name, (body, tip, tracer, ring) in rounds.items():
         T = paint(parts, W, height, colour(k, body, tip, ring))
         if not tracer:
             T[paint([p for p in parts if p.mat == "tracer"], W, height, colour(k, body, tip, ring))[..., 3] > 0] = 0
-        Image.fromarray(T).save(ASSETS / f"skins/wolffgermany_shell_{calibre}mm_{name}.png", optimize=True)
-    projectile_class(f"ModelShellGerman{calibre}mm", f"Projectile of the {gun} at real size, with y forward. The skin tells the kinds of round apart.", parts, height)
+        Image.fromarray(T).save(ASSETS / f"skins/wolffgermany_shell_{label}_{name}.png", optimize=True)
+    projectile_class(f"ModelShellGerman{label.replace('_skc', 'SKC')}", f"Projectile of the {gun} at real size, with y forward. The skin tells the kinds of round apart.", parts, height)
 
 
 def projectile_class(name, doc, parts, height, width=W):
@@ -445,6 +454,24 @@ def main():
     round_icon("wolffgermany_shell_88mmskc35incendiary", (230, 186, 62), ring=(206, 46, 38), size=size)
     # case of 88 x 571 mm, clockwork fuze of aluminium
     round_icon("wolffgermany_shell_88mmflak36hetime", (230, 186, 62), (176, 178, 174), size=(932, 571, 95, 50, 88, 112))
+    # the Bismarck: fixed rounds of 105 x 769 and 37 x 380 mm; shell and main cartridge of the larger guns, whose cases are 865 and 900 mm long. The slim rounds
+    # are drawn a little thicker than they are
+    size = (1163, 769, 90, 60, 115, 138)
+    round_icon("wolffgermany_shell_105mmskc33ap", dark, TIP, size=size)
+    round_icon("wolffgermany_shell_105mmskc33he", (230, 186, 62), (176, 178, 174), size=size)
+    round_icon("wolffgermany_shell_105mmskc33incendiary", (230, 186, 62), (176, 178, 174), (206, 46, 38), size=size)
+    size = (1555, 865, 90, 50, 155, 180)
+    round_icon("wolffgermany_shell_150mmskc28ap", dark, TIP, size=size)
+    round_icon("wolffgermany_shell_150mmskc28hebase", (230, 186, 62), TIP, size=size)
+    round_icon("wolffgermany_shell_150mmskc28he", (230, 186, 62), (176, 178, 174), size=size)
+    round_icon("wolffgermany_shell_150mmskc28incendiary", (230, 186, 62), (176, 178, 174), (206, 46, 38), size=size)
+    size = (2600, 900, 1, 1, 380, 420)
+    round_icon("wolffgermany_shell_380mmskc34ap", dark, TIP, size=size)
+    round_icon("wolffgermany_shell_380mmskc34hebase", (230, 186, 62), TIP, size=size)
+    round_icon("wolffgermany_shell_380mmskc34he", (230, 186, 62), (176, 178, 174), size=size)
+    size = (516, 380, 40, 30, 44, 60)
+    round_icon("wolffgermany_shell_37mmskc30ap", dark, size=size)
+    round_icon("wolffgermany_shell_37mmskc30he", (230, 186, 62), ring=(206, 62, 44), size=size)
     # case of 105 x 155 mm, loaded after the shell
     howitzer = dict(size=(600, 155, 1, 1, 105, 118), ogive=.58)
     round_icon("wolffgermany_shell_105mmstuh42ap", dark, (206, 46, 38), **howitzer)
