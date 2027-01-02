@@ -55,6 +55,9 @@ public class FiredShot
     /** Whether the shot glanced off a deflector shield and may now strike even who fired it */
     @Getter
     private boolean glanced;
+    /** Whether the shield of a hull took all of the shot, which then spreads over it as light instead of bursting in fire and smoke */
+    @Getter @Setter
+    private boolean spentOnShield;
     /** Speed of the vehicle along the barrel in blocks per tick, which the round flies with on top of its own. Its damage knows nothing of it. */
     @Getter @Setter
     private double carrierSpeed;

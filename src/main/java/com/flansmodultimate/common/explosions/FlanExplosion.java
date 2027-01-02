@@ -247,6 +247,8 @@ public class FlanExplosion extends Explosion
             return;
 
         ServerLevel sl = (ServerLevel) level;
+        // The light of the shield shows such a hit, and a fireball would hide it.
+        boolean visible = spawnParticles && !(explosive instanceof Bullet bullet && bullet.getFiredShot() != null && bullet.getFiredShot().isSpentOnShield());
 
         // Game event
         level.gameEvent(GameEvent.EXPLODE, BlockPos.containing(center), GameEvent.Context.of(explosive != null ? explosive : causingEntity));
@@ -260,7 +262,7 @@ public class FlanExplosion extends Explosion
         // loudest thing on screen for a round that carries a few grams of filler, and it drowned
         // out the scaled flash and fireball that PacketFlanExplosionParticles now sends instead.
         // A fire explosion skips it too: its fireball is fire throughout, and grey puffs would undo that.
-        if (spawnParticles && stats.explosionRadius >= 2.0F && !fieryVisuals)
+        if (visible && stats.explosionRadius >= 2.0F && !fieryVisuals)
             OutsideViews.showParticles(sl, ParticleTypes.EXPLOSION_EMITTER, center.x, center.y, center.z, 1, 0, 0, 0, 0.0);
 
         // While the blocks still count towards the structure they are torn from.
@@ -278,7 +280,7 @@ public class FlanExplosion extends Explosion
                 CraterCarver.start(this, deferredCrater, deferredCrater.chunksRefusedBy(getToBlow()));
         }
 
-        if (spawnParticles)
+        if (visible)
         {
             PacketHandler.sendToAllAround(new PacketFlanExplosionBlockParticles(center, stats.explosionRadius, sampleBlockBurstPositions(worldBlockPositions())), center,
                 Math.max(EXPLOSION_PARTICLE_RANGE, stats.explosionRadius), level.dimension());

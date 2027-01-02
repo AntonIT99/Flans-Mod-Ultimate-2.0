@@ -72,7 +72,11 @@ For scenes with Custom NPCs built by commands or a datapack:
   Without a player, as on a dedicated server, force-load the chunks and merge
   `WolffsModWeapons:{STAY_ACTIVE:1b}` and `AttackOtherFactions:1b` instead.
 - For a vehicle fight, set `StartPosNew` of driver and gunners to the scene: far from home they stay idle, as the live status in their editor
-  shows. A summoned driveable faces west (-x). Its crew gets out without fuel or without an allied NPC at the wheel; to park it, seat a driver with `NoAI:1b`.
+  shows. A summoned vehicle faces west (-x), a plane east (+x). Its crew gets out without fuel or without an allied NPC at the wheel; to park it, seat a driver with `NoAI:1b`.
+- A large ship summoned in the air glides on without a pilot, and flies away with fuel. Summon it without fuel, let it come to rest, force-load where it
+  lies and read its `Pos` before every shot. The health of its parts is in `<part>_Health`, its deflector shield in `deflector`.
+- Rounds that burst in the same tick push each other off course. Fire salvos at one target with a few blocks or ticks between the rounds.
+- Keep a `run_commands` call to about 100 commands; 240 gave no answer.
 - Several lanes can run at once in force-loaded chunks, but rounds that fly on into chunks that are not loaded do no damage. Force-load the ground
   behind the targets too, or judge that lane with the player beside it.
 - For a melee duel, give two NPCs `WolffsModTuning:{DUTY:7}`, `AttackOtherFactions:1b`, `FactionID` 0 and 2 and a weapon in

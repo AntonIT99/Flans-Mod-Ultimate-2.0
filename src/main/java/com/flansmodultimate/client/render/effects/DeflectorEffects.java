@@ -27,6 +27,7 @@ import java.util.Random;
 public final class DeflectorEffects
 {
     private static final int MAX_EFFECTS = 64;
+    /** A hit glows for this long and a tick longer per block of its radius, so that the light outlasts the fireball of a torpedo. */
     private static final int HIT_TICKS = 10;
     private static final int BREAK_TICKS = 24;
     private static final float HALF = 0.6F;
@@ -91,7 +92,7 @@ public final class DeflectorEffects
         if (strikes.size() >= MAX_EFFECTS)
             strikes.remove(0);
         strikes.add(new Strike(driveable, new DeflectorSurface(boxes, point, normal, radius), radius, broke ? RED.whiter(0.25F) : colour(Light.of(type.getColour()), strength),
-            broke ? BREAK_TICKS : HIT_TICKS));
+            broke ? BREAK_TICKS : HIT_TICKS + Math.round(radius)));
     }
 
     /** @return blue for a strong shield, then orange and red, as portable shields show their strength */

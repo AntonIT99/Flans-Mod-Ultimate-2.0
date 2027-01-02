@@ -75,13 +75,17 @@ public final class HullDeflector
         Arrays.fill(strengths, 1F);
     }
 
-    /** @return the side at a point of the hull, by where it is nearest to an end or a flank; the front is at -Z and the right at +X */
-    public static int region(int regions, AABB hull, Vec3 point)
+    /**
+     * @param noseAtPositiveZ
+     *            whether the front is at +Z, as of planes, or at -Z, as of other driveables; the right is at +X for both
+     * @return the side at a point of the hull, by where it is nearest to an end or a flank
+     */
+    public static int region(int regions, AABB hull, Vec3 point, boolean noseAtPositiveZ)
     {
         if (regions < 2)
             return FRONT;
         double ahead = offset(point.z, hull.minZ, hull.maxZ);
-        int end = ahead <= 0D ? FRONT : REAR;
+        int end = ahead <= 0D ^ noseAtPositiveZ ? FRONT : REAR;
         if (regions < 4)
             return end;
         double aside = offset(point.x, hull.minX, hull.maxX);

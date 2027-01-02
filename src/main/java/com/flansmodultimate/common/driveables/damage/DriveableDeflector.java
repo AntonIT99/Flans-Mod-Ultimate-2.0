@@ -2,6 +2,7 @@ package com.flansmodultimate.common.driveables.damage;
 
 import com.flansmodultimate.common.driveables.EnumDriveablePart;
 import com.flansmodultimate.common.entity.Driveable;
+import com.flansmodultimate.common.entity.Plane;
 import com.flansmodultimate.common.guns.FiredShot;
 import com.flansmodultimate.common.guns.ShootingHelper;
 import com.flansmodultimate.common.raytracing.hits.DriveableHit;
@@ -84,7 +85,7 @@ public final class DriveableDeflector
     /** @return the side a point in the world belongs to */
     public int regionAt(Vec3 point)
     {
-        return HullDeflector.region(state.regions(), hull, driveable.worldToModelLocal(point));
+        return HullDeflector.region(state.regions(), hull, driveable.worldToModelLocal(point), driveable instanceof Plane);
     }
 
     /**

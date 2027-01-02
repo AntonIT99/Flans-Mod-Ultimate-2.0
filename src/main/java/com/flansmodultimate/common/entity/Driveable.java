@@ -6304,7 +6304,11 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         DriveableDeflector shield = getDeflector();
         HullDeflector.Outcome met = shield == null ? HullDeflector.Outcome.UNSHIELDED : shield.meet(target, shot, bulletType, hit, hitData);
         if (met.passed() <= 0F)
+        {
+            if (shot != null)
+                shot.setSpentOnShield(true);
             return VehicleProjectileImpact.stop(hitData);
+        }
         target.passedShare = met.passed();
         ShootingHelper.HitData result = VehicleProjectileImpact.hit(target, shot, bulletType, hit, hitData);
         // What a shield weakened gets no further than the hull.
