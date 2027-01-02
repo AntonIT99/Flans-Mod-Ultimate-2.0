@@ -81,7 +81,8 @@ foreach ($project in $projects)
         $tasks += "$($project.Path):$artifact"
     }
 }
-$formatted = @($selected | Where-Object { $_ -match '\.(java|gradle|properties)$' -or $_ -match '/resources/.*\.json$' })
+# Gradle starts only for Java: documents, data and scripts are checked without it, in under a second.
+$formatted = @($selected | Where-Object { $_ -match '\.java$' })
 if ($formatted.Count) { $tasks = @(':spotlessApply') + $tasks }
 if ($Plan) { @{ files = $selected; versions = @($projects.Version); gradle = $tasks; analysis = $analysis } | ConvertTo-Json -Depth 4; exit 0 }
 
