@@ -196,6 +196,8 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     protected static final int FLAG_PULLING_UP = 1 << 20;
     /** The pilot switched off that it does. */
     protected static final int FLAG_CRASH_PREVENTION_OFF = 1 << 21;
+    /** A hover vehicle uses its boost. */
+    protected static final int FLAG_BOOSTING = 1 << 22;
     private static final String NBT_VELOCITY = "driveable_velocity";
 
     protected static final EntityDataAccessor<Integer> DATA_WEAPON_HEAT = SynchedEntityData.defineId(Driveable.class, EntityDataSerializers.INT);
@@ -2134,7 +2136,12 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         setPos(clientTargetX, clientTargetY, clientTargetZ);
         clientTransformLerpSteps = 0;
         setOrientation(clientTargetYaw, clientTargetPitch, clientTargetRoll);
+        onPredictionStarted();
     }
+
+    /** Takes over what the server synched of the state that the predicted movement steps on its own. */
+    protected void onPredictionStarted()
+    {}
 
     private void endPrediction()
     {
@@ -8755,7 +8762,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         // ground are what lets the body step; move() recomputes onGround.
         if (!onGround() && EntityPlatform.stepHeight(this) > 0F && hasWheelContact() && stepsOnWheelContact())
             setOnGround(true);
-        move(MoverType.SELF, velocity);
+        moveBody(velocity);
         // A wheel or crewed seat stopped at a wall is a collision like the body striking it
         if (extremityContact)
             horizontalCollision = true;
@@ -8765,6 +8772,18 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             setDeltaMovement(getDeltaMovement().multiply(0.2D, 1D, 0.2D));
         if (verticalCollision)
             setDeltaMovement(getDeltaMovement().multiply(1D, 0.2D, 1D));
+    }
+
+    /** Moves the collision body as far as the terrain lets it. */
+    protected void moveBody(@NotNull Vec3 velocity)
+    {
+        move(MoverType.SELF, velocity);
+    }
+
+    /** @return how high a ledge it gets over without being stopped, in blocks */
+    protected double stepReach()
+    {
+        return EntityPlatform.stepHeight(this);
     }
 
     /**
@@ -8785,7 +8804,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         List<AABB> probes = new ArrayList<>();
         if (configType == null)
             return probes;
-        double stepLift = DriveableTerrainProbes.stepLift(EntityPlatform.stepHeight(this));
+        double stepLift = DriveableTerrainProbes.stepLift(stepReach());
         for (int index = 0; index < configType.getWheelPositions().size(); index++)
         {
             DriveablePosition wheel = configType.getWheelPosition(index);
@@ -9212,17 +9231,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
                 surfaceSpeedSum += wheelSample.speedFactor();
             }
         }
-        wheelSupport = support;
-        if (support != null)
-        {
-            VehicleDeckContact.apply(this, support);
-            if (!level().isClientSide)
-            {
-                if (!wasSupported)
-                    VehicleDeckContact.touchdown(this, support, velocity);
-                VehicleDeckContact.load(this, support);
-            }
-        }
+        standOn(support, wasSupported, velocity);
         groundedWheelCount = sampler.grounded();
         if (groundedWheelCount == 0)
             return velocity;
@@ -9241,6 +9250,21 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             setOrientation(getYaw(), pitch, roll);
         }
         return new Vec3(velocity.x, correctedY, velocity.z);
+    }
+
+    /** Takes what carries the driveable this tick, and lets a moving deck below it carry it along. */
+    protected void standOn(@Nullable BlockPos support, boolean wasSupported, Vec3 velocity)
+    {
+        wheelSupport = support;
+        if (support == null)
+            return;
+        VehicleDeckContact.apply(this, support);
+        if (!level().isClientSide)
+        {
+            if (!wasSupported)
+                VehicleDeckContact.touchdown(this, support, velocity);
+            VehicleDeckContact.load(this, support);
+        }
     }
 
     /** @return how far apart in height the anchors of the intact wheels are authored; 0 without any */
@@ -9264,7 +9288,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
      * about 108 km/h. A type on the real-world profile probes as far as it can actually travel in a tick; legacy
      * types keep the historical value.
      */
-    private static Vec3 wheelPrediction(Vec3 velocity, ResolvedVehiclePhysics physics)
+    protected static Vec3 wheelPrediction(Vec3 velocity, ResolvedVehiclePhysics physics)
     {
         double cap = ModCommonConfig.forceLegacyMovement(physics.category())
             ? VehiclePhysicsConstants.LEGACY_WHEEL_PREDICTION_BLOCKS
@@ -9278,7 +9302,14 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     @Nullable
     private BlockHitResult clipWheelTerrain(Vec3 from, Vec3 to)
     {
-        BlockHitResult hit = level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+        return clipTerrain(from, to, ClipContext.Fluid.NONE);
+    }
+
+    /** The collision, or the surface of the fluids asked for, that a line meets first, or null where it meets none. */
+    @Nullable
+    protected BlockHitResult clipTerrain(Vec3 from, Vec3 to, ClipContext.Fluid fluid)
+    {
+        BlockHitResult hit = level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, fluid, this));
         if (hit.getType() != HitResult.Type.BLOCK)
             return null;
         EmplacementFrame frame = EmplacementFrame.at(level(), hit.getBlockPos());

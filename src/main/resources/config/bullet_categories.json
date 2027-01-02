@@ -19271,6 +19271,30 @@
         ]
     },
 
+    "BARC Cannon Bolt (Fictional)": {
+        "properties": {
+            "Damage": 30,
+            "MuzzleVelocity": 280,
+            "FallSpeed": 0,
+            "PenetrationAt100m": 28
+        },
+        "items": [
+            "barccannoncharge"
+        ]
+    },
+
+    "BARC Laser Bolt (Fictional)": {
+        "properties": {
+            "Damage": 10,
+            "MuzzleVelocity": 300,
+            "FallSpeed": 0,
+            "PenetrationAt100m": 8
+        },
+        "items": [
+            "barclasercharge"
+        ]
+    },
+
     "Battle Cannon AP Shell (Fictional)": {
         "properties": {
             "Mass": 23000.0,

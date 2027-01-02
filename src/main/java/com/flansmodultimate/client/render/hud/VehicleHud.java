@@ -9,6 +9,8 @@ import com.flansmodultimate.common.driveables.DriveablePart;
 import com.flansmodultimate.common.driveables.EnumWeaponType;
 import com.flansmodultimate.common.driveables.SeatInfo;
 import com.flansmodultimate.common.driveables.physics.DriveableControlPhysics;
+import com.flansmodultimate.common.driveables.physics.HoverDrive;
+import com.flansmodultimate.common.driveables.physics.HoverSpec;
 import com.flansmodultimate.common.entity.AAGun;
 import com.flansmodultimate.common.entity.DeployedGun;
 import com.flansmodultimate.common.entity.Driveable;
@@ -308,6 +310,7 @@ public final class VehicleHud
         {
             panel.line(VehicleStatusLines.motion(driveable), WHITE);
             panel.lamps(settings.stream().map(VehicleStatusLines.Setting::lamp).toList());
+            addHover(panel, driveable);
             return;
         }
 
@@ -322,6 +325,24 @@ public final class VehicleHud
             panel.line(Component.translatable(KEY + "vertical_speed", String.format(Locale.ROOT, "%+.1f", vertical.convert(driveable.getDisplayedVelocity().y * 20D)), vertical.getSymbol()), WHITE);
         }
         panel.lines(settings.stream().map(VehicleStatusLines.Setting::line).toList());
+        addHover(panel, driveable);
+    }
+
+    /** Boost energy of a hover vehicle, and the height it is set to where its driver can change that. */
+    private static void addHover(HudPanel panel, Driveable driveable)
+    {
+        HoverSpec hover = driveable instanceof Vehicle vehicle && vehicle.getVehicleType() != null ? vehicle.getVehicleType().getHover() : null;
+        if (hover == null)
+            return;
+        Vehicle vehicle = (Vehicle) driveable;
+        if (hover.adjustable())
+            panel.line(Component.translatable(KEY + "hover_height", String.format(Locale.ROOT, "%.1f", vehicle.getHoverHeight())), WHITE);
+        if (hover.boosts())
+        {
+            float energy = vehicle.getBoostEnergy();
+            boolean ready = vehicle.isBoosting() || energy >= HoverDrive.MINIMUM_BOOST_ENERGY;
+            panel.bar(Component.translatable(KEY + "boost"), energy, Component.empty(), ready ? GREEN : GOLD);
+        }
     }
 
     /** Where the turret, the seat's gun or the aircraft points. */

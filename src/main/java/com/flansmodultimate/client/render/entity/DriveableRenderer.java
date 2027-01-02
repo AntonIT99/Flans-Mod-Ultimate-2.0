@@ -50,6 +50,9 @@ import java.util.*;
 /** Shared renderer for plane, vehicle and mecha root entities. */
 public class DriveableRenderer<T extends Driveable> extends FlanEntityRenderer<T>
 {
+    /** How far a walker leans with each step, in degrees, and how far it rises, in blocks. */
+    private static final float WALKING_SWAY = 0.6F;
+    private static final float WALKING_BOB = 0.02F;
     /** Marker colours for the authored shoot points of each weapon bank, as red, green, blue. */
     private static final float[] PRIMARY_MARKER = {0F, 1F, 1F};
     private static final float[] SECONDARY_MARKER = {1F, 0.5F, 0F};
@@ -267,6 +270,8 @@ public class DriveableRenderer<T extends Driveable> extends FlanEntityRenderer<T
         poseStack.mulPose(Axis.ZP.rotationDegrees(pitch));
         poseStack.mulPose(Axis.XP.rotationDegrees(roll));
         applyHullRecoil(driveable, poseStack, partialTick);
+        if (type instanceof VehicleType vehicleType && vehicleType.isWalker())
+            applyWalkingSway(driveable, state, poseStack);
         if (driveable instanceof Plane plane)
             WingStoreRenderer.render(plane, poseStack, buffer, packedLight);
         AttachmentStoreRenderer.render(driveable, type, poseStack, buffer, packedLight);
@@ -364,6 +369,18 @@ public class DriveableRenderer<T extends Driveable> extends FlanEntityRenderer<T
         float turret = DriveableAnimationHistory.turretYaw(driveable, partialTick) * Mth.DEG_TO_RAD;
         poseStack.translate(0D, -0.03D * rock, 0D);
         poseStack.mulPose(Axis.of(new org.joml.Vector3f(-Mth.sin(turret), 0F, Mth.cos(turret))).rotationDegrees(rock));
+    }
+
+    /** Leans a walker over the leg it stands on, and lets it rise and sink with each step. */
+    private static void applyWalkingSway(Driveable driveable, ModelDriveable.RenderState state, PoseStack poseStack)
+    {
+        float share = Mth.clamp((float) Math.hypot(driveable.getX() - driveable.xo, driveable.getZ() - driveable.zo) * 12F, 0F, 1F);
+        if (share <= 0F)
+            return;
+        // The right foot lands at the start of its loop and carries the walker a quarter of a loop later
+        float loop = state.rightTrackProgress() * Mth.TWO_PI;
+        poseStack.translate(0D, -WALKING_BOB * share * Mth.cos(2F * loop), 0D);
+        poseStack.mulPose(Axis.XP.rotationDegrees(-WALKING_SWAY * share * Mth.sin(loop)));
     }
 
     /**

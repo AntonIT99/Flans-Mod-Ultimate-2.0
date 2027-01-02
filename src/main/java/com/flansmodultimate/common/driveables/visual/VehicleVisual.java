@@ -35,6 +35,22 @@ public interface VehicleVisual extends DriveableVisual
         return 0F;
     }
 
+    /**
+     * Where a foot of a walker finds the ground.
+     *
+     * @param foot
+     *            index of the foot, below {@link FootContacts#MAX_FEET}
+     * @param x
+     *            where it is along the hull, in blocks from the origin, forward positive
+     * @param z
+     *            where it is across the hull, in blocks, positive where the model has positive Z
+     * @return how far the ground there is above the plane the walker stands on, in blocks
+     */
+    default float getFootOffset(int foot, float x, float z, float partialTick)
+    {
+        return 0F;
+    }
+
     /** @return degrees the fire control raises the drawn main gun by, above where it is aimed */
     default float getFireControlElevation(float partialTick)
     {

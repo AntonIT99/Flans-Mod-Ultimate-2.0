@@ -9,9 +9,12 @@ import com.flansmodultimate.common.driveables.damage.AmmoRackCookOff;
 import com.flansmodultimate.common.driveables.optics.FcsReadout;
 import com.flansmodultimate.common.driveables.optics.Periscope;
 import com.flansmodultimate.common.driveables.physics.AirshipLift;
+import com.flansmodultimate.common.driveables.physics.CliffClimb;
 import com.flansmodultimate.common.driveables.physics.EnumVehicleCategory;
+import com.flansmodultimate.common.driveables.physics.HoverSpec;
 import com.flansmodultimate.common.driveables.physics.LabjacThrottle;
 import com.flansmodultimate.common.driveables.physics.LegacyPhysicsHints;
+import com.flansmodultimate.common.driveables.physics.VehiclePhysicsUnits;
 import com.flansmodultimate.common.driveables.physics.WalkerLeap;
 import com.flansmodultimate.config.ModCommonConfig;
 import lombok.Getter;
@@ -60,6 +63,8 @@ public class VehicleType extends DriveableType
      * {@code DriverAimSpeed 2} for vehicles that previously used {@code TurretRotationSpeed 0.06}.
      */
     private static final float LEGACY_TURRET_ROTATION_TO_AIM_SPEED = 100F / 3F;
+    /** Longest legs a definition can give a walker, in blocks it strides over. */
+    private static final float MAX_STRIDE_HEIGHT = 8F;
 
     public record SmokePoint(Vector3f position, Vector3f direction, int detonationTime, EnumDriveablePart part)
     {}
@@ -76,6 +81,17 @@ public class VehicleType extends DriveableType
     protected boolean walker;
     /** How high a walker leaps with the brake key, in blocks; 0 for one that cannot. */
     protected float jumpHeight;
+    /** Most blocks a walker strides over without raising its body; 0 for one that steps up as a wheeled vehicle does. */
+    protected float strideHeight;
+    /** Steepest rock a walker climbs, in degrees; 0 for one that cannot climb. */
+    protected float climbAngle;
+    /** Speed of that climb, in km/h. */
+    protected float climbSpeedKmh = 6F;
+    /** How it hovers on repulsors, or null for a vehicle on wheels, tracks or legs. */
+    @Nullable
+    protected HoverSpec hover;
+    /** Played when a hover vehicle boosts. */
+    protected String boostSound = StringUtils.EMPTY;
     protected float throttleDecay = 0.0035F;
     /** Walking-speed movement for a crew-pushed emplacement, in km/h. */
     protected float pushSpeedKmh;
@@ -297,6 +313,13 @@ public class VehicleType extends DriveableType
         walker = readValue("Walker", walker, file);
         float leap = readValue("JumpHeight", jumpHeight, file);
         jumpHeight = walker && Float.isFinite(leap) ? Mth.clamp(leap, 0F, WalkerLeap.MAX_HEIGHT) : 0F;
+        strideHeight = walker ? finite(readValue("StrideHeight", strideHeight, file), 0F, MAX_STRIDE_HEIGHT) : 0F;
+        climbAngle = walker ? finite(readValue("ClimbAngle", climbAngle, file), 0F, 90F) : 0F;
+        if (climbAngle <= CliffClimb.GROUND_ANGLE)
+            climbAngle = 0F;
+        climbSpeedKmh = finite(readValue("ClimbSpeed", climbSpeedKmh, file), 0F, 40F);
+        hover = readHover(file);
+        boostSound = readSound("HoverBoostSound", boostSound, file);
         throttleDecay = Math.max(0F, readValue("ThrottleDecay", throttleDecay, file));
         float configuredPushSpeed = readValue("PushSpeedKmh", pushSpeedKmh, file);
         pushSpeedKmh = Float.isFinite(configuredPushSpeed) ? Math.max(0F, configuredPushSpeed) : 0F;
@@ -363,6 +386,29 @@ public class VehicleType extends DriveableType
     {
         Float referenceSpeed = getRealWorldSpec().maxSpeedKmh();
         return !forceLegacy && !pushed && realTurnRateDegPerSec > 0F && (tracked || (referenceSpeed != null && Float.isFinite(referenceSpeed) && referenceSpeed > 0F));
+    }
+
+    /** @return the repulsors of a vehicle with a {@code HoverHeight}, or null */
+    @Nullable
+    private static HoverSpec readHover(TypeFile file)
+    {
+        float height = finite(readValue("HoverHeight", 0F, file), 0F, HoverSpec.MAX_HEIGHT);
+        if (height <= 0F)
+            return null;
+        float minimum = finite(readValue("HoverMinHeight", height, file), Math.min(0.1F, height), height);
+        float maximum = finite(readValue("HoverMaxHeight", height, file), height, HoverSpec.MAX_HEIGHT);
+        float grip = finite(readValue("HoverGrip", 0.08F, file), 0.01F, 1F);
+        float lean = finite(readValue("HoverLean", 12F, file), 0F, 45F);
+        double strafe = VehiclePhysicsUnits.kmhToBlocksPerTick(finite(readValue("HoverStrafeSpeed", 0F, file), 0F, 200F));
+        double boost = VehiclePhysicsUnits.kmhToBlocksPerTick(finite(readValue("HoverBoostSpeed", 0F, file), 0F, 1000F));
+        int boostTicks = Math.round(finite(readValue("HoverBoostTime", 3F, file), 0.5F, 60F) * 20F);
+        int rechargeTicks = Math.round(finite(readValue("HoverBoostRecharge", 6F, file), 0.5F, 600F) * 20F);
+        return new HoverSpec(height, minimum, maximum, grip, lean, strafe, boost, boostTicks, rechargeTicks);
+    }
+
+    private static float finite(float value, float minimum, float maximum)
+    {
+        return Float.isFinite(value) ? Mth.clamp(value, minimum, maximum) : minimum;
     }
 
     private void applyLegacyTurretRotationSpeed(TypeFile file)

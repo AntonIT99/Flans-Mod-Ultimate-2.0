@@ -15,6 +15,7 @@ import com.flansmodultimate.common.driveables.damage.VehicleLandingDamage;
 import com.flansmodultimate.common.driveables.optics.FireControlSolution;
 import com.flansmodultimate.common.driveables.optics.Periscope;
 import com.flansmodultimate.common.driveables.physics.*;
+import com.flansmodultimate.common.driveables.visual.FootContacts;
 import com.flansmodultimate.common.driveables.visual.VehicleVisual;
 import com.flansmodultimate.common.physics.ModPhysics;
 import com.flansmodultimate.api.equipment.WeaponBallistics;
@@ -51,8 +52,11 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -129,6 +133,34 @@ public class Vehicle extends Driveable implements VehicleVisual
     /** Most blocks of water above a diving hull that are counted for its depth: from the bottom to the top of a world. */
     private static final int MAX_DEPTH_PROBE_BLOCKS = 384;
 
+    /** Height the repulsors of a hover vehicle hold and the one its driver chose, in blocks, and its boost energy from 0 to 1. */
+    private static final EntityDataAccessor<Float> DATA_HOVER_RIDE = SynchedEntityData.defineId(Vehicle.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> DATA_HOVER_LEVER = SynchedEntityData.defineId(Vehicle.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> DATA_BOOST_ENERGY = SynchedEntityData.defineId(Vehicle.class, EntityDataSerializers.FLOAT);
+    /** Steps in which the boost energy is sent. */
+    private static final float BOOST_ENERGY_STEPS = 50F;
+    /** How far below its ride height a hover vehicle feels the ground, in blocks and as a share of that height. */
+    private static final double HOVER_REACH = 1.5D;
+    private static final double HOVER_REACH_SHARE = 0.5D;
+    /** Ride height up to which a hover vehicle follows every slope. Higher up it stays more and more level. */
+    private static final float HOVER_LEVEL_HEIGHT = 2F;
+    /** Share of the friction of wheels that slows a hover vehicle without drive, or with its brakes on. */
+    private static final float HOVER_FRICTION = 0.5F;
+    private static final float BOOST_FUEL_FACTOR = 2F;
+
+    /** Places along and across its stride at which a long-legged walker feels the ground. */
+    private static final int STRIDE_ROWS = 7;
+    private static final int STRIDE_COLUMNS = 3;
+    /** How far above and below the height of a stride the legs feel for ground, in blocks. */
+    private static final double STRIDE_MARGIN = 0.6D;
+    /** Least height of the body above its raised legs that still meets walls, in blocks. */
+    private static final double MINIMUM_BODY_HEIGHT = 0.5D;
+    /** Share of its speed a walker keeps wading through water. */
+    private static final double WADING_SPEED = 0.7D;
+    /** How far a climbing walker looks for ground below its feet, and for rock in front of its body, in blocks. */
+    private static final double CLIMB_GROUND_REACH = 2.5D;
+    private static final double CLIMB_HEADROOM = 1.5D;
+
     /** Range the driver last lased for the fire control, in blocks, or negative for none. Transient and server-side. */
     private double fireControlRange = -1D;
     /** The driver who lased {@link #fireControlRange}; a new driver has to lase again. */
@@ -141,6 +173,14 @@ public class Vehicle extends Driveable implements VehicleVisual
     private int ramRebound;
     /** Leap of a walker. Transient; the predicting client steps its own, and others see {@link #FLAG_LEAPING}. */
     private final WalkerLeap leap = new WalkerLeap();
+    /** Repulsors of a hover vehicle. Transient; the predicting client steps its own, and others see the synched height and energy. */
+    private final HoverDrive hover = new HoverDrive();
+    /** Climb of a walker. Transient; the predicting client steps its own, and others see its pitch. */
+    private final CliffClimb climb = new CliffClimb();
+    /** Ground below the drawn feet of a walker. Client side. */
+    private final FootContacts feet = new FootContacts();
+    /** Whether the legs have caught the walker this tick. */
+    private boolean legsLanded;
     /** How far the legs are drawn up for a leap this tick and the last one, from 0 to 1. Client side. */
     private float leapPose;
     private float prevLeapPose;
@@ -232,6 +272,7 @@ public class Vehicle extends Driveable implements VehicleVisual
     public void tick()
     {
         double previousX = getX();
+        double previousY = getY();
         double previousZ = getZ();
         float previousYaw = getYaw();
         super.tick();
@@ -242,6 +283,8 @@ public class Vehicle extends Driveable implements VehicleVisual
         float previousRightPhase = rightTrackProgress;
         if (isClamped())
             advanceAnimations(type, 0D, 0D, 0F);
+        else if (isOnCliff(type))
+            climbAnimations(type, new Vec3(getX() - previousX, getY() - previousY, getZ() - previousZ));
         else if (!isTowed())
             advanceAnimations(type, getX() - previousX, getZ() - previousZ, Mth.wrapDegrees(getYaw() - previousYaw));
         tickWalkerStompSounds(type, previousLeftPhase, previousRightPhase);
@@ -252,6 +295,8 @@ public class Vehicle extends Driveable implements VehicleVisual
             tickClientFireControlElevation();
             prevLeapPose = leapPose;
             leapPose = approach(leapPose, isLeaping() ? 1F : 0F, LEAP_POSE_STEP);
+            if (type.getStrideHeight() > 0F)
+                feet.tick((forward, side) -> groundAbove(type, forward, side), !isLeaping() && !isClamped() && !isWreck());
         }
         else
         {
@@ -452,6 +497,9 @@ public class Vehicle extends Driveable implements VehicleVisual
         data.define(DATA_OXYGEN, -1F);
         data.define(DATA_BATTERY, -1F);
         data.define(DATA_AMMO_FIRE, 0);
+        data.define(DATA_HOVER_RIDE, 0F);
+        data.define(DATA_HOVER_LEVER, Float.NaN);
+        data.define(DATA_BOOST_ENERGY, 1F);
         data.define(DATA_TRAILER, -1);
         data.define(DATA_TRACTOR, -1);
         data.define(DATA_JAMMED_RUDDER, 0F);
@@ -586,7 +634,7 @@ public class Vehicle extends Driveable implements VehicleVisual
         int wheels = type.getWheelPositions().size();
         if (!isOnBattery())
         {
-            consumeFuel(DriveableControlPhysics.vehicleFuelLoad(throttle, wheels));
+            consumeFuel(DriveableControlPhysics.vehicleFuelLoad(throttle, wheels) * (hover.isBoosting() ? BOOST_FUEL_FACTOR : 1F));
             if (isChargingBattery() && !level().isClientSide)
             {
                 consumeFuel(DriveableControlPhysics.vehicleFuelLoad(SubmarineBattery.CHARGING_THROTTLE, wheels));
@@ -996,12 +1044,18 @@ public class Vehicle extends Driveable implements VehicleVisual
         updateThrottleAndSteering(type);
         applyEpicShipThrottleLimits();
         stepDivingRate(type);
+        if (stepClimb(type))
+            return;
+        HoverSpec hovering = stepHover(type);
+        // Repulsors carry it over water, and legs stand on the bottom.
+        boolean wading = isWading();
+        boolean afloat = isInWater() && hovering == null && !wading;
 
         boolean pushed = type.getPushSpeedKmh() > 0F;
         float traction = traction();
-        boolean tracked = type.isTank() && !pushed;
-        boolean leftTrackIntact = isPartIntact(EnumDriveablePart.LEFT_TRACK);
-        boolean rightTrackIntact = isPartIntact(EnumDriveablePart.RIGHT_TRACK);
+        boolean tracked = (type.isTank() || type.getHover() != null) && !pushed;
+        boolean leftTrackIntact = isSideDriving(type, EnumDriveablePart.LEFT_TRACK);
+        boolean rightTrackIntact = isSideDriving(type, EnumDriveablePart.RIGHT_TRACK);
         boolean singleTrackDrive = tracked && leftTrackIntact != rightTrackIntact;
         boolean noTrackDrive = tracked && !leftTrackIntact && !rightTrackIntact;
         if (tracked && (!leftTrackIntact || !rightTrackIntact))
@@ -1024,6 +1078,7 @@ public class Vehicle extends Driveable implements VehicleVisual
         boolean derivedPhysics = !pushed && !ModCommonConfig.forceLegacyVehiclePhysics() && physics.hasGroundPropulsion();
         double speedScale = ModCommonConfig.realisticSpeedScale(physics.category());
         float normalizedThrottle = DriveableControlPhysics.normalizedThrottle(effectiveThrottle, type.getMaxNegativeThrottle());
+        double boost = hovering == null || normalizedThrottle <= 0F ? 1D : hover.speedFactor(hovering, physics.maxSpeedBlocksPerTick(1D));
         double targetSpeed;
         if (pushed)
         {
@@ -1036,12 +1091,12 @@ public class Vehicle extends Driveable implements VehicleVisual
             // legacy 0.26 / 0.32 speed factors no longer scale it and cannot
             // double-apply on top of the derived value.
             double terminal = normalizedThrottle >= 0F ? physics.maxSpeedBlocksPerTick(speedScale) : reverseTerminalSpeed(type, physics, speedScale);
-            targetSpeed = normalizedThrottle * terminal * traction;
+            targetSpeed = normalizedThrottle * terminal * boost * traction;
         }
         else
         {
-            float propulsion = DriveableControlPhysics.directionalPropulsion(effectiveThrottle, type.getMaxThrottle(), type.getMaxNegativeThrottle(), type.getMaxThrottleInWater(), isInWater());
-            targetSpeed = propulsion * getEngineSpeed() * (tracked ? 0.26D : 0.32D) * traction;
+            float propulsion = DriveableControlPhysics.directionalPropulsion(effectiveThrottle, type.getMaxThrottle(), type.getMaxNegativeThrottle(), type.getMaxThrottleInWater(), afloat);
+            targetSpeed = boost * propulsion * getEngineSpeed() * (tracked ? 0.26D : 0.32D) * traction;
             // An authored reverse speed caps legacy propulsion rather than
             // scaling it, so MaxNegativeThrottle is never applied twice.
             if (!ModCommonConfig.forceLegacyVehiclePhysics() && physics.hasReverseSpeedOverride() && targetSpeed < 0D)
@@ -1051,15 +1106,16 @@ public class Vehicle extends Driveable implements VehicleVisual
             targetSpeed *= type.getSubmergedSpeed();
         // The ground under the wheels: last tick's averaged wheel sample, firm while airborne, afloat or switched off.
         SurfaceTraction.Sample surface = ModCommonConfig.surfaceTractionEnabled() && !isInWater() ? wheelSurface : SurfaceTraction.Sample.FIRM;
-        targetSpeed *= surface.speedFactor();
+        targetSpeed *= surface.speedFactor() * (wading ? WADING_SPEED : 1D);
         // A complete real-world ground profile derives a forgiving uphill response
         // from power-to-weight and drive layout; legacy propulsion stays unchanged.
         // Downhill its driver holds it back on the engine instead, so that it does not take a steep descent at road speed.
         if (derivedPhysics)
         {
+            float slope = getPitch() - hover.getLeanPitch();
             float powerToWeight = physics.powerToWeightKwPerKg() * physics.massKg() / (float) drawnMassKg(physics);
-            targetSpeed *= GroundSlopePhysics.propulsionFactor(getPitch(), Math.signum(normalizedThrottle), powerToWeight, physics.driveType(), surface.grip());
-            targetSpeed *= GroundSlopePhysics.descentFactor(getPitch(), Math.signum(normalizedThrottle));
+            targetSpeed *= GroundSlopePhysics.propulsionFactor(slope, Math.signum(normalizedThrottle), powerToWeight, physics.driveType(), surface.grip());
+            targetSpeed *= GroundSlopePhysics.descentFactor(slope, Math.signum(normalizedThrottle));
         }
         boolean steeringHeld = isPartIntact(EnumDriveablePart.STEERING) && axis(getInputMask(), DriveableInput.RIGHT, DriveableInput.LEFT) != 0F;
         float turnControl = singleTrackDrive ? DriveableControlPhysics.singleTrackTurnControl(effectiveThrottle, wheelYaw, steeringHeld, leftTrackIntact, rightTrackIntact) : wheelYaw;
@@ -1068,7 +1124,7 @@ public class Vehicle extends Driveable implements VehicleVisual
         float directionalThrottle;
         if (effectiveThrottle > 0F)
         {
-            if (isInWater())
+            if (afloat)
                 directionalThrottle = type.getMaxThrottleInWater();
             else
                 directionalThrottle = type.getMaxThrottle();
@@ -1100,9 +1156,14 @@ public class Vehicle extends Driveable implements VehicleVisual
         // that aligns it, and would otherwise hold its last angle indefinitely. A wheelless type keeps its placed pose.
         boolean supported = hasWheelContact() || onGround() && type.getWheelPositions().isEmpty();
 
-        float pitch = supported ? getPitch() : approach(getPitch(), 0F, 0.8F);
+        // Repulsors level the vehicle on their own
+        float pitch = supported || hovering != null ? getPitch() : approach(getPitch(), 0F, 0.8F);
         float roll;
-        if (type.isCanRoll())
+        if (hovering != null)
+        {
+            roll = getRoll();
+        }
+        else if (type.isCanRoll())
         {
             if (supported)
                 roll = getRoll();
@@ -1125,7 +1186,11 @@ public class Vehicle extends Driveable implements VehicleVisual
         Vec3 current = getDeltaMovement();
 
         double grip;
-        if (isInWater())
+        if (hovering != null)
+        {
+            grip = hovering.grip();
+        }
+        else if (afloat)
         {
             grip = 0.08D;
         }
@@ -1148,7 +1213,7 @@ public class Vehicle extends Driveable implements VehicleVisual
         {
             if (type.isWalker())
                 drivetrain.changeWithoutShift(targetSpeed, VehiclePhysicsUnits.blocksPerTickToMetresPerSecond(current.x * forward.x + current.z * forward.z));
-            velocity = derivedGroundVelocity(physics, current, forward, targetSpeed, traction, grip, halting, speedScale, yawDelta, normalizedThrottle, surface.grip());
+            velocity = derivedGroundVelocity(physics, current, forward, targetSpeed, traction, grip, halting, speedScale, yawDelta, normalizedThrottle, surface.grip(), boost);
         }
         else
         {
@@ -1156,11 +1221,26 @@ public class Vehicle extends Driveable implements VehicleVisual
             velocity = new Vec3(Mth.lerp(grip, current.x, desired.x), current.y, Mth.lerp(grip, current.z, desired.z));
         }
 
-        velocity = applyVehicleVerticalPhysics(stepLeap(type, velocity), type);
+        boolean strafing = false;
+        if (hovering != null)
+        {
+            double sideways = halting || !isEngineActive() || getControllingEntity() == null ? 0D
+                : axis(getInputMask(), DriveableInput.ROLL_RIGHT, DriveableInput.ROLL_LEFT) * hovering.strafeSpeed() * speedScale;
+            strafing = sideways != 0D;
+            // The slide to the side wears off by the grip, which so brings it to this speed
+            velocity = velocity.add(-forward.z * sideways * grip, 0D, forward.x * sideways * grip);
+        }
+
+        velocity = hovering == null ? applyVehicleVerticalPhysics(stepLeap(type, velocity), type) : velocity;
         double descent = velocity.y;
+        legsLanded = false;
         // The suspension would hold a walker that is taking off on the ground.
-        if (leap.isAirborne() && velocity.y > 0D)
+        if (hovering != null)
+            velocity = applyHoverPhysics(velocity, type, hovering, hoverTurn(type, yawDelta), hoverSpeedShare(physics, speedScale), hoverBraking(halting, normalizedThrottle, signedSpeed));
+        else if (leap.isAirborne() && velocity.y > 0D)
             clearWheelContact();
+        else if (type.getStrideHeight() > 0F)
+            velocity = applyStridePhysics(velocity, type);
         else
             velocity = keepAirshipLift(applyWheelContactPhysics(velocity, !isFloatingOnWater(), verticalGravity(type)), descent, type);
         double horizontalDrag = GroundPropulsionPhysics.postIntegrationHorizontalDrag(derivedPhysics || pushed, type.getDrag());
@@ -1169,7 +1249,9 @@ public class Vehicle extends Driveable implements VehicleVisual
         if (!ModCommonConfig.forceLegacyVehiclePhysics())
             velocity = enforceSpeedCap(velocity, ModCommonConfig.maxVehicleSpeedKmh());
 
-        velocity = applyGroundFriction(current, velocity, effectiveThrottle, halting, tracked, pushed, derivedPhysics && drivetrain.isShifting() ? Math.abs(normalizedThrottle) : 0F, surface.grip());
+        if (!strafing)
+            velocity = applyGroundFriction(current, velocity, effectiveThrottle, halting, tracked && hovering == null, pushed,
+                derivedPhysics && drivetrain.isShifting() ? Math.abs(normalizedThrottle) : 0F, hovering == null ? surface.grip() : HOVER_FRICTION);
         moveWithCollisions(towHitch.holdBack(velocity));
 
         handleLandingImpact(type, descent);
@@ -1177,6 +1259,402 @@ public class Vehicle extends Driveable implements VehicleVisual
         harvestConfiguredBlocks();
         if (isEngineActive() && !pushed)
             runEngine(type, effectiveThrottle, normalizedThrottle);
+    }
+
+    // Hovering
+
+    /** Whether the track, leg or repulsors of a side still drive it. Repulsors without a part of their own last as long as the hull. */
+    private boolean isSideDriving(VehicleType type, EnumDriveablePart side)
+    {
+        return isPartIntact(side) || type.getHover() != null && driveableData != null && driveableData.getPart(side) == null;
+    }
+
+    /**
+     * Raises, lowers and boosts a hover vehicle by this tick's controls. Server and predicting client.
+     *
+     * @return its repulsors while they carry it, or null for a vehicle on the ground or without any
+     */
+    @Nullable
+    private HoverSpec stepHover(VehicleType type)
+    {
+        HoverSpec spec = type.getHover();
+        if (spec == null)
+            return null;
+        int mask = getInputMask();
+        boolean powered = isEngineActive() && getControllingEntity() != null && !destroyed && !isWreck();
+        hover.stepHeight(spec, powered, (int) axis(mask, DriveableInput.SURFACE, DriveableInput.DESCEND));
+        hover.stepBoost(spec, powered && getThrottle() > 0.05F && !DriveableInput.isDown(mask, DriveableInput.BRAKE | DriveableInput.ASCEND));
+        if (!level().isClientSide)
+        {
+            syncFloat(DATA_HOVER_RIDE, hover.getRide());
+            syncFloat(DATA_HOVER_LEVER, hover.lever(spec));
+            syncFloat(DATA_BOOST_ENERGY, Math.round(hover.getEnergy() * BOOST_ENERGY_STEPS) / BOOST_ENERGY_STEPS);
+            setFlag(FLAG_BOOSTING, hover.isBoosting());
+        }
+        return hover.getRide() > 0F ? spec : null;
+    }
+
+    private void syncFloat(EntityDataAccessor<Float> accessor, float value)
+    {
+        if (Float.floatToIntBits(entityData.get(accessor)) != Float.floatToIntBits(value))
+            entityData.set(accessor, value);
+    }
+
+    @Override
+    protected void onPredictionStarted()
+    {
+        hover.adopt(entityData.get(DATA_HOVER_RIDE), entityData.get(DATA_HOVER_LEVER), entityData.get(DATA_BOOST_ENERGY), getFlag(FLAG_BOOSTING));
+        climb.letGo();
+    }
+
+    @Override
+    protected void toggleAfterburner(@NotNull Player player)
+    {
+        VehicleType type = getVehicleType();
+        if (type == null || type.getHover() == null)
+            return;
+        hover.toggleBoost(type.getHover());
+        if (hover.isBoosting() && StringUtils.isNotBlank(type.getBoostSound()))
+            PacketPlaySound.sendSoundPacket(this, ModCommonConfig.get().vehicleSoundRange(), type.getBoostSound(), false);
+    }
+
+    @Override
+    protected void predictRisingInputs(int rising)
+    {
+        super.predictRisingInputs(rising);
+        VehicleType type = getVehicleType();
+        if (type != null && type.getHover() != null && DriveableInput.isDown(rising, DriveableInput.TOGGLE_AFTERBURNER))
+            hover.toggleBoost(type.getHover());
+    }
+
+    /** @return the height a hover vehicle is set to, in blocks, or 0 for one without repulsors. Either side. */
+    public float getHoverHeight()
+    {
+        VehicleType type = getVehicleType();
+        HoverSpec spec = type == null ? null : type.getHover();
+        if (spec == null)
+            return 0F;
+        float synced = entityData.get(DATA_HOVER_LEVER);
+        if (isPredictingMovement() || !level().isClientSide)
+            return hover.lever(spec);
+        return Float.isNaN(synced) ? spec.height() : synced;
+    }
+
+    /** @return the boost energy left, from 0 to 1. Either side. */
+    public float getBoostEnergy()
+    {
+        return isPredictingMovement() || !level().isClientSide ? hover.getEnergy() : entityData.get(DATA_BOOST_ENERGY);
+    }
+
+    /** Either side. */
+    public boolean isBoosting()
+    {
+        return isPredictingMovement() ? hover.isBoosting() : getFlag(FLAG_BOOSTING);
+    }
+
+    /** @return how hard it turns, from -1 to 1, by the turn it can make at most */
+    private static float hoverTurn(VehicleType type, float yawDelta)
+    {
+        float full = type.getRealTurnRateDegPerSec() > 0F ? type.getRealTurnRateDegPerSec() / 20F : 3F;
+        return Mth.clamp(yawDelta / full, -1F, 1F);
+    }
+
+    private float hoverSpeedShare(ResolvedVehiclePhysics physics, double speedScale)
+    {
+        double top = physics.hasGroundPropulsion() ? physics.maxSpeedBlocksPerTick(speedScale) : 1D;
+        return top <= 0D ? 0F : (float) Math.min(1D, getDeltaMovement().horizontalDistance() / top);
+    }
+
+    /** @return how hard it brakes, from 0 to 1, or below 0 in a boost */
+    private float hoverBraking(boolean halting, float demand, double signedSpeed)
+    {
+        if (halting)
+            return 1F;
+        if (hover.isBoosting())
+            return -0.6F;
+        return demand * signedSpeed < 0D ? Math.abs(demand) : 0F;
+    }
+
+    /** Holds a hover vehicle on its cushion above ground or water, and tilts it along the ground, into its turns and with its brakes. */
+    private Vec3 applyHoverPhysics(Vec3 velocity, VehicleType type, HoverSpec spec, float turn, float speedShare, float braking)
+    {
+        float pitch = getPitch() - hover.getLeanPitch();
+        float roll = getRoll() - hover.getLeanRoll();
+        boolean wasSupported = wheelSupport != null;
+        clearWheelContact();
+        ResolvedVehiclePhysics physics = type.getResolvedPhysics();
+        double step = Mth.clamp(type.getWheelStepHeight(), 0F, 2.5F);
+        double clearance = wheelGroundClearance() + hover.getRide();
+        double droop = Math.max(HOVER_REACH, hover.getRide() * HOVER_REACH_SHARE);
+        WheelTerrainSampler sampler = new WheelTerrainSampler((from, to) -> clipTerrain(from, to, ClipContext.Fluid.ANY),
+            new WheelTerrainSampler.Reach(step + 0.6D, clearance + droop, clearance, clearance + step + 0.1D, droop, droop), wheelPrediction(velocity, physics), false);
+        double scale = type.getModelScale();
+        BlockPos support = null;
+        for (int index = 0; index < type.getWheelPositions().size(); index++)
+        {
+            DriveablePosition wheel = type.getWheelPosition(index);
+            if (wheel == null || !isPartIntact(wheel.getPart()))
+                continue;
+            Vec3 local = LegacyDriveableCoordinates.toLocal(wheel.getPosition()).scale(scale);
+            BlockHitResult carrying = sampler.add(getWheelWorldPosition(index), LegacyDriveableCoordinates.legacyForwardCoordinate(local), LegacyDriveableCoordinates.legacyRightCoordinate(local),
+                wheel.getPosition().y);
+            if (carrying != null && support == null)
+                support = carrying.getBlockPos();
+        }
+        standOn(support, wasSupported, velocity);
+        groundedWheelCount = sampler.grounded();
+
+        double vertical;
+        if (groundedWheelCount > 0)
+        {
+            // A bump below one corner counts for more than the level ground below the others
+            vertical = hover.cushion(velocity.y, (sampler.meanError() + sampler.highestError()) / 2D);
+            float level = HOVER_LEVEL_HEIGHT / Math.max(HOVER_LEVEL_HEIGHT, hover.getRide());
+            float limit = physics.terrainAngleLimitDegrees();
+            float spring = Mth.clamp(type.getWheelSpringStrength(), 0F, 1F);
+            pitch = SuspensionPhysics.smoothTerrainAngle(pitch, sampler.pitchTarget(false, limit) * level, spring);
+            roll = type.isCanRoll() ? SuspensionPhysics.smoothTerrainAngle(roll, sampler.rollTarget(false, limit) * level, spring) : approach(roll, 0F, 1F);
+        }
+        else
+        {
+            vertical = hover.sink(velocity.y, ModPhysics.gravity(baseGravity(type), level()));
+            pitch = approach(pitch, 0F, 0.8F);
+            roll = approach(roll, 0F, 1F);
+        }
+        hover.stepLean(spec, turn, speedShare, braking);
+        setOrientation(getYaw(), pitch + hover.getLeanPitch(), roll + hover.getLeanRoll());
+        return new Vec3(velocity.x, vertical, velocity.z);
+    }
+
+    // Walking
+
+    /** Whether it stands in water on legs, which reach the bottom. */
+    private boolean isWading()
+    {
+        VehicleType type = getVehicleType();
+        return type != null && type.getStrideHeight() > 0F && isInWater();
+    }
+
+    /** Carries a long-legged walker above the ground that most of its stride covers, and leaves walls and trenches narrower than that to its legs. */
+    private Vec3 applyStridePhysics(Vec3 velocity, VehicleType type)
+    {
+        boolean wasSupported = wheelSupport != null;
+        clearWheelContact();
+        double rear = Double.POSITIVE_INFINITY;
+        double front = Double.NEGATIVE_INFINITY;
+        double side = 0D;
+        for (DriveablePosition wheel : type.getWheelPositions())
+        {
+            if (wheel == null || !isPartIntact(wheel.getPart()))
+                continue;
+            rear = Math.min(rear, wheel.getPosition().x);
+            front = Math.max(front, wheel.getPosition().x);
+            side = Math.max(side, Math.abs(wheel.getPosition().z));
+        }
+        if (front < rear)
+            return velocity;
+        double scale = type.getModelScale();
+        double middle = (front + rear) / 2D * scale;
+        double half = Math.max(1D, (front - rear) / 2D * scale);
+        double reach = type.getStrideHeight() + STRIDE_MARGIN;
+        Vec3 ahead = wheelPrediction(velocity, type.getResolvedPhysics());
+        StrideFootprint footprint = new StrideFootprint(STRIDE_ROWS * STRIDE_COLUMNS);
+        BlockPos support = null;
+        int carried = 0;
+        for (int row = 0; row < STRIDE_ROWS; row++)
+        {
+            double share = 2D * row / (STRIDE_ROWS - 1) - 1D;
+            for (int column = 0; column < STRIDE_COLUMNS; column++)
+            {
+                Vec3 place = modelLocalToWorld(LegacyDriveableCoordinates.toLocal(new Vec3(middle + share * half, 0D, (column - 1) * side * scale))).add(ahead);
+                BlockHitResult ground = clipTerrain(new Vec3(place.x, getY() + reach, place.z), new Vec3(place.x, getY() - reach, place.z), ClipContext.Fluid.NONE);
+                // A line that starts in rock is a wall, which stops the body instead
+                if (ground != null && ground.isInside())
+                    continue;
+                footprint.add(share, ground == null ? Double.NEGATIVE_INFINITY : ground.getLocation().y);
+                if (ground == null)
+                    continue;
+                carried++;
+                if (support == null)
+                    support = ground.getBlockPos();
+            }
+        }
+        double height = footprint.height();
+        if (!Double.isFinite(height))
+            return velocity;
+        standOn(support, wasSupported, velocity);
+        groundedWheelCount = carried;
+        legsLanded = !wasSupported;
+        float pitch = Mth.clamp(footprint.slope(half * 4D / 3D), -CliffClimb.GROUND_ANGLE, CliffClimb.GROUND_ANGLE) * StrideFootprint.BODY_TILT;
+        setOrientation(getYaw(), SuspensionPhysics.smoothTerrainAngle(getPitch(), pitch, Mth.clamp(type.getWheelSpringStrength(), 0F, 1F)), approach(getRoll(), 0F, 1F));
+        return new Vec3(velocity.x, StrideFootprint.carry(velocity.y, height + type.getRestingHeight() - getY()), velocity.z);
+    }
+
+    /** The legs of a long-legged walker go over what does not reach up to its body. */
+    @Override
+    protected void moveBody(@NotNull Vec3 velocity)
+    {
+        VehicleType type = getVehicleType();
+        if (type == null || type.getStrideHeight() <= 0F)
+        {
+            super.moveBody(velocity);
+            return;
+        }
+        AABB box = getBoundingBox();
+        double bottom = Math.max(box.minY, Math.min(box.minY + type.getStrideHeight(), box.maxY - MINIMUM_BODY_HEIGHT));
+        setBoundingBox(new AABB(box.minX, bottom, box.minZ, box.maxX, box.maxY, box.maxZ));
+        super.moveBody(velocity);
+        // Gives it back its whole box, also where it has not moved
+        setPos(getX(), getY(), getZ());
+    }
+
+    @Override
+    protected double stepReach()
+    {
+        VehicleType type = getVehicleType();
+        return type != null && type.getStrideHeight() > 0F ? type.getStrideHeight() : super.stepReach();
+    }
+
+    /** @return how far the ground at a point below the hull is above the plane the walker stands on, for a foot there, in blocks of the model */
+    private float groundAbove(VehicleType type, float forward, float side)
+    {
+        double scale = Math.max(0.01D, type.getModelScale());
+        double reach = type.getStrideHeight() + STRIDE_MARGIN;
+        Vec3 foot = modelLocalToWorld(partFrameToModelLocal(LegacyDriveableCoordinates.toLocal(new Vec3(forward * scale, 0D, side * scale))));
+        Vec3 up = modelLocalDirectionToWorld(new Vec3(0D, 1D, 0D));
+        BlockHitResult ground = clipTerrain(foot.add(up.scale(reach)), foot.subtract(up.scale(reach)), ClipContext.Fluid.NONE);
+        if (ground == null)
+            return (float) (-type.getStrideHeight() / 2D / scale);
+        if (ground.isInside())
+            return 0F;
+        return (float) ((ground.getLocation().subtract(foot).dot(up) + type.getRestingHeight()) / scale);
+    }
+
+    @Override
+    public float getFootOffset(int foot, float x, float z, float partialTick)
+    {
+        VehicleType type = getVehicleType();
+        return type == null || type.getStrideHeight() <= 0F ? 0F : feet.offset(foot, x, z, partialTick);
+    }
+
+    // Climbing
+
+    /** Whether the walker hangs on a cliff, by its pitch. Either side. */
+    private boolean isOnCliff(VehicleType type)
+    {
+        return type.getClimbAngle() > 0F && getPitch() > CliffClimb.GROUND_ANGLE;
+    }
+
+    /** Horizontal direction it is heading, whatever its pitch. */
+    private Vec3 heading()
+    {
+        return LegacyDriveableCoordinates.modelLocalToWorldDirection(LegacyDriveableCoordinates.toLocal(new Vec3(1D, 0D, 0D)), getYaw(), 0F, 0F);
+    }
+
+    /** The legs go up a cliff as fast as the hull does. */
+    private void climbAnimations(VehicleType type, Vec3 moved)
+    {
+        double along = moved.dot(modelLocalDirectionToWorld(LegacyDriveableCoordinates.toLocal(new Vec3(1D, 0D, 0D))));
+        Vec3 heading = heading();
+        advanceAnimations(type, heading.x * along, heading.z * along, 0F);
+    }
+
+    /**
+     * Takes a climbing walker up or down its cliff, or starts the climb at the foot of one. Server and predicting client.
+     *
+     * @return whether it climbs, which takes the place of the ordinary drive this tick
+     */
+    private boolean stepClimb(VehicleType type)
+    {
+        float steepest = type.getClimbAngle();
+        if (steepest <= 0F)
+            return false;
+        if (destroyed || isWreck() || !isPartIntact(EnumDriveablePart.LEFT_TRACK) || !isPartIntact(EnumDriveablePart.RIGHT_TRACK))
+        {
+            climb.letGo();
+            return false;
+        }
+        double front = 1D;
+        double rear = 1D;
+        double side = 0D;
+        for (DriveablePosition wheel : type.getWheelPositions())
+        {
+            if (wheel == null)
+                continue;
+            front = Math.max(front, wheel.getPosition().x * type.getModelScale());
+            rear = Math.max(rear, -wheel.getPosition().x * type.getModelScale());
+            side = Math.max(side, Math.abs(wheel.getPosition().z) * type.getModelScale());
+        }
+        Vec3 heading = heading();
+        double reachAside = side;
+        CliffClimb.Rock rock = (fromX, fromY, toX, toY) -> clipRock(heading, reachAside, fromX, fromY, toX, toY);
+
+        boolean driven = isEngineActive() && getControllingEntity() != null && !DriveableInput.isDown(getInputMask(), DriveableInput.BRAKE | DriveableInput.ASCEND);
+        float demand = driven ? Mth.clamp(getThrottle(), -1F, 1F) : 0F;
+        climb.resume(getPitch(), steepest);
+        double wall = type.getStrideHeight() + 0.5D;
+        boolean blocked = horizontalCollision && hasWheelContact() && rock.clip(front - 1D, wall, front + 2D, wall) <= 1D;
+        if (!climb.isClimbing() && !climb.meetWall(demand > 0.1F, blocked))
+            return false;
+
+        double angle = Math.toRadians(getPitch());
+        double bodyHeight = Math.max(1D, getBbHeight() * 0.75D);
+        double noseX = Math.cos(angle) * front - Math.sin(angle) * bodyHeight;
+        double noseY = Math.sin(angle) * front + Math.cos(angle) * bodyHeight;
+        // An overhang above it stops the climb
+        if (demand > 0F && getPitch() > CliffClimb.GROUND_ANGLE && rock.clip(noseX, noseY, noseX + Math.cos(angle) * CLIMB_HEADROOM, noseY + Math.sin(angle) * CLIMB_HEADROOM) <= 1D)
+            demand = 0F;
+        CliffClimb.Step step = climb.step(rock, getPitch(), front, rear, demand * VehiclePhysicsUnits.kmhToBlocksPerTick(type.getClimbSpeedKmh()), steepest);
+        setOrientation(getYaw(), step.pitch(), approach(getRoll(), 0F, 1F));
+        Vec3 motion = new Vec3(heading.x * step.x(), step.y(), heading.z * step.x());
+        clearWheelContact();
+        groundedWheelCount = 1;
+        legsLanded = false;
+        horizontalCollision = false;
+        verticalCollision = false;
+        resetFallDistance();
+        setDeltaMovement(motion);
+        setPos(getX() + motion.x, getY() + motion.y, getZ() + motion.z);
+        if (demand != 0F)
+            consumeFuel(DriveableControlPhysics.vehicleFuelLoad(demand, type.getWheelPositions().size()));
+        climb.finish(getPitch(), groundSlope(rock, front, rear), isGround(rock.clip(0D, 1D, 0D, -1D)));
+        return true;
+    }
+
+    /** What two of three lines side by side meet of the rock, so that a tree or a post is none. */
+    private double clipRock(Vec3 heading, double side, double fromX, double fromY, double toX, double toY)
+    {
+        double left = clipRock(heading, side, -1, fromX, fromY, toX, toY);
+        double middle = clipRock(heading, side, 0, fromX, fromY, toX, toY);
+        double right = clipRock(heading, side, 1, fromX, fromY, toX, toY);
+        return Math.max(Math.min(left, right), Math.min(middle, Math.max(left, right)));
+    }
+
+    @SuppressWarnings("java:S107")
+    private double clipRock(Vec3 heading, double side, int place, double fromX, double fromY, double toX, double toY)
+    {
+        Vec3 origin = position().add(-heading.z * side * place, 0D, heading.x * side * place);
+        Vec3 from = origin.add(heading.x * fromX, fromY, heading.z * fromX);
+        Vec3 to = origin.add(heading.x * toX, toY, heading.z * toX);
+        BlockHitResult hit = clipTerrain(from, to, ClipContext.Fluid.NONE);
+        if (hit == null)
+            return 2D;
+        return hit.isInside() ? 0D : hit.getLocation().distanceTo(from) / Math.max(1.0E-6D, to.distanceTo(from));
+    }
+
+    private static boolean isGround(double share)
+    {
+        return share > 0D && share <= 1D;
+    }
+
+    /** @return slope of the ground between the front and the rear feet in degrees, or 90 where one of them has none to stand on */
+    private static float groundSlope(CliffClimb.Rock rock, double front, double rear)
+    {
+        double ahead = rock.clip(front, CLIMB_GROUND_REACH, front, -CLIMB_GROUND_REACH);
+        double behind = rock.clip(-rear, CLIMB_GROUND_REACH, -rear, -CLIMB_GROUND_REACH);
+        if (!isGround(ahead) || !isGround(behind))
+            return 90F;
+        return (float) Math.toDegrees(Math.atan2(Math.abs(behind - ahead) * 2D * CLIMB_GROUND_REACH, front + rear));
     }
 
     /** @return the driver's input as the drive reads it: the brake key of a walker that can leap is its jump key */
@@ -1190,8 +1668,8 @@ public class Vehicle extends Driveable implements VehicleVisual
     {
         if (type.getJumpHeight() <= 0F)
             return velocity;
-        boolean standing = isSupportedByGround() && !isInWater();
-        boolean landed = leap.land(getDeltaMovement().y, standing || isInWater());
+        boolean standing = isSupportedByGround() && (!isInWater() || isWading());
+        boolean landed = leap.land(getDeltaMovement().y, standing || isInWater() && !isWading());
         boolean wanted = DriveableInput.isDown(getInputMask(), DriveableInput.ASCEND) && getControllingEntity() != null && isEngineActive() && isPartIntact(EnumDriveablePart.LEFT_TRACK)
             && isPartIntact(EnumDriveablePart.RIGHT_TRACK);
         if (leap.takeOff(wanted, standing))
@@ -1241,7 +1719,7 @@ public class Vehicle extends Driveable implements VehicleVisual
         // Settling onto its suspension on the tick it is placed is not a landing,
         // and water breaks a fall rather than stopping it dead.
         // An airship is set down as softly as its driver lets it sink.
-        if (level().isClientSide || tickCount <= 20 || !verticalCollision || isInWater() || isCarriedByGas(type))
+        if (level().isClientSide || tickCount <= 20 || !verticalCollision && !legsLanded || isInWater() || isCarriedByGas(type))
             return;
 
         VehicleLandingDamage.Impact impact = VehicleLandingDamage.evaluate(-descentSpeed, type.getFallDamageFactor());
@@ -1270,7 +1748,10 @@ public class Vehicle extends Driveable implements VehicleVisual
     public float maxUpStep()
     {
         VehicleType type = getVehicleType();
-        return type == null ? super.maxUpStep() : Mth.clamp(type.getWheelStepHeight(), 0F, 2.5F);
+        if (type == null)
+            return super.maxUpStep();
+        // Long legs have taken the step before the body gets there
+        return type.getStrideHeight() > 0F ? 0F : Mth.clamp(type.getWheelStepHeight(), 0F, 2.5F);
     }
 
     @Override
@@ -1464,16 +1945,20 @@ public class Vehicle extends Driveable implements VehicleVisual
      * @param demand
      *            the normalized driver demand, whose magnitude is how hard the
      *            driver is braking while the gearbox sits in neutral
+     * @param boost
+     *            how many times its own top speed it reaches, on as much more power as that takes
      */
+    // The step needs the tick's whole drive state; a parameter record would only move the list.
+    @SuppressWarnings("java:S107")
     private Vec3 derivedGroundVelocity(ResolvedVehiclePhysics physics, Vec3 current, Vec3 forward, double targetSpeed, float traction, double grip, boolean braking, double speedScale, float yawDelta,
-        float demand, float surfaceGrip)
+        float demand, float surfaceGrip, double boost)
     {
         Vec3 horizontal = new Vec3(current.x, 0D, current.z);
         double forwardSpeed = horizontal.dot(forward);
         Vec3 lateral = horizontal.subtract(forward.scale(forwardSpeed));
 
-        double terminal = physics.maxSpeedBlocksPerTick(speedScale);
-        double power = physics.effectivePowerWatts();
+        double terminal = physics.maxSpeedBlocksPerTick(speedScale) * boost;
+        double power = physics.effectivePowerWatts() * boost * boost * boost;
         double massKg = drawnMassKg(physics);
         // Demand against the direction still being travelled finds the gearbox
         // in neutral: the vehicle sheds its momentum before the opposite gear
@@ -1490,7 +1975,7 @@ public class Vehicle extends Driveable implements VehicleVisual
         }
         // The surface limits what both the drive and the brakes can put down: launching and stopping lengthen on ice.
         double surface = Mth.clamp(surfaceGrip, 0F, 1F);
-        double tractionFactor = physics.driveType().tractionFactor() * (isInWater() ? 0.35D : 1D) * Math.max(0F, traction) * surface;
+        double tractionFactor = physics.driveType().tractionFactor() * (isInWater() && hover.getRide() <= 0F && !isWading() ? 0.35D : 1D) * Math.max(0F, traction) * surface;
         double acceleration = GroundPropulsionPhysics.accelerationBlocksPerTickSquared(forwardSpeed, power, massKg, terminal, tractionFactor, ModCommonConfig.dragFactor(level()))
             * transmission;
         double deceleration = GroundPropulsionPhysics.decelerationBlocksPerTickSquared(forwardSpeed, power, massKg, terminal, brakeFraction * surface, ModCommonConfig.dragFactor(level()));
