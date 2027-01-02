@@ -37,6 +37,8 @@ of every nested pack repository.
    is yours, fix it with a new commit at once; do not wait for it otherwise. All tests run on GitHub: do not run them here or watch
    the pipeline, the user says when it is red.
 
+- Never run the full test suite on a PC, also not to measure or compare times. If you need a full run, push and let GitHub do it, then read
+  results and times from its jobs. Here run only the tests of your change.
 - Nothing here waits for another session. Do not build queues, locks or waiting loops around these scripts.
 - Anything that took more than 5 minutes is reported at once: what, how long, why. Then remove the cause before going on, or name it
   to the user with the fix you propose if it is not yours to change.
