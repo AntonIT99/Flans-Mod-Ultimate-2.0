@@ -7346,7 +7346,8 @@
             "MuzzleVelocity": 700,
             "FallSpeed": 1.0,
             "ExplosiveMassTNTg": 30,
-            "PenetrationAt100m": 30
+            "PenetrationAt100m": 30,
+            "HasSubmunitions": "false"
         },
         "items": [
             "37mmtype94",
@@ -7854,7 +7855,8 @@
             "MuzzleVelocity": 760,
             "FallSpeed": 1.0,
             "ExplosiveMassTNTg": 19,
-            "PenetrationAt100m": 62
+            "PenetrationAt100m": 62,
+            "HasSubmunitions": "false"
         },
         "items": [
             "45mmt26",
@@ -7924,7 +7926,8 @@
             "Mass": 1080.0,
             "MuzzleVelocity": 792,
             "FallSpeed": 1.0,
-            "PenetrationAt100m": 62
+            "PenetrationAt100m": 62,
+            "HasSubmunitions": "false"
         },
         "items": [
             "44_47apshell",
@@ -8125,7 +8128,8 @@
             "Mass": 925,
             "MuzzleVelocity": 1180,
             "FallSpeed": 1.0,
-            "PenetrationAt100m": 130
+            "PenetrationAt100m": 130,
+            "HasSubmunitions": "false"
         },
         "items": [
             "wolffgermany_shell_german50mmkwk39apcr",
@@ -10166,7 +10170,8 @@
         "properties": {
             "Mass": 2175,
             "FallSpeed": 1,
-            "AddToAmmoGroup": "76mm/62 OTOmatic"
+            "AddToAmmoGroup": "76mm/62 OTOmatic",
+            "HasSubmunitions": "false"
         },
         "items": [
             "oto76apfsds"
@@ -11091,7 +11096,8 @@
             "Mass": 7600,
             "MuzzleVelocity": 1143,
             "FallSpeed": 1.0,
-            "PenetrationAt100m": 330
+            "PenetrationAt100m": 330,
+            "HasSubmunitions": "false"
         },
         "items": [
             "44_90hvapshelllong",
@@ -11641,7 +11647,9 @@
             "MuzzleVelocity": 1501.0,
             "FallSpeed": 1.0,
             "PenetrationAt100m": 291.0,
-            "AddToAmmoGroup": "105mm L7"
+            "AddToAmmoGroup": "105mm L7",
+            "Fuse": 300,
+            "HasSubmunitions": "false"
         },
         "items": [
             "105mmapdsus",
@@ -11668,7 +11676,9 @@
             "MuzzleVelocity": 1505.0,
             "FallSpeed": 1.0,
             "PenetrationAt100m": 521.0,
-            "AddToAmmoGroup": "105mm M68A1"
+            "AddToAmmoGroup": "105mm M68A1",
+            "Fuse": 300,
+            "HasSubmunitions": "false"
         },
         "items": [
             "105mmm900",
@@ -12226,7 +12236,9 @@
             "Mass": 5000,
             "MuzzleVelocity": 1480,
             "FallSpeed": 1.0,
-            "PenetrationAt100m": 400
+            "PenetrationAt100m": 400,
+            "Fuse": 300,
+            "HasSubmunitions": "false"
         },
         "items": [
             "120mmapshell",
@@ -12321,7 +12333,8 @@
             "AddToAmmoGroup": [
                 "120mm Rh-120 L/55",
                 "120mm Rh-120 L/44"
-            ]
+            ],
+            "HasSubmunitions": "false"
         },
         "items": [
             "dm33",
@@ -12357,7 +12370,8 @@
             "MuzzleVelocity": 1750,
             "FallSpeed": 1.0,
             "PenetrationAt100m": 750,
-            "HasSubmunitions": "false"
+            "HasSubmunitions": "false",
+            "Fuse": 300
         },
         "items": [
             "shellnato120mmdm53lke",
@@ -12395,7 +12409,9 @@
             "Mass": 5000,
             "MuzzleVelocity": 1900,
             "FallSpeed": 1.0,
-            "PenetrationAt100m": 800
+            "PenetrationAt100m": 800,
+            "Fuse": 300,
+            "HasSubmunitions": "false"
         },
         "items": [
             "120mmetcshell"
@@ -12496,7 +12512,8 @@
             "Mass": 4300,
             "MuzzleVelocity": 1650,
             "FallSpeed": 1.0,
-            "PenetrationAt100m": 563
+            "PenetrationAt100m": 563,
+            "HasSubmunitions": "false"
         },
         "items": [
             "shell120mml27a1",
@@ -12593,7 +12610,9 @@
             "MuzzleVelocity": 1670.0,
             "FallSpeed": 1.0,
             "PenetrationAt100m": 540,
-            "AddToAmmoGroup": "120mm M256"
+            "AddToAmmoGroup": "120mm M256",
+            "Fuse": 300,
+            "HasSubmunitions": "false"
         },
         "items": [
             "120mmm829",
@@ -12901,7 +12920,9 @@
             "Mass": 4200.0,
             "MuzzleVelocity": 1780.0,
             "FallSpeed": 1.0,
-            "PenetrationAt100m": 613.0
+            "PenetrationAt100m": 613.0,
+            "Fuse": 300,
+            "HasSubmunitions": "false"
         },
         "items": [
             "type10ap",
@@ -13059,7 +13080,9 @@
             "Mass": 4500,
             "PenetrationAt100m": 326,
             "FallSpeed": 1,
-            "AddToAmmoGroup": "122mm D-49"
+            "AddToAmmoGroup": "122mm D-49",
+            "Fuse": 300,
+            "HasSubmunitions": "false"
         },
         "items": [
             "122mmapds"
@@ -13109,7 +13132,8 @@
             "FallSpeed": 1,
             "AddToAmmoGroup": "125mm 2A46",
             "FragType": "HE_SHELL",
-            "HEAT": "true"
+            "HEAT": "true",
+            "HasSubmunitions": "false"
         },
         "items": [
             "125mmsuperheat"
@@ -13125,7 +13149,8 @@
             "FallSpeed": 1,
             "AddToAmmoGroup": "125mm 2A46M-5",
             "FragType": "HE_SHELL",
-            "HEAT": "true"
+            "HEAT": "true",
+            "HasSubmunitions": "false"
         },
         "items": [
             "125mmsuperheatplus"
@@ -13164,7 +13189,9 @@
             "MuzzleVelocity": 1700.0,
             "FallSpeed": 1.0,
             "PenetrationAt100m": 454.0,
-            "AddToAmmoGroup": "125mm 2A46"
+            "AddToAmmoGroup": "125mm 2A46",
+            "Fuse": 300,
+            "HasSubmunitions": "false"
         },
         "items": [
             "3bm42",
@@ -13193,7 +13220,8 @@
             "Mass": 5100.0,
             "MuzzleVelocity": 1660.0,
             "FallSpeed": 1.0,
-            "PenetrationAt100m": 578.0
+            "PenetrationAt100m": 578.0,
+            "HasSubmunitions": "false"
         },
         "items": [
             "125mmapfsdsbm59",
@@ -13207,7 +13235,9 @@
             "Mass": 5100,
             "MuzzleVelocity": 1660,
             "FallSpeed": 1.0,
-            "PenetrationAt100m": 578
+            "PenetrationAt100m": 578,
+            "Fuse": 300,
+            "HasSubmunitions": "false"
         },
         "items": [
             "shell125mm3bm60",
@@ -13235,7 +13265,9 @@
             "Mass": 5100.0,
             "MuzzleVelocity": 1660.0,
             "FallSpeed": 1.0,
-            "PenetrationAt100m": 578.0
+            "PenetrationAt100m": 578.0,
+            "Fuse": 300,
+            "HasSubmunitions": "false"
         },
         "items": [
             "125mmapfsdsbm70",
@@ -13280,7 +13312,8 @@
             "Mass": 4800.0,
             "MuzzleVelocity": 1770.0,
             "FallSpeed": 1.0,
-            "PenetrationAt100m": 575.0
+            "PenetrationAt100m": 575.0,
+            "HasSubmunitions": "false"
         },
         "items": [
             "125mm3china",
@@ -13863,7 +13896,9 @@
             "Mass": 10000,
             "MuzzleVelocity": 1700,
             "FallSpeed": 1.0,
-            "PenetrationAt100m": 1000
+            "PenetrationAt100m": 1000,
+            "Fuse": 300,
+            "HasSubmunitions": "false"
         },
         "items": [
             "140mmdeathshell",
@@ -13933,7 +13968,8 @@
             "MuzzleVelocity": 850,
             "FallSpeed": 1.0,
             "ExplosiveMassTNTKg": 1,
-            "PenetrationAt100m": 180
+            "PenetrationAt100m": 180,
+            "HasSubmunitions": "false"
         },
         "items": [
             "140mmshell",
@@ -14009,7 +14045,8 @@
             "FallSpeed": 1.0,
             "ExplosiveMassTNTg": 660,
             "PenetrationAt100m": 140,
-            "AddToAmmoGroup": "150mm Mech Walker Howitzer"
+            "AddToAmmoGroup": "150mm Mech Walker Howitzer",
+            "HasSubmunitions": "false"
         },
         "items": [
             "150mmap"
@@ -19550,7 +19587,8 @@
         "properties": {
             "Mass": 14,
             "FallSpeed": 1.0,
-            "FlakParticles": 0
+            "FlakParticles": 0,
+            "Explosion": 0
         },
         "items": [
             "timedcanistersub"
@@ -21744,7 +21782,8 @@
             "Mass": 560000.0,
             "ExplosiveMassTNTKg": 312.0,
             "FragType": "GP_BOMB",
-            "FallSpeed": 0.2
+            "FallSpeed": 0.2,
+            "HasSubmunitions": "false"
         },
         "items": [
             "kab-500l",
