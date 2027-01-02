@@ -1,10 +1,18 @@
 package com.flansmodultimate.platform.client;
 
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
+import org.joml.Matrix4fStack;
+
+import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 
-/** Version boundary for particle options whose shape changed. Client-only. */
+/** Version boundary for particle options whose shape changed and for drawing particles. Client-only. */
 public final class ParticlePlatform
 {
     private ParticlePlatform()
@@ -26,5 +34,23 @@ public final class ParticlePlatform
     private static int channel(float value)
     {
         return (int) (value * 255F) & 0xFF;
+    }
+
+    /** Draws all particles of the particle engine, turned and placed by the pose. */
+    public static void render(PoseStack pose, LightTexture lightmap, Camera camera, float partialTick, Frustum frustum)
+    {
+        Matrix4fStack modelView = RenderSystem.getModelViewStack();
+        modelView.pushMatrix();
+        modelView.mul(pose.last().pose());
+        RenderSystem.applyModelViewMatrix();
+        try
+        {
+            Minecraft.getInstance().particleEngine.render(lightmap, camera, partialTick, frustum, type -> true);
+        }
+        finally
+        {
+            modelView.popMatrix();
+            RenderSystem.applyModelViewMatrix();
+        }
     }
 }

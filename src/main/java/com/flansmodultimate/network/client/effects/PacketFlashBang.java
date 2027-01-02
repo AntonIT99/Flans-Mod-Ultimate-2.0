@@ -36,4 +36,10 @@ public class PacketFlashBang implements IClientPacket
     {
         ClientHooks.RENDER.updateFlash(true, time);
     }
+
+    @Override
+    public boolean isSeenFromShips()
+    {
+        return false;
+    }
 }

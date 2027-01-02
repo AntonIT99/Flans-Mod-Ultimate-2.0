@@ -1,6 +1,7 @@
 package com.flansmodultimate.client.sound;
 
 import com.flansmodultimate.FlansMod;
+import com.flansmodultimate.client.outside.OutsideSound;
 import com.flansmodultimate.common.driveables.physics.FlybyWatch;
 import com.flansmodultimate.common.entity.Driveable;
 import com.flansmodultimate.common.entity.EntityDistancePolicy;
@@ -83,14 +84,14 @@ public final class SoundHelper
         }
         dueSounds.forEach(pendingSound -> pendingSound.action.run());
 
-        cancellableSounds.values().removeIf(soundInstance -> !Minecraft.getInstance().getSoundManager().isActive(soundInstance));
+        cancellableSounds.values().removeIf(soundInstance -> !OutsideSound.isPlaying(soundInstance));
 
         // The sound engine drops a sound once it becomes inaudible, and refuses to start one that is
         // already out of range. Forgetting those lets the owner start the loop again as it comes back
         // into earshot, instead of staying silent for good after driving away once.
-        loopingEntitySounds.values().removeIf(soundInstance -> soundInstance.isStopped() || soundInstance.isSourceGone() || !Minecraft.getInstance().getSoundManager().isActive(soundInstance));
+        loopingEntitySounds.values().removeIf(soundInstance -> soundInstance.isStopped() || soundInstance.isSourceGone() || !OutsideSound.isPlaying(soundInstance));
 
-        singleEntitySounds.values().removeIf(soundInstance -> !Minecraft.getInstance().getSoundManager().isActive(soundInstance));
+        singleEntitySounds.values().removeIf(soundInstance -> !OutsideSound.isPlaying(soundInstance));
 
         Iterator<Map.Entry<String, Integer>> leases = loopLeases.entrySet().iterator();
         while (leases.hasNext())
@@ -183,7 +184,7 @@ public final class SoundHelper
         if (playing != null)
         {
             playing.requestStop();
-            Minecraft.getInstance().getSoundManager().stop(playing);
+            OutsideSound.stop(playing);
         }
     }
 
@@ -316,14 +317,14 @@ public final class SoundHelper
         float pitch = Mth.clamp(1F - (float) (distance / range) * 0.45F, 0.5F, 1F) * (0.9F + random.nextFloat() * 0.15F);
         SoundInstance blast = new SimpleSoundInstance(PlatformSounds.genericExplode().getLocation(), SoundSource.BLOCKS, getVolumeFromRange(range, false), pitch, random, false, 0,
             SoundInstance.Attenuation.LINEAR, position.x, position.y, position.z, false);
-        minecraft.getSoundManager().playDelayed(blast, (int) (distance / SOUND_BLOCKS_PER_TICK));
+        minecraft.getSoundManager().playDelayed(OutsideSound.heardInside(blast), (int) (distance / SOUND_BLOCKS_PER_TICK));
     }
 
     public static void cancelSound(UUID instanceUUID)
     {
         if (cancellableSounds.containsKey(instanceUUID))
         {
-            Minecraft.getInstance().getSoundManager().stop(cancellableSounds.get(instanceUUID));
+            OutsideSound.stop(cancellableSounds.get(instanceUUID));
             cancellableSounds.remove(instanceUUID);
         }
     }

@@ -1,5 +1,6 @@
 package com.flansmodultimate.client.particle;
 
+import com.flansmodultimate.client.outside.SceneLocal;
 import com.flansmodultimate.common.FlanParticles;
 import com.flansmodultimate.config.ModClientConfig;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -24,6 +25,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.Collections;
 import java.util.Set;
 import java.util.WeakHashMap;
+import java.util.concurrent.atomic.AtomicReference;
 
 /** Shared, bounded modern implementations of the additional Labjac sprites. All motion is cosmetic. */
 public final class LegacyEffectParticle extends ParticleBase
@@ -61,9 +63,9 @@ public final class LegacyEffectParticle extends ParticleBase
         }
     }
 
-    private static final Set<LegacyEffectParticle> CONTROLLERS = Collections.newSetFromMap(new WeakHashMap<>());
-    private static final Set<LegacyEffectParticle> CLOUDS = Collections.newSetFromMap(new WeakHashMap<>());
-    private static ClientLevel controllerLevel;
+    private static final SceneLocal<Set<LegacyEffectParticle>> CONTROLLERS = new SceneLocal<>(() -> Collections.newSetFromMap(new WeakHashMap<>()));
+    private static final SceneLocal<Set<LegacyEffectParticle>> CLOUDS = new SceneLocal<>(() -> Collections.newSetFromMap(new WeakHashMap<>()));
+    private static final SceneLocal<AtomicReference<ClientLevel>> CONTROLLER_LEVEL = new SceneLocal<>(AtomicReference::new);
     private final Style style;
     private float baseSize;
     private Entity owner;
@@ -247,11 +249,11 @@ public final class LegacyEffectParticle extends ParticleBase
     @SuppressWarnings("java:S2696") // This bounded allowance belongs to the active client level, not an individual provider.
     static void useLevel(ClientLevel level)
     {
-        if (controllerLevel != level)
+        if (CONTROLLER_LEVEL.get().get() != level)
         {
-            controllerLevel = level;
-            CONTROLLERS.clear();
-            CLOUDS.clear();
+            CONTROLLER_LEVEL.get().set(level);
+            CONTROLLERS.get().clear();
+            CLOUDS.get().clear();
         }
     }
 
@@ -266,8 +268,8 @@ public final class LegacyEffectParticle extends ParticleBase
     {
         private static boolean allowController()
         {
-            CONTROLLERS.removeIf(particle -> !particle.isAlive());
-            return CONTROLLERS.size() < 16;
+            CONTROLLERS.get().removeIf(particle -> !particle.isAlive());
+            return CONTROLLERS.get().size() < 16;
         }
 
         @Override
@@ -276,8 +278,8 @@ public final class LegacyEffectParticle extends ParticleBase
             useLevel(level);
             if (style.wind && style.lifetime > 100)
             {
-                CLOUDS.removeIf(particle -> !particle.isAlive());
-                if (CLOUDS.size() >= 256)
+                CLOUDS.get().removeIf(particle -> !particle.isAlive());
+                if (CLOUDS.get().size() >= 256)
                     return null;
             }
             if (style.column() && !allowController())
@@ -288,9 +290,9 @@ public final class LegacyEffectParticle extends ParticleBase
             if (particle.hiddenByPreferences())
                 return null;
             if (style.column())
-                CONTROLLERS.add(particle);
+                CONTROLLERS.get().add(particle);
             if (style.wind && style.lifetime > 100)
-                CLOUDS.add(particle);
+                CLOUDS.get().add(particle);
             return particle;
         }
     }

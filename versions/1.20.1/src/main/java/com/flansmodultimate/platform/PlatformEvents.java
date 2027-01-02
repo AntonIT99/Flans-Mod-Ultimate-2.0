@@ -5,6 +5,7 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.ForgeEventFactory;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.level.BlockEvent;
+import net.minecraftforge.event.level.LevelEvent;
 import net.minecraftforge.eventbus.api.Event;
 
 import net.minecraft.core.BlockPos;
@@ -56,5 +57,11 @@ public final class PlatformEvents
         BlockEvent.BreakEvent event = new BlockEvent.BreakEvent(level, pos, state, player);
         post(event);
         return event.isCanceled();
+    }
+
+    /** Tells mods that a level is no longer used. The game does so for those it opened itself. */
+    public static void unloadLevel(Level level)
+    {
+        post(new LevelEvent.Unload(level));
     }
 }

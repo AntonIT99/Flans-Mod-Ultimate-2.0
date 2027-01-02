@@ -12,6 +12,7 @@ import com.flansmodultimate.common.driveables.armor.*;
 import com.flansmodultimate.common.driveables.parts.PartBodies;
 import com.flansmodultimate.common.driveables.parts.PartBody;
 import com.flansmodultimate.common.entity.*;
+import com.flansmodultimate.common.outside.OutsideViews;
 import com.flansmodultimate.common.tracksrivets.TankHits;
 import com.flansmodultimate.common.types.*;
 import com.flansmodultimate.common.world.ProtectedBlocks;
@@ -259,7 +260,7 @@ public class FlanExplosion extends Explosion
         // out the scaled flash and fireball that PacketFlanExplosionParticles now sends instead.
         // A fire explosion skips it too: its fireball is fire throughout, and grey puffs would undo that.
         if (spawnParticles && stats.explosionRadius >= 2.0F && !fieryVisuals)
-            sl.sendParticles(ParticleTypes.EXPLOSION_EMITTER, center.x, center.y, center.z, 1, 0, 0, 0, 0.0);
+            OutsideViews.showParticles(sl, ParticleTypes.EXPLOSION_EMITTER, center.x, center.y, center.z, 1, 0, 0, 0, 0.0);
 
         // While the blocks still count towards the structure they are torn from.
         if (crater != null)

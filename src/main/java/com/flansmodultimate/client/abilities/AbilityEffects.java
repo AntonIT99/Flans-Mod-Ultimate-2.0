@@ -1,5 +1,7 @@
 package com.flansmodultimate.client.abilities;
 
+import com.flansmodultimate.client.outside.OutsideScene;
+import com.flansmodultimate.client.outside.SceneLocal;
 import com.flansmodultimate.client.render.effects.GlowCanvas;
 import com.flansmodultimate.client.render.effects.GunScreenShake;
 import com.flansmodultimate.client.render.effects.VehicleScreenShake;
@@ -35,6 +37,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.ObjIntConsumer;
 
 /** Everything abilities show in the world at the moment. Render thread. */
@@ -50,9 +53,9 @@ public final class AbilityEffects
     /** Ticks a projectile stays longer than its stasis, in case word of its end is late */
     private static final int SPARE_TICKS = 10;
 
-    private static final List<AbilityEffect> effects = new ArrayList<>();
+    private static final SceneLocal<List<AbilityEffect>> effects = new SceneLocal<>(ArrayList::new);
     @Nullable
-    private static ClientLevel world;
+    private static final SceneLocal<AtomicReference<ClientLevel>> WORLD = new SceneLocal<>(AtomicReference::new);
 
     static boolean isReduced()
     {
@@ -194,7 +197,7 @@ public final class AbilityEffects
     private static void blast(ClientLevel current, @Nullable LivingEntity caster, AbilityType type, int level, int seed, Vec3 origin, Vec3 direction, int[] targets)
     {
         float gathered = 1F;
-        for (AbilityEffect effect : effects)
+        for (AbilityEffect effect : effects.get())
             if (effect instanceof TutaminisEffect catching && catching.getCaster() == caster)
                 gathered = catching.getGathered();
         if (caster != null)
@@ -218,7 +221,7 @@ public final class AbilityEffects
     @Nullable
     private static DestructionEffect orbOf(@Nullable Entity caster, AbilityType type)
     {
-        for (AbilityEffect effect : effects)
+        for (AbilityEffect effect : effects.get())
             if (effect instanceof DestructionEffect orb && orb.isFrom(caster, type))
                 return orb;
         return null;
@@ -253,7 +256,7 @@ public final class AbilityEffects
 
     private static void endStrength(@Nullable Entity caster, AbilityType type)
     {
-        for (AbilityEffect effect : effects)
+        for (AbilityEffect effect : effects.get())
             if (effect instanceof SelfEffect own && own.isOf(caster, type))
                 own.end();
     }
@@ -306,7 +309,7 @@ public final class AbilityEffects
         RescueEffect rescue = new RescueEffect(current, seed, type, level, origin, direction, hand, targets, caster, power());
         for (LivingEntity ally : rescue.allies())
         {
-            effects.forEach(effect -> effect.rescued(ally));
+            effects.get().forEach(effect -> effect.rescued(ally));
             if (ally == Minecraft.getInstance().player)
                 AbilityVictims.free(ally);
         }
@@ -341,7 +344,7 @@ public final class AbilityEffects
         if (current == null)
             return;
         SenseEffect running = null;
-        for (AbilityEffect effect : effects)
+        for (AbilityEffect effect : effects.get())
             if (effect instanceof SenseEffect sense && sense.isRunning())
                 running = sense;
         // More time than before means that it began anew.
@@ -368,7 +371,7 @@ public final class AbilityEffects
         ClientLevel current = Minecraft.getInstance().level;
         if (current == null)
             return;
-        for (AbilityEffect effect : effects)
+        for (AbilityEffect effect : effects.get())
             if (effect instanceof MarkEffect mark && mark.getOwner() == owner)
             {
                 if (mark.isAt(at))
@@ -385,7 +388,7 @@ public final class AbilityEffects
 
     public static void unmarked(int owner)
     {
-        for (AbilityEffect effect : effects)
+        for (AbilityEffect effect : effects.get())
             if (effect instanceof MarkEffect mark && mark.getOwner() == owner)
                 mark.end();
     }
@@ -393,7 +396,7 @@ public final class AbilityEffects
     /** Whether the player senses the living now, which no darkness hides from them. */
     static boolean isSensing()
     {
-        for (AbilityEffect effect : effects)
+        for (AbilityEffect effect : effects.get())
             if (effect instanceof SenseEffect sense && sense.isRunning())
                 return true;
         return false;
@@ -402,7 +405,7 @@ public final class AbilityEffects
     /** @return the ticks for which the entity can still return to its mark, or -1 without one */
     static int markOf(@Nullable Entity owner, AbilityType type)
     {
-        for (AbilityEffect effect : effects)
+        for (AbilityEffect effect : effects.get())
             if (owner != null && effect instanceof MarkEffect mark && mark.isOf(owner.getId(), type))
                 return mark.left();
         return -1;
@@ -411,7 +414,7 @@ public final class AbilityEffects
     /** Whether a cloak hides the entity so that its body is not drawn. */
     public static boolean isCloaked(LivingEntity entity)
     {
-        for (AbilityEffect effect : effects)
+        for (AbilityEffect effect : effects.get())
             if (effect instanceof CloakEffect cloak && cloak.hides(entity))
                 return true;
         return false;
@@ -431,7 +434,7 @@ public final class AbilityEffects
             return;
         }
         LivingEntity living = caster instanceof LivingEntity entity ? entity : null;
-        for (AbilityEffect effect : effects)
+        for (AbilityEffect effect : effects.get())
             if (effect instanceof StasisEffect stasis && stasis.isFrom(living, type))
                 stasis.release();
         endStrength(caster, type);
@@ -450,7 +453,7 @@ public final class AbilityEffects
         if (current == null || projectile == null)
             return;
         StoppedProjectiles.stop(projectile, at, type.getDurationTicks(level) + SPARE_TICKS);
-        if (effects.size() < MAX_EFFECTS / 2)
+        if (effects.get().size() < MAX_EFFECTS / 2)
             add(current, new StoppedEffect(current, seed, type, projectile, at, velocity, power()));
     }
 
@@ -459,7 +462,7 @@ public final class AbilityEffects
     {
         if (projectile != null)
         {
-            effects.forEach(effect -> effect.freed(projectile, type));
+            effects.get().forEach(effect -> effect.freed(projectile, type));
             StoppedProjectiles.release(projectile);
         }
         ClientLevel current = Minecraft.getInstance().level;
@@ -479,7 +482,7 @@ public final class AbilityEffects
 
     private static void endLeap(LivingEntity caster)
     {
-        for (AbilityEffect effect : effects)
+        for (AbilityEffect effect : effects.get())
             if (effect instanceof LeapEffect leap && leap.isBy(caster))
                 leap.land();
     }
@@ -567,7 +570,7 @@ public final class AbilityEffects
     @Nullable
     static HeldEffect heldBy(@Nullable Entity caster)
     {
-        for (AbilityEffect effect : effects)
+        for (AbilityEffect effect : effects.get())
             if (effect instanceof HeldEffect held && held.getCaster() == caster && held.isRunning())
                 return held;
         return null;
@@ -670,41 +673,42 @@ public final class AbilityEffects
 
     static void add(ClientLevel current, AbilityEffect effect)
     {
-        if (world != current)
+        if (WORLD.get().get() != current)
         {
             clear();
-            world = current;
+            WORLD.get().set(current);
         }
-        if (effects.size() >= MAX_EFFECTS)
-            effects.remove(0).dropped();
-        effects.add(effect);
+        if (effects.get().size() >= MAX_EFFECTS)
+            effects.get().remove(0).dropped();
+        effects.get().add(effect);
     }
 
     /** Once per client tick. */
     public static void tick()
     {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level != world)
+        if (mc.level != WORLD.get().get())
             reset();
         if (mc.isPaused())
             return;
-        AbilityPoses.tick();
+        if (!OutsideScene.isActive())
+            AbilityPoses.tick();
         // An effect can start others while it ticks, such as a storm that strikes a vehicle.
-        for (AbilityEffect effect : List.copyOf(effects))
+        for (AbilityEffect effect : List.copyOf(effects.get()))
         {
             effect.age++;
             if (effect.age < effect.duration())
                 effect.tick();
         }
-        effects.removeIf(effect -> effect.age >= effect.duration());
+        effects.get().removeIf(effect -> effect.age >= effect.duration());
     }
 
     public static void render(PoseStack poseStack, MultiBufferSource.BufferSource buffers, Camera camera, float partialTick)
     {
-        if (effects.isEmpty() || ShaderPlatform.isRenderingShadowPass())
+        if (effects.get().isEmpty() || ShaderPlatform.isRenderingShadowPass())
             return;
         boolean solid = false;
-        for (AbilityEffect effect : effects)
+        for (AbilityEffect effect : effects.get())
             if (effect.hasSolids() && effect.centre().distanceTo(camera.getPosition()) < MAX_DISTANCE)
             {
                 effect.renderSolids(poseStack, buffers, camera, effect.age + partialTick);
@@ -713,7 +717,7 @@ public final class AbilityEffects
         if (solid)
             buffers.endBatch();
         GlowCanvas canvas = new GlowCanvas(poseStack, buffers, camera);
-        for (AbilityEffect effect : effects)
+        for (AbilityEffect effect : effects.get())
         {
             double distance = effect.centre().distanceTo(camera.getPosition());
             if (distance < MAX_DISTANCE)
@@ -725,13 +729,13 @@ public final class AbilityEffects
     /** @return whether any effect casts light on its surroundings */
     public static boolean isGlowing()
     {
-        return !effects.isEmpty();
+        return !effects.get().isEmpty();
     }
 
     /** Hands over the place and brightness of each light the effects cast. */
     public static void lights(ObjIntConsumer<BlockPos> consumer)
     {
-        for (AbilityEffect effect : effects)
+        for (AbilityEffect effect : effects.get())
         {
             for (AbilityEffect.Glow glow : effect.glows())
                 if (glow.level() > 0)
@@ -741,7 +745,10 @@ public final class AbilityEffects
 
     private static void clear()
     {
-        effects.clear();
+        effects.get().clear();
+        // The rest is kept for both worlds together.
+        if (OutsideScene.isActive())
+            return;
         BarrierShells.clearClient();
         AbilityVictims.clear(true);
         AbilityRoots.clear(true);
@@ -753,7 +760,8 @@ public final class AbilityEffects
     public static void reset()
     {
         clear();
-        AbilityPoses.reset();
-        world = Minecraft.getInstance().level;
+        if (!OutsideScene.isActive())
+            AbilityPoses.reset();
+        WORLD.get().set(Minecraft.getInstance().level);
     }
 }

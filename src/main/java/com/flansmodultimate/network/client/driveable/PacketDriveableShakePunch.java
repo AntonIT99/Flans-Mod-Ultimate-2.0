@@ -70,4 +70,10 @@ public class PacketDriveableShakePunch implements IClientPacket
         if (felt > 0F)
             ClientHooks.RENDER.addScreenShakePunch(felt);
     }
+
+    @Override
+    public boolean isSeenFromShips()
+    {
+        return false;
+    }
 }

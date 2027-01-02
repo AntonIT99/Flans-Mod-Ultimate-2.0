@@ -1,5 +1,7 @@
 package com.flansmodultimate.client.render.effects;
 
+import com.flansmodultimate.client.outside.OutsideScene;
+import com.flansmodultimate.client.outside.SceneLocal;
 import com.flansmodultimate.common.entity.Bullet;
 import com.flansmodultimate.common.types.BulletType;
 import com.flansmodultimate.platform.render.VertexPlatform;
@@ -47,7 +49,7 @@ public final class GuidanceWireRenderer
     private static final float SHADE = 0.12F;
     private static final float ALPHA = 0.85F;
 
-    private static final Map<Integer, Wire> WIRES = new HashMap<>();
+    private static final SceneLocal<Map<Integer, Wire>> WIRES = new SceneLocal<>(HashMap::new);
     private static int clientTicks;
 
     private static final class Wire
@@ -68,18 +70,20 @@ public final class GuidanceWireRenderer
             reset();
             return;
         }
-        clientTicks++;
+        // One clock for both worlds
+        if (!OutsideScene.isActive())
+            clientTicks++;
         for (Entity entity : level.entitiesForRendering())
         {
-            if (entity instanceof Bullet bullet && !WIRES.containsKey(bullet.getId()) && hasLine(bullet))
+            if (entity instanceof Bullet bullet && !WIRES.get().containsKey(bullet.getId()) && hasLine(bullet))
             {
                 Wire wire = new Wire();
                 wire.bullet = bullet;
-                WIRES.put(bullet.getId(), wire);
+                WIRES.get().put(bullet.getId(), wire);
             }
         }
 
-        Iterator<Wire> iterator = WIRES.values().iterator();
+        Iterator<Wire> iterator = WIRES.get().values().iterator();
         while (iterator.hasNext())
         {
             Wire wire = iterator.next();
@@ -97,17 +101,17 @@ public final class GuidanceWireRenderer
 
     public static void reset()
     {
-        WIRES.clear();
+        WIRES.get().clear();
     }
 
     public static void render(PoseStack poseStack, MultiBufferSource.BufferSource buffer, Camera camera, float partialTick)
     {
-        if (WIRES.isEmpty())
+        if (WIRES.get().isEmpty())
             return;
         Vec3 cameraPosition = camera.getPosition();
         VertexConsumer lines = buffer.getBuffer(RenderType.lines());
         PoseStack.Pose pose = poseStack.last();
-        for (Wire wire : WIRES.values())
+        for (Wire wire : WIRES.get().values())
         {
             if (wire.points.isEmpty())
                 continue;

@@ -29,6 +29,7 @@ import com.flansmodultimate.common.guns.MeleeGuard;
 import com.flansmodultimate.common.guns.MeleeSparks;
 import com.flansmodultimate.common.item.*;
 import com.flansmodultimate.common.medicine.Bleeding;
+import com.flansmodultimate.common.outside.OutsideViews;
 import com.flansmodultimate.common.recipe.CraftingChoices;
 import com.flansmodultimate.common.species.SpeciesChanges;
 import com.flansmodultimate.common.species.SpeciesChoices;
@@ -55,6 +56,7 @@ import com.flansmodultimate.platform.damage.MutableDamageContext;
 import com.flansmodultimate.platform.world.LootTablePlatform;
 import com.flansmodultimate.common.eras.EraEnforcement;
 import com.flansmodultimate.common.eras.EraEntities;
+import com.flansmodultimate.common.explosions.FlanExplosion;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -74,6 +76,7 @@ import net.neoforged.neoforge.event.entity.living.LivingKnockBackEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.level.ExplosionEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
@@ -82,6 +85,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.network.protocol.game.ClientboundExplodePacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -102,6 +106,7 @@ import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.Vec3;
@@ -112,6 +117,8 @@ import java.util.*;
 @EventBusSubscriber(modid = FlansMod.MOD_ID)
 public final class CommonEventHandler
 {
+    /** How far away explosions of the game show from ships, in blocks. */
+    private static final double BLAST_SHOWN = 160D;
     private static final Set<ResourceLocation> FLANS_LOOT_TABLES = Set.of(LootTablePlatform.id(BuiltInLootTables.ABANDONED_MINESHAFT), LootTablePlatform.id(BuiltInLootTables.VILLAGE_WEAPONSMITH),
         LootTablePlatform.id(BuiltInLootTables.END_CITY_TREASURE), LootTablePlatform.id(BuiltInLootTables.NETHER_BRIDGE), LootTablePlatform.id(BuiltInLootTables.DESERT_PYRAMID),
         ResourceLocation.fromNamespaceAndPath("lostcities", "chests/lostcitychest"), ResourceLocation.fromNamespaceAndPath("lostcities", "chests/raildungeonchest"));
@@ -252,6 +259,7 @@ public final class CommonEventHandler
     public static void onServerStopped(ServerStoppedEvent event)
     {
         WorldAdditionChanges.apply(event.getServer());
+        OutsideViews.clear();
     }
 
     @SubscribeEvent
@@ -296,6 +304,7 @@ public final class CommonEventHandler
         DistantSync.tick(server, ticker);
         LargeHullLoader.tick(server, ticker);
         Companions.tick(server);
+        OutsideViews.tick();
 
         Iterator<UUID> it = nightVisionPlayers.iterator();
         while (it.hasNext())
@@ -925,5 +934,17 @@ public final class CommonEventHandler
     {
         Team team = TeamsCombatants.getTeam(entity);
         return team == null ? ChatFormatting.WHITE : team.getTextColour();
+    }
+
+    /** Explosions of the game also show from the rooms of ships. Those of the mod tell about themselves. */
+    @SubscribeEvent
+    public static void onExplosionSeenFromShips(ExplosionEvent.Detonate event)
+    {
+        Explosion explosion = event.getExplosion();
+        if (event.getLevel().isClientSide || explosion instanceof FlanExplosion)
+            return;
+        Vec3 place = explosion.center();
+        OutsideViews.send(event.getLevel().dimension(), place, 0D, BLAST_SHOWN, new ClientboundExplodePacket(place.x, place.y, place.z, explosion.radius(), List.of(), null, explosion.getBlockInteraction(), explosion.getSmallExplosionParticles(),
+            explosion.getLargeExplosionParticles(), explosion.getExplosionSound()));
     }
 }

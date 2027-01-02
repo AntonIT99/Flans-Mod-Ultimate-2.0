@@ -4,6 +4,8 @@ import com.flansmodultimate.common.driveables.RemoteDroneViews;
 import com.flansmodultimate.common.entity.EntityDistancePolicy;
 import com.flansmodultimate.common.entity.EntityTrackingPins;
 import com.flansmodultimate.common.entity.EntityTrackingRefresh;
+import com.flansmodultimate.common.outside.OutsideViews;
+import com.flansmodultimate.common.outside.OutsideWatcher;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import org.spongepowered.asm.mixin.Final;
@@ -31,6 +33,7 @@ import java.util.Set;
  * <li>Pairs driveables and their proxies up to that range, past the server view distance.</li>
  * <li>Keeps an entity pinned for a player paired with that player whatever the distance.</li>
  * <li>Pairs a remote drone pilot with the entities around the drone they fly rather than around themselves.</li>
+ * <li>Counts those who watch an entity from the rooms of a ship among those who see it.</li>
  * </ul>
  */
 @Mixin(targets = "net.minecraft.server.level.ChunkMap$TrackedEntity")
@@ -130,5 +133,44 @@ public abstract class EntityTrackingDistanceMixin implements EntityTrackingRefre
     public void flansmodultimateUpdatePlayer(ServerPlayer player)
     {
         updatePlayer(player);
+    }
+
+    // Windows of ships
+
+    @Override
+    public void flansmodultimateAddWatcher(OutsideWatcher watcher)
+    {
+        if (seenBy.add(watcher))
+            watcher.redirect(() ->
+            {
+                serverEntity.addPairing(watcher.getPlayer());
+                // Nobody in a ship is meant to see the health of a boss outside as if they fought it.
+                entity.stopSeenByPlayer(watcher.getPlayer());
+            });
+    }
+
+    @Override
+    public void flansmodultimateRemoveWatcher(OutsideWatcher watcher)
+    {
+        if (seenBy.remove(watcher))
+            watcher.redirect(() -> serverEntity.removePairing(watcher.getPlayer()));
+    }
+
+    @Inject(method = "updatePlayers", at = @At("TAIL"))
+    private void flansmodultimateShowInWindows(List<ServerPlayer> players, CallbackInfo callback)
+    {
+        OutsideViews.moved(entity);
+    }
+
+    /** Vanilla would tell the players of the watchers themselves, who know no such entity. */
+    @Inject(method = "broadcastRemoved", at = @At("HEAD"))
+    private void flansmodultimateTakeFromWindows(CallbackInfo callback)
+    {
+        for (ServerPlayerConnection connection : List.copyOf(seenBy))
+        {
+            if (connection instanceof OutsideWatcher watcher)
+                flansmodultimateRemoveWatcher(watcher);
+        }
+        OutsideViews.left(entity);
     }
 }

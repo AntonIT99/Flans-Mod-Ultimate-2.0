@@ -3,6 +3,7 @@ package com.flansmodultimate.client.damage;
 import com.flansmod.client.model.ModelDriveable;
 import com.flansmod.client.model.TrackLinkAnimation;
 import com.flansmodultimate.client.model.ModelCache;
+import com.flansmodultimate.client.outside.SceneLocal;
 import com.flansmodultimate.client.render.EnumRenderPass;
 import com.flansmodultimate.client.render.gpu.GpuModelCache;
 import com.flansmodultimate.common.driveables.EnumDriveablePart;
@@ -78,8 +79,8 @@ public final class DetachedPieces
     private static final float PLATE_SPIN = 0.2F;
 
     /** How each entity's model was last drawn. */
-    private static final Map<Entity, Capture> CAPTURES = new WeakHashMap<>();
-    private static final List<Piece> PIECES = new ArrayList<>();
+    private static final SceneLocal<Map<Entity, Capture>> CAPTURES = new SceneLocal<>(WeakHashMap::new);
+    private static final SceneLocal<List<Piece>> PIECES = new SceneLocal<>(ArrayList::new);
 
     /** Where a model was drawn, relative to the entity drawing it, and with what. */
     private static final class Capture
@@ -137,7 +138,7 @@ public final class DetachedPieces
     public static void capture(Entity entity, ModelDriveable model, ModelDriveable.RenderState state, DriveableVisual visual, ResourceLocation texture, boolean translucent, boolean cull, float red,
         float green, float blue, Matrix4f entry, Matrix4f drawn, Vec3 origin)
     {
-        Capture capture = CAPTURES.computeIfAbsent(entity, ignored -> new Capture());
+        Capture capture = CAPTURES.get().computeIfAbsent(entity, ignored -> new Capture());
         capture.relative.set(entry).invert().mul(drawn);
         capture.model = model;
         capture.state = state;
@@ -169,12 +170,12 @@ public final class DetachedPieces
     @SuppressWarnings("java:S107")
     public static boolean spawn(Entity entity, Set<EnumDriveablePart> parts, Vec3 pivot, List<Vec3> corners, Vec3 velocity, float spin, boolean burning)
     {
-        Capture capture = CAPTURES.get(entity);
+        Capture capture = CAPTURES.get().get(entity);
         int limit = maxPieces();
         if (capture == null || capture.model == null || limit <= 0 || parts.isEmpty())
             return false;
-        while (PIECES.size() >= limit)
-            PIECES.remove(0);
+        while (PIECES.get().size() >= limit)
+            PIECES.get().remove(0);
         RandomSource random = entity.level().random;
         Piece piece = new Piece();
         copy(capture, piece.capture);
@@ -214,7 +215,7 @@ public final class DetachedPieces
         piece.burning = burning;
         if (entity.level() instanceof ClientLevel level)
             liftFromGround(level, piece);
-        PIECES.add(piece);
+        PIECES.get().add(piece);
         return true;
     }
 
@@ -298,11 +299,11 @@ public final class DetachedPieces
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null)
         {
-            PIECES.clear();
-            CAPTURES.clear();
+            PIECES.get().clear();
+            CAPTURES.get().clear();
             return;
         }
-        Iterator<Piece> pieces = PIECES.iterator();
+        Iterator<Piece> pieces = PIECES.get().iterator();
         while (pieces.hasNext())
         {
             Piece piece = pieces.next();
@@ -458,12 +459,12 @@ public final class DetachedPieces
     {
         Minecraft minecraft = Minecraft.getInstance();
         ClientLevel level = minecraft.level;
-        if (PIECES.isEmpty() || level == null)
+        if (PIECES.get().isEmpty() || level == null)
             return;
         MultiBufferSource.BufferSource buffers = minecraft.renderBuffers().bufferSource();
         Vec3 cameraPosition = camera.getPosition();
         Quaternionf rotation = new Quaternionf();
-        for (Piece piece : PIECES)
+        for (Piece piece : PIECES.get())
         {
             Capture capture = piece.capture;
             Vec3 offset = piece.prevOffset.lerp(piece.offset, partialTick);
@@ -502,8 +503,8 @@ public final class DetachedPieces
     /** Forgets every piece, as when leaving a world. */
     public static void clear()
     {
-        PIECES.clear();
-        CAPTURES.clear();
+        PIECES.get().clear();
+        CAPTURES.get().clear();
     }
 
     /** @return a velocity throwing a piece up and away from the centre it was part of */

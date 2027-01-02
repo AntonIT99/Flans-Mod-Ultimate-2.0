@@ -2,6 +2,7 @@ package com.flansmodultimate.client.render.light;
 
 import com.flansmodultimate.FlansModTextures;
 import com.flansmodultimate.client.ModClient;
+import com.flansmodultimate.client.outside.OutsideScene;
 import com.flansmodultimate.client.render.effects.GlowOverSky;
 import com.flansmodultimate.common.entity.Bullet;
 import com.flansmodultimate.common.entity.Shootable;
@@ -74,7 +75,8 @@ public final class ColouredLights
     /** Takes up a blade where it was just drawn, in the space of its pose. {@link GlowOverSky} draws those of the frame a second time. */
     public static void addBlade(BladeEffects effects, Vector3f base, Vector3f tip, float strength, boolean firstPerson)
     {
-        if (!active || GlowOverSky.isDrawing())
+        // Blades outside a ship are drawn nearer than they are, and the hull keeps their light out.
+        if (!active || GlowOverSky.isDrawing() || OutsideScene.isActive())
             return;
         boolean inView = firstPerson && VertexPlatform.isHandPoseInView();
         Matrix3f toWorld = inView ? new Matrix3f() : VertexPlatform.poseToWorld();

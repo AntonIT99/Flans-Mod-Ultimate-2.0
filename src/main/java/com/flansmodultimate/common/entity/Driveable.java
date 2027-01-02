@@ -335,6 +335,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
      */
     public static final double PASSENGER_GUN_MOUNTED_OFFSET = 1.35D;
 
+    @Getter
     protected Wheel[] wheels = new Wheel[0];
     @Nullable
     protected BlockPos wheelSupport;

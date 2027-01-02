@@ -45,4 +45,10 @@ public class PacketCombatFeedback implements IClientPacket
     {
         ClientHooks.RENDER.addCombatFeedback(explosion, intensity, direction);
     }
+
+    @Override
+    public boolean isSeenFromShips()
+    {
+        return false;
+    }
 }

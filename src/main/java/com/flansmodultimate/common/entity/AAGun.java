@@ -30,6 +30,7 @@ import com.flansmodultimate.platform.network.PacketIO;
 import com.flansmodultimate.util.FlansLog;
 import com.flansmodultimate.util.ModUtils;
 import com.flansmodultimate.common.eras.EraEntities;
+import com.flansmodultimate.common.outside.OutsideViews;
 import lombok.*;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.NotNull;
@@ -1366,9 +1367,9 @@ public class AAGun extends FlanSpawnEntity implements SpawnDataEntity, IFlanEnti
             return;
         double height = Math.min(0.8D, getBbHeight() * 0.5D);
         if (wreckTicks % 4 == 0)
-            server.sendParticles(ParticleTypes.SMOKE, getX(), getY() + height, getZ(), 2, 0.2D, 0.15D, 0.2D, 0.025D);
+            OutsideViews.showParticles(server, ParticleTypes.SMOKE, getX(), getY() + height, getZ(), 2, 0.2D, 0.15D, 0.2D, 0.025D);
         if (wreckTicks % 6 == 0)
-            server.sendParticles(ParticleTypes.FLAME, getX(), getY() + height * 0.5D, getZ(), 1, 0.15D, 0.1D, 0.15D, 0.01D);
+            OutsideViews.showParticles(server, ParticleTypes.FLAME, getX(), getY() + height * 0.5D, getZ(), 1, 0.15D, 0.1D, 0.15D, 0.01D);
     }
 
     private void applyMotion()

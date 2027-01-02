@@ -22,6 +22,8 @@ import com.flansmodultimate.client.input.*;
 import com.flansmodultimate.client.model.ChosenSkins;
 import com.flansmodultimate.client.model.ModelPreloader;
 import com.flansmodultimate.client.model.SpeciesModels;
+import com.flansmodultimate.client.outside.OutsideScene;
+import com.flansmodultimate.client.outside.OutsideSound;
 import com.flansmodultimate.client.particle.ParticleHelper;
 import com.flansmodultimate.client.particle.WeaponShotEffects;
 import com.flansmodultimate.client.render.CustomRenderType;
@@ -105,6 +107,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.*;
+import net.neoforged.neoforge.client.event.sound.PlaySoundEvent;
 
 import java.util.List;
 
@@ -316,6 +319,7 @@ public final class ClientEventHandler
         ParticleHelper.tick();
         DriveableDamageEffects.tickClient();
         GuidanceWireRenderer.tick(Minecraft.getInstance().level);
+        OutsideScene.tick();
         FireControlClient.tick();
         AircraftCockpit.tick();
         DistantHorizonsClient.tick();
@@ -694,6 +698,7 @@ public final class ClientEventHandler
         com.flansmodultimate.network.client.debug.PacketDebugHitboxes.clearSession();
         DriveableDamageEffects.clear();
         GuidanceWireRenderer.reset();
+        OutsideScene.end();
         AbilityClient.reset();
         SpeciesChoices.clearClient();
         AbilityEffects.reset();
@@ -780,5 +785,12 @@ public final class ClientEventHandler
     {
         if (AbilityPoses.renderFirstPerson(event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(), event.getPartialTick(), event.getHand()))
             event.setCanceled(true);
+    }
+
+    /** What sounds in the world around a ship is heard through its hull. */
+    @SubscribeEvent
+    public static void onPlaySound(PlaySoundEvent event)
+    {
+        event.setSound(OutsideSound.heardInside(event.getSound()));
     }
 }

@@ -1,6 +1,8 @@
 package com.flansmodultimate.mixin;
 
 import com.flansmodultimate.client.RemoteDroneClient;
+import com.flansmodultimate.client.outside.CameraMover;
+import com.flansmodultimate.client.outside.CameraPose;
 import com.flansmodultimate.client.render.hud.MountedCameraView;
 import com.flansmodultimate.client.render.hud.VehicleOpticsClient;
 import com.flansmodultimate.common.driveables.LegacyDriveableCoordinates;
@@ -9,6 +11,9 @@ import com.flansmodultimate.common.entity.Plane;
 import com.flansmodultimate.common.entity.Seat;
 import com.flansmodultimate.common.entity.geometry.EmplacementFrame;
 import com.flansmodultimate.common.types.GunType;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -31,10 +36,24 @@ import net.minecraft.world.phys.Vec3;
  * driver seat. On 1.21.1 the requested third-person distance comes from
  * ClientGameEvents.onDetachedCameraDistance rather than from a constant in Camera.setup;
  * Camera still passes it through its vanilla getMaxZoom collision probes.
+ * Also lets the camera look from outside a ship for a moment.
  */
 @Mixin(Camera.class)
-public abstract class DriveableCameraMixin
+public abstract class DriveableCameraMixin implements CameraMover
 {
+    @Shadow
+    private float xRot;
+    @Shadow
+    private float yRot;
+    @Shadow @Final
+    private Quaternionf rotation;
+    @Shadow @Final
+    private Vector3f forwards;
+    @Shadow @Final
+    private Vector3f up;
+    @Shadow @Final
+    private Vector3f left;
+
     @Shadow
     private Vec3 position;
     @Shadow
@@ -132,5 +151,25 @@ public abstract class DriveableCameraMixin
         LegacyDriveableCoordinates.ViewAngles view = MountedCameraView.resolve(drone, partialTick);
         if (view != null)
             setRotation(view.yaw(), view.pitch(), roll);
+    }
+
+    // World outside a ship
+
+    @Override
+    public CameraPose flansmodultimatePose()
+    {
+        return new CameraPose(position, new Quaternionf(rotation), xRot, yRot);
+    }
+
+    @Override
+    public void flansmodultimateMoveTo(CameraPose pose)
+    {
+        setPosition(pose.position());
+        rotation.set(pose.rotation());
+        xRot = pose.pitch();
+        yRot = pose.yaw();
+        forwards.set(0F, 0F, -1F).rotate(rotation);
+        up.set(0F, 1F, 0F).rotate(rotation);
+        left.set(-1F, 0F, 0F).rotate(rotation);
     }
 }

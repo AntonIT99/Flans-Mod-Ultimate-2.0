@@ -1,5 +1,6 @@
 package com.flansmodultimate.mixin;
 
+import com.flansmodultimate.client.outside.LevelSwitch;
 import com.flansmodultimate.client.render.CloudTints;
 import com.flansmodultimate.client.render.gpu.GpuModelCache;
 import com.flansmodultimate.common.entity.EntityDistancePolicy;
@@ -7,11 +8,13 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
@@ -26,12 +29,16 @@ import net.minecraft.world.phys.Vec3;
  * <li>Tells the GPU model cache when a world render is in progress, which is when it may draw through the buffer source a
  * render mod substitutes.</li>
  * <li>Colours the clouds of dimensions of content packs.</li>
+ * <li>Lets it work on the world outside a ship for a moment.</li>
  * </ul>
  */
 @SuppressWarnings("AddedMixinMembersNamePattern")
 @Mixin(LevelRenderer.class)
-public abstract class LevelRendererMixin
+public abstract class LevelRendererMixin implements LevelSwitch
 {
+    @Shadow
+    private ClientLevel level;
+
     /** The entity whose chunk the entity pass is about to check. Render thread only. */
     @Unique
     private Entity flansmodultimateChunkCheckedEntity;
@@ -72,5 +79,13 @@ public abstract class LevelRendererMixin
     private Vec3 flansmodultimateTintClouds(Vec3 color)
     {
         return CloudTints.apply(color);
+    }
+
+    // World outside a ship
+
+    @Override
+    public void flansmodultimateSwitchLevel(ClientLevel other)
+    {
+        level = other;
     }
 }

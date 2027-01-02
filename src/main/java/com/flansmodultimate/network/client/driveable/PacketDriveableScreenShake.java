@@ -45,4 +45,10 @@ public class PacketDriveableScreenShake implements IClientPacket
     {
         ClientHooks.RENDER.addVehicleScreenShake(intensity, durationSeconds);
     }
+
+    @Override
+    public boolean isSeenFromShips()
+    {
+        return false;
+    }
 }

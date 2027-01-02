@@ -2,6 +2,7 @@ package com.flansmodultimate.client.render.entity;
 
 import com.flansmodultimate.client.distant.DistantContactsClient;
 import com.flansmodultimate.client.distant.DistantHorizonsClient;
+import com.flansmodultimate.client.outside.OutsideScene;
 import com.flansmodultimate.common.driveables.collision.DriveableSearch;
 import com.flansmodultimate.common.entity.Driveable;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -86,6 +87,9 @@ public final class LargeHullView
 
     private static boolean isHazeClearer()
     {
+        // What is seen through the windows of a ship has the haze of where the ship is, at a scale of its own.
+        if (OutsideScene.isActive())
+            return false;
         float end = RenderSystem.getShaderFogEnd();
         return end >= DistantHorizonsClient.handoffDistance() && DistantHorizonsClient.aircraftRange() > end;
     }

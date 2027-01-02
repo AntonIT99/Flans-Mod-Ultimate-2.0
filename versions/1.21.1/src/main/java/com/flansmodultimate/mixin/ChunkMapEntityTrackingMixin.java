@@ -4,6 +4,7 @@ import com.flansmodultimate.common.driveables.RemoteDroneViews;
 import com.flansmodultimate.common.entity.EntityDistancePolicy;
 import com.flansmodultimate.common.entity.EntityPairingUpdate;
 import com.flansmodultimate.common.entity.EntityTrackingRefresh;
+import com.flansmodultimate.common.outside.OutsideWatcher;
 import com.flansmodultimate.common.world.VoidChunks;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -35,6 +36,7 @@ import it.unimi.dsi.fastutil.longs.Long2ByteMap;
  * <ul>
  * <li>Reevaluates every pairing after the distance settings change.</li>
  * <li>Pairs or unpairs one entity with one player at once, for pinned entities.</li>
+ * <li>Does the same for those who watch it from the rooms of a ship (see {@link OutsideWatcher}).</li>
  * <li>Sends a remote drone pilot the chunks around the drone they fly, centring their chunk cache and tickets on it
  * (see {@link RemoteDroneViews}).</li>
  * <li>Does not write untouched chunks of empty dimensions to the disk (see {@link VoidChunks}).</li>
@@ -107,5 +109,23 @@ public abstract class ChunkMapEntityTrackingMixin implements EntityPairingUpdate
     {
         if (entityMap.get(entity.getId()) instanceof EntityTrackingRefresh tracker)
             tracker.flansmodultimateUpdatePlayer(player);
+    }
+
+    // Windows of ships
+
+    @Override
+    public boolean flansmodultimateWatch(Entity entity, OutsideWatcher watcher)
+    {
+        if (!(entityMap.get(entity.getId()) instanceof EntityTrackingRefresh tracker))
+            return false;
+        tracker.flansmodultimateAddWatcher(watcher);
+        return true;
+    }
+
+    @Override
+    public void flansmodultimateUnwatch(Entity entity, OutsideWatcher watcher)
+    {
+        if (entityMap.get(entity.getId()) instanceof EntityTrackingRefresh tracker)
+            tracker.flansmodultimateRemoveWatcher(watcher);
     }
 }

@@ -52,7 +52,7 @@ public final class EntityDistancePolicy
     }
 
     /** How far the large hull that an entity is, or belongs to, reaches from its centre in whole blocks; 0 for any other. */
-    private static int largeHullReach(Entity entity)
+    public static int largeHullReach(Entity entity)
     {
         Driveable driveable = riddenDriveable(entity);
         if (entity instanceof Driveable self)

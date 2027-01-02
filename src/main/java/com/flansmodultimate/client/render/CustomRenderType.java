@@ -1,5 +1,6 @@
 package com.flansmodultimate.client.render;
 
+import com.flansmodultimate.client.outside.OutsideScene;
 import com.flansmodultimate.client.render.effects.GlowOverSky;
 import com.flansmodultimate.client.render.gpu.GpuModelCache;
 import com.flansmodultimate.client.render.texture.PackTextures;
@@ -211,7 +212,7 @@ public class CustomRenderType
 
     private static boolean forShaderPack()
     {
-        return ShaderPlatform.isShaderPackInUse() && !GlowOverSky.isDrawing();
+        return ShaderPlatform.isShaderPackInUse() && !GlowOverSky.isDrawing() && !OutsideScene.isActive();
     }
 
     private static RenderType createArmorEmissive(TexDepthCullKey key)

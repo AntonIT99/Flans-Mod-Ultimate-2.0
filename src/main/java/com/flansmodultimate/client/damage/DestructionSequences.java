@@ -1,5 +1,6 @@
 package com.flansmodultimate.client.damage;
 
+import com.flansmodultimate.client.outside.SceneLocal;
 import com.flansmodultimate.client.particle.ParticleHelper;
 import com.flansmodultimate.common.FlanParticles;
 import com.flansmodultimate.common.driveables.DriveablePart;
@@ -58,7 +59,7 @@ final class DestructionSequences
     /** Two-block steps searched down for ground to scorch. */
     private static final int SCORCH_SEARCH_BLOCKS = 3;
 
-    private static final List<Sequence> ACTIVE = new ArrayList<>();
+    private static final SceneLocal<List<Sequence>> ACTIVE = new SceneLocal<>(ArrayList::new);
 
     private static final class Sequence
     {
@@ -97,8 +98,8 @@ final class DestructionSequences
     /** Plays the death of the source, which has just been destroyed. */
     static void start(DamageEffectSource source)
     {
-        if (ACTIVE.size() >= MAX_ACTIVE)
-            ACTIVE.remove(0);
+        if (ACTIVE.get().size() >= MAX_ACTIVE)
+            ACTIVE.get().remove(0);
         Sequence sequence = new Sequence(source);
         Vec3 centre = centre(source);
         DamageParticles.burst(centre, (float) Math.max(1D, coreSize(source)), sequence.random);
@@ -110,12 +111,12 @@ final class DestructionSequences
             String column = source.damageClass() == DriveableDamageClass.SHIP ? FlanParticles.FM_SHIP_DEATH : FlanParticles.FM_TANK_DEATH;
             ParticleHelper.spawnOwnedColumn(column, source.entity(), centre, Math.min(2F, (float) Math.sqrt(Math.max(1D, coreSize(source)))));
         }
-        ACTIVE.add(sequence);
+        ACTIVE.get().add(sequence);
     }
 
     static void cancel(Entity entity)
     {
-        ACTIVE.removeIf(sequence -> sequence.source.entity() == entity);
+        ACTIVE.get().removeIf(sequence -> sequence.source.entity() == entity);
         ParticleHelper.cancelOwnedColumns(entity);
     }
 
@@ -195,10 +196,10 @@ final class DestructionSequences
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null)
         {
-            ACTIVE.clear();
+            ACTIVE.get().clear();
             return;
         }
-        Iterator<Sequence> sequences = ACTIVE.iterator();
+        Iterator<Sequence> sequences = ACTIVE.get().iterator();
         while (sequences.hasNext())
         {
             Sequence sequence = sequences.next();
@@ -571,6 +572,6 @@ final class DestructionSequences
     /** Forgets every death being played, as when leaving a world. */
     static void clear()
     {
-        ACTIVE.clear();
+        ACTIVE.get().clear();
     }
 }

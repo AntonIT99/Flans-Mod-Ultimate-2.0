@@ -2,6 +2,8 @@ package com.flansmodultimate.mixin;
 
 import com.flansmodultimate.client.RemoteDroneClient;
 import com.flansmodultimate.client.input.KeyInputHandler;
+import com.flansmodultimate.client.outside.CameraMover;
+import com.flansmodultimate.client.outside.CameraPose;
 import com.flansmodultimate.client.render.hud.MountedCameraView;
 import com.flansmodultimate.client.render.hud.VehicleOpticsClient;
 import com.flansmodultimate.common.driveables.LegacyDriveableCoordinates;
@@ -18,6 +20,9 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -30,10 +35,24 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * Anchors mounted cameras to their weapon or driveable, and a remote drone's camera to its driver seat, and changes only
  * Camera.setup's requested third-person distance. Camera still passes that
  * distance through its vanilla getMaxZoom collision probes.
+ * Also lets the camera look from outside a ship for a moment.
  */
 @Mixin(Camera.class)
-public abstract class DriveableCameraMixin
+public abstract class DriveableCameraMixin implements CameraMover
 {
+    @Shadow
+    private float xRot;
+    @Shadow
+    private float yRot;
+    @Shadow @Final
+    private Quaternionf rotation;
+    @Shadow @Final
+    private Vector3f forwards;
+    @Shadow @Final
+    private Vector3f up;
+    @Shadow @Final
+    private Vector3f left;
+
     @Shadow
     private Vec3 position;
 
@@ -142,5 +161,25 @@ public abstract class DriveableCameraMixin
 
         float requestedDistance = controllable.getCameraDistance();
         return Float.isFinite(requestedDistance) ? Mth.clamp(requestedDistance, 1F, 64F) : currentDistance;
+    }
+
+    // World outside a ship
+
+    @Override
+    public CameraPose flansmodultimatePose()
+    {
+        return new CameraPose(position, new Quaternionf(rotation), xRot, yRot);
+    }
+
+    @Override
+    public void flansmodultimateMoveTo(CameraPose pose)
+    {
+        setPosition(pose.position());
+        rotation.set(pose.rotation());
+        xRot = pose.pitch();
+        yRot = pose.yaw();
+        forwards.set(0F, 0F, 1F).rotate(rotation);
+        up.set(0F, 1F, 0F).rotate(rotation);
+        left.set(1F, 0F, 0F).rotate(rotation);
     }
 }

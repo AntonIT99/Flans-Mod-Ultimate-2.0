@@ -7,6 +7,7 @@ import com.flansmodultimate.common.driveables.collision.*;
 import com.flansmodultimate.common.driveables.parts.PartBodies;
 import com.flansmodultimate.common.driveables.parts.PartBody;
 import com.flansmodultimate.common.entity.*;
+import com.flansmodultimate.common.outside.EntityPlace;
 import com.flansmodultimate.common.species.Species;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -18,6 +19,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.*;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.*;
 
@@ -56,11 +58,20 @@ import net.minecraft.world.phys.*;
  * The owning Flan NPC is culled before its detached Flan model renderer is called. The crew of a driveable, players
  * and NPCs alike, is drawn at least as far as its driveable.
  * </p>
+ *
+ * <p>
+ * Lets the player stand outside their ship for a moment, see {@link EntityPlace}.
+ * </p>
  */
 @Mixin(Entity.class)
 @SuppressWarnings("DataFlowIssue") // Mixin merges this class into the target, so the self-cast is valid.
-public abstract class EntityMixin implements HullCarriedEntity, SeatRiderEntity
+public abstract class EntityMixin implements HullCarriedEntity, SeatRiderEntity, EntityPlace
 {
+    @Shadow
+    private Level level;
+    @Shadow
+    private Vec3 position;
+
     @Unique
     private HullCarry flansmodultimateHullCarry;
     @Unique
@@ -176,5 +187,14 @@ public abstract class EntityMixin implements HullCarriedEntity, SeatRiderEntity
             double distance = EntityDistancePolicy.renderDistance(entity, true);
             result.setReturnValue(distanceSquared < distance * distance);
         }
+    }
+
+    // World outside a ship
+
+    @Override
+    public void flansmodultimateStandIn(Level otherLevel, Vec3 place)
+    {
+        level = otherLevel;
+        position = place;
     }
 }

@@ -1,9 +1,15 @@
 package com.flansmodultimate.platform.client;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+
+import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 
-/** Version boundary for particle options whose shape changed. Client-only. */
+/** Version boundary for particle options whose shape changed and for drawing particles. Client-only. */
 public final class ParticlePlatform
 {
     private ParticlePlatform()
@@ -18,5 +24,12 @@ public final class ParticlePlatform
     public static ParticleOptions entityEffect(boolean ambient, double vx, double vy, double vz)
     {
         return ambient ? ParticleTypes.AMBIENT_ENTITY_EFFECT : ParticleTypes.ENTITY_EFFECT;
+    }
+
+    /** Draws all particles of the particle engine, turned and placed by the pose. */
+    public static void render(PoseStack pose, LightTexture lightmap, Camera camera, float partialTick, Frustum frustum)
+    {
+        Minecraft minecraft = Minecraft.getInstance();
+        minecraft.particleEngine.render(pose, minecraft.renderBuffers().bufferSource(), lightmap, camera, partialTick, frustum);
     }
 }

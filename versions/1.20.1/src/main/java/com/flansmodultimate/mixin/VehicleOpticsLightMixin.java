@@ -21,6 +21,7 @@ import net.minecraft.world.entity.LivingEntity;
  * <ul>
  * <li>Optical night vision affects only this client's lightmap and never grants/removes a potion effect.</li>
  * <li>Exposes the lightmap pixels, which light distant driveable pictures drawn outside the vanilla shaders.</li>
+ * <li>Lets it be worked out again within a frame, for the world outside a ship.</li>
  * </ul>
  */
 @Mixin(LightTexture.class)
@@ -28,6 +29,8 @@ public abstract class VehicleOpticsLightMixin implements LightmapPixels
 {
     @Shadow @Final
     private NativeImage lightPixels;
+    @Shadow
+    private boolean updateLightTexture;
 
     @WrapOperation(method = "updateLightTexture", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;hasEffect(Lnet/minecraft/world/effect/MobEffect;)Z"))
     private boolean flansmodultimateOpticalNightVision(LocalPlayer player, MobEffect effect, Operation<Boolean> original)
@@ -45,5 +48,11 @@ public abstract class VehicleOpticsLightMixin implements LightmapPixels
     public NativeImage flansmodultimateLightPixels()
     {
         return lightPixels;
+    }
+
+    @Override
+    public void flansmodultimateOutdate()
+    {
+        updateLightTexture = true;
     }
 }

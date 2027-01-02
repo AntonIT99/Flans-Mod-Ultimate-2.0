@@ -1,5 +1,6 @@
 package com.flansmodultimate.client.damage;
 
+import com.flansmodultimate.client.outside.SceneLocal;
 import com.flansmodultimate.common.driveables.DriveablePart;
 import com.flansmodultimate.common.driveables.EnumDriveablePart;
 import com.flansmodultimate.common.driveables.damage.DamageVisualCurves;
@@ -39,11 +40,11 @@ import java.util.WeakHashMap;
 public final class DriveableDamageEffects
 {
     /** What was last seen of each entity wearing a part body. */
-    private static final Map<Entity, Watched> WATCHED = new WeakHashMap<>();
+    private static final SceneLocal<Map<Entity, Watched>> WATCHED = new SceneLocal<>(WeakHashMap::new);
     /** Parts thrown off entities that are not driveables, which their models stop drawing. */
-    private static final Map<Entity, Set<EnumDriveablePart>> DETACHED = new WeakHashMap<>();
+    private static final SceneLocal<Map<Entity, Set<EnumDriveablePart>>> DETACHED = new SceneLocal<>(WeakHashMap::new);
     /** The fire each burning wreck is playing. */
-    private static final Map<Driveable, FireLoops> FIRE_SOUNDS = new WeakHashMap<>();
+    private static final SceneLocal<Map<Driveable, FireLoops>> FIRE_SOUNDS = new SceneLocal<>(WeakHashMap::new);
 
     /** The layers one wreck's fire is played as: a roar that carries and a crackle heard close to. */
     private record FireLoops(WreckFireSound roar, WreckFireSound crackle)
@@ -140,11 +141,11 @@ public final class DriveableDamageEffects
 
     private static void keepFireSound(Driveable wreck)
     {
-        FireLoops playing = FIRE_SOUNDS.get(wreck);
+        FireLoops playing = FIRE_SOUNDS.get().get(wreck);
         if (playing != null && !playing.isStopped() || wreckFireStrength(wreck) <= 0F)
             return;
         FireLoops loops = new FireLoops(WreckFireSound.roar(wreck), WreckFireSound.crackle(wreck));
-        FIRE_SOUNDS.put(wreck, loops);
+        FIRE_SOUNDS.get().put(wreck, loops);
         Minecraft.getInstance().getSoundManager().play(loops.roar());
         Minecraft.getInstance().getSoundManager().play(loops.crackle());
     }
@@ -172,7 +173,7 @@ public final class DriveableDamageEffects
     /** @return whether a destruction effect has thrown the part off an entity that is not a driveable */
     public static boolean isCosmeticallyDetached(Entity entity, EnumDriveablePart part)
     {
-        Set<EnumDriveablePart> parts = DETACHED.get(entity);
+        Set<EnumDriveablePart> parts = DETACHED.get().get(entity);
         return parts != null && parts.contains(part);
     }
 
@@ -182,16 +183,16 @@ public final class DriveableDamageEffects
         if (entity instanceof Driveable driveable)
             driveable.detachCosmetically(part);
         else
-            DETACHED.computeIfAbsent(entity, ignored -> EnumSet.noneOf(EnumDriveablePart.class)).add(part);
+            DETACHED.get().computeIfAbsent(entity, ignored -> EnumSet.noneOf(EnumDriveablePart.class)).add(part);
     }
 
     /** Forgets every effect in play, as when leaving a world. */
     public static void clear()
     {
         AircraftDistressEffects.clear();
-        WATCHED.clear();
-        DETACHED.clear();
-        FIRE_SOUNDS.clear();
+        WATCHED.get().clear();
+        DETACHED.get().clear();
+        FIRE_SOUNDS.get().clear();
         DestructionSequences.clear();
         DetachedPieces.clear();
     }
@@ -244,13 +245,13 @@ public final class DriveableDamageEffects
 
     private static Watched prepareWatched(Entity wearer, PartBodyEffectSource source)
     {
-        Watched watched = WATCHED.computeIfAbsent(wearer, ignored -> new Watched());
+        Watched watched = WATCHED.get().computeIfAbsent(wearer, ignored -> new Watched());
         if (watched.source != null && watched.source.body() != source.body())
         {
             DestructionSequences.cancel(wearer);
             watched = new Watched();
-            WATCHED.put(wearer, watched);
-            DETACHED.remove(wearer);
+            WATCHED.get().put(wearer, watched);
+            DETACHED.get().remove(wearer);
         }
         if (!watched.seen && wearer instanceof LivingEntity living && living.isDeadOrDying())
         {
@@ -264,7 +265,7 @@ public final class DriveableDamageEffects
     /** The dying are no longer counted as wearers, so their deaths are found here. */
     private static void findDeaths(ClientLevel level)
     {
-        Iterator<Map.Entry<Entity, Watched>> entries = WATCHED.entrySet().iterator();
+        Iterator<Map.Entry<Entity, Watched>> entries = WATCHED.get().entrySet().iterator();
         while (entries.hasNext())
         {
             Map.Entry<Entity, Watched> entry = entries.next();
@@ -286,7 +287,7 @@ public final class DriveableDamageEffects
                 // Brought back, as a respawned NPC is: whole again.
                 watched.dead = false;
                 DestructionSequences.cancel(entity);
-                DETACHED.remove(entity);
+                DETACHED.get().remove(entity);
             }
         }
     }
@@ -303,7 +304,7 @@ public final class DriveableDamageEffects
 
     private static void restore(Entity entity, EnumDriveablePart part)
     {
-        Set<EnumDriveablePart> parts = DETACHED.get(entity);
+        Set<EnumDriveablePart> parts = DETACHED.get().get(entity);
         if (parts != null)
             parts.remove(part);
     }

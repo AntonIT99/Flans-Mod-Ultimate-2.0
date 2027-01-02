@@ -1,5 +1,6 @@
 package com.flansmodultimate.client.particle;
 
+import com.flansmodultimate.client.outside.SceneLocal;
 import com.flansmodultimate.common.FlanParticles;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -11,6 +12,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.*;
+import java.util.concurrent.atomic.AtomicReference;
 
 /** Per-projectile smoke allowances, independent of the client's shared particle budget. Client thread only. */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -20,8 +22,8 @@ public final class SmokeClouds
     private static final int MAX_PARTICLES_PER_TICK = 2;
     private static final int MAX_LIVE_PARTICLES = 96;
     private static final int MAX_LIFETIME = 60;
-    private static final Map<Integer, Cloud> CLOUDS = new HashMap<>();
-    private static ClientLevel currentLevel;
+    private static final SceneLocal<Map<Integer, Cloud>> CLOUDS = new SceneLocal<>(HashMap::new);
+    private static final SceneLocal<AtomicReference<ClientLevel>> CURRENT_LEVEL = new SceneLocal<>(AtomicReference::new);
 
     /** A packet refreshes one source; additional packets in the same client tick cannot multiply its allowance. */
     public static void emit(int sourceId, Vec3 position, int requested, String particleType, float smokeRadius)
@@ -31,13 +33,13 @@ public final class SmokeClouds
         if (level == null || requested <= 0)
             return;
 
-        Cloud cloud = CLOUDS.get(sourceId);
+        Cloud cloud = CLOUDS.get().get(sourceId);
         if (cloud == null)
         {
-            if (CLOUDS.size() >= MAX_CLOUDS)
+            if (CLOUDS.get().size() >= MAX_CLOUDS)
                 return;
             cloud = new Cloud();
-            CLOUDS.put(sourceId, cloud);
+            CLOUDS.get().put(sourceId, cloud);
         }
 
         int count = cloud.request(level.getGameTime(), requested);
@@ -79,16 +81,16 @@ public final class SmokeClouds
         ClientLevel level = Minecraft.getInstance().level;
         useLevel(level);
         if (level != null)
-            CLOUDS.values().removeIf(cloud -> cloud.isFinished(level.getGameTime()));
+            CLOUDS.get().values().removeIf(cloud -> cloud.isFinished(level.getGameTime()));
     }
 
     @SuppressWarnings("java:S2696") // All state belongs to the single client world.
     private static void useLevel(ClientLevel level)
     {
-        if (currentLevel != level)
+        if (CURRENT_LEVEL.get().get() != level)
         {
-            CLOUDS.clear();
-            currentLevel = level;
+            CLOUDS.get().clear();
+            CURRENT_LEVEL.get().set(level);
         }
     }
 

@@ -1,5 +1,6 @@
 package com.flansmodultimate.common.driveables.damage;
 
+import com.flansmodultimate.common.outside.OutsideViews;
 import com.flansmodultimate.platform.PlatformSounds;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -21,8 +22,8 @@ public final class AmmoFireEffects
     {
         if (time % SMOKE_INTERVAL == 0)
         {
-            level.sendParticles(ParticleTypes.LARGE_SMOKE, centre.x, centre.y + 0.6D, centre.z, 3, 0.3D, 0.3D, 0.3D, 0.03D);
-            level.sendParticles(ParticleTypes.SMALL_FLAME, centre.x, centre.y + 0.6D, centre.z, 3, 0.3D, 0.2D, 0.3D, 0.02D);
+            OutsideViews.showParticles(level, ParticleTypes.LARGE_SMOKE, centre.x, centre.y + 0.6D, centre.z, 3, 0.3D, 0.3D, 0.3D, 0.03D);
+            OutsideViews.showParticles(level, ParticleTypes.SMALL_FLAME, centre.x, centre.y + 0.6D, centre.z, 3, 0.3D, 0.2D, 0.3D, 0.02D);
         }
         if (fire.warnsNow())
         {
@@ -33,17 +34,17 @@ public final class AmmoFireEffects
 
     public static void extinguished(ServerLevel level, Vec3 centre)
     {
-        level.sendParticles(ParticleTypes.CLOUD, centre.x, centre.y + 0.6D, centre.z, 20, 0.4D, 0.4D, 0.4D, 0.05D);
+        OutsideViews.showParticles(level, ParticleTypes.CLOUD, centre.x, centre.y + 0.6D, centre.z, 20, 0.4D, 0.4D, 0.4D, 0.05D);
         level.playSound(null, centre.x, centre.y, centre.z, SoundEvents.FIRE_EXTINGUISH, SoundSource.NEUTRAL, 1.5F, 0.9F);
     }
 
     /** One pulse of ammunition cooking off. */
     public static void cookOff(ServerLevel level, Vec3 centre)
     {
-        level.sendParticles(ParticleTypes.LAVA, centre.x, centre.y + 0.5D, centre.z, 6, 0.4D, 0.3D, 0.4D, 0.1D);
-        level.sendParticles(ParticleTypes.FLAME, centre.x, centre.y + 0.5D, centre.z, 8, 0.3D, 0.6D, 0.3D, 0.08D);
-        level.sendParticles(ParticleTypes.LARGE_SMOKE, centre.x, centre.y + 1D, centre.z, 4, 0.3D, 0.5D, 0.3D, 0.04D);
-        level.sendParticles(ParticleTypes.EXPLOSION, centre.x, centre.y + 0.5D, centre.z, 1, 0.2D, 0.2D, 0.2D, 0D);
+        OutsideViews.showParticles(level, ParticleTypes.LAVA, centre.x, centre.y + 0.5D, centre.z, 6, 0.4D, 0.3D, 0.4D, 0.1D);
+        OutsideViews.showParticles(level, ParticleTypes.FLAME, centre.x, centre.y + 0.5D, centre.z, 8, 0.3D, 0.6D, 0.3D, 0.08D);
+        OutsideViews.showParticles(level, ParticleTypes.LARGE_SMOKE, centre.x, centre.y + 1D, centre.z, 4, 0.3D, 0.5D, 0.3D, 0.04D);
+        OutsideViews.showParticles(level, ParticleTypes.EXPLOSION, centre.x, centre.y + 0.5D, centre.z, 1, 0.2D, 0.2D, 0.2D, 0D);
         level.playSound(null, centre.x, centre.y, centre.z, PlatformSounds.genericExplode(), SoundSource.BLOCKS, 1.5F, 0.9F + level.random.nextFloat() * 0.3F);
     }
 }

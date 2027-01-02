@@ -1,5 +1,6 @@
 package com.flansmodultimate.network;
 
+import com.flansmodultimate.common.outside.OutsideViews;
 import com.flansmodultimate.network.client.PacketBleedingState;
 import com.flansmodultimate.network.client.PacketJetpackState;
 import com.flansmodultimate.network.client.PacketMobJetpack;
@@ -14,6 +15,8 @@ import com.flansmodultimate.network.client.driveable.*;
 import com.flansmodultimate.network.client.effects.*;
 import com.flansmodultimate.network.client.eras.PacketEraState;
 import com.flansmodultimate.network.client.gun.*;
+import com.flansmodultimate.network.client.outside.PacketOutsideEvents;
+import com.flansmodultimate.network.client.outside.PacketOutsideWorld;
 import com.flansmodultimate.network.client.teams.*;
 import com.flansmodultimate.network.server.PacketJetpackRequest;
 import com.flansmodultimate.network.server.PacketProneRequest;
@@ -88,7 +91,7 @@ public final class PacketHandler
             PacketGunShootClient.class, PacketGunShotPose.class, PacketGunToggleClient.class, PacketGunVariableZoomClient.class, PacketHeldItemPresentation.class, PacketHitMarker.class, PacketImpactSparks.class,
             PacketJetpackState.class, PacketKillMessage.class, PacketLoadoutState.class, PacketParticle.class, PacketParticles.class, PacketPassiveAps.class, PacketPlayerClassSkins.class, PacketProneState.class, PacketPlaySound.class,
             PacketLockMarker.class, PacketManoeuvreSound.class, PacketMeleeBlock.class, PacketMobJetpack.class, PacketBulletDeflect.class, PacketShieldDown.class, PacketWeaponShotEffects.class, PacketSmokeShell.class, PacketSyncCommonConfig.class, PacketSyncDigitalAmmo.class, PacketRadarContacts.class, PacketRankUp.class, PacketTeamsObjectives.class,
-            PacketTeamsState.class, PacketEditorState.class, PacketCommandCentreState.class, PacketSpawnerEditState.class, PacketBannerEditState.class, PacketPresetResult.class, PacketRemoteDroneFeedLost.class, PacketAbilityState.class,
+            PacketTeamsState.class, PacketEditorState.class, PacketCommandCentreState.class, PacketSpawnerEditState.class, PacketBannerEditState.class, PacketPresetResult.class, PacketRemoteDroneFeedLost.class, PacketOutsideEvents.class, PacketOutsideWorld.class, PacketAbilityState.class,
             PacketAbilityEnergy.class, PacketAbilityCast.class, PacketAbilityHold.class, PacketAbilitySense.class, PacketSpeciesChoices.class, PacketSpeciesSelection.class);
         addServerPackets(PacketAimPosePreference.class, PacketBaseEditAction.class, ArmorBoxBuyPacket.class, PacketDeployedGunInput.class, PacketDistantSubscription.class, PacketDriveableInput.class, PacketLoadDriveableAmmo.class, PacketFireControlRange.class, PacketAutopilot.class, PacketCrashPrevention.class,
             PacketBuyWeapon.class, PacketClassSkinPreference.class, PacketGrenadeThrow.class, PacketGunFireMode.class, PacketGunInput.class, PacketGunPreferredAmmo.class, PacketGunReload.class, PacketGunScopedState.class,
@@ -158,6 +161,8 @@ public final class PacketHandler
     public static void sendToDimension(ResourceKey<Level> dimension, IClientPacket message)
     {
         NetworkPlatform.sendToDimension(dimension, message);
+        if (message instanceof PacketCancelSound)
+            OutsideViews.redirect(dimension, player -> sendTo(message, player));
     }
 
     /** server -> players near a point */
@@ -188,6 +193,7 @@ public final class PacketHandler
             if (distanceSquared > minSquared && distanceSquared < maxSquared)
                 sendTo(message, player);
         }
+        OutsideViews.redirect(dimension, center, minRange, maxRange, player -> sendTo(message, player));
     }
 
     /** server -> all within range except one player */
@@ -205,5 +211,6 @@ public final class PacketHandler
             if (!player.getUUID().equals(excludedId) && player.position().distanceToSqr(center) < rangeSquared)
                 sendTo(message, player);
         }
+        OutsideViews.redirect(dimension, center, 0D, range, player -> sendTo(message, player));
     }
 }

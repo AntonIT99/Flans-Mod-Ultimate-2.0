@@ -2,6 +2,7 @@ package com.flansmodultimate.client.damage;
 
 import com.flansmodultimate.api.driveables.AircraftDamage;
 import com.flansmodultimate.api.driveables.AircraftMode;
+import com.flansmodultimate.client.outside.SceneLocal;
 import com.flansmodultimate.common.driveables.damage.AircraftDamageModel;
 import com.flansmodultimate.common.driveables.damage.AircraftDamageReader;
 import com.flansmodultimate.common.driveables.damage.DriveableDamageClass;
@@ -40,7 +41,7 @@ final class AircraftDistressEffects
     private static final float SCREAM_RANGE = 96F;
 
     /** The scream of each aircraft coming down, while it plays. */
-    private static final Map<Entity, FallScream> SCREAMS = new WeakHashMap<>();
+    private static final SceneLocal<Map<Entity, FallScream>> SCREAMS = new SceneLocal<>(WeakHashMap::new);
 
     static void tick(DamageEffectSource source)
     {
@@ -86,17 +87,17 @@ final class AircraftDistressEffects
 
     private static void scream(Entity entity)
     {
-        FallScream playing = SCREAMS.get(entity);
+        FallScream playing = SCREAMS.get().get(entity);
         if (playing != null && !playing.isStopped())
             return;
         FallScream scream = new FallScream(entity);
-        SCREAMS.put(entity, scream);
+        SCREAMS.get().put(entity, scream);
         Minecraft.getInstance().getSoundManager().play(scream);
     }
 
     static void clear()
     {
-        SCREAMS.clear();
+        SCREAMS.get().clear();
     }
 
     /** The air screaming past an aircraft coming down, louder and higher the faster it falls, until it hits. */

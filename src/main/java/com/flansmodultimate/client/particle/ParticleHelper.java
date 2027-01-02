@@ -1,6 +1,8 @@
 package com.flansmodultimate.client.particle;
 
 import com.flansmodultimate.FlansModParticles;
+import com.flansmodultimate.client.outside.OutsideScene;
+import com.flansmodultimate.client.outside.SceneLocal;
 import com.flansmodultimate.common.FlanParticles;
 import com.flansmodultimate.config.ModClientConfig;
 import com.flansmodultimate.config.ModCommonConfig;
@@ -26,6 +28,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.*;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.ConcurrentHashMap;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -46,8 +49,8 @@ public final class ParticleHelper
     private static final int FALLBACK_WAVE_INTERVAL_TICKS = 8;
 
     private static final Map<String, Optional<ParticleOptions>> PARTICLE_OPTIONS_CACHE = new ConcurrentHashMap<>();
-    private static final List<SustainedEmission> ACTIVE_EMISSIONS = new ArrayList<>();
-    private static final List<SmokeShell> SMOKE_SHELLS = new ArrayList<>();
+    private static final SceneLocal<List<SustainedEmission>> ACTIVE_EMISSIONS = new SceneLocal<>(ArrayList::new);
+    private static final SceneLocal<List<SmokeShell>> SMOKE_SHELLS = new SceneLocal<>(ArrayList::new);
     /** Fixed separate ceiling: client cosmetic budgets cannot starve tactical concealment. */
     private static final int MAX_TACTICAL_SMOKE_PER_TICK = 128;
     private static ClientLevel tacticalSmokeLevel;
@@ -55,8 +58,8 @@ public final class ParticleHelper
     private static int tacticalSmokeCreated;
     private static long particleBudgetTick = Long.MIN_VALUE;
     private static int particlesCreatedThisTick;
-    private static ClientLevel emissionLevel;
-    private static final Map<Entity, List<Particle>> OWNED_COLUMNS = new HashMap<>();
+    private static final SceneLocal<AtomicReference<ClientLevel>> EMISSION_LEVEL = new SceneLocal<>(AtomicReference::new);
+    private static final SceneLocal<Map<Entity, List<Particle>>> OWNED_COLUMNS = new SceneLocal<>(HashMap::new);
     /** Natural range of the effect currently spawning inside {@link #withLandmarkRange}, or zero outside one. */
     private static double landmarkRangeOverride;
 
@@ -143,13 +146,13 @@ public final class ParticleHelper
         if (particle instanceof LegacyEffectParticle column)
         {
             column.follow(owner);
-            OWNED_COLUMNS.computeIfAbsent(owner, ignored -> new ArrayList<>()).add(column);
+            OWNED_COLUMNS.get().computeIfAbsent(owner, ignored -> new ArrayList<>()).add(column);
         }
     }
 
     public static void cancelOwnedColumns(Entity owner)
     {
-        List<Particle> particles = OWNED_COLUMNS.remove(owner);
+        List<Particle> particles = OWNED_COLUMNS.get().remove(owner);
         if (particles != null)
             particles.forEach(Particle::remove);
     }
@@ -266,7 +269,7 @@ public final class ParticleHelper
     {
         String opening = hotTicks > 0 ? hotParticleType : particleType;
         int puffLifetime = emitWave(opening, x, y, z, spread, drift, scale, burstSize, lifetimeScale);
-        if (ACTIVE_EMISSIONS.size() >= MAX_ACTIVE_EMITTERS)
+        if (ACTIVE_EMISSIONS.get().size() >= MAX_ACTIVE_EMITTERS)
             return;
 
         // Each wave replaces the one before it as its puffs die, so the interval is the lifetime
@@ -277,7 +280,7 @@ public final class ParticleHelper
         if (durationTicks <= waveInterval)
             return;
 
-        ACTIVE_EMISSIONS.add(new SustainedEmission(hotParticleType, particleType, hotTicks, x, y, z, spread, drift, scale, burstSize, durationTicks, waveInterval, lifetimeScale));
+        ACTIVE_EMISSIONS.get().add(new SustainedEmission(hotParticleType, particleType, hotTicks, x, y, z, spread, drift, scale, burstSize, durationTicks, waveInterval, lifetimeScale));
     }
 
     /**
@@ -286,8 +289,8 @@ public final class ParticleHelper
      */
     public static void launchSmokeShell(double x, double y, double z, double vx, double vy, double vz, int fuseTicks)
     {
-        if (SMOKE_SHELLS.size() < MAX_SMOKE_SHELLS)
-            SMOKE_SHELLS.add(new SmokeShell(x, y, z, vx, vy, vz, fuseTicks));
+        if (SMOKE_SHELLS.get().size() < MAX_SMOKE_SHELLS)
+            SMOKE_SHELLS.get().add(new SmokeShell(x, y, z, vx, vy, vz, fuseTicks));
     }
 
     /** Advances every sustained emission, smoke shell and staged explosion. Driven from the client tick. */
@@ -295,35 +298,36 @@ public final class ParticleHelper
     public static void tick()
     {
         ClientLevel activeLevel = Minecraft.getInstance().level;
-        if (emissionLevel != activeLevel)
+        if (EMISSION_LEVEL.get().get() != activeLevel)
         {
-            ACTIVE_EMISSIONS.clear();
-            SMOKE_SHELLS.clear();
-            OWNED_COLUMNS.values().forEach(particles -> particles.forEach(Particle::remove));
-            OWNED_COLUMNS.clear();
+            ACTIVE_EMISSIONS.get().clear();
+            SMOKE_SHELLS.get().clear();
+            OWNED_COLUMNS.get().values().forEach(particles -> particles.forEach(Particle::remove));
+            OWNED_COLUMNS.get().clear();
             particleBudgetTick = Long.MIN_VALUE;
             particlesCreatedThisTick = 0;
-            emissionLevel = activeLevel;
+            EMISSION_LEVEL.get().set(activeLevel);
         }
-        OWNED_COLUMNS.values().forEach(particles -> particles.removeIf(particle -> !particle.isAlive()));
-        OWNED_COLUMNS.entrySet().removeIf(entry -> entry.getValue().isEmpty());
-        LockOnMarkers.tick();
+        OWNED_COLUMNS.get().values().forEach(particles -> particles.removeIf(particle -> !particle.isAlive()));
+        OWNED_COLUMNS.get().entrySet().removeIf(entry -> entry.getValue().isEmpty());
+        if (!OutsideScene.isActive())
+            LockOnMarkers.tick();
         LegacyEffectParticle.useLevel(Minecraft.getInstance().level);
         ParticleWind.tick();
         SmokeClouds.tick();
         ExplosionSpectacle.tick();
-        if (ACTIVE_EMISSIONS.isEmpty() && SMOKE_SHELLS.isEmpty())
+        if (ACTIVE_EMISSIONS.get().isEmpty() && SMOKE_SHELLS.get().isEmpty())
             return;
 
         if (Minecraft.getInstance().level == null)
         {
-            ACTIVE_EMISSIONS.clear();
-            SMOKE_SHELLS.clear();
+            ACTIVE_EMISSIONS.get().clear();
+            SMOKE_SHELLS.get().clear();
             return;
         }
 
-        ACTIVE_EMISSIONS.removeIf(SustainedEmission::tick);
-        SMOKE_SHELLS.removeIf(SmokeShell::tick);
+        ACTIVE_EMISSIONS.get().removeIf(SustainedEmission::tick);
+        SMOKE_SHELLS.get().removeIf(SmokeShell::tick);
     }
 
     /** @return the longest lifetime any particle of this wave got, or {@link #NO_PARTICLE} if none spawned */

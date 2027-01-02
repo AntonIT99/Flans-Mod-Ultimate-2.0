@@ -1,6 +1,7 @@
 package com.flansmodultimate.client.sound;
 
 import com.flansmodultimate.FlansMod;
+import com.flansmodultimate.client.outside.OutsideSound;
 import com.flansmodultimate.mixin.ChannelAccessor;
 import com.mojang.blaze3d.audio.Channel;
 import lombok.AccessLevel;
@@ -29,6 +30,6 @@ public final class SoundSpatialization
     static boolean isPositionalFlanSound(SoundInstance sound)
     {
         return !sound.isRelative() && sound.getAttenuation() == SoundInstance.Attenuation.LINEAR
-            && (FlansMod.FLANSMOD_ID.equals(sound.getLocation().getNamespace()) || sound instanceof EntitySoundInstance);
+            && (FlansMod.FLANSMOD_ID.equals(sound.getLocation().getNamespace()) || sound instanceof EntitySoundInstance || sound instanceof OutsideSound);
     }
 }

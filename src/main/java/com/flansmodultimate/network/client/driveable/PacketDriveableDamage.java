@@ -17,8 +17,8 @@ import java.util.*;
 /** Compact authoritative snapshot of the driveable parts that changed this tick. */
 public final class PacketDriveableDamage implements IClientPacket
 {
-    private static final Map<Integer, PendingDamage> PENDING = new HashMap<>();
-    private static Level pendingLevel;
+    /** The world outside a ship has its own. */
+    private static final Map<Level, Map<Integer, PendingDamage>> PENDING = new WeakHashMap<>();
 
     private record PendingDamage(PacketDriveableDamage packet, long expiresAt)
     {}
@@ -84,38 +84,28 @@ public final class PacketDriveableDamage implements IClientPacket
         }
     }
 
-    // Pending damage is tracked per client level, not per packet.
-    @SuppressWarnings("java:S2696")
     @Override
     public void handleClientSide(@NotNull Player player, @NotNull Level level)
     {
-        if (pendingLevel != level)
-        {
-            PENDING.clear();
-            pendingLevel = level;
-        }
+        Map<Integer, PendingDamage> pending = PENDING.computeIfAbsent(level, ignored -> new HashMap<>());
         Entity entity = level.getEntity(driveableId);
         if (entity instanceof Driveable driveable)
         {
-            PENDING.remove(driveableId);
+            pending.remove(driveableId);
             driveable.applyPartNetworkState(partOrdinals, health, fireTicks, flags);
         }
         else if (entity == null)
             // A tracking snapshot may reach the client before its entity spawn is installed.
-            PENDING.put(driveableId, new PendingDamage(this, level.getGameTime() + 100));
+            pending.put(driveableId, new PendingDamage(this, level.getGameTime() + 100));
     }
 
     /** Applies early tracking snapshots once their driveables exist on the client. */
     public static void applyPending(@Nullable Level level)
     {
-        if (pendingLevel != level)
-        {
-            PENDING.clear();
-            pendingLevel = level;
-        }
-        if (level == null)
+        Map<Integer, PendingDamage> pending = level == null ? null : PENDING.get(level);
+        if (pending == null)
             return;
-        for (Iterator<Map.Entry<Integer, PendingDamage>> it = PENDING.entrySet().iterator(); it.hasNext();)
+        for (Iterator<Map.Entry<Integer, PendingDamage>> it = pending.entrySet().iterator(); it.hasNext();)
         {
             Map.Entry<Integer, PendingDamage> entry = it.next();
             Entity entity = level.getEntity(entry.getKey());

@@ -42,4 +42,10 @@ public class PacketLockMarker implements IClientPacket
     {
         ClientHooks.RENDER.lockMarker(target, hand);
     }
+
+    @Override
+    public boolean isSeenFromShips()
+    {
+        return false;
+    }
 }

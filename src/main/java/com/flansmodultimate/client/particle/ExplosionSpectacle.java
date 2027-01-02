@@ -1,6 +1,7 @@
 package com.flansmodultimate.client.particle;
 
 import com.flansmodultimate.FlansModParticles;
+import com.flansmodultimate.client.outside.SceneLocal;
 import com.flansmodultimate.common.explosions.ExplosionVisuals;
 import com.flansmodultimate.config.ModClientConfig;
 import lombok.AccessLevel;
@@ -49,7 +50,7 @@ public final class ExplosionSpectacle
 
     private static final BlastPuffParticle.Look AFTERGLOW = new BlastPuffParticle.Look(1.0F, 0.78F, 0.45F, 0.85F, 0.28F, 0.06F, 0.9F, 0.7F, 1.0F, 0F, 1.0F, true, false);
 
-    private static final List<Staged> ACTIVE = new ArrayList<>();
+    private static final SceneLocal<List<Staged>> ACTIVE = new SceneLocal<>(ArrayList::new);
 
     /** Plays the staged layers of one detonation. Called from the explosion packet on the client. */
     public static void spawn(Vec3 position, float craterRadius, float blastRadius, boolean groundBurst, boolean fiery)
@@ -63,23 +64,23 @@ public final class ExplosionSpectacle
         spawnAfterglow(level, position, craterRadius);
 
         Staged staged = Staged.of(level, position, craterRadius, blastRadius, groundBurst, fiery);
-        if (staged != null && ACTIVE.size() < MAX_ACTIVE && !staged.tick(level))
-            ACTIVE.add(staged);
+        if (staged != null && ACTIVE.get().size() < MAX_ACTIVE && !staged.tick(level))
+            ACTIVE.get().add(staged);
     }
 
     /** Advances every staged explosion. Driven from the client tick. */
     public static void tick()
     {
-        if (ACTIVE.isEmpty())
+        if (ACTIVE.get().isEmpty())
             return;
 
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null)
         {
-            ACTIVE.clear();
+            ACTIVE.get().clear();
             return;
         }
-        ACTIVE.removeIf(staged -> staged.tick(level));
+        ACTIVE.get().removeIf(staged -> staged.tick(level));
     }
 
     /**

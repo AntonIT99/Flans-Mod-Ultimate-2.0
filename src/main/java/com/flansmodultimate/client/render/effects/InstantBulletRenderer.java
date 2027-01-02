@@ -1,5 +1,6 @@
 package com.flansmodultimate.client.render.effects;
 
+import com.flansmodultimate.client.outside.SceneLocal;
 import com.flansmodultimate.client.render.CustomRenderType;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -18,11 +19,11 @@ import java.util.*;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class InstantBulletRenderer
 {
-    private static final List<InstantShotTrail> trails = new ArrayList<>();
+    private static final SceneLocal<List<InstantShotTrail>> trails = new SceneLocal<>(ArrayList::new);
 
     public static void addTrail(InstantShotTrail trail)
     {
-        trails.add(trail);
+        trails.get().add(trail);
     }
 
     /**
@@ -31,7 +32,7 @@ public final class InstantBulletRenderer
      */
     public static void renderAllTrails(PoseStack poseStack, MultiBufferSource.BufferSource buffers, float partialTicks, Camera camera)
     {
-        if (trails.isEmpty())
+        if (trails.get().isEmpty())
             return;
 
         Minecraft mc = Minecraft.getInstance();
@@ -44,16 +45,16 @@ public final class InstantBulletRenderer
         poseStack.translate(-cam.x, -cam.y, -cam.z);
         PoseStack.Pose pose = poseStack.last();
 
-        for (int i = 0; i < trails.size(); i++)
+        for (int i = 0; i < trails.get().size(); i++)
         {
-            ResourceLocation texture = trails.get(i).getTexture();
+            ResourceLocation texture = trails.get().get(i).getTexture();
             if (drawnBefore(i, texture))
                 continue;
             RenderType renderType = CustomRenderType.entityEmissiveAlpha(texture, false);
             VertexConsumer vertices = buffers.getBuffer(renderType);
-            for (int j = i; j < trails.size(); j++)
+            for (int j = i; j < trails.get().size(); j++)
             {
-                InstantShotTrail trail = trails.get(j);
+                InstantShotTrail trail = trails.get().get(j);
                 if (trail.getTexture().equals(texture))
                     trail.render(pose, vertices, viewer, partialTicks);
             }
@@ -67,7 +68,7 @@ public final class InstantBulletRenderer
     {
         for (int i = 0; i < index; i++)
         {
-            if (trails.get(i).getTexture().equals(texture))
+            if (trails.get().get(i).getTexture().equals(texture))
                 return true;
         }
         return false;
@@ -75,7 +76,7 @@ public final class InstantBulletRenderer
 
     public static void updateAllTrails()
     {
-        Iterator<InstantShotTrail> iterator = trails.iterator();
+        Iterator<InstantShotTrail> iterator = trails.get().iterator();
         while (iterator.hasNext())
         {
             if (iterator.next().update())

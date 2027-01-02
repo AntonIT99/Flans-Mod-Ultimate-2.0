@@ -21,6 +21,7 @@ import com.flansmodultimate.common.driveables.visual.PlaneVisual;
 import com.flansmodultimate.common.driveables.weapons.ShootPoint;
 import com.flansmodultimate.common.guns.ProjectileChunkLoader;
 import com.flansmodultimate.common.item.PlaneItem;
+import com.flansmodultimate.common.outside.OutsideViews;
 import com.flansmodultimate.common.physics.DimensionPhysics;
 import com.flansmodultimate.common.physics.ModPhysics;
 import com.flansmodultimate.common.raytracing.RotatedAxes;
@@ -425,7 +426,7 @@ public class Plane extends Driveable implements PlaneVisual
         damagePartAfterMelee(ship ? EnumDriveablePart.CORE : firstPart(this, EnumDriveablePart.AIRFRAME, EnumDriveablePart.CORE), damage, null);
         if (level() instanceof ServerLevel server)
         {
-            server.sendParticles(damage > 250F ? ParticleTypes.EXPLOSION_EMITTER : ParticleTypes.EXPLOSION, getX(), getY(), getZ(), 1, 0D, 0D, 0D, 0D);
+            OutsideViews.showParticles(server, damage > 250F ? ParticleTypes.EXPLOSION_EMITTER : ParticleTypes.EXPLOSION, getX(), getY(), getZ(), 1, 0D, 0D, 0D, 0D);
             server.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE, SoundSource.BLOCKS, 8F, 0.7F);
         }
     }
@@ -474,7 +475,7 @@ public class Plane extends Driveable implements PlaneVisual
             {
                 damagePart(EnumDriveablePart.AIRFRAME, damage, null);
                 if (level() instanceof ServerLevel server)
-                    server.sendParticles(ParticleTypes.EXPLOSION, getX(), getY() + 1D, getZ(), 1, 0D, 0D, 0D, 0D);
+                    OutsideViews.showParticles(server, ParticleTypes.EXPLOSION, getX(), getY() + 1D, getZ(), 1, 0D, 0D, 0D, 0D);
             }
         }
         tickSonicBoom(type);
@@ -2631,7 +2632,7 @@ public class Plane extends Driveable implements PlaneVisual
         {
             entityData.set(DATA_CATAPULT_TICKS, catapult - 1);
             if (level() instanceof ServerLevel server)
-                server.sendParticles(ParticleTypes.CLOUD, getX(), getY(), getZ(), CATAPULT_STEAM_PUFFS, 0.4D, 0.2D, 0.4D, 0.02D);
+                OutsideViews.showParticles(server, ParticleTypes.CLOUD, getX(), getY(), getZ(), CATAPULT_STEAM_PUFFS, 0.4D, 0.2D, 0.4D, 0.02D);
             return;
         }
         CarrierDocking.Aircraft traits = type.getDockingTraits();
@@ -4205,7 +4206,7 @@ public class Plane extends Driveable implements PlaneVisual
                 loss += fraction;
                 Vec3 contact = solid.getCenter().subtract(hub);
                 weightedContact = weightedContact.add(contact.subtract(axis.scale(contact.dot(axis))).scale(fraction));
-                serverLevel.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), solid.getCenter().x, solid.getCenter().y, solid.getCenter().z, 12, 0.3D, 0.3D, 0.3D, 0.25D);
+                OutsideViews.showParticles(serverLevel, new BlockParticleOption(ParticleTypes.BLOCK, state), solid.getCenter().x, solid.getCenter().y, solid.getCenter().z, 12, 0.3D, 0.3D, 0.3D, 0.25D);
                 if (RotorStrikePhysics.chops(hardness))
                     breakCollisionBlock(pos, rotorSpeed);
             }
