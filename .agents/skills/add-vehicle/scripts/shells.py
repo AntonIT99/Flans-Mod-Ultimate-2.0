@@ -1,4 +1,4 @@
-"""Writes the projectiles of the German guns of 38, 15, 12.8, 10.5, 8.8, 7.5, 5, 4.7, 3.7, 3 and 2 cm into the Germany pack: one model per calibre at real size and a skin for
+"""Writes the projectiles of the German guns of 38, 15, 12.8, 10.5, 8.8, 8, 7.5, 5, 4.7, 3.7, 3 and 2 cm into the Germany pack: one model per calibre at real size and a skin for
 each kind of round. The KwK 42 fires the same 7.5 cm shells from a longer case and the KwK 37 from a shorter one, and the KwK 43 those of the KwK 36 from a longer case, so
 that they only get icons of their own.
 
@@ -73,7 +73,23 @@ GUNS = {
     # in the nose and a white tip for the cap of the shell with its fuze in the base
     "380mm_skc34": ("38 cm SK C/34", 380 / 88, {"ap": (BLACK, TIP, True, None), "he": ((206, 164, 54), (168, 170, 166), False, None), "hebase": ((206, 164, 54), TIP, False, None)}),
     "380": ("38 cm RW 61", 380 / 88, {"he": ((84, 96, 58), (168, 170, 166), True, None), "heat": ((122, 130, 130), (168, 170, 166), True, None)}),
+    # bombs of the mortar: red brown, those for smoke with a white ring for their "Nb"
+    "80": ("8 cm GrW 34", 1., {"he": ((126, 62, 46), (168, 170, 166), False, None), "smoke": ((126, 62, 46), (168, 170, 166), False, TIP)}),
 }
+
+
+def bomb():
+    """The 8 cm Wurfgranate 34, 329 mm long: a drop with a tail tube and ten fins, which six boxes stand for."""
+    m = Model(16., 0.)
+    m.cyl((0, .115, 0), (0, .165, 0), .019, .010, 8, "tip", "Fuze")
+    m.cyl((0, .035, 0), (0, .115, 0), .0407, .019, 8, "body", "Mortar bomb")
+    m.cyl((0, .005, 0), (0, .035, 0), .0407, .0407, 8, "body")
+    m.cyl((0, -.085, 0), (0, .005, 0), .015, .0407, 8, "body")
+    m.cyl((0, -.164, 0), (0, -.085, 0), .013, .013, 6, "fins", "Tail with the fins")
+    for a in range(3):
+        d = np.array((np.cos(a * np.pi / 3), 0, np.sin(a * np.pi / 3))) * .039
+        m.rod((0, -.160, 0) - d, (0, -.160, 0) + d, .005, "fins", h=.05, up=(0, 1, 0))
+    return m.parts()
 
 
 def rocket(k):
@@ -110,13 +126,15 @@ def colour(k, body, tip, ring):
         C = np.where(band[..., None], np.array((176, 108, 62)), C)
         if ring:
             C = np.where((np.abs(y + .02) < .016)[..., None], np.array(ring), C)
+        if p.mat == "fins":
+            C = o * (92, 94, 98) * (.9 + .2 * fbm(X, .9))[..., None]
         return C * .6 if N[1] < -.8 else C
     return f
 
 
 def write(calibre):
     gun, k, rounds = GUNS[calibre]
-    parts = rocket(k) if calibre == "380" else shell(k)
+    parts = rocket(k) if calibre == "380" else bomb() if calibre == "80" else shell(k)
     label = calibre if "mm" in calibre else calibre + "mm"
     height = -(-pack(parts, W) // 32) * 32
     for name, (body, tip, tracer, ring) in rounds.items():
@@ -225,6 +243,32 @@ def round_icon(target, body, tip=None, ring=None, core=False, short=False, size=
         m = np.array([[c == "1" for c in row] for row in LETTERS[letter]])
         y = int((nose * .80 * 2 ** .5 + 4) / 2) - 3
         out[y:y + 5, y:y + 4][m] = (232, 230, 220, 255)
+    Image.fromarray(out.clip(0, 255).astype("uint8")).save(ASSETS / f"item/{target}.png", optimize=True)
+
+
+def bomb_icon(target, body, ring=None):
+    """Icon of the 8 cm Wurfgranate 34 in the diagonal of the other rounds."""
+    S, N = 8, 64
+    along, width = np.meshgrid((np.arange(N * S) + .5) / S, (np.arange(N * S) + .5) / S)
+    a, b = (along + width - 5) / 2 ** .5 * 329 / 78, (along - width) / 2 ** .5 * 329 / 78  # mm from the tip and across
+    r = np.interp(a, (0, 8, 50, 75, 105, 130, 160, 200, 250, 268, 268.1, 329), (9, 11, 20, 32, 40, 40.7, 38, 28, 15, 13, 40, 40), left=-1, right=-1)
+    inside = np.abs(b) < r
+    light = (.62 + .50 * np.clip(1 - np.abs(np.clip(b / np.maximum(r, .1), -1, 1) - .5) / 1.3, 0, 1) ** 1.2)[..., None]
+    C = np.where((a < 50)[..., None], np.array((176, 178, 174)) * 1., np.array(body))
+    C = np.where((a > 250)[..., None], np.array((128, 132, 140)), C)
+    if ring:
+        C = np.where((np.abs(a - 165) < 11)[..., None], np.array(ring), C)
+    C = C * light * 1.05
+    C[(a > 268) & (np.abs((np.abs(b) + 9) % 18 - 9) < 2.6)] *= .35  # between the fins
+    C[(np.abs(a - 50) < 2) | (np.abs(a - 118) < 2)] *= .6
+    small = inside.reshape(N, S, N, S).mean((1, 3)) > .5
+    weight = inside.reshape(N, S, N, S).sum((1, 3))[..., None].clip(1)
+    C = (C * inside[..., None]).reshape(N, S, N, S, 3).sum((1, 3)) / weight
+    pad = np.pad(small, 1)
+    edge = (pad[:-2, 1:-1] | pad[2:, 1:-1] | pad[1:-1, :-2] | pad[1:-1, 2:]) & ~small
+    out = np.zeros((N, N, 4))
+    out[small] = np.c_[C[small], np.full(small.sum(), 255)]
+    out[edge] = (18, 18, 22, 255)
     Image.fromarray(out.clip(0, 255).astype("uint8")).save(ASSETS / f"item/{target}.png", optimize=True)
 
 
@@ -540,6 +584,8 @@ def main():
         round_icon(f"wolffgermany_shell_{name}he", green_shell, tip, size=size)
         round_icon(f"wolffgermany_shell_{name}heat", (134, 142, 142), tip, size=size)
     round_icon("wolffgermany_shell_75mmpak40smoke", green_shell, ring=TIP, size=(969, 714, 95, 65, 75, 100))
+    bomb_icon("wolffgermany_shell_80mmgrw34he", (150, 76, 56))
+    bomb_icon("wolffgermany_shell_80mmgrw34smoke", (150, 76, 56), TIP)
     magazine_icon("wolffgermany_shell_20mmkwk30ap", dark, (224, 184, 56))
     magazine_icon("wolffgermany_shell_20mmkwk30apcr", dark, slim=True)
     magazine_icon("wolffgermany_shell_20mmkwk30he", (230, 186, 62))

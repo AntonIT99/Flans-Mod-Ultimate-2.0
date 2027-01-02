@@ -34141,6 +34141,222 @@
         ]
     },
 
+    "Sd.Kfz. 10 leichter Zugkraftwagen 1t (Demag D7)": {
+        "properties": {
+            "IssueDate": "1938",
+            "RetirementDate": "1945",
+            "SquashMobs": "true",
+            "RealTurnRateDegPerSec": 18,
+            "RealMassKg": 4900,
+            "RealEnginePowerPS": 100,
+            "RealMaxSpeedKmh": 65,
+            "DriveType": "TRACKED",
+            "RealMaxReverseSpeedKmh": 9,
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "wolffgermany_sdkfz10"
+        ]
+    },
+
+    "Sd.Kfz. 10/5 2cm FlaK 38": {
+        "properties": {
+            "IssueDate": "1942",
+            "RetirementDate": "1945",
+            "SquashMobs": "true",
+            "RealTurnRateDegPerSec": 18,
+            "RealMassKg": 5500,
+            "RealEnginePowerPS": 100,
+            "RealMaxSpeedKmh": 65,
+            "DriveType": "TRACKED",
+            "RealMaxReverseSpeedKmh": 9,
+            "RoundsPerMinPrimary": 450,
+            "ReloadRoundsPrimary": 20,
+            "ReloadTimePrimary": 69,
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0,
+            "TurretArmorFrontMm": 5,
+            "TurretArmorSideMm": 0,
+            "TurretArmorRearMm": 0,
+            "TurretArmorTopMm": 0,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "UseAmmoGroup": "20mm Flak 38"
+        },
+        "items": [
+            "wolffgermany_sdkfz10_5"
+        ]
+    },
+
+    "Sd.Kfz. 250/1 Ausf. B": {
+        "properties": {
+            "IssueDate": "1943-06",
+            "RetirementDate": "1945",
+            "SquashMobs": "true",
+            "RealTurnRateDegPerSec": 18,
+            "RealMassKg": 5800,
+            "RealEnginePowerPS": 100,
+            "RealMaxSpeedKmh": 65,
+            "DriveType": "TRACKED",
+            "RealMaxReverseSpeedKmh": 9,
+            "ArmorFrontMm": 14.5,
+            "ArmorSideMm": 8,
+            "ArmorRearMm": 8,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 5.5,
+            "TurretArmorFrontMm": 0,
+            "TurretArmorSideMm": 0,
+            "TurretArmorRearMm": 0,
+            "TurretArmorTopMm": 0,
+            "PartArmorMm": ["leftTrack 10", "rightTrack 10"],
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ClosedCrew": "false"
+        },
+        "items": [
+            "wolffgermany_sdkfz250_1"
+        ]
+    },
+
+    "Sd.Kfz. 250/7 Ausf. B": {
+        "properties": {
+            "IssueDate": "1943-06",
+            "RetirementDate": "1945",
+            "SquashMobs": "true",
+            "RealTurnRateDegPerSec": 18,
+            "RealMassKg": 6000,
+            "RealEnginePowerPS": 100,
+            "RealMaxSpeedKmh": 60,
+            "DriveType": "TRACKED",
+            "RealMaxReverseSpeedKmh": 9,
+            "ShootDelayPrimarySeconds": 3,
+            "ArmorFrontMm": 14.5,
+            "ArmorSideMm": 8,
+            "ArmorRearMm": 8,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 5.5,
+            "TurretArmorFrontMm": 0,
+            "TurretArmorSideMm": 0,
+            "TurretArmorRearMm": 0,
+            "TurretArmorTopMm": 0,
+            "PartArmorMm": ["leftTrack 10", "rightTrack 10"],
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "UseAmmoGroup": "80mm GrW 34",
+            "ClosedCrew": "false"
+        },
+        "items": [
+            "wolffgermany_sdkfz250_7"
+        ]
+    },
+
+    "Sd.Kfz. 250/8 Ausf. B": {
+        "properties": {
+            "IssueDate": "1944-04",
+            "RetirementDate": "1945",
+            "SquashMobs": "true",
+            "RealTurnRateDegPerSec": 18,
+            "RealMassKg": 6300,
+            "RealEnginePowerPS": 100,
+            "RealMaxSpeedKmh": 60,
+            "DriveType": "TRACKED",
+            "RealMaxReverseSpeedKmh": 9,
+            "ShootDelayPrimarySeconds": 6,
+            "ArmorFrontMm": 14.5,
+            "ArmorSideMm": 8,
+            "ArmorRearMm": 8,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 5.5,
+            "TurretArmorFrontMm": 14.5,
+            "TurretArmorSideMm": 10,
+            "TurretArmorRearMm": 0,
+            "TurretArmorTopMm": 0,
+            "PartArmorMm": ["leftTrack 10", "rightTrack 10"],
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "UseAmmoGroup": "75mm KwK 37",
+            "ClosedCrew": "false"
+        },
+        "items": [
+            "wolffgermany_sdkfz250_8"
+        ]
+    },
+
+    "Sd.Kfz. 250/9 Ausf. B": {
+        "properties": {
+            "IssueDate": "1944-03",
+            "RetirementDate": "1945",
+            "SquashMobs": "true",
+            "RealTurnRateDegPerSec": 18,
+            "RealMassKg": 6200,
+            "RealEnginePowerPS": 100,
+            "RealMaxSpeedKmh": 60,
+            "DriveType": "TRACKED",
+            "RealMaxReverseSpeedKmh": 9,
+            "RoundsPerMinPrimary": 480,
+            "ReloadRoundsPrimary": 10,
+            "ReloadTimePrimary": 60,
+            "ArmorFrontMm": 14.5,
+            "ArmorSideMm": 8,
+            "ArmorRearMm": 8,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 5.5,
+            "TurretArmorFrontMm": 30,
+            "TurretArmorSideMm": 8,
+            "TurretArmorRearMm": 8,
+            "TurretArmorTopMm": 0,
+            "PartArmorMm": ["leftTrack 10", "rightTrack 10"],
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "UseAmmoGroup": "20mm KwK 30/38",
+            "ClosedCrew": "false"
+        },
+        "items": [
+            "wolffgermany_sdkfz250_9"
+        ]
+    },
+
+    "Sd.Kfz. 250/10 Ausf. B": {
+        "properties": {
+            "IssueDate": "1943-06",
+            "RetirementDate": "1945",
+            "SquashMobs": "true",
+            "RealTurnRateDegPerSec": 18,
+            "RealMassKg": 5670,
+            "RealEnginePowerPS": 100,
+            "RealMaxSpeedKmh": 65,
+            "DriveType": "TRACKED",
+            "RealMaxReverseSpeedKmh": 9,
+            "ShootDelayPrimarySeconds": 4,
+            "ArmorFrontMm": 14.5,
+            "ArmorSideMm": 8,
+            "ArmorRearMm": 8,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 5.5,
+            "TurretArmorFrontMm": 5,
+            "TurretArmorSideMm": 0,
+            "TurretArmorRearMm": 0,
+            "TurretArmorTopMm": 0,
+            "PartArmorMm": ["leftTrack 10", "rightTrack 10"],
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "UseAmmoGroup": "37mm KwK 36",
+            "ClosedCrew": "false"
+        },
+        "items": [
+            "wolffgermany_sdkfz250_10"
+        ]
+    },
+
     "Sd.Kfz. 140/1 Aufklarungspanzer 38(t)": {
         "properties": {
             "IssueDate": "1944-04",

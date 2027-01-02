@@ -10393,6 +10393,37 @@
         ]
     },
 
+    "80mm Wgr. 34 HE (GrW 34)": {
+        "properties": {
+            "AddToAmmoGroup": "80mm GrW 34",
+            "Mass": 3500,
+            "MuzzleVelocity": 75,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTg": 550,
+            "PenetrationAt100m": 5,
+            "FragType": "HE_SHELL"
+        },
+        "items": [
+            "wolffgermany_shell_german80mmgrw34he"
+        ]
+    },
+
+    "80mm Wgr. 34 Nb Smoke (GrW 34)": {
+        "properties": {
+            "AddToAmmoGroup": "80mm GrW 34",
+            "Mass": 3500,
+            "MuzzleVelocity": 75,
+            "FallSpeed": 1.0,
+            "SmokeTime": 700,
+            "SmokeRadius": 6,
+            "ExplosiveMassTNTg": 60,
+            "FragType": "LOW_FRAG"
+        },
+        "items": [
+            "wolffgermany_shell_german80mmgrw34smoke"
+        ]
+    },
+
     "81mm HE Mortar Bomb (Generic)": {
         "properties": {
             "Mass": 3180,
