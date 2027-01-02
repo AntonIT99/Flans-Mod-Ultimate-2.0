@@ -72,6 +72,22 @@ public final class ShaderPlatform
         }
     }
 
+    /**
+     * Oculus draws solid and translucent particles at different times of a frame, and leaves the particle engine at the last of them. This
+     * lets it draw all kinds again, until the next frame begins.
+     */
+    public static void drawAllParticles(Object particleEngine)
+    {
+        try
+        {
+            ShaderMod.ALL_PARTICLES.invokeExact(particleEngine);
+        }
+        catch (Throwable ex)
+        {
+            // Solid particles are missing then, which is no reason to stop drawing.
+        }
+    }
+
     /** OptiFine changes the whole render pipeline even without a shader pack, and offers no API to query it. */
     public static boolean isOptiFineLoaded()
     {
@@ -102,6 +118,8 @@ public final class ShaderPlatform
         private static final MethodHandle SUN_PATH_TILT;
         @Nullable
         private static final String NAME;
+        private static final MethodHandle NO_PARTICLE_PHASES = MethodHandles.empty(MethodType.methodType(void.class, Object.class));
+        private static final MethodHandle ALL_PARTICLES;
         private static final boolean OPTIFINE_LOADED = classExists("net.optifine.Config");
 
         static
@@ -133,6 +151,25 @@ public final class ShaderPlatform
             RENDERING_SHADOW_PASS = shadowPass;
             SUN_PATH_TILT = sunPathTilt;
             NAME = name;
+            ALL_PARTICLES = name == null ? NO_PARTICLE_PHASES : allParticles(name);
+        }
+
+        /** Not part of the public API of the shader mod. */
+        private static MethodHandle allParticles(String name)
+        {
+            try
+            {
+                Class<?> engine = Class.forName("net.irisshaders.iris.fantastic.PhasedParticleEngine");
+                Class<?> phase = Class.forName("net.irisshaders.iris.fantastic.ParticleRenderingPhase");
+                Object everything = phase.getField("EVERYTHING").get(null);
+                MethodHandle set = MethodHandles.publicLookup().findVirtual(engine, "setParticleRenderingPhase", MethodType.methodType(void.class, phase));
+                return MethodHandles.insertArguments(set, 1, everything).asType(MethodType.methodType(void.class, Object.class));
+            }
+            catch (ReflectiveOperationException | LinkageError | RuntimeException ex)
+            {
+                FlansLog.log.warn("Solid particles behind the windows of ships may be missing with {}", name, ex);
+                return NO_PARTICLE_PHASES;
+            }
         }
 
         private static boolean isModLoaded(String modId)

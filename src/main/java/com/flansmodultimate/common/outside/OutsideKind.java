@@ -23,6 +23,8 @@ enum OutsideKind
     DRIVEABLE,
     /** Short-lived and fast, so it has to show at once. */
     EFFECT,
+    /** Shows at once too, and not even heavy fire crowds it out. */
+    LIGHTNING,
     OTHER,
     /** Not sent, or only along with what it belongs to. */
     NONE;
@@ -35,8 +37,10 @@ enum OutsideKind
         if (entity instanceof Seat || entity instanceof Wheel || entity instanceof ItemEntity || entity instanceof ExperienceOrb || entity instanceof FallingBlockEntity || entity instanceof PrimedTnt
             || entity instanceof HangingEntity || entity instanceof Marker)
             return NONE;
-        if (entity instanceof Shootable || entity instanceof Projectile || entity instanceof ThrownSaber || entity instanceof LightningBolt)
+        if (entity instanceof Shootable || entity instanceof Projectile || entity instanceof ThrownSaber)
             return EFFECT;
+        if (entity instanceof LightningBolt)
+            return LIGHTNING;
         return entity.isSpectator() || entity.isPassenger() ? NONE : OTHER;
     }
 }

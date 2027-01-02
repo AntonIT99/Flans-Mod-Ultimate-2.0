@@ -1,5 +1,6 @@
 package com.flansmodultimate.platform.client;
 
+import com.flansmodultimate.platform.render.ShaderPlatform;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import net.minecraft.client.Camera;
@@ -30,6 +31,7 @@ public final class ParticlePlatform
     public static void render(PoseStack pose, LightTexture lightmap, Camera camera, float partialTick, Frustum frustum)
     {
         Minecraft minecraft = Minecraft.getInstance();
+        ShaderPlatform.drawAllParticles(minecraft.particleEngine);
         minecraft.particleEngine.render(pose, minecraft.renderBuffers().bufferSource(), lightmap, camera, partialTick, frustum);
     }
 }

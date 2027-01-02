@@ -351,12 +351,16 @@ public final class OutsideScene
         float fogStart = RenderSystem.getShaderFogStart();
         float fogEnd = RenderSystem.getShaderFogEnd();
         float[] fogColor = RenderSystem.getShaderFogColor().clone();
+        boolean panorama = minecraft.gameRenderer.isPanoramicMode();
         try
         {
+            // Without this, fabulous graphics would put lightning and the like on a layer that is cleared before the world is drawn.
+            minecraft.gameRenderer.setPanoramicMode(true);
             run(() -> drawOutside(level, now, view, haze, which, effects, partialTick));
         }
         finally
         {
+            minecraft.gameRenderer.setPanoramicMode(panorama);
             RenderSystem.setShaderFogStart(fogStart);
             RenderSystem.setShaderFogEnd(fogEnd);
             RenderSystem.setShaderFogColor(fogColor[0], fogColor[1], fogColor[2], fogColor[3]);
@@ -396,7 +400,7 @@ public final class OutsideScene
         MultiBufferSource.BufferSource buffers = minecraft.renderBuffers().bufferSource();
         for (Entity entity : world.entitiesForRendering())
         {
-            if (which.test(entity) && (dispatcher.shouldRender(entity, frustum, eye.x, eye.y, eye.z)))
+            if (which.test(entity) && isInView(dispatcher, entity, frustum, eye))
                 draw(dispatcher, entity, eye, partialTick, pose, buffers);
         }
         buffers.endBatch();
@@ -416,6 +420,16 @@ public final class OutsideScene
             AbilityEffects.render(pose, buffers, camera, partialTick);
             buffers.endBatch();
         }
+    }
+
+    /**
+     * Sodium and its relatives also leave out entities in parts of the world that the camera cannot see, but they know only the world of the
+     * rooms. So what the game itself would draw is drawn in any case.
+     */
+    private static boolean isInView(EntityRenderDispatcher dispatcher, Entity entity, Frustum frustum, Vec3 eye)
+    {
+        return dispatcher.shouldRender(entity, frustum, eye.x, eye.y, eye.z)
+            || entity.shouldRender(eye.x, eye.y, eye.z) && (entity.noCulling || frustum.isVisible(entity.getBoundingBoxForCulling().inflate(0.5D)));
     }
 
     private static void draw(EntityRenderDispatcher dispatcher, Entity entity, Vec3 eye, float partialTick, PoseStack pose, MultiBufferSource buffers)

@@ -174,6 +174,8 @@ real mod, such as Sodium, is not unpacked this way: put it, and Iris with it, in
 
 **Shader packs need no menu.** Put the ZIP in the run's `shaderpacks` folder and name it in `config/oculus.properties` (1.20.1)
 or `config/iris.properties` (1.21.1) with `shaderPack=<ZIP>` and `enableShaders=true`. `shaderpacks/<ZIP>.txt` sets its options.
+`run-on.ps1` cannot send ZIPs, which Git LFS takes: give them another ending in the worktree and let a `Copy` task rename them into the run's folder.
+Delete packs, mods and settings you put into a slot when done, but only the ones you know to be yours.
 
 **Look at the mods in `/state` before judging a picture.** A run keeps the `mods` folder of earlier tests, so Iris or Oculus may be in
 there with a shader pack on. Press `K` to switch the pack. Even with it off, they hand entity renderers a wrapper instead of the
@@ -214,6 +216,8 @@ bridge still answers, but shots and entities stand still, so later results mean 
 | A survival player has to break a block | Give them a good tool and `effect give @p haste 60 250`: the block then breaks at the first hit. |
 | A bolt or rocket is gone between two captures | Let an NPC shoot past a camera at its side, and take several `ui_capture` one right after the other from when its target is summoned. A newly armed NPC loads first, so give it about 10 s before the target appears. |
 | `@e[tag=…,limit=1]` answers with values that never change | It found an entity from an earlier run. `kill @e[…]` only reaches loaded chunks, so one left behind in another dimension stays and is loaded again when the player returns. Remove it while the player is still beside it, or ask by UUID. |
+| It has to be known whether chunks far from every player run | `execute if loaded <x y z>` only passes where entities tick. Animals standing still prove nothing: without a player within 32 blocks they stop strolling. The spawn area of the world always runs. |
+| A Star Wars ship has to be seen from its rooms | The player stays in `starship_interiors`: run every command for the scene with `execute in <dimension of the ship>`, place things with `^ ^ ^` from the ship, and check for a window strut or wall in between before calling something missing. A ship that is sinking keeps sinking after `/starship admin orbit … up`, so lift it to about y 200 right before. |
 | Using an item on a block does nothing | Capture the crosshair first: from two blocks away, the top of a full block needs a pitch of about 17 degrees; 27 degrees already hits its side. |
 | A driveable has to be damaged | `/data merge` on a part's health and vanilla TNT do nothing. Use `flansmodultimate_explode` beside the part, or a gun, and compare `<part>_Health` from `data get entity` before and after. |
 | A summoned Flan entity vanishes, or a helper reports an unknown type | Content ids are lowercase: `summon flansmodultimate:vehicle x y z {driveable_type:"44_m4sherman"}`, `{type:"skyshield"}` for `aa_gun`. Entity types keep the mod's own namespace, items use `flansmod:`. |

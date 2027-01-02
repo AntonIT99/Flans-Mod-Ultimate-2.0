@@ -17,6 +17,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
@@ -51,6 +52,7 @@ public final class OutsideViews
     private static final int LIFETIME = 40;
     /** Shots and the like that a ship shows at most at the same time. */
     private static final int MAX_EFFECTS = 96;
+    private static final int MAX_LIGHTNING = 16;
     /** How far particles of the game show from ships, in blocks. */
     private static final double PARTICLE_RANGE = 96D;
 
@@ -136,6 +138,7 @@ public final class OutsideViews
             OutsideChoice<Entity> driveables = new OutsideChoice<>(limits.driveables(), shown::contains);
             OutsideChoice<Entity> others = new OutsideChoice<>(limits.others(), shown::contains);
             OutsideChoice<Entity> shots = new OutsideChoice<>(MAX_EFFECTS, shown::contains);
+            OutsideChoice<Entity> lightning = new OutsideChoice<>(MAX_LIGHTNING, shown::contains);
             double reach = EntityDistancePolicy.largeHullReach(ship);
             for (Entity entity : level.getAllEntities())
             {
@@ -147,6 +150,7 @@ public final class OutsideViews
                 {
                     case DRIVEABLE -> driveables.offer(entity, distance, reached(limits.driveableRange(), reach + EntityDistancePolicy.largeHullReach(entity)));
                     case OTHER -> others.offer(entity, distance, reached(limits.otherRange(), reach));
+                    case LIGHTNING -> lightning.offer(entity, distance, reached(limits.shotRange(), reach));
                     default -> shots.offer(entity, distance, reached(limits.shotRange(), reach));
                 }
             }
@@ -159,6 +163,7 @@ public final class OutsideViews
             }
             List<Entity> flying = shots.nearest();
             chosen.addAll(flying);
+            chosen.addAll(lightning.nearest());
             effects = flying.size();
 
             shown.removeIf(entity ->
@@ -185,12 +190,14 @@ public final class OutsideViews
         /** Shows what has just come into the world at once if it would be gone before the next look around. */
         private void came(Entity entity)
         {
-            if (effects >= MAX_EFFECTS || limits.shotRange() <= 0 || shown.contains(entity))
+            boolean counted = !(entity instanceof LightningBolt);
+            if (counted && effects >= MAX_EFFECTS || limits.shotRange() <= 0 || shown.contains(entity))
                 return;
             double range = reached(limits.shotRange(), EntityDistancePolicy.largeHullReach(ship));
             if (entity.distanceToSqr(ship) > range * range)
                 return;
-            effects++;
+            if (counted)
+                effects++;
             show(entity);
         }
 
@@ -265,7 +272,10 @@ public final class OutsideViews
     /** The entity has come into the world, or into another part of it. */
     public static void moved(Entity entity)
     {
-        if (!VIEWS.isEmpty() && OutsideKind.of(entity) == OutsideKind.EFFECT)
+        if (VIEWS.isEmpty())
+            return;
+        OutsideKind kind = OutsideKind.of(entity);
+        if (kind == OutsideKind.EFFECT || kind == OutsideKind.LIGHTNING)
             in(entity.level().dimension(), view -> view.came(entity));
     }
 
