@@ -10,11 +10,13 @@ import net.minecraft.util.Mth;
 
 public class FmTracerParticle extends ParticleBase
 {
+    private static final int NATURAL_LIFETIME = 6;
+
     protected FmTracerParticle(ClientLevel level, double x, double y, double z, double vx, double vy, double vz, SpriteSet sprites)
     {
         super(level, x, y, z, vx, vy, vz, sprites);
 
-        lifetime = 6;
+        lifetime = NATURAL_LIFETIME;
 
         gravity = 0.0F;
 
@@ -44,19 +46,18 @@ public class FmTracerParticle extends ParticleBase
     }
 
     @Override
-    protected void updateVisuals()
+    protected void updateVisuals(float visualAge)
     {
-        float scale = 0.6F - age * 0.1F;
+        float natural = naturalAge(visualAge, NATURAL_LIFETIME);
+        float scale = 0.6F - natural * 0.1F;
         quadSize = scaleMultiplier * Math.max(scale, 0.0F);
 
-        float gb = Mth.clamp(1.0F - age * 0.2F, 0.0F, 1.0F);
+        float gb = Mth.clamp(1.0F - natural * 0.2F, 0.0F, 1.0F);
         rCol = 1.0F;
         gCol = gb;
         bCol = gb;
 
-        alpha = Mth.clamp(1.0F - age * 0.1F, 0.0F, 1.0F);
-
-        setSpriteFromAge(sprites);
+        alpha = Mth.clamp(1.0F - natural * 0.1F, 0.0F, 1.0F);
     }
 
     @Override

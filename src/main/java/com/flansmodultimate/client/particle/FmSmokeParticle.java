@@ -11,11 +11,13 @@ import net.minecraft.util.Mth;
 
 public class FmSmokeParticle extends ParticleBase
 {
+    private static final int NATURAL_LIFETIME = 16;
+
     protected FmSmokeParticle(ClientLevel level, double x, double y, double z, double vx, double vy, double vz, SpriteSet sprites)
     {
         super(level, x, y, z, vx, vy, vz, sprites);
 
-        lifetime = 16;
+        lifetime = NATURAL_LIFETIME;
 
         gravity = 0.0F;
 
@@ -29,41 +31,29 @@ public class FmSmokeParticle extends ParticleBase
         gCol = 1.0F;
         bCol = 1.0F;
         alpha = 1.0F;
-
-        setSpriteFromAge(sprites);
+        turnRandomly(0.03F);
+        pickSprite(sprites);
     }
 
     @Override
     public void tick()
     {
-        xo = x;
-        yo = y;
-        zo = z;
-
-        if (age++ >= lifetime)
-            remove();
-
         yd += 0.01D;
-        move(xd, yd, zd);
-        if (onGround)
-            remove();
-
-        updateVisuals();
+        super.tick();
     }
 
     @Override
-    protected void updateVisuals()
+    protected void updateVisuals(float visualAge)
     {
-        quadSize = scaleMultiplier * (0.1F + age * 0.05F);
+        float natural = naturalAge(visualAge, NATURAL_LIFETIME);
+        quadSize = scaleMultiplier * (0.1F + natural * 0.05F);
 
         float intensity = 0.5F;
         rCol = intensity;
         gCol = intensity;
         bCol = intensity;
 
-        alpha = Mth.clamp(1.0F - age * 0.1F, 0.0F, 1.0F);
-
-        setSpriteFromAge(sprites);
+        alpha = Mth.clamp(1.0F - natural * 0.1F, 0.0F, 1.0F);
     }
 
     public record Provider(SpriteSet sprites) implements ParticleProvider<SimpleParticleType>

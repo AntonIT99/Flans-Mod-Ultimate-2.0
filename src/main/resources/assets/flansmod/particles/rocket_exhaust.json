@@ -1,5 +1,8 @@
 {
   "textures": [
-    "flansmod:fmsmoke"
+    "flansmod:smokecloud1",
+    "flansmod:smokecloud2",
+    "flansmod:smokecloud3",
+    "flansmod:smokecloud4"
   ]
 }

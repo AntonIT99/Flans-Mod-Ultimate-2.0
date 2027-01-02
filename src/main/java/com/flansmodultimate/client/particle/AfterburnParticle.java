@@ -11,10 +11,12 @@ import net.minecraft.util.Mth;
 
 public class AfterburnParticle extends ParticleBase
 {
+    private static final int NATURAL_LIFETIME = 6;
+
     protected AfterburnParticle(ClientLevel level, double x, double y, double z, double vx, double vy, double vz, SpriteSet sprites)
     {
         super(level, x, y, z, vx, vy, vz, sprites);
-        lifetime = 6;
+        lifetime = NATURAL_LIFETIME;
         gravity = 1.0F;
         xd = vx;
         yd = vy;
@@ -28,15 +30,15 @@ public class AfterburnParticle extends ParticleBase
     }
 
     @Override
-    protected void updateVisuals()
+    protected void updateVisuals(float visualAge)
     {
-        quadSize = scaleMultiplier * (0.8F - age * 0.13F);
-        float c = Mth.clamp(1.0F - age * 0.2F, 0.0F, 1.0F);
+        float natural = naturalAge(visualAge, NATURAL_LIFETIME);
+        quadSize = scaleMultiplier * (0.8F - natural * 0.13F);
+        float c = Mth.clamp(1.0F - natural * 0.2F, 0.0F, 1.0F);
         rCol = c;
         gCol = c;
         bCol = 1.0F;
-        alpha = Mth.clamp(1.0F - age * 0.1F, 0.0F, 1.0F);
-        setSpriteFromAge(sprites);
+        alpha = Mth.clamp(1.0F - natural * 0.1F, 0.0F, 1.0F);
     }
 
     @Override

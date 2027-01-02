@@ -12,6 +12,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -49,6 +50,8 @@ public final class FlanParticles
     public static final String FM_WATER_MINI = "flansmod.watersmokemini";
     public static final String FM_SHIP_SMOKE = "flansmod.shipsmoke";
     public static final String FM_GUN_SMOKE = "flansmod.gunsmoke";
+    /** The lingering cloud of a black powder weapon. */
+    public static final String FM_POWDER_SMOKE = "flansmod.powdersmoke";
     public static final String FM_LOCKED = "flansmod.locked";
     public static final String FM_FLASHER = "flansmod.flasher";
     public static final String FM_NU_FLASH = "flansmod.nuflash";
@@ -58,6 +61,12 @@ public final class FlanParticles
     public static final String FM_TURRET_TEST = "flansmod.turrettest";
     public static final String FM_CLASSIC_MUZZLE = "flansmod.muzzleflashclassic";
     public static final String FM_GROUND_BLOOD = "flansmod.groundblood";
+
+    /** Dust in the colour of the ground below. */
+    public static final String FM_GROUND_DUST = "flansmod.grounddust";
+    public static final String FM_GLINT = "flansmod.glint";
+    public static final String FM_MIST = "flansmod.mist";
+    public static final String FM_ARC = "flansmod.arc";
 
     // Minecraft Legacy Particles
     public static final String RED_DUST = "reddust";
@@ -114,12 +123,20 @@ public final class FlanParticles
     /** These take a block or item id after an underscore, e.g. "blockcrack_minecraft:stone". */
     private static final List<String> RESOURCE_PARTICLES = List.of(ICON_CRACK, BLOCK_CRACK, BLOCK_DUST);
 
+    /** These take a colour after an underscore as six hexadecimal digits, e.g. "flansmod.glint_3060ff". */
+    private static final List<String> COLOURED_PARTICLES = List.of(FM_GLINT, FM_MIST, FM_ARC);
+    private static final int COLOUR_DIGITS = 6;
+
     private static final Set<String> NAMES = Arrays.stream(FlanParticles.class.getFields()).filter(field -> field.getType() == String.class && Modifier.isStatic(field.getModifiers()))
         .map(FlanParticles::readName).filter(Objects::nonNull).collect(Collectors.toUnmodifiableSet());
 
     /** Short forms of this mod's particles: "flare" for "flansmod.flare". */
     private static final Map<String, String> SHORT_NAMES = NAMES.stream().filter(name -> name.startsWith(FLANSMOD_PREFIX))
         .collect(Collectors.toUnmodifiableMap(name -> name.substring(FLANSMOD_PREFIX.length()), name -> name));
+
+    /** Names that the Labjac fork gives its particles in trail, flak and muzzle particle fields. */
+    private static final Map<String, String> LABJAC_NAMES = Map.of("smallsmoke", FM_POWDER_SMOKE, "protoflame", FM_FLAME, "nuclear", FM_NUKE, "tankkudeath", FM_TANK_DEATH, "shippudeath", FM_SHIP_DEATH,
+        "lockederino", FM_LOCKED);
 
     /** Every canonical name in a fixed order, so both ends of a connection number them alike. */
     private static final List<String> SORTED_NAMES = NAMES.stream().sorted().toList();
@@ -166,6 +183,9 @@ public final class FlanParticles
         String shortName = SHORT_NAMES.get(name);
         if (shortName != null)
             return Optional.of(shortName);
+        String labjacName = LABJAC_NAMES.get(name);
+        if (labjacName != null)
+            return Optional.of(labjacName);
 
         // Block and item variants carry their resource id in the name itself
         for (String kind : RESOURCE_PARTICLES)
@@ -173,7 +193,34 @@ public final class FlanParticles
             if (name.startsWith(kind + "_") && name.length() > kind.length() + 1)
                 return Optional.of(name);
         }
+        int suffix = name.length() - COLOUR_DIGITS - 1;
+        if (suffix > 0 && hasColour(name))
+        {
+            Optional<String> uncoloured = resolve(name.substring(0, suffix)).filter(COLOURED_PARTICLES::contains);
+            return uncoloured.map(kind -> kind + name.substring(suffix));
+        }
         return Optional.empty();
+    }
+
+    private static boolean hasColour(String name)
+    {
+        int suffix = name.length() - COLOUR_DIGITS - 1;
+        return suffix > 0 && name.charAt(suffix) == '_' && name.substring(suffix + 1).chars().allMatch(digit -> Character.digit(digit, 16) >= 0 && digit < 128);
+    }
+
+    /** @return the colour a resolved name asks for as 0xRRGGBB, or empty when it names none */
+    public static OptionalInt colour(String resolved)
+    {
+        if (!hasColour(resolved) || !COLOURED_PARTICLES.contains(withoutColour(resolved)))
+            return OptionalInt.empty();
+        return OptionalInt.of(Integer.parseInt(resolved.substring(resolved.length() - COLOUR_DIGITS), 16));
+    }
+
+    /** @return a resolved name without the colour it asks for */
+    public static String withoutColour(String resolved)
+    {
+        String plain = hasColour(resolved) ? resolved.substring(0, resolved.length() - COLOUR_DIGITS - 1) : resolved;
+        return COLOURED_PARTICLES.contains(plain) ? plain : resolved;
     }
 
     /** Every name the resolver accepts without a resource id, for command completion. */

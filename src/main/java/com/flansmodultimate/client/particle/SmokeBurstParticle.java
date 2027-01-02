@@ -11,6 +11,9 @@ import net.minecraft.core.particles.SimpleParticleType;
 
 public class SmokeBurstParticle extends ParticleBase
 {
+    /** Ticks until the last frame, which then stays until the end. */
+    private static final float LAST_FRAME_AGE = 5F;
+
     protected SmokeBurstParticle(ClientLevel level, double x, double y, double z, double vx, double vy, double vz, SpriteSet sprites)
     {
         super(level, x, y, z, vx, vy, vz, sprites);
@@ -18,7 +21,8 @@ public class SmokeBurstParticle extends ParticleBase
         gravity = 0.0F;
         quadSize = 5.0F;
         rCol = gCol = bCol = 1.0F;
-        setFrame(0);
+        mirrorRandomly();
+        setFrame(0F, LAST_FRAME_AGE);
     }
 
     @Override
@@ -34,18 +38,20 @@ public class SmokeBurstParticle extends ParticleBase
         if (onGround)
             remove();
 
-        updateVisuals();
+        updateVisuals(age);
     }
 
     @Override
-    protected void updateVisuals()
+    protected void updateVisuals(float visualAge)
     {
-        setFrame(Math.min(age, 5));
+        setFrame(visualAge, LAST_FRAME_AGE);
     }
 
-    private void setFrame(int frame)
+    /** The first frame belongs to the tick it appears in, so the animation runs ahead instead of holding it twice. */
+    @Override
+    protected float visualAge(float partialTick)
     {
-        setSprite(sprites.get(frame, 5));
+        return age + partialTick;
     }
 
     @Override

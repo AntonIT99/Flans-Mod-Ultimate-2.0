@@ -1,10 +1,15 @@
 {
   "textures": [
     "flansmod:burst1",
+    "flansmod:burst1_2",
     "flansmod:burst2",
+    "flansmod:burst2_3",
     "flansmod:burst3",
+    "flansmod:burst3_4",
     "flansmod:burst4",
+    "flansmod:burst4_5",
     "flansmod:burst5",
+    "flansmod:burst5_6",
     "flansmod:burst6"
   ]
 }

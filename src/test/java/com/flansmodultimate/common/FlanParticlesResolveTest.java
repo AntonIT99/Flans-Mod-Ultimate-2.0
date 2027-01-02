@@ -49,6 +49,33 @@ class FlanParticlesResolveTest
     }
 
     @Test
+    void someParticlesTakeAColour()
+    {
+        assertEquals(Optional.of("flansmod.glint_3060ff"), FlanParticles.resolve("Glint_3060FF"));
+        assertEquals(Optional.of("flansmod.mist_8c1414"), FlanParticles.resolve("flansmod.mist_8c1414"));
+        assertEquals(0x3060FF, FlanParticles.colour("flansmod.glint_3060ff").orElseThrow());
+        assertEquals(FlanParticles.FM_GLINT, FlanParticles.withoutColour("flansmod.glint_3060ff"));
+        assertTrue(FlanParticles.colour(FlanParticles.FM_GLINT).isEmpty());
+        assertEquals("blockcrack_facade", FlanParticles.withoutColour("blockcrack_facade"));
+
+        assertTrue(FlanParticles.resolve("glint_3060f").isEmpty());
+        assertTrue(FlanParticles.resolve("glint_3060fg").isEmpty());
+        assertTrue(FlanParticles.resolve("flare_3060ff").isEmpty());
+        assertTrue(FlanParticles.resolve("_3060ff").isEmpty());
+    }
+
+    @Test
+    void namesOfLabjacPacksWorkWithoutPrefix()
+    {
+        assertEquals(Optional.of(FlanParticles.FM_POWDER_SMOKE), FlanParticles.resolve("smallSmoke"));
+        assertEquals(Optional.of(FlanParticles.FM_FLAME), FlanParticles.resolve("protoFlame"));
+        assertEquals(Optional.of(FlanParticles.FM_NUKE), FlanParticles.resolve("nuclear"));
+        assertEquals(Optional.of(FlanParticles.FM_TANK_DEATH), FlanParticles.resolve("tankkuDeath"));
+        assertEquals(Optional.of(FlanParticles.FM_SHIP_DEATH), FlanParticles.resolve("shippuDeath"));
+        assertEquals(Optional.of(FlanParticles.FM_LOCKED), FlanParticles.resolve("lockederino"));
+    }
+
+    @Test
     void unknownNamesResolveToNothing()
     {
         assertTrue(FlanParticles.resolve("not_a_particle").isEmpty());

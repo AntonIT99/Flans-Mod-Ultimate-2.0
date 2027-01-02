@@ -21,15 +21,16 @@ public class SmokeGrenadeParticle extends ParticleBase
         yd = 0D;
         zd = 0D;
         rCol = gCol = bCol = 0.9F + random.nextFloat() * 0.1F;
-        updateVisuals();
+        turnRandomly(0.01F);
+        pickSprite(sprites);
+        updateVisuals(0F);
     }
 
     @Override
-    protected void updateVisuals()
+    protected void updateVisuals(float visualAge)
     {
-        quadSize = scaleMultiplier * (1.125F + 2.625F * Math.min(1F, age / 20F));
-        alpha = 0.75F * Math.min(1F, age / 6F) * Math.max(0F, Math.min(1F, (lifetime - age) / 12F));
-        setSpriteFromAge(sprites);
+        quadSize = scaleMultiplier * (1.125F + 2.625F * Math.min(1F, visualAge / 20F));
+        alpha = 0.75F * Math.min(1F, visualAge / 6F) * Math.max(0F, Math.min(1F, (lifetime - visualAge) / 12F));
     }
 
     @Override

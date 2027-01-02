@@ -29,6 +29,11 @@ public final class FlansModParticles
     public static final Supplier<? extends SimpleParticleType> smokeBurstParticle = FlansModRegistries.particleRegistry.register("smoke_burst", () -> new SimpleParticleType(false));
     public static final Supplier<? extends SimpleParticleType> smokeGrenadeParticle = FlansModRegistries.particleRegistry.register("smoke_grenade", () -> new SimpleParticleType(false));
 
+    public static final Supplier<? extends SimpleParticleType> groundDustParticle = FlansModRegistries.particleRegistry.register("ground_dust", () -> new SimpleParticleType(false));
+    public static final Supplier<? extends SimpleParticleType> glintParticle = FlansModRegistries.particleRegistry.register("glint", () -> new SimpleParticleType(false));
+    public static final Supplier<? extends SimpleParticleType> mistParticle = FlansModRegistries.particleRegistry.register("mist", () -> new SimpleParticleType(false));
+    public static final Supplier<? extends SimpleParticleType> arcParticle = FlansModRegistries.particleRegistry.register("arc", () -> new SimpleParticleType(false));
+
     public static final Supplier<? extends SimpleParticleType> legacyBloodParticle = FlansModRegistries.particleRegistry.register("blood", () -> new SimpleParticleType(false));
     public static final Supplier<? extends SimpleParticleType> legacyOverkillParticle = FlansModRegistries.particleRegistry.register("overkill", () -> new SimpleParticleType(false));
     public static final Supplier<? extends SimpleParticleType> legacyTankDeathParticle = FlansModRegistries.particleRegistry.register("tank_death", () -> new SimpleParticleType(false));
@@ -41,6 +46,7 @@ public final class FlansModParticles
     public static final Supplier<? extends SimpleParticleType> legacyWaterMiniParticle = FlansModRegistries.particleRegistry.register("water_smoke_mini", () -> new SimpleParticleType(false));
     public static final Supplier<? extends SimpleParticleType> legacyShipSmokeParticle = FlansModRegistries.particleRegistry.register("ship_smoke", () -> new SimpleParticleType(false));
     public static final Supplier<? extends SimpleParticleType> legacyGunSmokeParticle = FlansModRegistries.particleRegistry.register("gun_smoke", () -> new SimpleParticleType(false));
+    public static final Supplier<? extends SimpleParticleType> powderSmokeParticle = FlansModRegistries.particleRegistry.register("powder_smoke", () -> new SimpleParticleType(false));
     public static final Supplier<? extends SimpleParticleType> legacyLockedParticle = FlansModRegistries.particleRegistry.register("locked", () -> new SimpleParticleType(false));
     public static final Supplier<? extends SimpleParticleType> legacyFlasherParticle = FlansModRegistries.particleRegistry.register("flasher", () -> new SimpleParticleType(false));
     public static final Supplier<? extends SimpleParticleType> legacyNuFlashParticle = FlansModRegistries.particleRegistry.register("nu_flash", () -> new SimpleParticleType(false));

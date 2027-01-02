@@ -73,11 +73,11 @@ public class BigSmokeParticle extends ParticleBase
             yd += 0.1D;
         }
 
-        updateVisuals();
+        updateVisuals(age);
     }
 
     @Override
-    protected void updateVisuals()
+    protected void updateVisuals(float visualAge)
     {
         quadSize = 0.0F;
         alpha = 0.0F;

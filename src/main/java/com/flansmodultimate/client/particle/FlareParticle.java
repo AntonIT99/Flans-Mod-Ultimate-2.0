@@ -75,11 +75,11 @@ public class FlareParticle extends ParticleBase
         if (onGround)
             remove();
 
-        updateVisuals();
+        updateVisuals(age);
     }
 
     @Override
-    protected void updateVisuals()
+    protected void updateVisuals(float visualAge)
     {
         alpha = 1.0F;
 

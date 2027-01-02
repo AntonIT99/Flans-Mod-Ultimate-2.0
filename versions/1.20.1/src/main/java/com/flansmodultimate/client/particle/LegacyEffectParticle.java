@@ -36,7 +36,7 @@ public final class LegacyEffectParticle extends ParticleBase
     {
         BLOOD(18, 0.22F, 1.5F, 0.008F, false, false), OVERKILL(30, 0.35F, 2F, 0.025F, false, false), TANK_DEATH(400, 0.6F, 0.5F, -0.001F, false, true), SHIP_DEATH(400, 0.9F, 0.5F, -0.001F, false,
             true), NUKE(400, 1.4F, 0.5F, -0.001F, false, true), SMOKE_SHELL(500, 0.8F, 5F, -0.0002F, true, false), MUSTARD(500, 0.8F, 5F, 0F, true, false), CHLORINE(500, 0.8F, 5F, 0F, true,
-                false), WATER(55, 0.7F, 2F, 0.025F, false, false), WATER_MINI(28, 0.2F, 1F, 0.025F, false, false), SHIP_SMOKE(150, 0.7F, 3F, -0.001F, true, false), GUN_SMOKE(12, 0.045F, 2F, -0.0004F,
+                false), WATER(55, 0.7F, 2F, 0.025F, false, false), WATER_MINI(28, 0.2F, 1F, 0.025F, false, false), SHIP_SMOKE(150, 0.7F, 3F, -0.001F, true, false), POWDER_SMOKE(100, 0.7F, 2F, -0.0004F, true, false), GUN_SMOKE(12, 0.045F, 2F, -0.0004F,
                     true, false), LOCKED(10, 0.35F, 0F, 0F, false, false), FLASHER(5, 0.08F, 0F, 0.04F, false, false), NU_FLASH(3, 0.75F, 0.5F, 0F, false, true), NU_MUZZLE(3, 0.3F, 0.2F, 0F, false,
                         true), NU_SPARK(7, 0.12F, -0.5F, 0.02F, false, true), CASING(45, WeaponShotEffects.DEFAULT_CASE_LENGTH / 2F, 0F, 0.04F, false, false), TURRET_TEST(40, 0.4F, 0F, 0F, false, false);
 
@@ -91,8 +91,14 @@ public final class LegacyEffectParticle extends ParticleBase
             bCol = 0.2F;
         }
         setSize(0.08F, 0.08F);
+        if (style.wind)
+            turnRandomly(0.008F);
+        else if (style == Style.NU_MUZZLE)
+            turnRandomly(0F);
+        else if (style == Style.WATER || style == Style.WATER_MINI)
+            mirrorRandomly();
         pickSprite(sprites);
-        updateVisuals();
+        updateVisuals(0F);
     }
 
     @Override
@@ -102,6 +108,7 @@ public final class LegacyEffectParticle extends ParticleBase
         yo = y;
         zo = z;
         oRoll = roll;
+        roll += spin;
         if (owner != null)
         {
             if (owner.isRemoved() || owner.level() != level)
@@ -120,7 +127,7 @@ public final class LegacyEffectParticle extends ParticleBase
             emitColumn();
         else
             tickMotion();
-        updateVisuals();
+        updateVisuals(age);
     }
 
     private void tickMotion()
@@ -174,14 +181,14 @@ public final class LegacyEffectParticle extends ParticleBase
     }
 
     @Override
-    protected void updateVisuals()
+    protected void updateVisuals(float visualAge)
     {
-        float progress = Mth.clamp(age / (float) Math.max(1, lifetime), 0F, 1F);
+        float progress = Mth.clamp(visualAge / Math.max(1, lifetime), 0F, 1F);
         quadSize = baseSize * (1F + style.growth * Mth.sqrt(progress));
         alpha = (style.wind ? 0.65F : 1F) * (1F - progress * progress);
         if (style == Style.GUN_SMOKE)
             // The flash lasts two ticks. Let it lead before the smoke becomes visible.
-            alpha = age < 2 ? 0F : 0.22F * (1F - progress);
+            alpha = 0.22F * (1F - progress) * Mth.clamp(visualAge - 1F, 0F, 1F);
         if (style.column())
         {
             // The visible column is its children; its controller must not draw a flame under water.
@@ -196,7 +203,7 @@ public final class LegacyEffectParticle extends ParticleBase
         if (Float.isFinite(factor) && factor > 0F)
         {
             baseSize *= Mth.clamp(factor, 0.01F, 8F);
-            updateVisuals();
+            updateVisuals(age);
         }
         return this;
     }
@@ -260,7 +267,7 @@ public final class LegacyEffectParticle extends ParticleBase
     private boolean hiddenByPreferences()
     {
         ModClientConfig config = ModClientConfig.get();
-        return config != null && ((style == Style.BLOOD || style == Style.OVERKILL) && !config.showBloodEffects || style == Style.GUN_SMOKE && !config.showWeaponSmoke);
+        return config != null && ((style == Style.BLOOD || style == Style.OVERKILL) && !config.showBloodEffects || (style == Style.GUN_SMOKE || style == Style.POWDER_SMOKE) && !config.showWeaponSmoke);
     }
 
     /** One provider per registered preset; sprites remain resource-reload aware. */

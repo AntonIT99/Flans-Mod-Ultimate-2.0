@@ -28,7 +28,8 @@ public class FireExplosionParticle extends ParticleBase
         quadSize = BASE_SIZE * (1.0F - (float) size * 0.5F);
         gravity = 0.0F;
         hasPhysics = false;
-        setSpriteFromAge(sprites);
+        mirrorRandomly();
+        setFrame(0F, lifetime);
     }
 
     @Override
@@ -41,13 +42,20 @@ public class FireExplosionParticle extends ParticleBase
         if (age++ >= lifetime)
             remove();
         else
-            updateVisuals();
+            updateVisuals(age);
     }
 
     @Override
-    protected void updateVisuals()
+    protected void updateVisuals(float visualAge)
     {
-        setSpriteFromAge(sprites);
+        setFrame(visualAge, lifetime);
+    }
+
+    /** The first frame belongs to the tick it appears in, so the animation runs ahead instead of holding it twice. */
+    @Override
+    protected float visualAge(float partialTick)
+    {
+        return age + partialTick;
     }
 
     @Override

@@ -1,5 +1,8 @@
 {
   "textures": [
-    "flansmod:legacy_fmsmokeelite"
+    "flansmod:legacy_fmsmokeelite",
+    "flansmod:legacy_fmsmokeelite2",
+    "flansmod:legacy_fmsmokeelite3",
+    "flansmod:legacy_fmsmokeelite4"
   ]
 }

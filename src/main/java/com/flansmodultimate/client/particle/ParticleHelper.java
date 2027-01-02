@@ -231,7 +231,7 @@ public final class ParticleHelper
         {
             case FlanParticles.MOB_SPELL -> Optional.of(ParticlePlatform.entityEffect(false, vx, vy, vz));
             case FlanParticles.MOB_SPELL_AMBIENT -> Optional.of(ParticlePlatform.entityEffect(true, vx, vy, vz));
-            default -> PARTICLE_OPTIONS_CACHE.computeIfAbsent(normalized, ParticleHelper::toNamedOptions);
+            default -> PARTICLE_OPTIONS_CACHE.computeIfAbsent(FlanParticles.withoutColour(normalized), ParticleHelper::toNamedOptions);
         };
         if (opt.isEmpty())
         {
@@ -243,6 +243,7 @@ public final class ParticleHelper
         if (particle == null)
             return null;
 
+        FlanParticles.colour(normalized).ifPresent(colour -> particle.setColor(((colour >> 16) & 0xFF) / 255F, ((colour >> 8) & 0xFF) / 255F, (colour & 0xFF) / 255F));
         scaleParticle(particle, scale);
         scaleLifetime(particle, lifetimeScale);
         return particle;
@@ -721,6 +722,7 @@ public final class ParticleHelper
             case FlanParticles.FM_WATER_MINI -> Optional.of(FlansModParticles.legacyWaterMiniParticle.get());
             case FlanParticles.FM_SHIP_SMOKE -> Optional.of(FlansModParticles.legacyShipSmokeParticle.get());
             case FlanParticles.FM_GUN_SMOKE -> Optional.of(FlansModParticles.legacyGunSmokeParticle.get());
+            case FlanParticles.FM_POWDER_SMOKE -> Optional.of(FlansModParticles.powderSmokeParticle.get());
             case FlanParticles.FM_LOCKED -> Optional.of(FlansModParticles.legacyLockedParticle.get());
             case FlanParticles.FM_FLASHER -> Optional.of(FlansModParticles.legacyFlasherParticle.get());
             case FlanParticles.FM_NU_FLASH -> Optional.of(FlansModParticles.legacyNuFlashParticle.get());
@@ -730,6 +732,10 @@ public final class ParticleHelper
             case FlanParticles.FM_TURRET_TEST -> Optional.of(FlansModParticles.legacyTurretTestParticle.get());
             case FlanParticles.FM_CLASSIC_MUZZLE -> Optional.of(FlansModParticles.classicMuzzleParticle.get());
             case FlanParticles.FM_GROUND_BLOOD -> Optional.of(FlansModParticles.groundBloodParticle.get());
+            case FlanParticles.FM_GROUND_DUST -> Optional.of(FlansModParticles.groundDustParticle.get());
+            case FlanParticles.FM_GLINT -> Optional.of(FlansModParticles.glintParticle.get());
+            case FlanParticles.FM_MIST -> Optional.of(FlansModParticles.mistParticle.get());
+            case FlanParticles.FM_ARC -> Optional.of(FlansModParticles.arcParticle.get());
             case FlanParticles.FM_AFTERBURN -> Optional.of(FlansModParticles.afterburnParticle.get());
             case FlanParticles.FM_BIG_SMOKE -> Optional.of(FlansModParticles.bigSmokeParticle.get());
             case FlanParticles.FM_DEBRIS_1 -> Optional.of(FlansModParticles.debris1Particle.get());

@@ -2,6 +2,7 @@ package com.flansmodultimate.event.handler;
 
 import com.flansmodultimate.client.model.legacy.LegacyMeshRenderer;
 import com.flansmodultimate.*;
+import com.flansmodultimate.client.damage.GroundDustProvider;
 import com.flansmodultimate.client.distant.DistantHorizonsClient;
 import com.flansmodultimate.client.eras.EraClientState;
 import com.flansmodultimate.client.eras.EraClientViews;
@@ -216,6 +217,7 @@ public final class ModClientEventHandler
         event.registerSpriteSet(FlansModParticles.legacyWaterMiniParticle.get(), sprites -> new LegacyEffectParticle.Provider(sprites, LegacyEffectParticle.Style.WATER_MINI));
         event.registerSpriteSet(FlansModParticles.legacyShipSmokeParticle.get(), sprites -> new LegacyEffectParticle.Provider(sprites, LegacyEffectParticle.Style.SHIP_SMOKE));
         event.registerSpriteSet(FlansModParticles.legacyGunSmokeParticle.get(), sprites -> new LegacyEffectParticle.Provider(sprites, LegacyEffectParticle.Style.GUN_SMOKE));
+        event.registerSpriteSet(FlansModParticles.powderSmokeParticle.get(), sprites -> new LegacyEffectParticle.Provider(sprites, LegacyEffectParticle.Style.POWDER_SMOKE));
         event.registerSpriteSet(FlansModParticles.legacyLockedParticle.get(), sprites -> new LegacyEffectParticle.Provider(sprites, LegacyEffectParticle.Style.LOCKED));
         event.registerSpriteSet(FlansModParticles.legacyFlasherParticle.get(), sprites -> new LegacyEffectParticle.Provider(sprites, LegacyEffectParticle.Style.FLASHER));
         event.registerSpriteSet(FlansModParticles.legacyNuFlashParticle.get(), sprites -> new LegacyEffectParticle.Provider(sprites, LegacyEffectParticle.Style.NU_FLASH));
@@ -242,6 +244,10 @@ public final class ModClientEventHandler
         event.registerSpriteSet(FlansModParticles.rocketExhaustParticle.get(), RocketExhaustParticle.Provider::new);
         event.registerSpriteSet(FlansModParticles.smokeBurstParticle.get(), SmokeBurstParticle.Provider::new);
         event.registerSpriteSet(FlansModParticles.smokeGrenadeParticle.get(), SmokeGrenadeParticle.Provider::new);
+        event.registerSpriteSet(FlansModParticles.groundDustParticle.get(), GroundDustProvider::new);
+        event.registerSpriteSet(FlansModParticles.glintParticle.get(), sprites -> new TintedEffectParticle.Provider(sprites, TintedEffectParticle.Style.GLINT));
+        event.registerSpriteSet(FlansModParticles.mistParticle.get(), sprites -> new TintedEffectParticle.Provider(sprites, TintedEffectParticle.Style.MIST));
+        event.registerSpriteSet(FlansModParticles.arcParticle.get(), sprites -> new TintedEffectParticle.Provider(sprites, TintedEffectParticle.Style.ARC));
     }
 
     /** Team spawners paint their overlay decal in the colour of the team that owns them. */

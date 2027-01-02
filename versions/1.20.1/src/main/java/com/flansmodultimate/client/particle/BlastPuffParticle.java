@@ -34,7 +34,7 @@ public class BlastPuffParticle extends TextureSheetParticle
     private static final float MAX_CULLED_SIZE = 1.0F;
 
     private final Look look;
-    private final float baseSize;
+    private float baseSize;
     /** Whether it burns on a hull that is seen through the fog, and has to be seen with it. */
     private final boolean atLargeHull;
     private int fadeInTicks;
@@ -161,9 +161,18 @@ public class BlastPuffParticle extends TextureSheetParticle
     @Override
     public void render(@NotNull VertexConsumer buffer, Camera camera, float partialTick)
     {
-        if (fadeInTicks > 0)
-            updateLook(Math.max(0F, age - 1F + partialTick));
+        updateLook(Math.max(0F, age - 1F + partialTick));
         super.render(buffer, camera, partialTick);
+    }
+
+    @Override
+    @NotNull
+    public Particle scale(float factor)
+    {
+        baseSize *= factor;
+        super.scale(factor);
+        updateLook();
+        return this;
     }
 
     private void updateLook()

@@ -29,7 +29,8 @@ public class FmMuzzleFlashParticle extends ParticleBase
         bCol = 1.0F;
         alpha = 1.0F;
         
-        updateVisuals();
+        mirrorRandomly();
+        updateVisuals(0F);
     }
 
     @Override
@@ -54,27 +55,29 @@ public class FmMuzzleFlashParticle extends ParticleBase
             remove();
         }
 
-        updateVisuals();
+        updateVisuals(age);
     }
 
     @Override
-    protected void updateVisuals()
+    protected void updateVisuals(float visualAge)
     {
         alpha = 1.0F;
         
-        double progress = (double)age / (double)lifetime;
+        setFrame(frameAt(visualAge / Math.max(1, lifetime)), 3F);
+    }
 
-        int frameIndex;
-        if (progress < 0.3D)
-            frameIndex = 0;
-        else if (progress < 0.6D)
-            frameIndex = 1;
-        else if (progress < 0.8D)
-            frameIndex = 2;
-        else
-            frameIndex = 3;
-        
-        setSprite(sprites.get(frameIndex, 3));
+    /** The place in the four stages of the flash: the first two last three tenths of its life, the third two tenths. */
+    private static float frameAt(float progress)
+    {
+        if (progress < 0.6F)
+            return progress / 0.3F;
+        return Math.min(3F, 2F + (progress - 0.6F) / 0.2F);
+    }
+
+    @Override
+    protected float visualAge(float partialTick)
+    {
+        return age + partialTick;
     }
 
     @Override
