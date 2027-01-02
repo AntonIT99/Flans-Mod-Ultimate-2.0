@@ -70,6 +70,8 @@ Two states of one variant can share a model and a definition, such as the Tiger 
 
 ## Small turrets with a gunner of their own
 
+- A gun that is towed has both positions in one class: sections `POSITIONS["firing"]` and `POSITIONS["travelling"]` for what differs, `TRAILER_WHEELS` for the wheels of a trailer. Draw the
+  twins with the same code in the same order, so that `share_texture()` gives them the same skin; parts of the trailer come after them. A trailer stands `TowLift` lower than the gun.
 - `write_class(…, turrets={section: (<name of the seat gun>, <pivot in metres>, <section of what also pitches>)})`: the first section only traverses, the second one
   also pitches. Add both sections to `tank.sections` and `METHODS`.
 - Both look forward (+x) in the class, also for a turret that faces the rear: the yaw range of the seat turns it, such as `core 105 335` around 180.
