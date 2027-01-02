@@ -91,6 +91,10 @@ Query `*_categories.json`, bulk pack `.txt` definitions, lang files, logs and re
 - Preserve deterministic legacy-content loading. Do not bulk-change definition whitespace, casing, filenames, encodings or layouts.
 - Do not edit generated output or runtime files; change the generator or its input.
 - Keep the main mod, bundled packs and official packs as separate artifacts.
+- Keep new tests fast, so that the test suite stays short. Add one only for behaviour no other test covers and prefer extending one. Read
+  files, parse packs and bootstrap the game once per class, not per test; check the smallest sample that proves the point, never sleep, and
+  compute heavy checks in parallel. Look at the time of a new test in `versions/<version>/build/test-results`: one over 1 second needs a
+  reason, and a scan of all content is tagged `release`.
 - Style: Allman braces, 4 spaces, 200 columns, fields before methods, Lombok over boilerplate. `scripts/validate.ps1` formats
   the rest, only in the files you give it: never format the whole project. Use `// spotless:off` only for deliberately hand-aligned code, and never reformat files you did not otherwise change.
 - No `volatile` on non-primitive fields (use `AtomicReference`). When required code is flagged by SonarLint or IntelliJ, keep it

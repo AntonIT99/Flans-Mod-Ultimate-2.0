@@ -101,6 +101,9 @@ jobs:
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v5
+        env:
+          # Takes the cache the build job of the same Minecraft version saved. By default it is the newest one of any version.
+          GRADLE_BUILD_ACTION_CACHE_KEY_JOB: build
         with:
           cache-read-only: true
 
@@ -110,6 +113,8 @@ jobs:
           log="$RUNNER_TEMP/pack-tests.log"
           if ./gradlew "$PROJECT:unitTests" -PstarWarsTests=only --continue --console=plain > "$log" 2>&1; then
             echo "All tests passed"
+            # Shows whether the main mod came from the cache.
+            grep -E '> Task \S+:(compileJava|compileTestJava)|^BUILD' "$log" || true
           else
             echo "::error::Tests failed on Minecraft ${{ matrix.minecraft }}"
             grep -E ' FAILED$|tests completed' "$log" || true
