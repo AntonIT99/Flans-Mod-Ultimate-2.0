@@ -741,6 +741,14 @@ public final class ClientEventHandler
             ClientPlatform.hideNameTag(event);
     }
 
+    /** The water the player sits in is not drawn over the view from a periscope above it. */
+    @SubscribeEvent
+    public static void onRenderWaterOverlay(RenderBlockScreenEffectEvent event)
+    {
+        if (event.getOverlayType() == RenderBlockScreenEffectEvent.OverlayType.WATER && VehicleOpticsClient.periscopeView())
+            event.setCanceled(true);
+    }
+
     @SubscribeEvent
     public static void onRenderScopedHand(RenderHandEvent event)
     {

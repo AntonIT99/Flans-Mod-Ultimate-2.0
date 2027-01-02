@@ -21,10 +21,36 @@ public final class SubmarineDiving
     public static final double SUBMERGED_DEPTH = 1.5D;
     /** Depth below the water surface, in blocks, beyond which the crew breathes stored oxygen. */
     public static final double SNORKEL_DEPTH = 2D;
+    private static final double TICKS_PER_SECOND = 20D;
+    private static final double APPROACHING_SHARE = 0.7D;
+    private static final double CRITICAL_SHARE = 0.9D;
     private static final float RATE_STEP = 0.02F;
     private static final float RATE_SETTLE = 0.01F;
     private static final float BRAKE_RETENTION = 0.7F;
     private static final float OXYGEN_REFILL_PER_TICK = 15F;
+
+    /** How close a hull is to its crush depth, at the shares of it the Labjac fork warns at. */
+    public enum DepthWarning
+    {
+        NONE, APPROACHING, CRITICAL, CRUSHING;
+
+        public static DepthWarning of(double depth, double crushDepth)
+        {
+            if (!Double.isFinite(depth) || depth <= 0D)
+                return NONE;
+            if (depth > crushDepth)
+                return CRUSHING;
+            if (depth > crushDepth * CRITICAL_SHARE)
+                return CRITICAL;
+            return depth > crushDepth * APPROACHING_SHARE ? APPROACHING : NONE;
+        }
+    }
+
+    /** @return the whole seconds a supply counted in ticks lasts */
+    public static int seconds(float ticks)
+    {
+        return (int) Math.ceil(Math.max(0F, ticks) / TICKS_PER_SECOND);
+    }
 
     /** @return the depth rate after one tick of input */
     public static float stepRate(float rate, boolean dive, boolean surface, boolean brake, boolean oxygenLeft)

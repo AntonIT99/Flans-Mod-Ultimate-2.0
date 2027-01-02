@@ -2,6 +2,7 @@ package com.flansmodultimate.client.render.hud;
 
 import com.flansmodultimate.client.gui.OpticsHudEditorScreen;
 import com.flansmodultimate.common.entity.Seat;
+import com.flansmodultimate.common.entity.Vehicle;
 import com.flansmodultimate.common.types.InfoType;
 import com.flansmodultimate.util.ResourceUtils;
 import org.jetbrains.annotations.Nullable;
@@ -57,6 +58,13 @@ public final class VehicleOpticsClient
     {
         Seat seat = activeSeat();
         return seat == null ? 1F : seat.getScopeZoom();
+    }
+
+    /** @return whether the player looks through a periscope, whose head is above the water their own eyes are in */
+    public static boolean periscopeView()
+    {
+        Seat seat = activeSeat();
+        return seat != null && seat.isDriverSeat() && seat.getDriveable() instanceof Vehicle vehicle && vehicle.getPeriscope() != null;
     }
 
     public static boolean nightVision()

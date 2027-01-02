@@ -1,5 +1,6 @@
 package com.flansmodultimate.common.entity;
 
+import com.flansmodultimate.FlansMod;
 import com.flansmodultimate.FlansModEntities;
 import com.flansmodultimate.common.FlanParticles;
 import com.flansmodultimate.common.driveables.*;
@@ -12,6 +13,7 @@ import com.flansmodultimate.common.driveables.damage.AmmoRackFlames;
 import com.flansmodultimate.common.driveables.damage.AmmunitionAboard;
 import com.flansmodultimate.common.driveables.damage.VehicleLandingDamage;
 import com.flansmodultimate.common.driveables.optics.FireControlSolution;
+import com.flansmodultimate.common.driveables.optics.Periscope;
 import com.flansmodultimate.common.driveables.physics.*;
 import com.flansmodultimate.common.driveables.visual.VehicleVisual;
 import com.flansmodultimate.common.physics.ModPhysics;
@@ -119,10 +121,13 @@ public class Vehicle extends Driveable implements VehicleVisual
     /** Oxygen ticks a diving vehicle's crew has left, for its HUD and for predicting whether it is forced up. */
     private static final EntityDataAccessor<Float> DATA_OXYGEN = SynchedEntityData.defineId(Vehicle.class, EntityDataSerializers.FLOAT);
     private static final String NBT_OXYGEN = "Oxygen";
+    /** Seconds at full power left in a diving vehicle's battery, or negative for a full one. */
+    private static final EntityDataAccessor<Float> DATA_BATTERY = SynchedEntityData.defineId(Vehicle.class, EntityDataSerializers.FLOAT);
+    private static final String NBT_BATTERY = "Battery";
     /** Hull damage per tick below a diving vehicle's crush depth, as in the Labjac fork. */
     private static final float CRUSH_DAMAGE_PER_TICK = 10F;
-    /** Most blocks of water above a diving hull that are counted for its depth. */
-    private static final int MAX_DEPTH_PROBE_BLOCKS = 160;
+    /** Most blocks of water above a diving hull that are counted for its depth: from the bottom to the top of a world. */
+    private static final int MAX_DEPTH_PROBE_BLOCKS = 384;
 
     /** Range the driver last lased for the fire control, in blocks, or negative for none. Transient and server-side. */
     private double fireControlRange = -1D;
@@ -445,6 +450,7 @@ public class Vehicle extends Driveable implements VehicleVisual
         super.defineEntityData(data);
         data.define(DATA_FIRE_CONTROL_ELEVATION, 0F);
         data.define(DATA_OXYGEN, -1F);
+        data.define(DATA_BATTERY, -1F);
         data.define(DATA_AMMO_FIRE, 0);
         data.define(DATA_TRAILER, -1);
         data.define(DATA_TRACTOR, -1);
@@ -457,6 +463,8 @@ public class Vehicle extends Driveable implements VehicleVisual
         super.readAdditionalSaveData(tag);
         if (tag.contains(NBT_OXYGEN, Tag.TAG_ANY_NUMERIC))
             entityData.set(DATA_OXYGEN, tag.getFloat(NBT_OXYGEN));
+        if (tag.contains(NBT_BATTERY, Tag.TAG_ANY_NUMERIC))
+            entityData.set(DATA_BATTERY, tag.getFloat(NBT_BATTERY));
         ammoFire.load(tag);
         towHitch.load(tag);
         float jammed = tag.getFloat(NBT_JAMMED_RUDDER);
@@ -473,6 +481,8 @@ public class Vehicle extends Driveable implements VehicleVisual
         super.addAdditionalSaveData(tag);
         if (entityData.get(DATA_OXYGEN) >= 0F)
             tag.putFloat(NBT_OXYGEN, entityData.get(DATA_OXYGEN));
+        if (entityData.get(DATA_BATTERY) >= 0F)
+            tag.putFloat(NBT_BATTERY, entityData.get(DATA_BATTERY));
         ammoFire.save(tag);
         towHitch.save(tag);
         if (isRudderJammed())
@@ -516,6 +526,115 @@ public class Vehicle extends Driveable implements VehicleVisual
             surface = cursor.getY() + fluid.getHeight(level(), cursor);
         }
         return Double.isFinite(surface) ? Math.max(0D, surface - getY()) : Double.NaN;
+    }
+
+    /** @return whether a diving vehicle is so deep that it no longer floats */
+    public boolean isSubmerged()
+    {
+        VehicleType type = getVehicleType();
+        if (type == null || !type.isCanDive())
+            return false;
+        double depth = getDiveDepth();
+        return Double.isFinite(depth) && depth > SubmarineDiving.SUBMERGED_DEPTH;
+    }
+
+    /** A diving vehicle is at home under water: only below its crush depth, which has no upper limit, does water get in. */
+    @Override
+    public boolean isUnderWater()
+    {
+        VehicleType type = getVehicleType();
+        if (type == null || !type.isCanDive())
+            return super.isUnderWater();
+        double depth = getDiveDepth();
+        return Double.isFinite(depth) && depth > type.getMaxDepth();
+    }
+
+    /** @return the seconds at full power left in the battery: a new vehicle has it full */
+    public float getBatteryCharge()
+    {
+        VehicleType type = getVehicleType();
+        float charge = entityData.get(DATA_BATTERY);
+        return charge >= 0F || type == null ? Math.max(0F, charge) : type.getBatterySeconds();
+    }
+
+    /** @return whether the battery drives the hull now instead of the engine */
+    public boolean isOnBattery()
+    {
+        VehicleType type = getVehicleType();
+        return type != null && type.hasBattery() && isSubmerged();
+    }
+
+    /** @return whether the engine is filling the battery now */
+    public boolean isChargingBattery()
+    {
+        VehicleType type = getVehicleType();
+        return type != null && type.hasBattery() && isEngineActive() && !isSubmerged() && getBatteryCharge() < type.getBatterySeconds();
+    }
+
+    /** On its battery a submerged hull needs no fuel, but charge. */
+    @Override
+    protected boolean hasFuelForEngine(boolean free)
+    {
+        if (!isOnBattery())
+            return super.hasFuelForEngine(free);
+        return free || !FlansMod.teamsManager.isVehiclesNeedFuel() || getBatteryCharge() > 0F;
+    }
+
+    /** Uses up fuel, or the battery of a submerged hull, which the engine charges on the surface. */
+    private void runEngine(VehicleType type, float throttle, float normalizedThrottle)
+    {
+        int wheels = type.getWheelPositions().size();
+        if (!isOnBattery())
+        {
+            consumeFuel(DriveableControlPhysics.vehicleFuelLoad(throttle, wheels));
+            if (isChargingBattery() && !level().isClientSide)
+            {
+                consumeFuel(DriveableControlPhysics.vehicleFuelLoad(SubmarineBattery.CHARGING_THROTTLE, wheels));
+                entityData.set(DATA_BATTERY, SubmarineBattery.charge(getBatteryCharge(), type.getBatterySeconds(), type.getBatteryChargeSeconds()));
+            }
+        }
+        else if (!level().isClientSide && FlansMod.teamsManager.isVehiclesNeedFuel() && !isFuelFree())
+        {
+            entityData.set(DATA_BATTERY, SubmarineBattery.drain(getBatteryCharge(), normalizedThrottle));
+        }
+    }
+
+    /** @return the periscope the driver of a submerged vehicle looks through instead of the ordinary sight, or null */
+    @Nullable
+    public Periscope getPeriscope()
+    {
+        VehicleType type = getVehicleType();
+        return type != null && type.getPeriscope() != null && isSubmerged() ? type.getPeriscope() : null;
+    }
+
+    /** @return whether the periscope reaches over the water, and into the open: not into ice, or a hull above */
+    public boolean isPeriscopeClear()
+    {
+        Periscope periscope = getPeriscope();
+        if (periscope == null || !periscope.reaches(getDiveDepth()))
+            return false;
+        BlockPos head = BlockPos.containing(periscopeHead(periscope, 1F));
+        return level().getBlockState(head).getCollisionShape(level(), head).isEmpty();
+    }
+
+    private Vec3 periscopeHead(Periscope periscope, float partialTick)
+    {
+        Vec3 stowed = interpolatedModelPoint(attachmentModelLocal(periscope.getPosition()), partialTick);
+        return new Vec3(stowed.x, Periscope.headHeight(stowed.y, getY() + getDiveDepth()), stowed.z);
+    }
+
+    @Override
+    public Vec3 getInterpolatedOpticsPosition(Seat seat, float partialTick)
+    {
+        Periscope periscope = seat.isDriverSeat() ? getPeriscope() : null;
+        return periscope == null ? super.getInterpolatedOpticsPosition(seat, partialTick) : periscopeHead(periscope, partialTick);
+    }
+
+    @Override
+    public boolean isSeatGunLocked(int seatIndex)
+    {
+        VehicleType type = getVehicleType();
+        return type != null && type.getSurfaceOnlyWeapons().locksSeat(seatIndex) && isSubmerged();
     }
 
     /** Steps the driver's depth rate of a diving vehicle from this tick's controls. Server and predicting client. */
@@ -928,6 +1047,8 @@ public class Vehicle extends Driveable implements VehicleVisual
             if (!ModCommonConfig.forceLegacyVehiclePhysics() && physics.hasReverseSpeedOverride() && targetSpeed < 0D)
                 targetSpeed = Math.max(targetSpeed, -physics.reverseSpeedBlocksPerTick(speedScale));
         }
+        if (isSubmerged())
+            targetSpeed *= type.getSubmergedSpeed();
         // The ground under the wheels: last tick's averaged wheel sample, firm while airborne, afloat or switched off.
         SurfaceTraction.Sample surface = ModCommonConfig.surfaceTractionEnabled() && !isInWater() ? wheelSurface : SurfaceTraction.Sample.FIRM;
         targetSpeed *= surface.speedFactor();
@@ -1055,7 +1176,7 @@ public class Vehicle extends Driveable implements VehicleVisual
 
         harvestConfiguredBlocks();
         if (isEngineActive() && !pushed)
-            consumeFuel(DriveableControlPhysics.vehicleFuelLoad(effectiveThrottle, type.getWheelPositions().size()));
+            runEngine(type, effectiveThrottle, normalizedThrottle);
     }
 
     /** @return the driver's input as the drive reads it: the brake key of a walker that can leap is its jump key */
@@ -1586,6 +1707,8 @@ public class Vehicle extends Driveable implements VehicleVisual
     protected boolean canFireWeaponBank(boolean secondary)
     {
         VehicleType type = getVehicleType();
+        if (type != null && type.getSurfaceOnlyWeapons().locksBank(secondary) && isSubmerged())
+            return false;
         if (!secondary && type != null && type.isNeedsThrottle() && !RammingThrottle.canRam(getThrottle()))
             return false;
         // As in 1.7.10, the door only matters to vehicles marked ShootWithOpenDoor, whose weapons

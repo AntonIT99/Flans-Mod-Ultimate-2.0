@@ -3,9 +3,11 @@ package com.flansmodultimate.common.types;
 import com.flansmod.common.vector.Vector3f;
 import com.flansmodultimate.common.driveables.EnumDriveablePart;
 import com.flansmodultimate.common.driveables.SeatInfo;
+import com.flansmodultimate.common.driveables.SurfaceOnlyWeapons;
 import com.flansmodultimate.common.driveables.armor.VehicleArmorSpecReader;
 import com.flansmodultimate.common.driveables.damage.AmmoRackCookOff;
 import com.flansmodultimate.common.driveables.optics.FcsReadout;
+import com.flansmodultimate.common.driveables.optics.Periscope;
 import com.flansmodultimate.common.driveables.physics.AirshipLift;
 import com.flansmodultimate.common.driveables.physics.EnumVehicleCategory;
 import com.flansmodultimate.common.driveables.physics.LabjacThrottle;
@@ -15,6 +17,7 @@ import com.flansmodultimate.config.ModCommonConfig;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
+import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.util.Mth;
 
@@ -135,6 +138,17 @@ public class VehicleType extends DriveableType
     /** Ticks of oxygen the crew has while submerged. */
     protected float maxOxygen = 9001F;
     protected boolean unlimitedOxygen;
+    /** What the driver of a submerged diving vehicle looks through, or null without a periscope. */
+    @Nullable
+    protected Periscope periscope;
+    /** The weapons that cannot fire while the vehicle is submerged. */
+    protected SurfaceOnlyWeapons surfaceOnlyWeapons = SurfaceOnlyWeapons.NONE;
+    /** Seconds the battery drives the submerged hull at full power, or 0 for an engine that runs at any depth. */
+    protected float batterySeconds;
+    /** Seconds the engine needs on the surface to fill the empty battery. */
+    protected float batteryChargeSeconds;
+    /** Share of the surface speed the submerged hull reaches. */
+    protected float submergedSpeed = 1F;
     /** Labjac {@code airship}: gas carries the vehicle, whose driver climbs and sinks with the surface and dive keys. */
     protected boolean airship;
     /** Labjac {@code maxAltitude}: the height an airship climbs to. */
@@ -205,10 +219,31 @@ public class VehicleType extends DriveableType
         if (Float.isFinite(oxygen) && oxygen > 0F)
             maxOxygen = oxygen;
         unlimitedOxygen = readValue("UnlimitedOxygen", unlimitedOxygen, file);
+        if (canDive)
+            readSubmarine(file);
         airship = readValue("airship", airship, file);
         float altitude = readValue("maxAltitude", maxAltitude, file);
         if (Float.isFinite(altitude))
             maxAltitude = altitude;
+    }
+
+    /** What only real submarines have. None of it is assumed, so that packs without these keys keep their balance. */
+    private void readSubmarine(TypeFile file)
+    {
+        periscope = Periscope.read(key -> readValuesInLines(key, file).orElse(List.of()), optics.overlay(0), warning -> logError(warning, file));
+        surfaceOnlyWeapons = SurfaceOnlyWeapons.read(readValuesInLines("SurfaceOnlyWeapons", file).orElse(List.of()), warning -> logError(warning, file));
+        float battery = readValue("BatterySeconds", batterySeconds, file);
+        batterySeconds = Float.isFinite(battery) ? Math.max(0F, battery) : 0F;
+        float charging = readValue("BatteryChargeSeconds", batterySeconds, file);
+        batteryChargeSeconds = Float.isFinite(charging) && charging > 0F ? charging : batterySeconds;
+        float speed = readValue("SubmergedSpeed", submergedSpeed, file);
+        if (Float.isFinite(speed) && speed > 0F)
+            submergedSpeed = speed;
+    }
+
+    public boolean hasBattery()
+    {
+        return batterySeconds > 0F;
     }
 
     private void readFireControl(TypeFile file)

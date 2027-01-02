@@ -65,12 +65,17 @@ public class Seat extends FlanEntity implements IControllable, ISeat, SeatVisual
     private static final EntityDataAccessor<Boolean> DATA_THERMAL = SynchedEntityData.defineId(Seat.class, EntityDataSerializers.BOOLEAN);
     private final OpticsState opticsState = new OpticsState();
     private Entity opticsOccupant;
+    /** What the occupant last looked through: a submarine changes from its binoculars to its periscope. */
+    private VehicleOptics lastOptics;
 
     @Nullable
     public VehicleOptics getOptics()
     {
         if (seatInfo == null || driveable == null || driveable.getConfigType() == null)
             return null;
+        Periscope periscope = isDriverSeat() && driveable instanceof Vehicle vehicle ? vehicle.getPeriscope() : null;
+        if (periscope != null)
+            return periscope.getOptics();
         return isDriverSeat() && !seatInfo.getOptics().isOpticsMode() ? driveable.getConfigType().getOptics() : seatInfo.getOptics();
     }
 
@@ -115,19 +120,27 @@ public class Seat extends FlanEntity implements IControllable, ISeat, SeatVisual
         return inherited == null ? own : inherited.getOptics().getHud();
     }
 
+    /** Whether the driver has only the periscope to look through, and it does not reach over the water. */
+    private boolean isPeriscopeBlocked()
+    {
+        return isDriverSeat() && driveable instanceof Vehicle vehicle && vehicle.getPeriscope() != null && !vehicle.isPeriscopeClear();
+    }
+
     private void updateOptics(boolean toggle, boolean cycle)
     {
         Entity occupant = getFirstPassenger();
-        if (opticsOccupant != occupant)
+        VehicleOptics definition = getOptics();
+        if (opticsOccupant != occupant || lastOptics != definition)
         {
             opticsState.reset();
             opticsOccupant = occupant;
+            lastOptics = definition;
         }
-        VehicleOptics definition = getOptics();
         // As in the reference, authored optics work independently of the teams
         // permission for the optional, unconfigured driver zoom.
         boolean allowed = occupant instanceof Player && occupant.isAlive() && definition != null && driveable != null && driveable.isAlive()
-            && (definition.available() || isDriverSeat() && driveable instanceof Vehicle && TeamsManager.getInstance().isVehiclesCanZoom());
+            && (definition.available() || isDriverSeat() && driveable instanceof Vehicle && TeamsManager.getInstance().isVehiclesCanZoom())
+            && !isPeriscopeBlocked();
         boolean wasActive = opticsState.isActive();
         if (definition == null)
             opticsState.reset();

@@ -2556,6 +2556,13 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         };
     }
 
+    /** @return whether the gun of a seat cannot fire where the driveable is now, such as a deck gun under water */
+    @SuppressWarnings("java:S1172") // Vehicle decides by the seat
+    public boolean isSeatGunLocked(int seatIndex)
+    {
+        return false;
+    }
+
     protected boolean canFireWeaponBank(boolean secondary)
     {
         if (isFollowingHook() || isEngineDisabled() || configType != null && weaponHeat.locked(configType.getOverheatLimit()) || ticksRepairing > 0 || !epicShipWeaponsAllowed())
@@ -4441,7 +4448,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     /** One shot from a seat gun. Returns false when the seat had nothing to fire. */
     private boolean firePassengerGun(Seat seat, SeatInfo info, GunType gun, int index)
     {
-        if (isFollowingHook() || configType != null && weaponHeat.locked(configType.getOverheatLimit()) || ticksRepairing > 0 || !epicShipWeaponsAllowed())
+        if (isSeatGunLocked(index) || isFollowingHook() || configType != null && weaponHeat.locked(configType.getOverheatLimit()) || ticksRepairing > 0 || !epicShipWeaponsAllowed())
             return false;
         DriveableData data = initializedData();
         int ammoSlot = info.getGunnerID();
@@ -5354,13 +5361,19 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         if (optics == null || !optics.isHasCamera())
             return getInterpolatedRiderWorldPosition(seat.getSeatIndex(), 1.12D, partialTick);
         float partial = Mth.clamp(partialTick, 0F, 1F);
-        Vec3 root = new Vec3(Mth.lerp(partial, xo, getX()), Mth.lerp(partial, yo, getY()), Mth.lerp(partial, zo, getZ()));
         Vec3 local = attachmentModelLocal(optics.getCamera());
         if (optics.isDriverDefinition())
             local = turretPointToLocal(local, Mth.rotLerp(partial, prevTurretYaw, getTurretYaw()), 0F);
         else if (seat.getSeatInfo() != null && isTurretMountedPart(seat.getSeatInfo().getPart()))
             local = turretPointToLocal(local, Mth.rotLerp(partial, prevTurretYaw, getTurretYaw()),
                 seat.getSeatInfo().getPart() == EnumDriveablePart.BARREL ? Mth.rotLerp(partial, prevTurretPitch, getTurretPitch()) : 0F);
+        return interpolatedModelPoint(local, partial);
+    }
+
+    /** @return where a point fixed to the hull is between this tick and the last one */
+    protected Vec3 interpolatedModelPoint(Vec3 local, float partial)
+    {
+        Vec3 root = new Vec3(Mth.lerp(partial, xo, getX()), Mth.lerp(partial, yo, getY()), Mth.lerp(partial, zo, getZ()));
         return root.add(modelLocalDirectionToWorld(local, Mth.rotLerp(partial, prevYaw, getYaw()), Mth.rotLerp(partial, prevPitch, getPitch()), Mth.rotLerp(partial, prevRoll, getRoll())));
     }
 

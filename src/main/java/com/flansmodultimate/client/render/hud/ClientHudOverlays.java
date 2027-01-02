@@ -15,7 +15,10 @@ import com.flansmodultimate.client.medicine.BleedingHud;
 import com.flansmodultimate.client.render.effects.SuppressionOverlay;
 import com.flansmodultimate.client.teams.TeamsClientState;
 import com.flansmodultimate.client.tutorial.TutorialClient;
+import com.flansmodultimate.common.driveables.optics.Periscope;
 import com.flansmodultimate.common.driveables.physics.HoverFlight;
+import com.flansmodultimate.common.driveables.physics.SubmarineDiving;
+import com.flansmodultimate.common.driveables.physics.SubmarineDiving.DepthWarning;
 import com.flansmodultimate.common.entity.*;
 import com.flansmodultimate.common.guns.EnumFireMode;
 import com.flansmodultimate.common.guns.reload.GunReloader;
@@ -101,6 +104,8 @@ public final class ClientHudOverlays
     private static final float WOUNDED_FLASH_FADE_TICKS = 20F;
     /** Fraction of a flashbang's duration spent fading back out. */
     private static final float FLASH_FADE_FRACTION = 0.4F;
+    /** Share of a submarine's air or battery below which its line turns to a warning. */
+    private static final float LOW_SUPPLY = 0.25F;
     private static final double[] BAR_X_OFFSETS = {2.0, 19.0, 36.0, 53.0, 70.0, 87.0, 104.0};
 
     /** Altitude, ceiling and commanded lift of an airship. */
@@ -234,13 +239,19 @@ public final class ClientHudOverlays
         g.drawCenteredString(mc.font, action, sw / 2, y + 11, 0xFFFFFF);
     };
 
-    /** Depth and oxygen of a diving vehicle or the altitude of an airship, for its driver. */
+    /** Depth, air and battery of a diving vehicle or the altitude of an airship, for its driver, and a gunner's gun that is under water. */
     public static final HudOverlayPlatform.HudLayer SUBMARINE = (g, partialTick, sw, sh) ->
     {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
-        if (player == null || mc.options.hideGui || !(player.getVehicle() instanceof Seat seat) || !seat.isDriverSeat() || !(seat.getDriveable() instanceof Vehicle vehicle))
+        if (player == null || mc.options.hideGui || !(player.getVehicle() instanceof Seat seat) || !(seat.getDriveable() instanceof Vehicle vehicle))
             return;
+        if (!seat.isDriverSeat())
+        {
+            if (seat.getGunRounds() >= 0 && vehicle.isSeatGunLocked(seat.getSeatIndex()))
+                sideLine(g, Component.translatable("gui.flansmodultimate.submarine.gun_locked"), sw, sh, 22, 0xFF5555);
+            return;
+        }
         VehicleType type = vehicle.getVehicleType();
         if (type != null && type.isAirship())
             drawAirshipStatus(g, vehicle, type, sw, sh);
@@ -249,13 +260,57 @@ public final class ClientHudOverlays
         double depth = vehicle.getDiveDepth();
         String depthText = Double.isFinite(depth) ? String.format(Locale.ROOT, "%.0f", depth) : "-";
         float oxygen = vehicle.getOxygen();
-        int share = type.isUnlimitedOxygen() ? 100 : Math.round(100F * oxygen / Math.max(1F, type.getMaxOxygen()));
+        // In tenths, so that a hull holding its depth never reads -0.0
+        String rate = String.format(Locale.ROOT, "%+.1f", Math.round((vehicle.yo - vehicle.getY()) * 200D) / 10D);
         boolean empty = !type.isUnlimitedOxygen() && oxygen <= 0.1F;
-        Component label = empty ? Component.translatable("gui.flansmodultimate.submarine.no_oxygen")
-            : Component.translatable("gui.flansmodultimate.submarine.status", depthText, share);
-        boolean crushing = Double.isFinite(depth) && depth > type.getMaxDepth();
-        sideLine(g, label, sw, sh, 22, empty || crushing ? 0xFF5555 : share < 25 ? 0xFFAA00 : 0xFFFFFF);
+        boolean low = !type.isUnlimitedOxygen() && oxygen < type.getMaxOxygen() * LOW_SUPPLY;
+        Component label;
+        if (empty)
+            label = Component.translatable("gui.flansmodultimate.submarine.no_oxygen");
+        else if (type.isUnlimitedOxygen())
+            label = Component.translatable("gui.flansmodultimate.submarine.status_unlimited", depthText, rate);
+        else
+            label = Component.translatable("gui.flansmodultimate.submarine.status", depthText, rate, SubmarineDiving.seconds(oxygen));
+        sideLine(g, label, sw, sh, 22, supplyColor(empty, low));
+        drawDepthWarning(g, DepthWarning.of(depth, type.getMaxDepth()), player.tickCount, sw, sh);
+        drawBattery(g, vehicle, type, sw, sh);
+        Periscope periscope = vehicle.getPeriscope();
+        if (periscope != null)
+        {
+            boolean clear = vehicle.isPeriscopeClear();
+            sideLine(g, Component.translatable(clear ? "gui.flansmodultimate.submarine.periscope" : "gui.flansmodultimate.submarine.periscope_deep", Math.round(periscope.getMaxDepth())), sw, sh, 66,
+                clear ? 0x55FF55 : 0xAAAAAA);
+        }
     };
+
+    /** Warns of the crush depth in the middle of the screen, as the Labjac fork does. */
+    private static void drawDepthWarning(GuiGraphics g, DepthWarning warning, int tick, int sw, int sh)
+    {
+        if (warning == DepthWarning.NONE)
+            return;
+        int color = warning == DepthWarning.APPROACHING || warning == DepthWarning.CRUSHING && tick % 10 >= 5 ? 0xFFAA00 : 0xFF5555;
+        g.drawCenteredString(Minecraft.getInstance().font, Component.translatable("gui.flansmodultimate.submarine.depth." + warning.name().toLowerCase(Locale.ROOT)), sw / 2, sh / 2 + 46, color);
+    }
+
+    private static void drawBattery(GuiGraphics g, Vehicle vehicle, VehicleType type, int sw, int sh)
+    {
+        if (!type.hasBattery())
+            return;
+        float share = vehicle.getBatteryCharge() / type.getBatterySeconds();
+        if (vehicle.isChargingBattery())
+            sideLine(g, Component.translatable("gui.flansmodultimate.submarine.battery_charging", Mth.floor(100F * share)), sw, sh, 44, 0x55FF55);
+        else if (share <= 0F)
+            sideLine(g, Component.translatable("gui.flansmodultimate.submarine.battery_empty"), sw, sh, 44, 0xFF5555);
+        else
+            sideLine(g, Component.translatable("gui.flansmodultimate.submarine.battery", Mth.ceil(100F * share)), sw, sh, 44, supplyColor(false, share < LOW_SUPPLY));
+    }
+
+    private static int supplyColor(boolean empty, boolean low)
+    {
+        if (empty)
+            return 0xFF5555;
+        return low ? 0xFFAA00 : 0xFFFFFF;
+    }
 
     /** Whether the driver's radar is emitting, green while active and red while passive, with the key that switches it. The radar screen says so itself. */
     public static final HudOverlayPlatform.HudLayer RADAR = (g, partialTick, sw, sh) ->

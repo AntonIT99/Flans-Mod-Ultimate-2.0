@@ -66,6 +66,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RenderArmEvent;
+import net.neoforged.neoforge.client.event.RenderBlockScreenEffectEvent;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.RenderLivingEvent;
@@ -753,6 +754,14 @@ public final class ClientEventHandler
         }
         if (event.getEntity() instanceof Player player ? TeamsClientState.shouldHideNameTag(player) : event.getEntity() instanceof Mob && TeamsClientState.shouldHideBotNameTags())
             ClientPlatform.hideNameTag(event);
+    }
+
+    /** The water the player sits in is not drawn over the view from a periscope above it. */
+    @SubscribeEvent
+    public static void onRenderWaterOverlay(RenderBlockScreenEffectEvent event)
+    {
+        if (event.getOverlayType() == RenderBlockScreenEffectEvent.OverlayType.WATER && VehicleOpticsClient.periscopeView())
+            event.setCanceled(true);
     }
 
     @SubscribeEvent
