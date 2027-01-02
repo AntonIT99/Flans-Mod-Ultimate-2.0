@@ -163,6 +163,8 @@ bots do not replace real-client rendering, GUI or modded-physics checks.
 - For auditing and updating the wiki `ConfigReference.md` so it exhaustively and
   accurately documents the current legacy content-pack parsers, read
   `.agents/skills/config-reference-audit/SKILL.md` before auditing.
+- For starting a task in a session of its own on the PC with the most free capacity (`/start-task`), read
+  `.agents/skills/start-task/SKILL.md`; `scripts/pick-pc.ps1` measures the PCs and chooses.
 - Before writing a changelog or bumping `mod_version`, `archiveVersion` or `api_version`,
   read `docs/changelogs.md`.
 
