@@ -40,8 +40,8 @@ Three scripts, none of which waits for another session. The workflow itself is i
 
 ## After the push: the tests on GitHub
 
-- `.github/workflows/build.yml` runs all tests of both versions and builds the main jars on every push to `master`. A newer push
-  cancels the running one. Nobody waits for it: the user says when it is red.
+- `.github/workflows/build.yml` runs all tests of both versions and builds the main jars on every push to `master`. A running
+  build finishes; of the pushes made meanwhile only the newest is tested next. Nobody waits for it: the user says when it is red.
 - A job of its own repeats the tests with the Star Wars pack. That repository is private and the logs are public, so the log only names
   the failed tests; run those here with `validate.ps1 -Tests` for the details. Other packs are only there in the release workflow.
 - A push to a pack alone starts nothing; its tests run with the next push to the main repository.
