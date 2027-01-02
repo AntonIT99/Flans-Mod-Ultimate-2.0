@@ -75,7 +75,6 @@ Only when the user asks for a game test, a reproduction in Minecraft, multiplaye
 | Anything in the Star Wars pack | `src/wolffstarwarspack/AGENTS.md` |
 | Decompiling bytecode-only reference classes | `.agents/skills/mod-class-decompilation/SKILL.md` |
 | The wiki `ConfigReference.md` | `.agents/skills/config-reference-audit/SKILL.md` |
-| Starting a task on the PC with the most free capacity (`/start-task`) | `.agents/skills/start-task/SKILL.md` |
 | A changelog, or `mod_version`, `archiveVersion`, `api_version` | `docs/changelogs.md` |
 | A mixin or mixin config | `src/main/java/com/flansmodultimate/mixin/AGENTS.md`; at most one mixin class per target |
 | Bundled texture indexes and muzzle measurements | `docs/bundled-pack-indexes.md`; never hand-edit the generated JSON |
