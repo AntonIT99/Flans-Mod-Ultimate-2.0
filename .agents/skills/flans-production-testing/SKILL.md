@@ -29,7 +29,8 @@ repository: ask the user or use what memory has.
 Run the scripts from the repository root; each explains its arguments with `--help`.
 
 1. **Build and test** both versions through `scripts/run-validation.ps1` (`docs/validation.md`): all release JARs and the
-   full `test` tasks. Wait for the result before drawing conclusions. A JAR task may have finished although a later test failed.
+   full `test` and `releaseTest` tasks; the latter holds checks the normal build leaves out, such as asset conflicts between
+   packs. Wait for the result before drawing conclusions. A JAR task may have finished although a later test failed.
    `build/libs` keeps JARs of older versions, which the scripts would install too: copy only the release JARs into a separate
    folder with the same `versions/<version>/build/libs` layout and run the scripts from there.
 2. **Look into the JARs**: `scripts/check_jars.py` checks descriptors, class versions, mixin configs, JSON, duplicate and

@@ -461,8 +461,21 @@ dependencies {
     compileOnly "maven.modrinth:distanthorizonsapi:$version_distant_horizons_api"
 }
 
+// Tests tagged 'release' check all bundled content and run only before a release, not in the normal build.
 tasks.named('test', Test) {
-    useJUnitPlatform()
+    useJUnitPlatform { excludeTags 'release' }
+}
+tasks.register('releaseTest', Test) {
+    group = 'verification'
+    description = 'Runs the checks of all bundled content that are only needed before a release.'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform { includeTags 'release' }
+    // The checks read the content packs, which Gradle does not know as inputs.
+    outputs.upToDateWhen { false }
+    outputs.cacheIf { false }
+}
+tasks.withType(Test).configureEach {
     // Many tests read repository files by relative path.
     workingDir = rootProject.projectDir
     systemProperty 'fmu.versionDirectory', rootProject.relativePath(projectDir)

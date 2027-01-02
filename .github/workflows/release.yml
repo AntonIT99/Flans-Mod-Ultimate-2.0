@@ -200,7 +200,7 @@ jobs:
         run: |
           chmod +x gradlew
           # shellcheck disable=SC2086 # the task list is deliberately split
-          ./gradlew "$PROJECT:test" $TASKS -PcurseforgeDryRun=true -PmodrinthDryRun=true --stacktrace --console=plain
+          ./gradlew "$PROJECT:test" "$PROJECT:releaseTest" $TASKS -PcurseforgeDryRun=true -PmodrinthDryRun=true --stacktrace --console=plain
 
       - name: Keep the jars
         if: steps.detect.outputs.release == 'true'

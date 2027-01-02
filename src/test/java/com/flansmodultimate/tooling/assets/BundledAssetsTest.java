@@ -1,5 +1,6 @@
 package com.flansmodultimate.tooling.assets;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -20,8 +21,9 @@ class BundledAssetsTest
     @TempDir
     Path repository;
 
-    /** Every bundled module and the main mod share one game, so their assets must not disagree. */
+    /** Every bundled module and the main mod share one game, so their assets must not disagree. Scans every pack, so it runs only before a release. */
     @Test
+    @Tag("release")
     void bundledAssetsHaveNoConflicts() throws IOException
     {
         List<String> violations = BundledAssets.scan(Path.of("")).violations();
@@ -97,9 +99,9 @@ class BundledAssetsTest
         write(OFFICIAL + "flans_content/modern/assets/flansmod/models/item/t90.json", "{\"textures\": {\"layer0\": \"flansmod:item/tiger\", \"layer1\": \"flansmod:item/shared\"}}");
         write(OFFICIAL + "flans_content/modern/definitions/vehicles/T90.txt", "ShortName t90\nIcon shared\nShootSound TigerShoot\nAddItem tigershoot\n");
 
-        assertEquals(List.of(
-            "officialpacks/modern flansmod/models/item/t90.json refers to flansmod/textures/item/tiger.png, which only officialpacks/ww2 ship in their own assets; move it to shared assets",
-            "officialpacks/modern definitions/vehicles/T90.txt:3 names 'TigerShoot', which only officialpacks/ww2 ship in their own assets; move it to shared assets"),
+        assertEquals(
+            List.of("officialpacks/modern flansmod/models/item/t90.json refers to flansmod/textures/item/tiger.png, which only officialpacks/ww2 ship in their own assets; move it to shared assets",
+                "officialpacks/modern definitions/vehicles/T90.txt:3 names 'TigerShoot', which only officialpacks/ww2 ship in their own assets; move it to shared assets"),
             scan().violations());
     }
 
@@ -121,8 +123,7 @@ class BundledAssetsTest
         write(OFFICIAL + "flans_content/modern/definitions/guns/Deagle.txt",
             "ShortName deagle\nShootSound None\nPaintjob Gold Gold orange 16\nAdvPaintjob Tiger Gold Gold orange 16\nPaintjob Pink orange\n");
 
-        assertEquals(List.of(
-            "officialpacks/modern definitions/guns/Deagle.txt:5 names 'orange', which only officialpacks/ww2 ship in their own assets; move it to shared assets"),
+        assertEquals(List.of("officialpacks/modern definitions/guns/Deagle.txt:5 names 'orange', which only officialpacks/ww2 ship in their own assets; move it to shared assets"),
             scan().violations());
     }
 
@@ -149,7 +150,7 @@ class BundledAssetsTest
     {
         // A grey texture stored as greyscale and as RGB: other bytes, same pixels, as after lossless recompression.
         BufferedImage grey = new BufferedImage(2, 1, BufferedImage.TYPE_BYTE_GRAY);
-        grey.getRaster().setSamples(0, 0, 2, 1, 0, new int[] {0x83, 0x20});
+        grey.getRaster().setSamples(0, 0, 2, 1, 0, new int[]{0x83, 0x20});
         BufferedImage rgb = new BufferedImage(2, 1, BufferedImage.TYPE_INT_RGB);
         rgb.setRGB(0, 0, 0x838383);
         rgb.setRGB(1, 0, 0x202020);

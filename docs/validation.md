@@ -38,5 +38,7 @@ Three scripts, none of which waits for another session. The workflow itself is i
 ## On request only
 
 - Qodana inspections: `docs/intellij-inspections.md`.
+- Checks of all bundled content that only run before a release, such as asset conflicts between packs: the `releaseTest` task of each
+  version, which runs the tests tagged `release`. The release workflow includes it.
 - Release jars: `scripts/build-jars.bat`.
 - Games and profiling on the second PC: `docs/second-pc.md`.
