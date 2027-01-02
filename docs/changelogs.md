@@ -23,7 +23,8 @@ Before writing to a changelog, determine the file to write to:
      a module already on a newer line keeps its version. The main mod becomes `2.X` without a trailing `.0`, for example `2.2.2` to
      `2.3`; the NPC module becomes `2.X.0`, for example `2.2.1` to `2.3.0`. Also update the main-mod
      `versionRange` in both `versions/*/src/npcs/resources/META-INF/*mods.toml` files, for example to `[2.3,2.4)`, and
-     set `api_version` to the new `2.X`.
+     set `api_version` to the new `2.X`. The Star Wars pack uses internal classes too, so give it the same range in both
+     `src/wolffstarwarspack/versions/*/resources/META-INF/*mods.toml` files.
    - Other change: if the module's current version equals its last release, increment `Y` of that
      module only, for example main mod `2.2` to `2.2.1` or `2.2.1` to `2.2.2`, NPC `2.2.1` to `2.2.2`.
      The NPC module always has three numbers.
