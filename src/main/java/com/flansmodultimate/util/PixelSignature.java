@@ -30,33 +30,34 @@ public final class PixelSignature
         ColorModel model = image.getColorModel();
         int bands = raster.getNumBands();
         int bits = model.getComponentSize(0);
-        int[] sample = new int[bands];
         MessageDigest digest = sha256();
         digest.update(ByteBuffer.allocate(8).putInt(image.getWidth()).putInt(image.getHeight()).array());
-        ByteBuffer row = ByteBuffer.allocate(image.getWidth() * Integer.BYTES);
+        IndexColorModel indexed = model instanceof IndexColorModel palette ? palette : null;
+        int width = image.getWidth();
+        int[] samples = new int[width * bands];
+        ByteBuffer row = ByteBuffer.allocate(width * Integer.BYTES);
         for (int y = 0; y < image.getHeight(); y++)
         {
             row.clear();
-            for (int x = 0; x < image.getWidth(); x++)
-            {
-                raster.getPixel(x, y, sample);
-                row.putInt(model instanceof IndexColorModel indexed ? indexed.getRGB(sample[0]) : argb(sample, bands, bits));
-            }
+            // Whole rows: reading pixel by pixel took most of the time of comparing textures.
+            raster.getPixels(0, y, width, 1, samples);
+            for (int offset = 0; offset < samples.length; offset += bands)
+                row.putInt(indexed != null ? indexed.getRGB(samples[offset]) : argb(samples, offset, bands, bits));
             digest.update(row.array());
         }
         return HexFormat.of().formatHex(digest.digest());
     }
 
-    private static int argb(int[] sample, int bands, int bits)
+    private static int argb(int[] samples, int offset, int bands, int bits)
     {
-        int red = to8Bit(sample[0], bits);
-        int green = bands >= 3 ? to8Bit(sample[1], bits) : red;
-        int blue = bands >= 3 ? to8Bit(sample[2], bits) : red;
+        int red = to8Bit(samples[offset], bits);
+        int green = bands >= 3 ? to8Bit(samples[offset + 1], bits) : red;
+        int blue = bands >= 3 ? to8Bit(samples[offset + 2], bits) : red;
         int alpha = 255;
         if (bands == 2)
-            alpha = to8Bit(sample[1], bits);
+            alpha = to8Bit(samples[offset + 1], bits);
         else if (bands == 4)
-            alpha = to8Bit(sample[3], bits);
+            alpha = to8Bit(samples[offset + 3], bits);
         return alpha << 24 | red << 16 | green << 8 | blue;
     }
 

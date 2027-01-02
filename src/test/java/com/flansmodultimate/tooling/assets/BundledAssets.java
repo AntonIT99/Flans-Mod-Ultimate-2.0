@@ -11,12 +11,17 @@ import org.jetbrains.annotations.Nullable;
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
+import java.io.InterruptedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.*;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -35,6 +40,8 @@ public final class BundledAssets
 {
     /** Source sets that never ship in a game. */
     private static final Set<String> EXCLUDED_SOURCE_SETS = Set.of("test", "npcGameTest");
+    /** Enough to keep the disk busy without exhausting the test heap with decoded textures. */
+    private static final int HASH_THREADS = 6;
     private static final String MAIN = "main";
     private static final String MAIN_MOD_ID = "flansmodultimate";
     private static final String FILE = "file";
@@ -177,8 +184,8 @@ public final class BundledAssets
     public Occurrence defaultWinner(List<Occurrence> occurrences)
     {
         List<String> order = soundPriorityOrder();
-        return occurrences.stream().min(Comparator.comparingInt((Occurrence occurrence) -> order.indexOf(occurrence.tree().module()))
-            .thenComparing(occurrence -> occurrence.tree().pack() != null)).orElseThrow();
+        return occurrences.stream().min(Comparator.comparingInt((Occurrence occurrence) -> order.indexOf(occurrence.tree().module())).thenComparing(occurrence -> occurrence.tree().pack() != null))
+            .orElseThrow();
     }
 
     public String modId(String module)
@@ -266,9 +273,9 @@ public final class BundledAssets
 
     private void read(Tree tree, Map<Item, List<Map.Entry<Tree, Path>>> files) throws IOException
     {
-        try (Stream<Path> walk = Files.walk(tree.assets()))
+        try (Stream<Path> walk = regularFiles(tree.assets()))
         {
-            for (Path file : walk.filter(Files::isRegularFile).sorted().toList())
+            for (Path file : walk.sorted().toList())
             {
                 String relative = tree.assets().relativize(file).toString().replace('\\', '/');
                 int slash = relative.indexOf('/');
@@ -287,6 +294,12 @@ public final class BundledAssets
                 }
             }
         }
+    }
+
+    /** The directory listing already tells files from folders; asking for each of the tens of thousands of files again is slow. */
+    private static Stream<Path> regularFiles(Path folder) throws IOException
+    {
+        return Files.find(folder, Integer.MAX_VALUE, (path, attributes) -> attributes.isRegularFile());
     }
 
     /** The object holding the entries of a merged file, where they do not sit at its root. */
@@ -324,23 +337,46 @@ public final class BundledAssets
             items.computeIfAbsent(new Item(kind, entry.getKey()), ignored -> new ArrayList<>()).add(new Occurrence(tree, canonical(entry.getValue()), 0));
     }
 
-    /** Hashes only files that more than one tree ships. */
+    /** Hashes only files that more than one tree ships, on several threads: thousands of textures have to be decoded. */
     private void hash(Map<Item, List<Map.Entry<Tree, Path>>> files) throws IOException
     {
-        for (Map.Entry<Item, List<Map.Entry<Tree, Path>>> item : files.entrySet())
+        ExecutorService threads = Executors.newFixedThreadPool(Math.min(HASH_THREADS, Runtime.getRuntime().availableProcessors()));
+        try
         {
-            if (item.getValue().size() < 2)
-                continue;
-            List<Occurrence> occurrences = new ArrayList<>();
-            for (Map.Entry<Tree, Path> copy : item.getValue())
+            Map<Item, Future<List<Occurrence>>> hashes = new LinkedHashMap<>();
+            for (Map.Entry<Item, List<Map.Entry<Tree, Path>>> item : files.entrySet())
             {
-                byte[] bytes = Files.readAllBytes(copy.getValue());
-                occurrences.add(new Occurrence(copy.getKey(), HexFormat.of().formatHex(sha256().digest(bytes)), bytes.length));
+                if (item.getValue().size() > 1)
+                    hashes.put(item.getKey(), threads.submit(() -> occurrences(item.getKey(), item.getValue())));
             }
-            if (item.getKey().name().endsWith(".png") && occurrences.stream().map(Occurrence::value).distinct().count() > 1)
-                occurrences = pixelOccurrences(item.getValue(), occurrences);
-            items.put(item.getKey(), occurrences);
+            for (Map.Entry<Item, Future<List<Occurrence>>> hash : hashes.entrySet())
+                items.put(hash.getKey(), hash.getValue().get());
         }
+        catch (ExecutionException e)
+        {
+            throw new IOException("Could not hash the bundled assets", e.getCause());
+        }
+        catch (InterruptedException e)
+        {
+            Thread.currentThread().interrupt();
+            throw new InterruptedIOException("Interrupted while hashing the bundled assets");
+        }
+        finally
+        {
+            threads.shutdownNow();
+        }
+    }
+
+    private static List<Occurrence> occurrences(Item item, List<Map.Entry<Tree, Path>> copies) throws IOException
+    {
+        List<Occurrence> occurrences = new ArrayList<>();
+        for (Map.Entry<Tree, Path> copy : copies)
+        {
+            byte[] bytes = Files.readAllBytes(copy.getValue());
+            occurrences.add(new Occurrence(copy.getKey(), HexFormat.of().formatHex(sha256().digest(bytes)), bytes.length));
+        }
+        boolean differs = occurrences.stream().map(Occurrence::value).distinct().count() > 1;
+        return differs && item.name().endsWith(".png") ? pixelOccurrences(copies, occurrences) : occurrences;
     }
 
     /**
@@ -350,11 +386,19 @@ public final class BundledAssets
     private static List<Occurrence> pixelOccurrences(List<Map.Entry<Tree, Path>> copies, List<Occurrence> occurrences) throws IOException
     {
         List<Occurrence> result = new ArrayList<>();
+        // Byte-identical copies are decoded once.
+        Map<String, String> digests = new HashMap<>();
         for (int i = 0; i < copies.size(); i++)
         {
             Occurrence occurrence = occurrences.get(i);
-            String pixels = pixelDigest(copies.get(i).getValue());
-            result.add(pixels == null ? occurrence : new Occurrence(occurrence.tree(), pixels, occurrence.size()));
+            String value = digests.get(occurrence.value());
+            if (value == null)
+            {
+                String pixels = pixelDigest(copies.get(i).getValue());
+                value = pixels == null ? occurrence.value() : pixels;
+                digests.put(occurrence.value(), value);
+            }
+            result.add(new Occurrence(occurrence.tree(), value, occurrence.size()));
         }
         return result;
     }
@@ -443,9 +487,9 @@ public final class BundledAssets
                 foreignNames.put(tree, names(treeFiles.get(tree)));
         }
         List<String> violations = new ArrayList<>();
-        try (Stream<Path> walk = Files.walk(pack.root()))
+        try (Stream<Path> walk = regularFiles(pack.root()))
         {
-            for (Path file : walk.filter(Files::isRegularFile).filter(path -> path.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".txt"))
+            for (Path file : walk.filter(path -> path.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".txt"))
                 .filter(path -> !path.startsWith(pack.root().resolve(ASSETS)) && !path.startsWith(pack.root().resolve("data"))).sorted().toList())
             {
                 List<String> lines = new String(Files.readAllBytes(file), StandardCharsets.UTF_8).lines().toList();
