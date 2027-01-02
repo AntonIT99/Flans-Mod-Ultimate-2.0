@@ -14,38 +14,37 @@ script and, below its `src/`, the files only that version uses, in the same modu
 | 1.21.1 (NeoForge) | `:neoforge-1.21.1` | 21 | `versions/1.21.1/run/` |
 
 - Both versions behave the same; support for the Sable mod is the only intended difference. A feature or fix is
-  finished when it compiles and passes its unit tests on both; which versions need a game run is decided under
+  finished when the background build of both is green; which versions need a game run is decided under
   "On-demand game testing".
 - Write new code in `src/`. Give a class a copy per version only where the Minecraft or loader APIs force it, keep that
   part small, and never keep the same file in `src/` and a version folder. Shared code uses Java 17 features only.
 - Prefix Gradle tasks with the project. Output is in `versions/<version>/build`.
 
-## Main and dev worktrees
+## Work, check, push
 
-The main checkout only holds `master` in a compiling state, because the user tests there. All other work
-happens in three permanent worktrees next to it, `../Flans-Mod-Ultimate-2.0-dev`, `-dev2` and `-dev3`, each with a linked worktree of every nested
-pack repository.
+The main checkout is the user's test checkout: it only follows commits whose build and tests passed, and nobody edits there or in its
+packs. Work happens in the dev worktrees next to it, `../Flans-Mod-Ultimate-2.0-dev`, `-dev2` and `-dev3`, each with a linked worktree
+of every nested pack repository.
 
-- Never edit in the main checkout or its nested packs, however small the change: also no fixes during a game test, no temporary
-  test files and no documentation. Go to a free dev worktree before the first edit, and start validation and games from there.
-- Only commits that compile reach the main checkout, by the fast-forward below. The feature need not be finished for players: bring
-  over compiling steps of it, but never partial code edits.
-- A dev worktree is free when it and all its packs are on a detached `HEAD` without changes. Take the first free one, run
-  `scripts/land.ps1 -SyncOnly` in it, which brings `master` of the main checkout and its packs up to what another PC has landed, and then
-  `git switch --detach master` in it and in each pack to bring them up to date. Leave one with another task's work alone. Make a temporary worktree only when none is free.
-- A branch can be checked out in only one worktree, so start with `git switch -c <feature> master` there, also in each pack you change.
-  Do so before anything else: the branch shows other sessions that the worktree is taken.
-- When a commit compiles on both versions, together with the packs it needs, land it with `scripts/land.ps1` and the options of its check, in the
-  background: it rebases and checks, waits for its turn, takes over what another PC has landed, pushes, fast-forwards the main checkout and
-  changed packs, and frees the dev worktree.
-  Do not edit the worktree until it ends. Add `-Checked` if the same check has passed. If uncommitted edits in the main checkout block it, do not stash or overwrite them: say so. Do not
-  merge by hand or with a script of your own, which would make others repeat their checks.
-- After starting a landing in the background, run no command that waits for it, such as a loop over its output file: you are notified when it
-  ends, and until then the session could not react to the user. Go on with other work or end the turn, following "Waiting for checks and
-  landings" below.
-- Each has its own builds, validation queue and game directories. Start only one local game across all checkouts.
-- Never remove them, or run `git clean -x` in them: their game directories and the packs would be lost.
+1. **Take a worktree.** One is free when it and its packs are on a detached `HEAD` without changes. In the first free one run
+   `powershell -NoProfile -File scripts/land.ps1 -Start <branch>`: it fetches and puts you on a branch at the newest `master`. The
+   branch shows other sessions that the worktree is taken. Make a temporary worktree only when none is free.
+2. **Check.** `powershell -NoProfile -File scripts/validate.ps1 -Files '<path1;path2>'` formats your files and compiles what they
+   belong to in one Minecraft version; add `-Tests '<filter>'` for tests of the change. It takes seconds to a few minutes and
+   never queues. Add `-Full` for both versions when the change touches `versions/`, `platform/` or mixins.
+3. **Commit and push.** Commit in each repository you changed, then `powershell -NoProfile -File scripts/land.ps1`: it rebases on
+   `master`, pushes the packs and the main repository, and frees the worktree. On a conflict it says where; resolve, check, run it again.
+4. **Go on.** The whole build and all tests of both versions run after the push, in the background. Read the result with
+   `powershell -NoProfile -File scripts/verify.ps1 -Status` when you are next active. If `master` is red and one of the listed commits
+   is yours, fix it with a new commit at once; do not wait for it otherwise.
 
+- Nothing here waits for another session. Do not build queues, locks or waiting loops around these scripts.
+- Anything that took more than 5 minutes is reported at once: what, how long, why. Then remove the cause before going on, or name it
+  to the user with the fix you propose if it is not yours to change.
+- Run SonarLint only for substantial logic changes, with `-Sonar`: it is skipped by itself when it takes longer than 90 seconds.
+- Run Gradle through these scripts or `scripts/run-on.ps1`. Start only one local game across all checkouts.
+- Never remove the dev worktrees or run `git clean -x` in them: their game directories and the packs would be lost.
+- If uncommitted edits in the main checkout keep it from following `master`, do not stash or overwrite them: say so.
 ## On-demand game testing
 
 When the user requests game testing, reproduction in Minecraft, multiplayer
@@ -53,7 +52,7 @@ verification or runtime profiling, read
 `.agents/skills/flans-game-testing/SKILL.md` and follow its selected mode.
 Do not automatically invoke the skill or launch clients, servers, bots,
 GameTests or profiler captures for ordinary implementation work. This does not
-change required formatting, compilation or unit checks. Creating or maintaining
+change the check before a push. Creating or maintaining
 testing documentation does not itself authorize a live run.
 
 Test in one Minecraft version only, unless the change contains code that could be
@@ -243,7 +242,6 @@ bots do not replace real-client rendering, GUI or modded-physics checks.
   subagent (low reasoning, medium for mixed hunks) stages only those hunks, checks the staged diff and
   commits. It stops on ambiguous hunks or pre-existing staged changes of unclear ownership and never
   resets or unstages them. It returns the hash, paths and blockers.
-- A commit-only request reuses completed validation and starts no new builds or inspections.
 
 ## Mixins
 
@@ -289,73 +287,13 @@ read-only references: never edit them unless explicitly asked.
   boilerplate, in line with the class's intended access, mutability and constructor behaviour.
 - The sources of truth are `config/spotless/eclipse-java-formatter.xml` (Spotless)
   and `.idea/codeStyles/Project.xml` (IntelliJ). Do not edit them unless asked.
-- Spotless is ratcheted from `origin/master`. Format Java or build-configuration edits with scoped
-  `spotlessApply`/`spotlessCheck` through the validation profile. Use `// spotless:off` / `// spotless:on`
-  only for deliberately hand-aligned code. Never reformat files you did not otherwise change.
-- SonarLint runs on demand through per-source-set Gradle tasks (`sonarlintMain`, `sonarlintTest`, ...;
-  `staticAnalysis` runs all) on files changed against `origin/master`; `-PsonarlintAll` scans everything.
-  Run it only when the profile requires it. Introduce no new issues in touched code. Notable rule: no
-  `volatile` on non-primitive fields (S3077; use `AtomicReference` or similar).
+- `scripts/validate.ps1` formats the files you give it. Use `// spotless:off` / `// spotless:on` only for deliberately hand-aligned code. Never reformat
+  files you did not otherwise change. Introduce no new SonarLint issues in touched code; notable rule: no `volatile` on non-primitive fields
+  (S3077; use `AtomicReference` or similar).
 - When code is required but a SonarLint or IntelliJ check flags it, keep the code and add a
   narrowly scoped `@SuppressWarnings` with a short reason, so the code is visibly intentional.
-- For interpreting or fixing analysis findings, follow the delegation rules in `docs/validation.md`
-  ("Analysis findings"). For Qodana scans, read `docs/intellij-inspections.md`.
 
-## Build and Validation
+## Build and checks
 
-Choose one profile at the start and briefly state its scope and reason. Use
-`powershell -NoProfile -File scripts/validate.ps1 -Profile <profile> -Task '<user task>' -Files '<path1;path2>'`.
-Pass only task-owned files, including deletions; never select the whole dirty worktree automatically.
-`-Plan` prints the plan without starting validation. `-Apply` formats the selected files.
-
-| Profile | When | Checks |
-| --- | --- | --- |
-| Data | Documentation, translations, simple data, tooling syntax | Scoped lightweight formatting, JSON/PowerShell syntax, diff checks; use owning pack/data validators when needed |
-| Quick | While working, as often as needed | Compilation and selected tests in one Minecraft version; never the final check |
-| Focused | Small Java feature or fix | Scoped Spotless, affected compilation, explicitly selected tests; no SonarLint or Qodana |
-| Analysis | Substantial logic changes or refactoring | Focused checks plus SonarLint for selected files/source sets |
-| Deep | Large Java refactor, or requested inspections | Analysis plus one Gradle-managed Qodana scan for selected Java/Kotlin files |
-| Release | Build setup, shared contracts with broad effects, release verification | Full build and explicitly selected additional artifact tasks |
-
-- Shared files are checked for both Minecraft versions, files below `versions/<version>/` for their own;
-  `-Versions` overrides this.
-- `-Tests` selects tests; Quick, Focused, Analysis and Deep require tests or an explicit `-NoTestsReason`, which
-  is not permission to omit useful tests. `-SourceSets` overrides inference; `-Artifacts` adds jar tasks.
-- Do not run a full build or static analysis merely because Java changed. Task selection per change type
-  is in `docs/validation.md` ("Choosing Gradle tasks").
-- Run Gradle and Qodana only through `scripts/validate.ps1` or `scripts/run-validation.ps1`, never competing
-  direct `gradlew` calls in the same checkout. Never delete another task's outputs, remove lock files, run
-  global `gradlew --stop` or kill processes by name. Concurrency details: `docs/validation.md`.
-- All worktrees share a few check slots. Run checks in the background and let them wait their turn; never bypass the queue, turn off the
-  build cache or start a check again because it waits. Details: "Slots, landing queue and other PCs" in `docs/validation.md`.
-- While working, use Quick with only the tests of the change. Run Focused on both versions, or Analysis with SonarLint, once at the end.
-- Finish related edits, then batch checks once. Reuse successful validation while its inputs are unchanged;
-  after a fix, rerun only the affected check. Read the compact result first and open only the relevant
-  log excerpt on failure. Do not poll tools or reread guides to fill waiting time.
-
-### Waiting for checks and landings
-
-Waiting is normal only within a time budget. Every check and landing prints one when it starts, from earlier runs of the same kind on
-this PC: `expected about 4 min (7 earlier runs), look into it after 8 min`. Note the start time and that limit.
-
-- Whenever you are active (a message, a notification, the end of other work) and a job of yours is past its limit, or waits behind a
-  run that the waiting message or `scripts/run-validation.ps1 Status` marks `OVERDUE`, look into it once: `Status` and the end of its
-  log. That one look is not polling. Say what you found instead of waiting on in silence.
-- Slow is not stuck. Cancel and restart only a run of your own (`-RunId <id> Cancel`), and only when its phase and output no longer
-  move. Report another session's overdue run to the user and leave it alone.
-- Before ending a turn to wait, check that something of yours is really running or queued. If nothing is, read its result and go on:
-  do not wait for a notification that has come already or cannot come.
-- A turn that ends waiting says in its last message what it waits for, since when, and the time after which it is overdue, so that
-  the user sees at a glance whether to ask.
-- When a job ends past its limit, say so in the report with the likely reason, such as a full queue or a cold build cache.
-- Anything that took more than 5 minutes, waiting included, is reported at once, whatever its limit was: what it was, how long it took
-  and why. Then remove the cause before you go on with anything else, so that it is fast the next time: a script, a rule, a missing
-  cache, the order of your own steps. Look first whether another session already works on the same cause, and join or wait for it
-  instead of changing the same files. A cause you may not touch by the rules above and below, such as another session's run, software
-  to install or a security setting, is not fixed but named to the user with the fix you propose. The same slowness is never reported
-  twice without a fix or that proposal.
-- A run without history prints `no earlier run of this kind`. Until there is one, take 10 minutes for Quick and Focused, 20 for
-  Analysis and 30 for Deep and Release as the limit, besides the time the queue messages show others ahead.
-
-Before completion, review the scoped diff and complete the profile's relevant checks. Report the profile,
-outcome and material validation gaps concisely.
+See "Work, check, push" above; `docs/validation.md` has the details. Qodana and full jar builds run only when the user asks
+(`docs/intellij-inspections.md`, `scripts/build-jars.bat`).
