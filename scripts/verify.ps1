@@ -91,6 +91,7 @@ try
                 $result.errors = @(if ($errors.Count) { $errors } else { $lines | Select-Object -Last 25 })
             }
             $result.green = if ($result.state -eq 'green') { $heads[''] } elseif ($last) { $last.green } else { '' }
+            Remove-Item -LiteralPath (Join-Path $state 'error.txt') -ErrorAction SilentlyContinue
             Write-Status $result
             if ($result.state -ne 'green') { continue }
         }

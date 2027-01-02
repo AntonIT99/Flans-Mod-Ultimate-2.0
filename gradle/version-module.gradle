@@ -250,15 +250,18 @@ ext.registerFmuModule = { Map module ->
     }
 
     File moduleResources = new File(directory, 'resources')
+    def textureIndexes = null
     if (new File(moduleResources, 'flans_content').isDirectory()) {
         // A read-only pack travels with the legacy texture index of its assets, so a first launch reads
         // the names and pixel signatures of bundled content instead of decoding every texture. The index
-        // is written from the module's own resources before they are packaged, never committed.
+        // is written from the module's own resources when its jar is built, never committed. Games started
+        // from the sources index by themselves and keep the result in their game directory, so starting one
+        // neither compiles the tests nor indexes every pack.
         File generatedIndexes = layout.buildDirectory.dir("generated/textureIndex/${name}").get().asFile
         List<String> legacyTextures = ['armor', 'gui', 'skins'].collectMany { String folder ->
             ["assets/flansmod/textures/${folder}/**".toString(), "flans_content/*/assets/flansmod/textures/${folder}/**".toString()]
         }
-        def textureIndexTask = tasks.register("generate${name.capitalize()}TextureIndexes", JavaExec) {
+        textureIndexes = tasks.register("generate${name.capitalize()}TextureIndexes", JavaExec) {
             group = 'flans mod ultimate'
             description = "Indexes the legacy textures bundled in ${name}."
             dependsOn sourceSets.test.classesTaskName
@@ -272,9 +275,6 @@ ext.registerFmuModule = { Map module ->
             args moduleResources.absolutePath,
                     generatedIndexes.absolutePath,
                     layout.buildDirectory.dir("tmp/textureIndex/${name}").get().asFile.absolutePath
-        }
-        tasks.named(source.processResourcesTaskName, ProcessResources) { ProcessResources task ->
-            task.from(textureIndexTask)
         }
     }
 
@@ -292,6 +292,8 @@ ext.registerFmuModule = { Map module ->
         ext.modrinthDisplayName = "${module.displayName} $moduleVersion"
         archiveVersion = moduleVersion
         from source.output
+        if (textureIndexes != null)
+            from textureIndexes
         // Every module shares the license of the mod.
         from rootProject.file('LICENSE')
         manifest {
@@ -302,9 +304,6 @@ ext.registerFmuModule = { Map module ->
         }
     }
 
-    // No module ships measurements the current measuring code would no longer produce.
-    if (new File(moduleResources, 'flans_content').isDirectory())
-        tasks.named(module.jarTask.toString()) { dependsOn 'checkMuzzleMeasurements' }
     configureModuleJar(module.jarTask.toString(), source)
 
     if (module.javaCompileJvmArgs) {
@@ -317,8 +316,9 @@ ext.registerFmuModule = { Map module ->
     return source
 }
 
-// Keeps the measurements bundled in the modules honest: every content-pack jar depends on this, so a
-// jar never ships measurements the current measuring code would no longer produce. Modules add themselves.
+// Keeps the measurements bundled in the modules honest: the build after a push and every release run it with
+// the tests, so that no module ships measurements the current measuring code would no longer produce. A jar
+// alone does not, or every jar would compile all tests. Modules add themselves.
 tasks.register('checkMuzzleMeasurements', JavaExec) {
     group = 'verification'
     description = 'Fails when a module ships muzzle measurements that no longer match the measuring code.'
@@ -326,6 +326,7 @@ tasks.register('checkMuzzleMeasurements', JavaExec) {
     classpath = sourceSets.test.runtimeClasspath
     mainClass = 'com.flansmodultimate.common.driveables.weapons.MuzzleMeasurementCheck'
 }
+tasks.named('check') { dependsOn 'checkMuzzleMeasurements' }
 
 // Each run writes the files of the modules it loads; a file left from an earlier run would name a module
 // that may no longer exist, so the run starts from an empty folder.
