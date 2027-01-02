@@ -1,7 +1,7 @@
 """Writes the Java classes, skins and icons of the towed 2 cm Flak 38 and 8.8 cm Flak 36 into the Germany pack.
 
 Run it in the root of the main repository: python .agents/skills/add-vehicle/scripts/towed_flak/build.py [flak38 or flak36] [preview folder]
-With a preview folder it writes nothing into the pack and draws all schemes there instead, together with the travelling stance, which the pack does not use.
+With a preview folder it writes nothing into the pack and draws all schemes there instead, together with the travelling position.
 """
 import os
 
@@ -16,10 +16,8 @@ from PIL import Image  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import paint  # noqa: E402
-from model import build  # noqa: E402
 from spg_build import ASSETS, JAVA, METHODS, PACKAGE, suffix  # noqa: E402
-from vehicle_kit import icon, pack, sheet, write_class  # noqa: E402
-from vehicle_kit import paint as draw  # noqa: E402
+from vehicle_kit import icon, sheet, write_class  # noqa: E402
 
 GUNS = {  # class, skin, item, comment
     "flak38": ("Flak38", "flak38", "flak38", "2 cm Flak 38 on its base on the ground, with and without shield"),
@@ -29,13 +27,8 @@ SHEET = {"flak38": dict(zoom=17, c=(4, -2, 0)), "flak36": dict(zoom=8.4, c=(8, 4
 
 
 def preview(out, kind, name, stance):
-    v, T = paint.vehicle(kind), None
-    if stance == "travelling":
-        v = build(kind, stance)
-        v.rings = paint.RINGS[kind]
-        v.height = -(-pack(v.parts, paint.W) // 16) * 16
-        T = draw(v.parts, paint.W, v.height, paint.painter(v, name), name)
-    sheet(v.tank.scene((), variant=name), paint.skin(kind, name) if T is None else T, out / f"{kind}_{stance}_{name}.png", size=(900, 620), **SHEET[kind])
+    v = paint.vehicle(kind)
+    sheet(v.tank.scene((), variant=name, travelling=stance == "travelling"), paint.skin(kind, name), out / f"{kind}_{stance}_{name}.png", size=(900, 620), **SHEET[kind])
 
 
 def images(kind, name):

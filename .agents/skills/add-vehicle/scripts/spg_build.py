@@ -25,7 +25,7 @@ METHODS = {"bodyModel": "initHull", "turretModel": "initMount", "turretDoorClose
            "barrelModel": "initCradle", "animBarrelModel": "initGun", "leftTrackWheelModels": "initLeftWheels", "rightTrackWheelModels": "initRightWheels",
            "fancyTrackModel": "initTrackLink", "gunModel": "initBowGun", "mountModel": "initMachineGunMount",
            "bodyDoorCloseModel": "initRaisedWalls", "bodyDoorOpenModel": "initLoweredWalls",
-           "firingPositionModel": "initFiringPosition", "travellingPositionModel": "initTravellingPosition"}
+           "firingPositionModel": "initFiringPosition", "travellingPositionModel": "initTravellingPosition", "travellingWheelModel": "initTrailerWheels"}
 
 
 def suffix(schemes, name):

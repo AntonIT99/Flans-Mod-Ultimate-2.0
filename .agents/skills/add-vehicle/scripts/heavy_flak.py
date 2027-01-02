@@ -8,10 +8,10 @@ meshes and checked against published figures: barrel of 4.93 m, 5.79 m over the 
 import numpy as np
 
 from at_guns import LR, handwheel
+from vehicle_kit import POSITIONS, TRAILER_WHEELS
 
 FLAK36 = dict(trunnion=(-.68, 1.68), breech=-.98, muzzle=3.95, hinge=.76, tip=2.84, axle=2.50, wheel=.475)
-STANCES = ("firing", "travelling")
-LIFT = {"firing": 0., "travelling": .31}  # how high the trailer lifts the carriage
+LIFT = .31  # how high the trailer lifts the carriage
 
 
 def both(s, a, b):
@@ -160,7 +160,7 @@ def jack(m, p, up, r=.21):
     m.cyl(f(.11), f(.17), .075, .070, 6, "cast")
 
 
-def flak36_carriage(m, stance="firing"):
+def flak36_carriage(m):
     """Pedestal, lengthwise beam with its two jacks, the stubs that carry the hinges of the side arms."""
     m.section("bodyModel")
     m.cyl((0, .315, 0), (0, .36, 0), .53, .53, 12, "cast", "Flange of the pedestal")
@@ -177,8 +177,8 @@ def flak36_carriage(m, stance="firing"):
         m.box(*both(s, 1.50, 1.58), .15, .29, -.55, .55, "paint", "Lugs for the trailer")
         for q in LR:
             m.box(*both(s, 1.47, 1.61), .17, .36, *both(q, .47, .53), "steel", "Lugs for the trailer")
-        jack(m, (s * 2.45, .205, 0) if stance == "firing" else (s * 2.45, .30, 0), (0, 1, 0))
-        spade(m, (s * 2.72, .21, 0), (0, 1, 0), stance)
+        jack(m, (s * 2.45, .205, 0), (0, 1, 0))
+        spade(m, (s * 2.72, .21, 0), (0, 1, 0), "firing")
     handwheel(m, (.42, .24, .46), (0, 0, 1), .125, "bodyModel")
     handwheel(m, (-.42, .24, -.46), (0, 0, -1), .125, "bodyModel")
     m.box(-.75, -.52, .315, .40, -.11, .11, "paint", "Cable box")
@@ -194,7 +194,7 @@ def spade(m, p, up, stance):
 
 def flak36_arms(m, stance="firing"):
     """The two side arms on their hinges: flat on the ground, or folded up beside the gun."""
-    m.section("bodyModel")
+    m.section(POSITIONS[stance])
     hx, hy, tip = FLAK36["hinge"], .20, FLAK36["tip"]
     for s in LR:
         out, up = (np.array((0, 0, s * 1.)), np.array((0, 1., 0))) if stance == "firing" else (np.array((0, 1., 0)), np.array((0, 0, -s * 1.)))
@@ -217,13 +217,14 @@ def sdah202_bogie(m, side, drawbar=False):
     """One of the two bogies with twin wheels, which carry the carriage between them. side: in front (1) or behind (-1) the gun. Drawn on the ground, apart from the lift."""
     X = lambda x: side * (FLAK36["axle"] + x)
     r, r1 = FLAK36["wheel"], FLAK36["wheel"] * .62
-    m.section("bodyModel")
     pl = lambda q: q if side > 0 else q[::-1]
     for s in LR:
+        m.section(TRAILER_WHEELS)
         for z0, z1 in ((.60, .83), (.87, 1.10)):
             m.cyl((X(0), r, s * z0), (X(0), r, s * z1), r, r, 16, "tyre", "Wheels of the Sd.Ah. 202")
         m.cyl((X(0), r, s * 1.085), (X(0), r, s * 1.108), r1, r1, 12, "rim", "Wheels of the Sd.Ah. 202")
         m.cyl((X(0), r, s * 1.108), (X(0), r, s * 1.145), .085, .07, 8, "cast", "Hubs")
+        m.section(POSITIONS["travelling"])
         t = np.radians([18, 55, 92, 130, 165])
         for a, b in zip(t, t[1:]):
             f = lambda q, d: (X(d * np.cos(q)), r + d * np.sin(q))
@@ -247,19 +248,18 @@ def sdah202_bogie(m, side, drawbar=False):
         m.rod((X(.34), .95, .55), (X(.30), .80, .32), .05, "steel")
 
 
-def flak36(t, mount, stance="firing", shield=None, old="", new=""):
+def flak36(t, mount, shield=None, old="", new=""):
     """The whole gun on the model t. mount: the class Mount of at_guns.py. shield: the states with the shield, None for all of them, False for no shield."""
-    assert stance in STANCES, stance
-    m = mount(t, (0, LIFT[stance], 0))
-    flak36_carriage(m, stance)
-    flak36_arms(m, stance)
+    m = mount(t, (0, 0, 0))
+    flak36_carriage(m)
+    for stance in POSITIONS:
+        flak36_arms(m, stance)
     flak36_mount(m, old or None, new or None)
     if shield is not False:
         flak36_shield(m, only=shield)
     flak36_cradle(m)
     flak36_barrel(m)
-    if stance == "travelling":
-        ground = mount(t, (0, 0, 0))
-        sdah202_bogie(ground, 1)
-        sdah202_bogie(ground, -1, drawbar=True)
+    trailer = mount(t, (0, -LIFT, 0))
+    sdah202_bogie(trailer, 1)
+    sdah202_bogie(trailer, -1, drawbar=True)
     return m

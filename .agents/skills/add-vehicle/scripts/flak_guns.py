@@ -10,6 +10,7 @@ the muzzle brake of the MK 103.
 import numpy as np
 
 from at_guns import LR, handwheel
+from vehicle_kit import POSITIONS, TRAILER_WHEELS
 
 FLAK38 = dict(breech=-.514, muzzle=1.757, turntable=-.37, floor=-.56)  # rear of the gun, front of the flash hider, axis of the turntable, underside of the turntable
 VIERLING = dict(z=.323, low=-.093, high=.166, back=-.10, muzzle=1.657, floor=-.70)  # the four guns beside, below, above and behind the trunnions, underside of the mount
@@ -168,11 +169,10 @@ def flak_sight(m, x, y, z, arm=None, section="turretModel"):
         m.rod(arm, (x - .04, y - .03, z), .045, "paint", "Arm of the sight")
 
 
-STANCES = ("firing", "travelling")
-LIFT38 = {"firing": 0., "travelling": .36}  # how high the trailer lifts the carriage
+LIFT38 = .36  # how high the trailer lifts the carriage
 
 
-def flak38_carriage(m, stance="firing"):
+def flak38_carriage(m):
     """The three-legged base of the single gun, which lies flat on the ground. m: a Mount with its origin on the ground below the axis of the turntable."""
     m.section("bodyModel")
     m.cyl((0, .055, 0), (0, .128, 0), .50, .50, 12, "cast", "Base with three feet")
@@ -184,7 +184,7 @@ def flak38_carriage(m, stance="firing"):
     m.box(.60, .70, .065, .125, -.66, .66, "paint", "Cross beam with the lugs of the trailer")
     for s in LR:
         m.box(.56, .74, .118, .175, *sorted((s * .58, s * .65)), "steel", "Cross beam with the lugs of the trailer")
-    low = .0 if stance == "firing" else .045  # feet screwed up for the road
+    low = 0.
     for x, z in ((-.84, 0.), (.86, .74), (.86, -.74)):
         m.cyl((x, low, z), (x, low + .024, z), .115, .105, 8, "cast", "Foot plates")
         m.cyl((x, low + .024, z), (x, low + .205, z), .022, .022, 6, "steel", "Spindles of the feet")
@@ -194,13 +194,14 @@ def flak38_carriage(m, stance="firing"):
 
 def sdah51(m):
     """Trailer Sd.Ah. 51: a tube bent to a U that takes the base of the gun between its two wheels. It pulls at the rear of the gun, whose barrel points backwards on the
-    road. m: as for the base, but on the ground in both stances."""
-    m.section("bodyModel")
+    road. m: with its origin on the ground below the trailer, LIFT38 below that of the base. It shows only in the travelling position."""
     r, z = .44, .735
     for s in LR:
+        m.section(TRAILER_WHEELS)
         m.cyl((0, r, s * (z + .02)), (0, r, s * (z + .215)), r, r, 16, "tyre", "Wheels of the Sd.Ah. 51")
         m.cyl((0, r, s * (z + .20)), (0, r, s * (z + .228)), r * .64, r * .60, 12, "rim", "Wheels of the Sd.Ah. 51")
         m.cyl((0, r, s * (z + .228)), (0, r, s * (z + .26)), .07, .06, 8, "cast", "Hubs")
+        m.section(POSITIONS["travelling"])
         t = np.radians([15, 52, 90, 128, 168])
         for a, b in zip(t, t[1:]):
             f = lambda q, d: (d * np.cos(q), r + d * np.sin(q))

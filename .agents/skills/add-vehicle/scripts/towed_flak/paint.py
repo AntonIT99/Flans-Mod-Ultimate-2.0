@@ -89,6 +89,7 @@ def vehicle(kind):
         v = build(kind)
         v.rings = RINGS[kind]
         v.height = -(-pack(v.parts, W) // 16) * 16
+        v.tank.share_texture()
         BUILT[kind] = v
     return BUILT[kind]
 
