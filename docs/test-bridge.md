@@ -224,6 +224,7 @@ bridge still answers, but shots and entities stand still, so later results mean 
 | A zombie or other plain mob floats above a driveable's seat | Only players and player-shaped NPCs get the seat's riding offset of -0.5 blocks (`Seat.getPassengerRidingOffset`). |
 | The pilot has to die, but `/kill` and `/damage` do nothing | A seated crew is shielded by its driveable, and `/kill` still reports success. Let the pilot get out first. |
 | `/tp` takes the player out of another dimension | `run_commands` runs in the overworld: `execute in <dimension> run tp @p x y z yaw pitch`. |
+| A scene above the build height, and the player with the item in hand falls out of it | `effect give @p slow_falling infinite 0 true`, and `tp` the player back right before each `ui_capture`. |
 | A hovering aircraft holds its height although the throttle key is held | The lever stops in the middle. Release the key and hold it again to climb or sink on. |
 | A driveable that a player flies has to be somewhere else | `/tp` does not hold: the pilot's client decides where it is and puts it back. Move it before boarding, or fly it there. |
 | A driveable needs fuel or ammunition in survival | `data merge entity <driveable> {driveable_data:{fuel_in_tank:600f,items:[{slot:0,id:"flansmod:<ammo>",Count:1b}]}}`, on 1.21.1 with `count:1` instead of `Count:1b`. `fuel_in_tank` is in fuel points, not a share of the tank. |
