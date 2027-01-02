@@ -95,6 +95,7 @@ public class GuiWolffsMod extends GuiNPCInterface2 implements IGuiData, ITextfie
     private static final int CLEAR_SOUND_ID = 411;
     private static final int MODEL_SOUNDS_LINK_ID = 412;
     private static final int BLOOD_EFFECTS_ID = 413;
+    private static final int NEEDS_AIR_ID = 414;
     private static final int ENGINE_SOUND_ID = 500;
     private static final int ENGINE_RANGE_ID = 501;
     private static final int ENGINE_REPEAT_ID = 502;
@@ -348,11 +349,12 @@ public class GuiWolffsMod extends GuiNPCInterface2 implements IGuiData, ITextfie
         }
     }
 
-    /** The appearance switches as rows; they are not stored with the weapon options. */
+    /** The switches of the NPC's presentation as rows; they are not stored with the weapon options. */
     @RequiredArgsConstructor
     private enum Look
     {
-        BLOOD_EFFECTS(BLOOD_EFFECTS_ID, false), HURT_FLASH(HURT_FLASH_ID, true), DEATH_ROTATION(DEATH_ROTATION_ID, true), HIDE_BODY(HIDE_BODY_ID, false), KEEP_WRECK(KEEP_WRECK_ID, false);
+        BLOOD_EFFECTS(BLOOD_EFFECTS_ID, false), HURT_FLASH(HURT_FLASH_ID, true), DEATH_ROTATION(DEATH_ROTATION_ID, true), HIDE_BODY(HIDE_BODY_ID, false), KEEP_WRECK(KEEP_WRECK_ID, false),
+        NEEDS_AIR(NEEDS_AIR_ID, true);
 
         private final int id;
         private final boolean fallback;
@@ -565,7 +567,7 @@ public class GuiWolffsMod extends GuiNPCInterface2 implements IGuiData, ITextfie
                 Feature.TURRET_LOCKED),
             Tab.named("human_limits", Value.SKILL_LEVEL, Value.REACTION_TIME, Value.AIM_SETTLE_TIME, Value.AIM_ERROR, Value.LEAD_SHARE, Value.PLAYER_DAMAGE, Feature.NON_LETHAL)),
         /** Its single tab keeps the General name, which {@link #changes(Tab)} uses to count the knockback and minimum-hit controls. */
-        DAMAGE(Section.PROTECTION, Scope.ALL, Tab.named(GENERAL_TAB, Feature.INVULNERABLE, Feature.NEVER_TARGETED, Feature.FLAN_DAMAGE_TYPES, Feature.LIMB_HITBOXES)),
+        DAMAGE(Section.PROTECTION, Scope.ALL, Tab.named(GENERAL_TAB, Feature.INVULNERABLE, Feature.NEVER_TARGETED, Feature.FLAN_DAMAGE_TYPES, Layout.BELOW, Feature.LIMB_HITBOXES, Layout.COLUMN, Look.NEEDS_AIR)),
         MODEL_ARMOUR(Section.PROTECTION, Scope.MODELS, Tab.of(Feature.VEHICLE_DAMAGE, Feature.MODEL_ARMOUR)),
         PARTS(Section.PROTECTION, Scope.DRIVEABLES, Tab.of(Feature.PART_HITBOXES, Feature.PART_HEALTH, Feature.PART_EFFECTS, Feature.AUTOMATIC_REPAIRS,
             Feature.PART_REPAIR, Feature.SOLID_HITBOXES)),
@@ -1946,6 +1948,7 @@ public class GuiWolffsMod extends GuiNPCInterface2 implements IGuiData, ITextfie
             case DEATH_ROTATION -> settings.isDeathRotation();
             case HIDE_BODY -> npc.stats.hideKilledBody;
             case KEEP_WRECK -> settings.isKeepWreck();
+            case NEEDS_AIR -> NpcPresentation.needsAir(npc);
         };
     }
 
@@ -2641,6 +2644,7 @@ public class GuiWolffsMod extends GuiNPCInterface2 implements IGuiData, ITextfie
             case DEATH_ROTATION_ID -> settings.setDeathRotation(yes);
             case HIDE_BODY_ID -> NpcWrecks.setHideBody(npc, yes);
             case KEEP_WRECK_ID -> NpcWrecks.setKeepWreck(npc, yes);
+            case NEEDS_AIR_ID -> NpcPresentation.setNeedsAir(npc, yes);
             case IDLE_ENABLED_ID -> sounds().setIdleEnabled(yes);
             case MOVEMENT_ENABLED_ID -> sounds().setMovementEnabled(yes);
             case VARIABLE_PITCH_ID -> sounds().setVariablePitch(yes);

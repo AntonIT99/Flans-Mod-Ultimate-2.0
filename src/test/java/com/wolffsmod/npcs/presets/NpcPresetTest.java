@@ -42,6 +42,20 @@ class NpcPresetTest
     }
 
     @Test
+    void onlyDroidsAndMachinesNeedNoAir()
+    {
+        for (NpcPreset preset : NpcPreset.values())
+        {
+            int expected = switch (preset)
+            {
+                case NON_LIVING, VEHICLE, PLANE, SHIP, TURRET -> 0;
+                case MOB, HUMAN, PLAYER, PASSIVE_CREATURE -> 1;
+            };
+            assertTrue(preset.getTargets().contains(new Target(NpcPresetSetting.NEEDS_AIR, expected)), preset.name());
+        }
+    }
+
+    @Test
     void theMobPresetRoamsFreelyAndStaysDead()
     {
         assertTrue(NpcPreset.MOB.getTargets().contains(new Target(NpcPresetSetting.MOVING_TYPE, 1)));
@@ -58,7 +72,7 @@ class NpcPresetTest
         {
             Collision expected = switch (preset)
             {
-                case HUMAN, PLAYER -> Collision.PLAYERS;
+                case HUMAN, PLAYER, NON_LIVING -> Collision.PLAYERS;
                 case VEHICLE, PLANE, SHIP -> Collision.VEHICLES;
                 case TURRET -> Collision.NOTHING;
                 case MOB, PASSIVE_CREATURE -> Collision.EVERYTHING;

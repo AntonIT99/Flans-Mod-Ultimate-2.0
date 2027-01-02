@@ -172,6 +172,7 @@ public abstract class EntityNPCInterfaceMixin extends PathfinderMob
         IFlanSeatOccupant,
         IFlanTiltingMount,
         ILivingVisualEffects,
+        IBreathingEntity,
         IEngineSoundSource,
         NpcEngineSpeed,
         IMechaEquipment,
@@ -468,6 +469,12 @@ public abstract class EntityNPCInterfaceMixin extends PathfinderMob
     public boolean flansmodultimateBloodEffects()
     {
         return NpcPresentation.of((EntityNPCInterface) (Object) this).isBloodEffects();
+    }
+
+    @Override
+    public boolean flansmodultimateNeedsAir()
+    {
+        return NpcPresentation.needsAir((EntityNPCInterface) (Object) this);
     }
 
     @Override

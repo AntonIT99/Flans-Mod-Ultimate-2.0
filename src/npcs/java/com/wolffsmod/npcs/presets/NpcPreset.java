@@ -4,6 +4,7 @@ import com.flansmodultimate.api.content.IContentType;
 import com.flansmodultimate.api.driveables.IDriveableType;
 import com.wolffsmod.npcs.model.FlanModelEntity;
 import com.wolffsmod.npcs.model.FlanModelFolder;
+import com.wolffsmod.npcs.properties.NpcPresentation;
 import com.wolffsmod.npcs.sim.NpcTuning;
 import com.wolffsmod.npcs.sim.NpcTuning.Claim;
 import com.wolffsmod.npcs.sim.NpcTuning.Collision;
@@ -28,7 +29,7 @@ public enum NpcPreset
     MOB(List.of(), new Target(BLOOD_EFFECTS, 0), new Target(MOVING_TYPE, Values.WANDERING), new Target(WALKING_RANGE, 0), new Target(NPC_INTERACTING, 0), new Target(RESPAWN, Values.RESPAWN_NO),
         new Target(HIDE_BODY, 1), new Target(KEEP_WRECK, 0), new Target(DOOR_INTERACT, 2), new Target(CAN_SPRINT, 0), new Target(MOVEMENT, 0), new Target(TERRAIN, 0), new Target(FLIGHT_TYPE, 0),
         new Target(TACTIC, 0), new Target(TACTICAL_VARIANT, 0), new Target(SUBMARINE_DEPTH, 0), new Target(LAND_SPEED, 0), new Target(WATER_SPEED, 0), new Target(COLLISION, Collision.EVERYTHING.ordinal()), new Target(DRIVE_DRIVEABLES, 0),
-        new Target(ON_ATTACK, 0), new Target(ATTACK_HOSTILE_FACTIONS, Values.YES), new Target(DEFEND_FACTION_MEMBERS, Values.YES)),
+        new Target(ON_ATTACK, 0), new Target(ATTACK_HOSTILE_FACTIONS, Values.YES), new Target(DEFEND_FACTION_MEMBERS, Values.YES), new Target(NEEDS_AIR, Values.YES)),
     /**
      * A freely roaming person using equipped weapons, who walks through other NPCs so that squads do not jostle but steps
      * aside for players. It drives off only with driveables nobody owns, not with one a player placed.
@@ -37,8 +38,10 @@ public enum NpcPreset
         new Target(TAKE_DRIVEABLES, Claim.UNOWNED.ordinal()), new Target(COLLISION, Collision.PLAYERS.ordinal())),
     /** Player movement, respawning and ammunition consumption; as a teammate would, it uses the driveables of any player who is no enemy of it. */
     PLAYER(HUMAN.targets, new Target(RESPAWN, 0), new Target(CONSUME_AMMO, 1), new Target(TAKE_DRIVEABLES, Claim.ALLIED.ordinal())),
+    /** A droid or another machine in the shape of a person: it acts like one, but does not bleed and needs no air. */
+    NON_LIVING(HUMAN.targets, new Target(BLOOD_EFFECTS, 0), new Target(NEEDS_AIR, Values.NO)),
     /** Ground vehicles and mechas, with machine protections and persistent wrecks, which only other vehicles push aside. */
-    VEHICLE(MOB.targets, new Target(TERRAIN, 1), new Target(HIDE_BODY, 0), new Target(KEEP_WRECK, 1), new Target(HURT_FLASH, 0), new Target(DEATH_ROTATION, 0), new Target(CAN_DROWN, 1),
+    VEHICLE(MOB.targets, new Target(TERRAIN, 1), new Target(HIDE_BODY, 0), new Target(KEEP_WRECK, 1), new Target(HURT_FLASH, 0), new Target(DEATH_ROTATION, 0), new Target(CAN_DROWN, 1), new Target(NEEDS_AIR, Values.NO),
         new Target(NO_FALL_DAMAGE, 1), new Target(POTION_IMMUNE, 3), new Target(IGNORE_COBWEB, 3), new Target(HEALTH_REGEN, 1), new Target(COMBAT_REGEN, 1), new Target(MODEL_WEAPON_STATS, 1),
         new Target(MODEL_SOUNDS, 1), new Target(DRIVING, 1), new Target(ENGINE_IDLE, 0), new Target(ENGINE_MOVEMENT, 1), new Target(DRIVER_GUNS, 1),
         new Target(COLLISION, Collision.VEHICLES.ordinal())),
@@ -71,10 +74,10 @@ public enum NpcPreset
         return (!clearsLines() || NpcPresetLines.isEmpty(npc)) && targets.stream().allMatch(target -> target.setting().get(npc) == value(npc, target));
     }
 
-    /** Animals, mobs and machines do not speak; human and player presets preserve their dialogue. */
+    /** Animals, mobs and vehicles do not speak; the presets of people and droids preserve their dialogue. */
     public boolean clearsLines()
     {
-        return this != HUMAN && this != PLAYER;
+        return this != HUMAN && this != PLAYER && this != NON_LIVING;
     }
 
     /** @return whether the preset sets this setting */
@@ -118,7 +121,9 @@ public enum NpcPreset
     public static NpcPreset suggested(EntityNPCInterface npc)
     {
         FlanModelFolder folder = FlanModelFolder.of(model(npc));
-        return folder == null ? HUMAN : switch (folder)
+        if (folder == null)
+            return NpcPresentation.isLiving(npc) ? HUMAN : NON_LIVING;
+        return switch (folder)
         {
             case AA_GUN -> TURRET;
             case VEHICLE, MECHA -> VEHICLE;

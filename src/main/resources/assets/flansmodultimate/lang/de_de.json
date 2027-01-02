@@ -1167,6 +1167,7 @@
   "gui.flansmodultimate.species.trait.jump": "Sprunghöhe %s",
   "gui.flansmodultimate.species.trait.knockback": "Rückstoßresistenz %s",
   "gui.flansmodultimate.species.trait.night_vision": "Nachtsicht",
+  "gui.flansmodultimate.species.trait.no_air": "Braucht keine Luft",
   "gui.flansmodultimate.species.trait.no_fall_damage": "Kein Fallschaden",
   "gui.flansmodultimate.species.trait.no_headshots": "Keine Kopftreffer",
   "gui.flansmodultimate.species.trait.speed": "Tempo %s",

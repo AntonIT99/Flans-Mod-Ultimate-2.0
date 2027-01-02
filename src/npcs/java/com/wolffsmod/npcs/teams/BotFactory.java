@@ -301,7 +301,7 @@ public final class BotFactory
             npc.ais.returnToStart = false;
         }
         // Migrate generated bots already saved in an active battle, preserving enlisted NPCs and seated crew.
-        if (!NpcMounts.seated(npc) && NpcPreset.suggested(npc) != NpcPreset.TURRET && npc.ais.getMovingType() == STANDING && BotTag.read(npc).filter(data -> !data.enlisted()).isPresent())
+        if (!NpcMounts.seated(npc) && (NpcPreset.model(npc) == null || NpcPreset.suggested(npc) != NpcPreset.TURRET) && npc.ais.getMovingType() == STANDING && BotTag.read(npc).filter(data -> !data.enlisted()).isPresent())
         {
             npc.ais.setMovingType(WANDERING);
             npc.updateAI = true;

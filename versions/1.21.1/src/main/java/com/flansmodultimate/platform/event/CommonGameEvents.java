@@ -3,12 +3,14 @@ package com.flansmodultimate.platform.event;
 import com.flansmodultimate.FlansMod;
 import com.flansmodultimate.common.entity.BloodEffects;
 import com.flansmodultimate.common.raytracing.EntityPositionHistory;
+import com.flansmodultimate.common.species.Breathing;
 import com.flansmodultimate.event.handler.CommonEventHandler;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
+import net.neoforged.neoforge.event.entity.living.LivingBreatheEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
@@ -55,6 +57,14 @@ public final class CommonGameEvents
     {
         if (event.getPlayer() instanceof ServerPlayer player && !CommonEventHandler.canPickUp(player, event.getItemEntity()))
             event.setCanPickup(TriState.FALSE);
+    }
+
+    /** Water takes the air of everyone who needs some. */
+    @SubscribeEvent
+    public static void onLivingBreathe(LivingBreatheEvent event)
+    {
+        if (!event.canBreathe() && !Breathing.needsAir(event.getEntity()))
+            event.setCanBreathe(true);
     }
 
     @SubscribeEvent

@@ -1,21 +1,41 @@
 package com.wolffsmod.npcs.properties;
 
+import com.flansmodultimate.api.FlansModApi;
 import com.flansmodultimate.api.entity.EngineSound;
 import com.flansmodultimate.api.equipment.ArmPoseRule;
 import com.flansmodultimate.api.equipment.HeldItemSettings;
 import com.flansmodultimate.api.equipment.HeldItemTransform;
 import com.flansmodultimate.api.equipment.WeaponPoseRules;
+import com.flansmodultimate.api.teams.IPlayerClass;
+import com.flansmodultimate.platform.entity.EntityTestBootstrap;
+import com.wolffsmod.npcs.combat.NpcWeaponSettings;
+import com.wolffsmod.npcs.soldier.FlanSoldierSelection;
+import com.wolffsmod.npcs.soldier.NpcBreathing;
+import noppes.npcs.ModelData;
+import noppes.npcs.entity.EntityCustomNpc;
+import noppes.npcs.entity.data.DataStats;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.level.Level;
 
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
 
 class NpcPresentationTest
 {
+    @BeforeAll
+    static void bootstrap() throws ReflectiveOperationException
+    {
+        EntityTestBootstrap.initialize();
+    }
+
     @Test
     void handSettingsSurviveStatsReloadAndModelChangesIndependently()
     {
@@ -54,6 +74,62 @@ class NpcPresentationTest
         restored.setBloodEffects(true);
         assertFalse(restored.selectModel("wolffsmodnpcs:vehicle_tank", true));
         assertTrue(restored.isBloodEffects());
+    }
+
+    private static EntityCustomNpc npc(NpcPresentation settings)
+    {
+        EntityCustomNpc npc = mock(EntityCustomNpc.class);
+        npc.stats = mock(DataStats.class, withSettings().extraInterfaces(NpcWeaponSettings.class));
+        when(((NpcWeaponSettings) npc.stats).wolffsmodnpcsPresentation()).thenReturn(settings);
+        npc.modelData = mock(ModelData.class);
+        npc.modelData.extra = new CompoundTag();
+        Level level = mock(Level.class);
+        when(npc.level()).thenReturn(level);
+        return npc;
+    }
+
+    @Test
+    void theNeedForAirFollowsWhatTheNpcShowsAndKeepsAnOwnChoiceUntilThatChanges()
+    {
+        NpcPresentation settings = new NpcPresentation();
+        EntityCustomNpc npc = npc(settings);
+        try (MockedStatic<NpcBreathing> body = mockStatic(NpcBreathing.class))
+        {
+            body.when(() -> NpcBreathing.bodyNeedsAir(npc)).thenReturn(true);
+            assertTrue(NpcPresentation.needsAir(npc));
+            body.when(() -> NpcBreathing.bodyNeedsAir(npc)).thenReturn(false);
+            assertFalse(NpcPresentation.needsAir(npc));
+            NpcPresentation.setNeedsAir(npc, true);
+            assertTrue(NpcPresentation.needsAir(npc));
+            CompoundTag saved = new CompoundTag();
+            settings.save(saved);
+            settings.load(new CompoundTag());
+            assertFalse(NpcPresentation.needsAir(npc), "an NPC saved before the setting starts from what it is");
+            settings.load(saved);
+            assertTrue(NpcPresentation.needsAir(npc));
+            body.when(() -> NpcBreathing.bodyNeedsAir(npc)).thenReturn(true);
+            NpcPresentation.setNeedsAir(npc, false);
+            assertFalse(NpcPresentation.needsAir(npc));
+        }
+    }
+
+    @Test
+    void choosingADroidClassSwitchesTheNeedForAirOff()
+    {
+        EntityCustomNpc npc = npc(new NpcPresentation());
+        IPlayerClass droid = mock(IPlayerClass.class);
+        try (MockedStatic<NpcBreathing> body = mockStatic(NpcBreathing.class); MockedStatic<FlansModApi> content = mockStatic(FlansModApi.class))
+        {
+            body.when(() -> NpcBreathing.bodyNeedsAir(npc)).thenReturn(true);
+            body.when(() -> NpcBreathing.classNeedsAir(any())).thenAnswer(call -> ((FlanSoldierSelection) call.getArgument(0)).playerClass() != droid);
+            content.when(() -> FlansModApi.getPlayerClass("b1")).thenReturn(Optional.of(droid));
+            content.when(() -> FlansModApi.getUniform("b1")).thenReturn("");
+            assertTrue(NpcPresentation.needsAir(npc));
+            npc.modelData.extra.putString(FlanSoldierSelection.CLASS_KEY, "b1");
+            assertFalse(NpcPresentation.needsAir(npc));
+            npc.modelData.extra.remove(FlanSoldierSelection.CLASS_KEY);
+            assertTrue(NpcPresentation.needsAir(npc));
+        }
     }
 
     @Test

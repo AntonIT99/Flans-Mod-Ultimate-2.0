@@ -99,6 +99,8 @@ public enum NpcPresetSetting
     KEEP_WRECK(npc -> yes(NpcPresentation.of(npc).isKeepWreck()), (npc, value) -> NpcWrecks.setKeepWreck(npc, value != 0), Values.NO_YES),
     /** Can drown. */
     CAN_DROWN(NpcTypeProperty.CAN_DROWN),
+    /** Runs out of air under water and in space; beside Can drown, which only counts under water. */
+    NEEDS_AIR(npc -> yes(NpcPresentation.needsAir(npc)), (npc, value) -> NpcPresentation.setNeedsAir(npc, value != 0), Values.NO_YES),
     /** No fall damage. */
     NO_FALL_DAMAGE(NpcTypeProperty.NO_FALL_DAMAGE),
     /** Potion immune. */
@@ -152,7 +154,7 @@ public enum NpcPresetSetting
     {
         return switch (this)
         {
-            case RESPAWN, CAN_DROWN, NO_FALL_DAMAGE, POTION_IMMUNE, IGNORE_COBWEB, HEALTH_REGEN, COMBAT_REGEN -> "survival";
+            case RESPAWN, CAN_DROWN, NEEDS_AIR, NO_FALL_DAMAGE, POTION_IMMUNE, IGNORE_COBWEB, HEALTH_REGEN, COMBAT_REGEN -> "survival";
             case KEEP_WRECK, HIDE_BODY, BLOOD_EFFECTS, HURT_FLASH, DEATH_ROTATION, MODEL_SOUNDS, ENGINE_IDLE, ENGINE_MOVEMENT -> "appearance";
             case CONSUME_AMMO, ITEM_WEAPONS, MODEL_WEAPON_STATS, ON_ATTACK, ATTACK_HOSTILE_FACTIONS, DEFEND_FACTION_MEMBERS -> "combat";
             default -> "movement";

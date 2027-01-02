@@ -70,6 +70,16 @@ public final class SpeciesApiSupport
         return armor == null ? ItemStack.EMPTY : ModUtils.getItemStack(armor).orElse(ItemStack.EMPTY);
     }
 
+    public static boolean needsAir(SpeciesChoice choice)
+    {
+        return choice.isHuman() || Breathing.needsAir(choice.findType());
+    }
+
+    public static String ofBody(ItemStack stack)
+    {
+        return isBody(stack) && stack.getItem() instanceof CustomArmorItem armor ? text(armor.getConfigType().getBodyState()) : StringUtils.EMPTY;
+    }
+
     public static boolean isBody(ItemStack stack)
     {
         return stack.getItem() instanceof CustomArmorItem armor && armor.getConfigType().getBodyState() != null;

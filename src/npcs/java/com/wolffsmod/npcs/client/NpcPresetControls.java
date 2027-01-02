@@ -2,6 +2,7 @@ package com.wolffsmod.npcs.client;
 
 import com.wolffsmod.npcs.network.*;
 import com.wolffsmod.npcs.presets.*;
+import com.wolffsmod.npcs.properties.NpcPresentation;
 import com.wolffsmod.npcs.sim.NpcTuning;
 import com.wolffsmod.npcs.soldier.ContentNames;
 import com.wolffsmod.npcs.soldier.FlanSoldierSelection;
@@ -38,7 +39,7 @@ public final class NpcPresetControls
         return SELECTIONS.computeIfAbsent(npc, key -> new Selection());
     }
 
-    /** Changes suggestions only when the selected model or class changes, never on folder or variant navigation. */
+    /** Changes suggestions only when the selected model, class or kind of species changes, never on folder or variant navigation. */
     public static NpcPreset selected(EntityNPCInterface npc)
     {
         Selection state = state(npc);
@@ -48,6 +49,9 @@ public final class NpcPresetControls
             String playerClass = ContentNames.playerClass(custom.modelData.extra.getString(FlanSoldierSelection.CLASS_KEY));
             // Uniforms and skin variants may use different human model layouts without changing the selected class.
             identity = playerClass.isEmpty() ? Objects.toString(custom.modelData.getEntityName(), "") : "class:" + playerClass;
+            // A species keeps the model of a person, yet a droid gets another suggestion.
+            if (!NpcPresentation.isLiving(npc))
+                identity += ":non_living";
         }
         if (!Objects.equals(identity, state.model))
         {

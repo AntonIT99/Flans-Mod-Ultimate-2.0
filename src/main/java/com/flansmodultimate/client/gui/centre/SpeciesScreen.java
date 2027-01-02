@@ -445,6 +445,7 @@ public final class SpeciesScreen extends Screen
         addIf(lines, "trait.no_fall_damage", type.isNegateFallDamage());
         addIf(lines, "trait.fire_resistance", type.isFireResistance());
         addIf(lines, "trait.water_breathing", type.isWaterBreathing());
+        addIf(lines, "trait.no_air", !type.isNeedsAir());
         addIf(lines, "trait.night_vision", type.isNightVision());
         addIf(lines, "trait.bloodless", type.isBloodless());
         addIf(lines, "trait.no_headshots", type.isHeadHitsAsBody());

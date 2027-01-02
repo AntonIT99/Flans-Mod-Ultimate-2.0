@@ -1167,6 +1167,7 @@
   "gui.flansmodultimate.species.trait.jump": "ジャンプ力 %s",
   "gui.flansmodultimate.species.trait.knockback": "ノックバック耐性 %s",
   "gui.flansmodultimate.species.trait.night_vision": "暗視",
+  "gui.flansmodultimate.species.trait.no_air": "空気が不要",
   "gui.flansmodultimate.species.trait.no_fall_damage": "落下ダメージなし",
   "gui.flansmodultimate.species.trait.no_headshots": "ヘッドショットなし",
   "gui.flansmodultimate.species.trait.speed": "移動速度 %s",

@@ -3,16 +3,24 @@ package com.wolffsmod.npcs.client;
 import com.flansmodultimate.api.driveables.DriveableKind;
 import com.flansmodultimate.api.driveables.IDriveableType;
 import com.flansmodultimate.platform.entity.EntityTestBootstrap;
+import com.wolffsmod.npcs.combat.NpcWeaponSettings;
 import com.wolffsmod.npcs.model.FlanModelEntity;
 import com.wolffsmod.npcs.presets.*;
+import com.wolffsmod.npcs.properties.NpcPresentation;
 import com.wolffsmod.npcs.soldier.FlanSoldierSelection;
+import com.wolffsmod.npcs.soldier.NpcBreathing;
 import noppes.npcs.ModelData;
 import noppes.npcs.entity.EntityCustomNpc;
+import noppes.npcs.entity.data.DataStats;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.Level;
+
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -30,6 +38,11 @@ class NpcPresetControlsTest
         EntityCustomNpc npc = mock(EntityCustomNpc.class);
         npc.modelData = mock(ModelData.class);
         npc.modelData.extra = new CompoundTag();
+        npc.stats = mock(DataStats.class, withSettings().extraInterfaces(NpcWeaponSettings.class));
+        when(((NpcWeaponSettings) npc.stats).wolffsmodnpcsPresentation()).thenReturn(new NpcPresentation());
+        Level level = mock(Level.class);
+        when(npc.level()).thenReturn(level);
+        when(npc.getArmorSlots()).thenReturn(List.of());
         return npc;
     }
 
@@ -46,6 +59,21 @@ class NpcPresetControlsTest
         assertEquals(NpcPreset.PLAYER, NpcPresetControls.selected(npc));
         npc.modelData.extra.putString(FlanSoldierSelection.CLASS_KEY, "medic");
         assertEquals(NpcPreset.HUMAN, NpcPresetControls.selected(npc));
+    }
+
+    @Test
+    void becomingADroidSuggestsTheNonLivingPresetOnce()
+    {
+        EntityCustomNpc npc = npc();
+        try (MockedStatic<NpcBreathing> body = mockStatic(NpcBreathing.class))
+        {
+            body.when(() -> NpcBreathing.bodyNeedsAir(npc)).thenReturn(true);
+            assertEquals(NpcPreset.HUMAN, NpcPresetControls.selected(npc));
+            body.when(() -> NpcBreathing.bodyNeedsAir(npc)).thenReturn(false);
+            assertEquals(NpcPreset.NON_LIVING, NpcPresetControls.selected(npc));
+            NpcPresetControls.select(npc, NpcPreset.PLAYER.ordinal());
+            assertEquals(NpcPreset.PLAYER, NpcPresetControls.selected(npc));
+        }
     }
 
     @Test

@@ -1,6 +1,7 @@
 package com.flansmodultimate.common.species;
 
 import com.flansmodultimate.api.entity.HumanoidBody;
+import com.flansmodultimate.api.entity.IBreathingEntity;
 import com.flansmodultimate.api.equipment.IEquipmentPolicy;
 import com.flansmodultimate.api.species.FlansSpecies;
 import com.flansmodultimate.api.species.ISpeciesEntity;
@@ -28,6 +29,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.mockito.MockedStatic;
 
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
@@ -65,7 +67,7 @@ class SpeciesTest
             paths.when(PlatformPaths::configDir).thenReturn(gameFolder.resolve("config"));
             ContentLoadingConfig.isShowAllParsingIssuesInErrorLog();
         }
-        droid = species("speciesTestDroid", "Body Armor", "Bloodless True");
+        droid = species("speciesTestDroid", "Body Armor", "Bloodless True", "NeedsAir False");
         lizard = species("speciesTestLizard", "Height 2.1", "MaxHealth 30", "Skin green lizard_green", "Skin brown lizard_brown");
     }
 
@@ -80,6 +82,8 @@ class SpeciesTest
     {
         assertTrue(droid.isArmorBody());
         assertTrue(droid.isBloodless());
+        assertFalse(droid.isNeedsAir());
+        assertTrue(lizard.isNeedsAir());
         assertFalse(lizard.isArmorBody());
         assertEquals(1.5F, lizard.getHealthModifier());
         assertEquals(2.1F, lizard.getBody().height());
@@ -151,6 +155,29 @@ class SpeciesTest
         when(item.isInactive(stack, mob)).thenReturn(true);
         assertSame(BodyState.HUMAN, Species.of(mob));
         assertFalse(Species.hidesBody(mob));
+    }
+
+    @Test
+    void everyoneNeedsAirButDroidsUndeadAndThoseWhoSayOtherwise()
+    {
+        LivingEntity mob = humanoid(LivingEntity.class);
+        doReturn(EntityType.PIG).when(mob).getType();
+        assertTrue(Breathing.needsAir(mob));
+        ItemStack body = stack(mock(CustomArmorItem.class), armor("Species speciesTestDroid"));
+        when(mob.getArmorSlots()).thenReturn(List.of(body));
+        assertFalse(FlansSpecies.needsAir(mob));
+        assertEquals("", FlansSpecies.ofBody(ItemStack.EMPTY));
+        assertTrue(FlansSpecies.needsAir(FlansSpecies.HUMAN));
+        assertTrue(FlansSpecies.needsAir("speciesTestNotInstalled"));
+
+        when(mob.getArmorSlots()).thenReturn(List.of());
+        when(mob.isInvertedHealAndHarm()).thenReturn(true);
+        assertFalse(Breathing.needsAir(mob));
+
+        LivingEntity addon = mock(LivingEntity.class, withSettings().extraInterfaces(IBreathingEntity.class));
+        assertFalse(Breathing.needsAir(addon));
+        when(((IBreathingEntity) addon).flansmodultimateNeedsAir()).thenReturn(true);
+        assertTrue(Breathing.needsAir(addon));
     }
 
     @Test

@@ -3,10 +3,12 @@ package com.flansmodultimate.platform.event;
 import com.flansmodultimate.FlansMod;
 import com.flansmodultimate.common.entity.BloodEffects;
 import com.flansmodultimate.common.raytracing.EntityPositionHistory;
+import com.flansmodultimate.common.species.Breathing;
 import com.flansmodultimate.event.handler.CommonEventHandler;
 import com.flansmodultimate.platform.forge.ForgeDamageContext;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
+import net.minecraftforge.event.entity.living.LivingBreatheEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
@@ -57,6 +59,14 @@ public final class CommonGameEvents
     {
         if (event.getEntity() instanceof ServerPlayer player && !CommonEventHandler.canPickUp(player, event.getItem()))
             event.setCanceled(true);
+    }
+
+    /** Water takes the air of everyone who needs some. */
+    @SubscribeEvent
+    public static void onLivingBreathe(LivingBreatheEvent event)
+    {
+        if (!event.canBreathe() && !Breathing.needsAir(event.getEntity()))
+            event.setCanBreathe(true);
     }
 
     @SubscribeEvent

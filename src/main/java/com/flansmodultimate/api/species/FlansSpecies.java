@@ -5,9 +5,11 @@
  */
 package com.flansmodultimate.api.species;
 
+import com.flansmodultimate.api.entity.IBreathingEntity;
 import com.flansmodultimate.api.teams.ArmourVariant;
 import com.flansmodultimate.api.teams.IPlayerClass;
 import com.flansmodultimate.common.species.BodyState;
+import com.flansmodultimate.common.species.Breathing;
 import com.flansmodultimate.common.species.Species;
 import com.flansmodultimate.common.species.SpeciesApiSupport;
 import com.flansmodultimate.common.species.SpeciesChoice;
@@ -152,6 +154,44 @@ public final class FlansSpecies
     public static boolean isBody(ItemStack stack)
     {
         return SpeciesApiSupport.isBody(stack);
+    }
+
+    /**
+     * The species whoever wears an item becomes.
+     *
+     * @param stack
+     *            any stack
+     * @return the species with its look, such as {@code droid/b1}; empty for an item that is not the {@linkplain #isBody body} of one
+     */
+    public static String ofBody(ItemStack stack)
+    {
+        return SpeciesApiSupport.ofBody(stack);
+    }
+
+    /**
+     * Whether a species runs out of air under water and in space.
+     *
+     * @param species
+     *            a species, with or without its look
+     * @return false for a droid, for example
+     */
+    public static boolean needsAir(String species)
+    {
+        return SpeciesApiSupport.needsAir(SpeciesChoice.parse(species));
+    }
+
+    /**
+     * Whether a living entity runs out of air under water and in space: everyone does, except for those of a species that needs
+     * none, the undead, the entity types of the tag {@code flansmodultimate:needs_no_air} and an {@link IBreathingEntity} that says
+     * otherwise. Helmets, effects and closed vehicles are not considered. Readable on either side.
+     *
+     * @param entity
+     *            any living entity
+     * @return false for one that needs no air
+     */
+    public static boolean needsAir(LivingEntity entity)
+    {
+        return Breathing.needsAir(entity);
     }
 
     /**

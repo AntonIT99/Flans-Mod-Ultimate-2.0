@@ -4,6 +4,7 @@ import com.flansmodultimate.api.driveables.FlightEnvironment;
 import com.flansmodultimate.common.driveables.ClosedCrew;
 import com.flansmodultimate.common.driveables.CrewHazards;
 import com.flansmodultimate.common.physics.DimensionPhysics;
+import com.flansmodultimate.common.species.Breathing;
 import earth.terrarium.adastra.api.events.AdAstraEvents;
 import earth.terrarium.adastra.api.planets.PlanetApi;
 import earth.terrarium.adastra.api.systems.GravityApi;
@@ -30,7 +31,7 @@ final class AdAstraLink
 
     static void register()
     {
-        AdAstraEvents.EntityOxygenEvent.register((entity, hasOxygen) -> hasOxygen || ClosedCrew.shelters(entity));
+        AdAstraEvents.EntityOxygenEvent.register((entity, hasOxygen) -> hasOxygen || ClosedCrew.shelters(entity) || entity instanceof LivingEntity living && !Breathing.needsAir(living));
         AdAstraEvents.HotTemperatureTickEvent.register((level, entity) -> !ClosedCrew.shelters(entity));
         AdAstraEvents.ColdTemperatureTickEvent.register((level, entity) -> !ClosedCrew.shelters(entity));
         AdAstraEvents.AcidRainTickEvent.register((level, entity) -> !ClosedCrew.shelters(entity));

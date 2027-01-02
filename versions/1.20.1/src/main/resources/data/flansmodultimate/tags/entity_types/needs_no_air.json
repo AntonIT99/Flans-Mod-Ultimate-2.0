@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:armor_stand",
+    "minecraft:blaze",
+    "minecraft:iron_golem",
+    "minecraft:snow_golem",
+    "minecraft:vex",
+    "flansmodultimate:evil_crew",
+    "flansmodultimate:projected_image",
+    { "id": "flansmodapocalypse:autodrone", "required": false },
+    { "id": "flansmodapocalypse:fakeplayer", "required": false },
+    { "id": "flansmodapocalypse:skullboss", "required": false }
+  ]
+}

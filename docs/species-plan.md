@@ -70,7 +70,7 @@ MoveSpeedModifier 1.0
 - **Skins** belong to the species and have names. They are picked at random or in the menu.
 - **Human** is built in. It keeps the player's own Minecraft skin, and a class's `SkinOverride` applies to human only.
 - **Traits** are health, speed, jump, knockback, step sounds, `Bloodless`, `HeadHitsAsBody`, `NightVision`, `WaterBreathing`,
-  `FireResistance` and fall damage, under the names the armor already uses. They always count, in rounds as well. Balancing
+  `FireResistance` and fall damage, under the names the armor already uses, and `NeedsAir`, off for droids. They always count, in rounds as well. Balancing
   is up to the pack.
 
 ### Armor that does not fit

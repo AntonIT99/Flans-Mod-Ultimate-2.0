@@ -85,7 +85,7 @@ class NpcPresetApplicationTest
             for (int type = 0; type < 6; type++)
                 npc.advanced.setLine(type, 0, "Hello", "minecraft:entity.villager.ambient");
             preset.apply(npc);
-            boolean speaking = preset == NpcPreset.HUMAN || preset == NpcPreset.PLAYER;
+            boolean speaking = preset == NpcPreset.HUMAN || preset == NpcPreset.PLAYER || preset == NpcPreset.NON_LIVING;
             for (int type = 0; type < 6; type++)
                 assertEquals(speaking ? 1 : 0, npc.advanced.getLineCount(type), preset + " line group " + type);
             assertTrue(preset.matches(npc));

@@ -1167,6 +1167,7 @@
   "gui.flansmodultimate.species.trait.jump": "Altura de salto %s",
   "gui.flansmodultimate.species.trait.knockback": "Resistencia al retroceso %s",
   "gui.flansmodultimate.species.trait.night_vision": "Visión nocturna",
+  "gui.flansmodultimate.species.trait.no_air": "No necesita aire",
   "gui.flansmodultimate.species.trait.no_fall_damage": "Sin daño por caída",
   "gui.flansmodultimate.species.trait.no_headshots": "Sin disparos a la cabeza",
   "gui.flansmodultimate.species.trait.speed": "Velocidad %s",

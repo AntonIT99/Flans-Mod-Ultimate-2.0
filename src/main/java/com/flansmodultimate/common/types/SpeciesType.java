@@ -135,6 +135,9 @@ public final class SpeciesType extends InfoType
     private boolean nightVision;
     @Getter
     private boolean waterBreathing;
+    /** Whether it runs out of air under water and in space; a droid does not. */
+    @Getter
+    private boolean needsAir = true;
     @Getter
     private boolean fireResistance;
     /** The slots whose armor covers the parts the species' model has there. */
@@ -252,6 +255,7 @@ public final class SpeciesType extends InfoType
         headHitsAsBody = readValue("HeadHitsAsBody", headHitsAsBody, file);
         nightVision = readValue("NightVision", nightVision, file);
         waterBreathing = readValue("WaterBreathing", waterBreathing, file);
+        needsAir = readValue("NeedsAir", needsAir, file);
         fireResistance = readValue("FireResistance", fireResistance, file);
         stepSound = readSound("StepSound", stepSound, file);
     }

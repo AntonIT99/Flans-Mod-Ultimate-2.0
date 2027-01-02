@@ -85,7 +85,7 @@ class ClassSpeciesTest
         load(new SpeciesType(), "Human", EnumType.SPECIES, "Skin ivory human_ivory", "Skin dark human_dark", "OptionSet implants Chance=5", "OptionGroup cyber_arm Set=implants", "Option cyber_arm plated plated");
         load(new SpeciesType(), "classtestzabrak", EnumType.SPECIES, "Skin red zabrak_red", "OptionGroup cyber_arm From=human");
         load(new SpeciesType(), "classtestwookiee", EnumType.SPECIES, "Height 2.1");
-        load(new SpeciesType(), "classtestdroid", EnumType.SPECIES, "Body Armor");
+        load(new SpeciesType(), "classtestdroid", EnumType.SPECIES, "Body Armor", "NeedsAir False");
         battleDroid = load(new ArmorType(), "classtestb1", EnumType.ARMOR, "Type Hat", "Species classtestdroid");
         load(new ArmorType(), "classtesthk47", EnumType.ARMOR, "Type Hat", "Species classtestdroid");
         load(new ArmorType(), "classtesthelmet", EnumType.ARMOR, "Type Hat");
@@ -141,6 +141,19 @@ class ClassSpeciesTest
         assertEquals(List.of(SpeciesChoice.HUMAN, BLUE, GREEN, new SpeciesChoice("classtestwookiee", ""), BATTLE_DROID), species.getChoices());
         assertEquals(ClassSpecies.MAX_WEIGHT, species("Species human 99999999999").describe().get(0).weight());
         assertSame(ClassSpecies.NONE, species("Name x"));
+    }
+
+    @Test
+    void aBodyNamesItsSpeciesWhichSaysWhetherItNeedsAir()
+    {
+        CustomArmorItem item = mock(CustomArmorItem.class);
+        when(item.getConfigType()).thenReturn(battleDroid);
+        ItemStack body = mock(ItemStack.class);
+        when(body.getItem()).thenReturn(item);
+        String worn = FlansSpecies.ofBody(body);
+        assertEquals("classtestdroid/classtestb1", worn);
+        assertFalse(FlansSpecies.needsAir(worn));
+        assertTrue(FlansSpecies.needsAir("classtesttwilek/blue"));
     }
 
     @Test
