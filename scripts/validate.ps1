@@ -39,12 +39,46 @@ function Get-SourceSet([string]$File)
 {
     if ($File -notmatch '^(?:versions/[^/]+/)?src/((?:[^/]+/)*?[^/]+)/(?:versions/[^/]+/)?java/') { return }
     $directory = $Matches[1]
+    # Tests of a module are in its folder test/java and form a source set of their own.
+    $suffix = if ($directory -match '/test$') { 'Test' } else { '' }
+    $directory = $directory -replace '(?:/versions/[^/]+)?/test$', ''
     foreach ($candidate in @("src/$directory") + @($projects | ForEach-Object { "$($_.Directory)/src/$directory" }))
     {
         $module = Join-Path $root "$candidate/fmu-module.gradle"
-        if ((Test-Path -LiteralPath $module) -and (Get-Content -LiteralPath $module -Raw) -match "sourceSet:\s*'([^']+)'") { return $Matches[1] }
+        if ((Test-Path -LiteralPath $module) -and (Get-Content -LiteralPath $module -Raw) -match "sourceSet:\s*'([^']+)'") { return $Matches[1] + $suffix }
     }
-    return $directory
+    return $directory + $suffix
+}
+
+# The test tasks with the filters that name a test of theirs. A task without one would fail, and would be compiled for nothing.
+function Select-TestTasks($Project)
+{
+    $names = @{}
+    $version = $Project.Version
+    foreach ($root in @('src', "$($Project.Directory)/src"))
+    {
+        foreach ($folder in @(Get-Item -Path (Join-Path $script:root "$root/test/java"), (Join-Path $script:root "$root/*/test/java"), (Join-Path $script:root "$root/*/versions/$version/test/java") -ErrorAction SilentlyContinue))
+        {
+            $task = Get-SourceSet ($folder.FullName.Substring($script:root.Length + 1).Replace('\', '/') + '/')
+            $start = $folder.FullName.Length + 1
+            $names[$task] = @($names[$task]) + @([IO.Directory]::EnumerateFiles($folder.FullName, '*.java', 'AllDirectories') | ForEach-Object { $_.Substring($start, $_.Length - $start - 5).Replace('\', '.') })
+        }
+    }
+    $selection = [ordered]@{}
+    foreach ($filter in $Tests)
+    {
+        # Gradle takes a class with or without its package, followed by a nested class or a method if wanted.
+        $class = $filter -replace '\$.*$', ''
+        $tasks = @()
+        foreach ($pattern in @($class, ($class -replace '\.[^.]*$', '')))
+        {
+            $tasks = @($names.Keys | Where-Object { @($names[$_] | Where-Object { $_ -clike $pattern -or ($_ -split '\.')[-1] -clike $pattern }).Count } | Sort-Object)
+            if ($tasks.Count) { break }
+        }
+        if (-not $tasks.Count) { continue }
+        foreach ($task in $tasks) { $selection[$task] = @($selection[$task] | Where-Object { $_ }) + $filter }
+    }
+    return $selection
 }
 function Get-TaskName([string]$Prefix, [string]$Source, [string]$Suffix)
 {
@@ -57,6 +91,7 @@ $own = @($selected | ForEach-Object { Get-ValidationFileVersion $_ } | Where-Obj
 if (-not $Versions.Count) { $Versions = @(if ($Full) { $projects.Version } elseif ($own.Count) { $own } else { $projects[0].Version }) }
 $projects = @($projects | Where-Object { $Versions -contains $_.Version })
 $tasks = @()
+$found = @()
 $analysis = @()
 foreach ($project in $projects)
 {
@@ -72,8 +107,13 @@ foreach ($project in $projects)
     elseif ($Tests.Count)
     {
         # Many tests read files of the repository Gradle does not know, such as content packs, and would count as up to date.
-        $tasks += @("$($project.Path):test", '--rerun')
-        foreach ($filter in $Tests) { $tasks += @('--tests', $filter) }
+        $selection = Select-TestTasks $project
+        $found += @($selection.Values | ForEach-Object { $_ })
+        foreach ($task in $selection.Keys)
+        {
+            $tasks += @("$($project.Path):$task", '--rerun')
+            foreach ($filter in $selection[$task]) { $tasks += @('--tests', $filter) }
+        }
     }
     foreach ($artifact in $Artifacts)
     {
@@ -81,6 +121,7 @@ foreach ($project in $projects)
         $tasks += "$($project.Path):$artifact"
     }
 }
+if ($Profile -ne 'Release') { foreach ($filter in $Tests) { if ($found -notcontains $filter) { throw "No test class matches: $filter" } } }
 # Gradle starts only for Java: documents, data and scripts are checked without it, in under a second.
 $formatted = @($selected | Where-Object { $_ -match '\.java$' })
 if ($formatted.Count) { $tasks = @(':spotlessApply') + $tasks }

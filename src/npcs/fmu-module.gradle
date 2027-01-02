@@ -11,8 +11,8 @@ def npcsSourceSet = registerFmuModule(
     implementationTitle: 'npcs'
 )
 
-// Geometry-framing tests use the module's client helper without loading Custom NPCs.
-dependencies.add('testImplementation', npcsSourceSet.output)
+// The tests read the name lists from the classpath.
+dependencies.add('npcsTestImplementation', npcsSourceSet.output)
 
 // Real-server regression tests are a separate development mod and never enter npcsJar.
 def npcGameTestSourceSet = sourceSets.create('npcGameTest') {

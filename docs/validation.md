@@ -12,6 +12,9 @@ Three scripts, none of which waits for another session. The workflow itself is i
 - One Minecraft version: the first one for shared files, its own for a file below `versions/<version>/`. `-Full` compiles all
   versions, `-Versions` names them.
 - `-Tests` runs the named tests. Run only the tests of the change here; all of them run after the push.
+- Tests of the main mod are in `src/test` and use no module, so they start without compiling a pack. A test that needs the classes of a
+  module belongs in `src/<module>/test/java` (one version only: the same folder of that version) and runs in the task `<module>Test`.
+  The script finds the task from the filter; `unitTests` runs all of them.
 - `-Sonar` adds SonarLint for the given files. It is stopped and skipped after `-SonarSeconds` (90): static analysis never holds
   up work.
 - `-Artifacts` adds jar tasks, `-SourceSets` overrides the source sets found from the paths, `-Plan` prints the Gradle tasks.

@@ -64,7 +64,8 @@ subprojects {
         def sets = project.extensions.getByType(SourceSetContainer)
         SourceSet source = sets.find { task.name == it.getTaskName('sonarlint', null) }
         if (source != null) {
-            boolean tests = source.name == 'test'
+            // Each test task has the name of its source set.
+            boolean tests = project.tasks.withType(Test).names.contains(source.name)
             task.java.mainOutputDirectories.setFrom(tests ? sets.main.output : source.output)
             task.java.mainClasspath.setFrom(tests ? sets.main.compileClasspath : source.compileClasspath)
             task.java.testOutputDirectories.setFrom(tests ? source.output : [])

@@ -55,7 +55,7 @@ jobs:
         run: chmod +x gradlew
 
       - name: Run unit tests
-        run: ./gradlew "$PROJECT:test" --stacktrace --console=plain
+        run: ./gradlew "$PROJECT:unitTests" --stacktrace --console=plain
 
       - name: Build with Gradle
-        run: ./gradlew "$PROJECT:build" -x "$PROJECT:test" --stacktrace --console=plain
+        run: ./gradlew "$PROJECT:build" -x "$PROJECT:test" -x "$PROJECT:npcsTest" --stacktrace --console=plain
