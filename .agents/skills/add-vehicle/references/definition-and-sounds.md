@@ -63,7 +63,7 @@ Wrong signs and forgotten offsets show at once. Mounted guns: the round leaves 2
 
 ## Sounds
 
-**Sources, in this order, decided for each sound on its own:**
+**Sources for vehicles, in this order, decided for each sound on its own** (infantry weapons have another one, see the `AGENTS.md` of the Germany Pack):
 
 1. War Thunder
 2. Call to Arms - Gates of Hell, if War Thunder has no fitting recording
