@@ -8728,6 +8728,21 @@
         ]
     },
 
+    "70mm M73 MPSM Bomblet": {
+        "properties": {
+            "Mass": 540,
+            "MuzzleVelocity": 50,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTg": 121,
+            "PenetrationAt100m": 100,
+            "HEAT": "true",
+            "FragType": "HIGH_FRAG"
+        },
+        "items": [
+            "crv7bomblet"
+        ]
+    },
+
     "70mm FFAR Unguided Rocket (Generic)": {
         "properties": {
             "Mass": 10400,
@@ -14756,6 +14771,21 @@
         },
         "items": [
             "l15cluster"
+        ]
+    },
+
+    "155mm L15 AS-90 Cluster Bomblet (M46 surrogate)": {
+        "properties": {
+            "Mass": 320,
+            "MuzzleVelocity": 50,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTg": 40,
+            "PenetrationAt100m": 64,
+            "HEAT": "true",
+            "FragType": "HIGH_FRAG"
+        },
+        "items": [
+            "l15bomblet"
         ]
     },
 
@@ -24847,6 +24877,17 @@
         ]
     },
 
+    "Star Shell Parachute Flare (Generic)": {
+        "properties": {
+            "Damage": 0,
+            "DamageVsLiving": 0,
+            "DamageVsVehicles": 0
+        },
+        "items": [
+            "unrotated"
+        ]
+    },
+
     "Signal Sound Marker (Generic)": {
         "properties": {
             "Damage": 0,
@@ -25672,7 +25713,6 @@
             "ExplosiveMassTNTKg": 3
         },
         "items": [
-            "unrotated",
             "upammo"
         ]
     },
