@@ -1,11 +1,13 @@
 package com.flansmodultimate.common.driveables.weapons;
 
+import com.flansmodultimate.client.model.DrawingOnly;
 import org.junit.jupiter.api.Test;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Label;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.Type;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.InsnNode;
 import org.objectweb.asm.tree.MethodNode;
@@ -73,6 +75,56 @@ class MeasuringCodeDigestsTest
         }
         assertTrue(changed > 50, "drawing methods: " + changed);
         assertEquals(MeasuringCodeDigests.digest(classFiles), MeasuringCodeDigests.digest(redrawn));
+    }
+
+    @Test
+    void helpersOfDrawingCountOnlyWhereOtherCodeCallsThem()
+    {
+        for (int access : new int[]{Opcodes.ACC_PRIVATE, 0})
+        {
+            assertEquals(digest(withHelper(access, 1, "render", false)), digest(withHelper(access, 2, "render", false)));
+            assertNotEquals(digest(withHelper(access, 1, "addBox", false)), digest(withHelper(access, 2, "addBox", false)));
+        }
+        // Any other method may be called by a model of a pack.
+        assertNotEquals(digest(withHelper(0, 1, "render", true)), digest(withHelper(0, 2, "render", true)));
+    }
+
+    @Test
+    void aHelperCountsWhereAnotherClassCallsIt()
+    {
+        List<MeasuringCodeDigests.ParsedClass> caller = List.of(MeasuringCodeDigests.parse(withHelper(0, 1, "addBox", false)));
+        List<MeasuringCodeDigests.ParsedClass> one = List.of(MeasuringCodeDigests.parse(withHelper(0, 1, "render", false)));
+        List<MeasuringCodeDigests.ParsedClass> two = List.of(MeasuringCodeDigests.parse(withHelper(0, 2, "render", false)));
+        assertEquals(MeasuringCodeDigests.digest(one, List.of()), MeasuringCodeDigests.digest(two, List.of()));
+        assertNotEquals(MeasuringCodeDigests.digest(one, caller), MeasuringCodeDigests.digest(two, caller));
+    }
+
+    /** A class whose method {@code caller} calls a helper: a private one, else one marked as drawing unless {@code unmarked}. */
+    private static byte[] withHelper(int access, int constant, String caller, boolean unmarked)
+    {
+        ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        writer.visit(Opcodes.V17, Opcodes.ACC_PUBLIC, NAME, null, "java/lang/Object", null);
+        for (String name : List.of("addBox", "render"))
+        {
+            MethodVisitor method = writer.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, name, "render".equals(name) ? DRAW : "()V", null, null);
+            method.visitCode();
+            if (name.equals(caller))
+                method.visitMethodInsn(Opcodes.INVOKESTATIC, NAME, "helper", "()V", false);
+            method.visitInsn(Opcodes.RETURN);
+            method.visitMaxs(0, 0);
+            method.visitEnd();
+        }
+        MethodVisitor helper = writer.visitMethod(access | Opcodes.ACC_STATIC, "helper", "()V", null, null);
+        if (access == 0 && !unmarked)
+            helper.visitAnnotation(Type.getDescriptor(DrawingOnly.class), false).visitEnd();
+        helper.visitCode();
+        helper.visitIntInsn(Opcodes.BIPUSH, constant);
+        helper.visitInsn(Opcodes.POP);
+        helper.visitInsn(Opcodes.RETURN);
+        helper.visitMaxs(0, 0);
+        helper.visitEnd();
+        writer.visitEnd();
+        return writer.toByteArray();
     }
 
     private static byte[] classFile(String name) throws IOException

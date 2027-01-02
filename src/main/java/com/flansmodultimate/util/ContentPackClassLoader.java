@@ -104,7 +104,12 @@ public final class ContentPackClassLoader extends ClassLoader
         return definedClass;
     }
 
-    private byte[] readClassData(String className) throws IOException
+    /**
+     * @return the class file as the content pack ships it, before it is adapted to this version
+     * @throws IOException
+     *             if the content pack does not contain that class file or it cannot be read
+     */
+    public byte[] readClassData(String className) throws IOException
     {
         if (!contentProvider.isDirectory() && !contentProvider.isArchive())
             throw new IOException(contentProvider.getPath() + " is not an existing directory or JAR/ZIP file.");

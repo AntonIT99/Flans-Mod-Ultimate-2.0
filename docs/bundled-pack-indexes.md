@@ -43,8 +43,10 @@ depend on whole definitions until the next export confirms them. When measuring 
 type, add it to `MuzzleMeasurementCache.typeValues`.
 
 The measuring code counts by what it does (`measuring code`, one input per class), not by its class files. Formatting,
-line numbers, annotations, the order of members and methods that draw (the ones taking a pose stack or vertex
-consumer, unless a method that counts calls them) invalidate nothing. Files and confirmations from before that input
+line numbers, annotations, the order of members and code that only draws (methods taking a pose stack or vertex
+consumer and private helpers, unless a method that counts calls them) invalidate nothing. Mark any other helper that
+only drawing code calls with `@DrawingOnly`, or its changes make every pack outdated. `ModelMuzzleMeasurement` holds
+the measuring itself; which models are measured is decided in `MuzzleMeasurementRun`, which does not count. Files and confirmations from before that input
 still depend on whole class files until the next export confirms them.
 
 Measuring needs the loaded content, so unlike the texture index this file is
@@ -54,8 +56,13 @@ produced by a run and committed:
 gradlew :forge-1.20.1:exportMuzzleMeasurements :neoforge-1.21.1:exportMuzzleMeasurements
 ```
 
-Each starts a dedicated server in `muzzle-export` below the version's game directory, measures everything once, without
-the local cache and what the modules ship, and compares the results with the files the modules ship. A module that measures
+Each starts a dedicated server in `muzzle-export` below the version's game directory, measures the types that are new or
+changed since the last export and compares the results with the files the modules ship. It keeps the shipped
+measurements of every other type. `versions/<version>/muzzle-measured-models.json` records what each type was measured
+with: the values read from its definition, its model class with all model classes that one extends or uses, without
+their drawing code, and the meshes of the pack. The export rewrites this file, which ships with nothing. The log names
+what was measured and why nothing could be kept. A change of the measuring code itself measures all models once more;
+to force that, delete the file. A module that measures
 differently gets a new file for that version, in `versions/<version>/resources/assets/flansmod`
 of the module's folder (`src/<module>`, or `src/<repository>/<module>` for modules that share one repository). Run it
 after changing the measuring code, the models of a bundled pack or a value that measuring reads from its types,
@@ -78,7 +85,8 @@ digests belong to one Minecraft version, so always export both.
 
 Run it only in a checkout that holds every pack repository below `src/`: packs that are missing lose their
 confirmations. After a run through `scripts/run-on.ps1`, fetch `versions/<version>/build/generated/muzzleMeasurements`,
-one version at a time because the file names are equal. The next job resets the tracked copies in the slot.
+one version at a time because the file names are equal, and put `muzzle-measured-models.json` back into the version
+folder along with the others. The next job resets the tracked copies in the slot.
 
 Digests always describe the compiled classes, not the ones in a finished jar, which may be remapped. The mod jar
 therefore carries the digests of its measuring code (`generateMuzzleMeasuringCode` writes them at build time), and a

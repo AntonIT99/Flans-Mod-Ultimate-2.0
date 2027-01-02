@@ -2,6 +2,7 @@ package com.flansmod.client.model;
 
 import com.flansmod.client.tmt.ModelRendererTurbo;
 import com.flansmod.common.vector.Vector3f;
+import com.flansmodultimate.client.model.DrawingOnly;
 import com.flansmodultimate.client.model.IFlanTypeModel;
 import com.flansmodultimate.client.model.ModelBase;
 import com.flansmodultimate.client.render.EnumRenderPass;
@@ -259,6 +260,7 @@ public class ModelDriveable extends ModelBase implements IFlanTypeModel<Driveabl
     }
 
     /** How far the neutral preview turns the gun of a seat about its axis, in radians. As written, the guns of an aircraft point aft. */
+    @DrawingOnly
     protected float previewGunYaw(SeatInfo seat)
     {
         return 0F;
@@ -349,6 +351,7 @@ public class ModelDriveable extends ModelBase implements IFlanTypeModel<Driveabl
     }
 
     /** Where one gun of a seat's battery is drawn, in blocks at the size of the model, from the seat's own gun, which is mount zero. */
+    @DrawingOnly
     static Vec3 batteryOffset(SeatInfo seat, int mount, float modelScale, GunYawConvention yawConvention)
     {
         Vector3f offset = seat.getBatteryOffset(mount);

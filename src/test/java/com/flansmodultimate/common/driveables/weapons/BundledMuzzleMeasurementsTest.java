@@ -551,7 +551,7 @@ class BundledMuzzleMeasurementsTest
 
         // The other module measures differently as well, which this export does not store.
         BundledMuzzleMeasurements.export(Map.of(pack, new MuzzleMeasurementCache.Entry(changedInputs(pack), results(3F)), other,
-            new MuzzleMeasurementCache.Entry(changedInputs(other), results(4F))));
+            new MuzzleMeasurementCache.Entry(changedInputs(other), results(4F))), noModels());
         System.clearProperty(EXPORT_PROPERTY);
         assertTrue(Files.exists(root.resolve("export/archivepacks.json")));
         assertFalse(Files.exists(otherFile));
@@ -591,7 +591,7 @@ class BundledMuzzleMeasurementsTest
         bundle(other, inputs(other), results(2.5F));
         System.setProperty(EXPORT_PROPERTY, root.resolve("export").toString());
         BundledMuzzleMeasurements.export(Map.of(pack, new MuzzleMeasurementCache.Entry(changedInputs(pack), results(2.5F)), other,
-            new MuzzleMeasurementCache.Entry(changedInputs(other), results(2.5F))));
+            new MuzzleMeasurementCache.Entry(changedInputs(other), results(2.5F))), noModels());
         System.clearProperty(EXPORT_PROPERTY);
         BundledMuzzleMeasurements.confirmWith(exportedConfirmations());
     }
@@ -642,6 +642,11 @@ class BundledMuzzleMeasurementsTest
         return inputs;
     }
 
+    private static MeasuredModels noModels()
+    {
+        return MeasuredModels.of(Map.of());
+    }
+
     private static String emptyDigest()
     {
         return MuzzleMeasurementCache.hex(MuzzleMeasurementCache.newDigest());
@@ -673,7 +678,7 @@ class BundledMuzzleMeasurementsTest
         Path file = directory.resolve(pack.getPath().getFileName() + ".json");
         // The export task starts from an empty folder as well.
         Files.deleteIfExists(file);
-        BundledMuzzleMeasurements.export(Map.of(pack, new MuzzleMeasurementCache.Entry(inputs, results)));
+        BundledMuzzleMeasurements.export(Map.of(pack, new MuzzleMeasurementCache.Entry(inputs, results)), noModels());
         // What follows is a normal launch, which replays; a run with the property set measures.
         System.clearProperty(EXPORT_PROPERTY);
         return file;

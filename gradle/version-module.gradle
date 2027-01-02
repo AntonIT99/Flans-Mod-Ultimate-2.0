@@ -44,6 +44,8 @@ String gameTestProperty = gameTestNamespaceProperty
 File secondClientRunDirectory = new File(runDirectory, 'second-client')
 File packProcessingRunDirectory = new File(runDirectory, 'pack-processing')
 File muzzleExportRunDirectory = new File(runDirectory, 'muzzle-export')
+// What every type was measured with at the last export, which lets the next one measure only what changed since.
+File muzzleMeasuredModels = file('muzzle-measured-models.json')
 File muzzleExportDirectory = layout.buildDirectory.dir('generated/muzzleMeasurements').get().asFile
 // The modules -PexportPack names, by the name of their source set; without it the export covers all of them.
 List<String> muzzleExportModules = (findProperty('exportPack') ?: '').toString().split(',')*.trim().findAll()
@@ -107,12 +109,13 @@ loader.runs {
         systemProperty gameTestProperty, mainModId
     }
 
-    // Loads every bundled pack once and writes what it measured for the modules to ship, then exits.
+    // Loads every bundled pack, measures the new and changed models for the modules to ship, then exits.
     // Its own game directory keeps the measurement away from the packs and caches of the other runs.
     muzzleExport {
         type = 'gameTestServer'
         gameDirectory = muzzleExportRunDirectory
         systemProperty 'flansmod.muzzleExportDirectory', muzzleExportDirectory.absolutePath
+        systemProperty 'flansmod.muzzleMeasuredModels', muzzleMeasuredModels.absolutePath
         if (muzzleExportModules)
             systemProperty 'flansmod.muzzleExportModules', muzzleExportModules.join(',')
         // No game test namespace: the server loads the content, writes the measurements and exits.
@@ -337,12 +340,12 @@ tasks.matching { it.name == 'runMuzzleExport' }.configureEach {
     }
 }
 
-// Measures the bundled models once and keeps what it measured with the modules, so a player's first
-// launch replays them. Run it after changing the measuring code, pack definitions or pack models;
+// Measures the new and changed models of the bundled packs and keeps the results with the modules, so a player's first
+// launch replays them. Delete muzzle-measured-models.json of the version to measure all of them again. Run it after changing the measuring code, pack definitions or pack models;
 // -PexportPack=<module>[,<module>] stores the results of those modules only.
 tasks.register('exportMuzzleMeasurements') {
     group = 'flans tooling'
-    description = 'Measures every bundled model in a dedicated server run and stores changed results in the modules.'
+    description = 'Measures new and changed bundled models in a dedicated server run and stores changed results in the modules.'
     dependsOn 'runMuzzleExport'
     // Captured at configuration time; the action keeps no reference to the project.
     File sourceRoot = rootProject.file('src')
@@ -351,12 +354,14 @@ tasks.register('exportMuzzleMeasurements') {
     // What the mod knows about unchanged modules, whose own files stay as they were released.
     String confirmationsName = 'muzzle-confirmations.json'
     File modAssets = file('src/main/resources/assets/flansmodultimate')
+    File measuredModels = muzzleMeasuredModels
     doLast {
         File confirmations = new File(muzzleExportDirectory, confirmationsName)
         if (!confirmations.isFile())
             throw new GradleException("The run exported nothing: no ${confirmationsName} in ${muzzleExportDirectory}; its log names the reason")
         Files.copy(confirmations.toPath(), new File(modAssets, confirmationsName).toPath(), StandardCopyOption.REPLACE_EXISTING)
-        File[] exported = muzzleExportDirectory.listFiles({ File candidate -> candidate.name.endsWith('.json') && candidate.name != confirmationsName } as java.io.FileFilter)
+        Files.copy(new File(muzzleExportDirectory, measuredModels.name).toPath(), measuredModels.toPath(), StandardCopyOption.REPLACE_EXISTING)
+        File[] exported = muzzleExportDirectory.listFiles({ File candidate -> candidate.name.endsWith('.json') && !(candidate.name in [confirmationsName, measuredModels.name]) } as java.io.FileFilter)
         if (exported.length == 0)
             logger.lifecycle('No module measures differently from what it ships.')
         exported.sort { it.name }.each { File measurements ->

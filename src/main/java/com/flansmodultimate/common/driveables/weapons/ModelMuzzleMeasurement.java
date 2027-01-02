@@ -6,7 +6,6 @@ import com.flansmodultimate.client.model.MuzzleMeasurements;
 import com.flansmodultimate.common.driveables.LegacyDriveableCoordinates;
 import com.flansmodultimate.common.driveables.SeatInfo;
 import com.flansmodultimate.common.types.*;
-import com.flansmodultimate.content.IContentProvider;
 import com.flansmodultimate.util.*;
 import com.flansmodultimate.util.ModelClassResolver.ModelClassLocation;
 import lombok.AccessLevel;
@@ -51,9 +50,8 @@ import java.util.function.Function;
  * </p>
  *
  * <p>
- * The results are kept by {@link MuzzleMeasurementCache}: a restart on unchanged
- * content replays them instead of loading and measuring every model again. The
- * debug report on trusted packs only comes from a pass that actually measures.
+ * This class is measuring code: a change of what it does makes every stored measurement outdated. What only decides
+ * which models are measured belongs to {@link MuzzleMeasurementRun}.
  * </p>
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -61,138 +59,6 @@ public final class ModelMuzzleMeasurement
 {
     /** Moves shorter than this, in model pixels, are rounding rather than a misplaced muzzle. */
     private static final float MIN_CORRECTION_PIXELS = 0.1F;
-
-    /**
-     * Measures the models of {@code types}, or replays the last measurement when
-     * none of the content it depends on has changed since.
-     *
-     * @param contentPacks
-     *            every loaded content pack, which the cached results are keyed on
-     * @param definitionDigests
-     *            the digest of each pack's definitions as they were read, which spares the key reading them again
-     * @param correctFlanFolderPacks
-     *            move the muzzles of the flan folder packs onto the measured ones
-     */
-    public static void measure(List<InfoType> types, List<IContentProvider> contentPacks, Map<IContentProvider, String> definitionDigests, boolean correctFlanFolderPacks,
-        ParallelMap workers)
-    {
-        long startTime = System.currentTimeMillis();
-        // Which lines are trusted follows from the pack and the option alone, so it is decided afresh every run.
-        for (InfoType type : types)
-        {
-            if (type instanceof AAGunType aaGunType)
-                aaGunType.setTrustBarrelLines(trustsDefinition(type, correctFlanFolderPacks));
-        }
-
-        MuzzleMeasurementCache.State state = MuzzleMeasurementCache.load();
-        Map<String, MuzzleMeasurementCache.FileHash> previousFiles = new TreeMap<>(state.files);
-        MuzzleMeasurementCache.Fingerprints fingerprints = MuzzleMeasurementCache.fingerprints(contentPacks, definitionDigests, types, correctFlanFolderPacks, state, workers);
-        long fingerprintMillis = System.currentTimeMillis() - startTime;
-        Map<IContentProvider, List<InfoType>> byPack = new HashMap<>();
-        for (InfoType type : types)
-            byPack.computeIfAbsent(type.getContentPack(), ignored -> new ArrayList<>()).add(type);
-        Map<String, MuzzleMeasurementCache.Entry> next = new TreeMap<>();
-        Map<IContentProvider, MuzzleMeasurementCache.Entry> recorded = new HashMap<>();
-        int reusedModels = 0;
-        int reusedPacks = 0;
-        int measuredModels = 0;
-        int measuredPacks = 0;
-        int failed = 0;
-        int borrowingPacks = 0;
-        int bundledPacks = 0;
-
-        // Resolving and loading a model class opens its pack archive several times over.
-        try (FileUtils.ArchiveFileSystemCache ignored = FileUtils.cacheArchiveFileSystems())
-        {
-            BundledMuzzleMeasurements.load(contentPacks);
-            Map<IContentProvider, MuzzleMeasurementCache.Entry> replayed = new HashMap<>();
-            List<InfoType> toMeasure = new ArrayList<>();
-            for (IContentProvider pack : fingerprints.packs())
-            {
-                MuzzleMeasurementCache.Entry stored = state.packs.get(pack.getName());
-                // Stored measurements are checked against the inputs they were recorded with.
-                Map<String, String> inputs = fingerprints.like(stored, pack);
-                MuzzleMeasurementCache.Results results = MuzzleMeasurementCache.matching(stored, inputs);
-                if (results == null)
-                {
-                    // A pack read for the first time still has the measurements its own module ships.
-                    results = BundledMuzzleMeasurements.matching(pack, inputs);
-                    bundledPacks += results != null ? 1 : 0;
-                }
-                if (results != null)
-                    replayed.put(pack, new MuzzleMeasurementCache.Entry(inputs, results));
-                else
-                {
-                    FlansLog.log.info("Measuring models for {}: {}.", pack.getName(), MuzzleMeasurementCache.changedInputs(stored, inputs));
-                    toMeasure.addAll(byPack.getOrDefault(pack, List.of()));
-                }
-            }
-            Map<InfoType, Outcome> outcomes = measureInParallel(toMeasure, correctFlanFolderPacks, workers);
-
-            for (IContentProvider pack : fingerprints.packs())
-            {
-                List<InfoType> packTypes = byPack.getOrDefault(pack, List.of());
-                MuzzleMeasurementCache.Entry entry = replayed.get(pack);
-                if (entry != null)
-                {
-                    MuzzleMeasurementCache.apply(entry.results(), packTypes);
-                    reusedModels += entry.results().models;
-                    reusedPacks++;
-                }
-                else
-                {
-                    entry = measuredEntry(pack, packTypes, outcomes, fingerprints);
-                    measuredModels += entry.results().models;
-                    measuredPacks++;
-                    failed += entry.results().failed;
-                    borrowingPacks += MuzzleMeasurementCache.borrowsModels(entry) ? 1 : 0;
-                }
-                next.put(pack.getName(), entry);
-                recorded.put(pack, entry);
-            }
-            BundledMuzzleMeasurements.export(recorded);
-        }
-        // An unchanged warm launch only reads the cache; refreshed file stamps are saved after a rebuild.
-        if (measuredPacks > 0 || !next.keySet().equals(state.packs.keySet()) || !previousFiles.equals(state.files))
-        {
-            state.packs.clear();
-            state.packs.putAll(next);
-            MuzzleMeasurementCache.save(state);
-        }
-        FlansLog.log.info(
-            "Reused cached measurements of {} model(s) from {} pack(s); measured {} model(s) from {} pack(s) in {} ms (cache checks: {} ms), {} type(s) could not be measured. Delete {} to measure everything again.",
-            reusedModels, reusedPacks, measuredModels, measuredPacks, System.currentTimeMillis() - startTime, fingerprintMillis, failed, MuzzleMeasurementCache.file());
-        if (bundledPacks > 0)
-            FlansLog.log.info("{} of the reused pack(s) were read from the measurements their own module ships.", bundledPacks);
-        if (borrowingPacks > 0)
-            FlansLog.log.info("{} of the measured pack(s) use a model class they do not ship themselves; they are measured again when that class moves or changes.", borrowingPacks);
-    }
-
-    /** Gathers what the jobs measured for one pack, under the inputs those measurements stay valid for. */
-    private static MuzzleMeasurementCache.Entry measuredEntry(IContentProvider pack, List<InfoType> packTypes, Map<InfoType, Outcome> outcomes, MuzzleMeasurementCache.Fingerprints fingerprints)
-    {
-        MuzzleMeasurementCache.Results results = new MuzzleMeasurementCache.Results();
-        Set<ModelClassLocation> packModels = new HashSet<>();
-        Set<String> borrowedModelClasses = new TreeSet<>();
-        for (InfoType type : packTypes)
-        {
-            Outcome outcome = outcomes.get(type);
-            if (outcome != null)
-            {
-                results.addAll(outcome.results());
-                if (!outcome.ownModel())
-                    borrowedModelClasses.add(outcome.className());
-                if (outcome.loaded())
-                    packModels.add(outcome.location());
-                if (outcome.failed())
-                    results.failed++;
-            }
-        }
-        results.models = packModels.size();
-        // A pack that measured only its own class files stays valid whatever happens to the other packs;
-        // one that read another pack's model stays valid while that class resolves to the same content.
-        return new MuzzleMeasurementCache.Entry(fingerprints.borrowing(pack, borrowedModelClasses), results);
-    }
 
     /**
      * Runs one task per input, possibly on several threads, and returns the results in input order.
@@ -204,80 +70,20 @@ public final class ModelMuzzleMeasurement
         <I, O> List<O> map(List<I> inputs, Function<? super I, ? extends O> function);
     }
 
-    /** Every type that one model class is measured for; the model is built once for all of them. */
-    private record Job(ModelClassLocation location, String className, List<InfoType> types)
+    /** The model class a type is measured on, or blank when it is not measured at all. */
+    static String modelClassName(InfoType type)
     {
-        /**
-         * A class file of the type's own pack, or a compatibility class of the mod that is chosen before other packs
-         * are searched. Anything else was looked for in the other packs, found there or not.
-         */
-        boolean isOwnModelOf(InfoType type)
-        {
-            return location.contentPack().equals(type.getContentPack()) && (location.ownClassFile() || !location.className().equals(className));
-        }
-    }
-
-    /**
-     * What measuring one type produced.
-     *
-     * @param ownModel
-     *            the model class is one the type's own pack ships, or one of the mod's that no pack can stand in for:
-     *            no other pack has a part in the result
-     */
-    private record Outcome(ModelClassLocation location, String className, MuzzleMeasurementCache.Results results, boolean loaded, boolean failed, boolean ownModel)
-    {}
-
-    /**
-     * Measures {@code types}, one job per model class. Each job builds its own model instance and only writes to its own
-     * types, so the jobs run side by side; constructing the legacy model geometry is what the time goes on.
-     */
-    private static Map<InfoType, Outcome> measureInParallel(List<InfoType> types, boolean correctFlanFolderPacks, ParallelMap workers)
-    {
-        Map<ModelClassLocation, Job> jobs = new LinkedHashMap<>();
-        for (InfoType type : types)
-        {
-            // AA guns are measured whether or not their lines are trusted: the pivot
-            // elevates a trusted line, and the muzzle fills a barrel that has none.
-            // Driveables are too: a trusted point keeps its place, but a twin or quad
-            // mount still spreads its shots over the barrels the model draws.
-            if (!(type instanceof AAGunType) && !(type instanceof DriveableType) && !(type instanceof GunType gunType && gunType.isDeployable()))
-                continue;
-
-            String className = type instanceof GunType gunType ? gunType.resolveDeployableModelClassName() : type.resolveModelClassName();
-            if (StringUtils.isBlank(className))
-                continue;
-            ModelClassLocation location = ModelClassResolver.find(type.getContentPack(), className, true);
-            jobs.computeIfAbsent(location, key -> new Job(key, className, new ArrayList<>())).types().add(type);
-        }
-
-        Map<InfoType, Outcome> outcomes = new HashMap<>();
-        for (List<Map.Entry<InfoType, Outcome>> jobOutcomes : workers.map(List.copyOf(jobs.values()), job -> runJob(job, correctFlanFolderPacks)))
-        {
-            for (Map.Entry<InfoType, Outcome> outcome : jobOutcomes)
-                outcomes.put(outcome.getKey(), outcome.getValue());
-        }
-        return outcomes;
-    }
-
-    private static List<Map.Entry<InfoType, Outcome>> runJob(Job job, boolean correctFlanFolderPacks)
-    {
-        // Archive file systems are cached per thread; on the calling thread this joins the outer scope.
-        try (FileUtils.ArchiveFileSystemCache ignored = FileUtils.cacheArchiveFileSystems())
-        {
-            Object model = loadModel(job);
-            List<Map.Entry<InfoType, Outcome>> outcomes = new ArrayList<>(job.types().size());
-            for (InfoType type : job.types())
-            {
-                MuzzleMeasurementCache.Results results = new MuzzleMeasurementCache.Results();
-                boolean failed = model == null || !measure(type, model, correctFlanFolderPacks, results);
-                outcomes.add(Map.entry(type, new Outcome(job.location(), job.className(), results, model != null, failed, job.isOwnModelOf(type))));
-            }
-            return outcomes;
-        }
+        // AA guns are measured whether or not their lines are trusted: the pivot
+        // elevates a trusted line, and the muzzle fills a barrel that has none.
+        // Driveables are too: a trusted point keeps its place, but a twin or quad
+        // mount still spreads its shots over the barrels the model draws.
+        if (type instanceof GunType gunType)
+            return gunType.isDeployable() ? gunType.resolveDeployableModelClassName() : StringUtils.EMPTY;
+        return type instanceof AAGunType || type instanceof DriveableType ? type.resolveModelClassName() : StringUtils.EMPTY;
     }
 
     /** @return false when the model could not be measured */
-    private static boolean measure(InfoType type, Object model, boolean correctFlanFolderPacks, MuzzleMeasurementCache.Results results)
+    static boolean measure(InfoType type, Object model, boolean correctFlanFolderPacks, MuzzleMeasurementCache.Results results)
     {
         boolean trusted = trustsDefinition(type, correctFlanFolderPacks);
         try
@@ -314,22 +120,22 @@ public final class ModelMuzzleMeasurement
      * against their models; packs dropped into the flan folder are not trusted
      * unless overriding their configured shoot points is switched off.
      */
-    private static boolean trustsDefinition(InfoType type, boolean correctFlanFolderPacks)
+    static boolean trustsDefinition(InfoType type, boolean correctFlanFolderPacks)
     {
         return type.getContentPack().isPreprocessed() || !correctFlanFolderPacks;
     }
 
-    /** Loads a model class once for every type of its job; the instance is dropped with the job. */
+    /** Creates the model {@code types} are measured on, or null when it cannot be loaded. */
     @Nullable
-    private static Object loadModel(Job job)
+    static Object loadModel(ModelClassLocation location, String className, List<InfoType> types)
     {
         try
         {
-            return ModelClassResolver.instantiate(job.location(), false);
+            return ModelClassResolver.instantiate(location, false);
         }
         catch (Exception | LinkageError e)
         {
-            FlansLog.log.warn("Could not load model class {} to measure the muzzles of {}: {}", job.className(), job.types().get(0), rootCause(e));
+            FlansLog.log.warn("Could not load model class {} to measure the muzzles of {}: {}", className, types.get(0), rootCause(e));
             return null;
         }
     }

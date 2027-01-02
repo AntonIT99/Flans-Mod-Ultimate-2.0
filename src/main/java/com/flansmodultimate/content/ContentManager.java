@@ -2,7 +2,7 @@ package com.flansmodultimate.content;
 
 import com.flansmodultimate.FlansMod;
 import com.flansmodultimate.common.block.BlockFactory;
-import com.flansmodultimate.common.driveables.weapons.ModelMuzzleMeasurement;
+import com.flansmodultimate.common.driveables.weapons.MuzzleMeasurementRun;
 import com.flansmodultimate.common.guns.parts.WeaponPreset;
 import com.flansmodultimate.common.item.ItemFactory;
 import com.flansmodultimate.common.item.ReplacedArmorItem;
@@ -585,7 +585,7 @@ public class ContentManager
             types.addAll(configs.getOrDefault(provider, new ArrayList<>()));
 
         boolean overrideConfiguredShootPoints = ContentLoadingConfig.isOverrideConfiguredShootPoints();
-        ModelMuzzleMeasurement.measure(types, contentPacks, Collections.unmodifiableMap(definitionInputs), overrideConfiguredShootPoints, workers::map);
+        MuzzleMeasurementRun.measure(types, contentPacks, Collections.unmodifiableMap(definitionInputs), overrideConfiguredShootPoints, workers::map);
         if (!overrideConfiguredShootPoints)
             FlansLog.log.info("Keeping the shoot points and AA gun barrels configured in the flan folder packs because overrideConfiguredShootPoints is disabled.");
     }

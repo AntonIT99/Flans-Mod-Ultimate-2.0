@@ -131,6 +131,25 @@ final class MuzzleMeasurementCache
             modelDepths.putAll(other.modelDepths);
         }
 
+        /** The results of one type, by its key. */
+        Results of(String typeKey)
+        {
+            Results results = new Results();
+            copy(deployedGuns, results.deployedGuns, typeKey);
+            copy(aaGuns, results.aaGuns, typeKey);
+            copy(driveables, results.driveables, typeKey);
+            copy(mounts, results.mounts, typeKey);
+            copy(pivots, results.pivots, typeKey);
+            copy(modelDepths, results.modelDepths, typeKey);
+            return results;
+        }
+
+        private static <T> void copy(Map<String, T> from, Map<String, T> to, String typeKey)
+        {
+            T value = from.get(typeKey);
+            if (value != null)
+                to.put(typeKey, value);
+        }
     }
 
     /** Measured AA gun barrel pivots and muzzles, in model pixels. */
@@ -454,6 +473,8 @@ final class MuzzleMeasurementCache
         private final Map<String, String> trees = new TreeMap<>();
         private final Map<IContentProvider, Map<String, String>> packInputs = new HashMap<>();
         private final Map<IContentProvider, Set<String>> packTrees = new HashMap<>();
+        /** What measuring reads from each type, by its key and before anything is moved onto a model. */
+        private final Map<String, String> typeValues = new HashMap<>();
         /** Set when an input could not be read: stale measurements are never replayed then. */
         @Nullable
         private String unreadable;
@@ -467,6 +488,22 @@ final class MuzzleMeasurementCache
         List<IContentProvider> packs()
         {
             return packs;
+        }
+
+        /** The inputs every measurement of this run depends on: the measuring code, the options and loose meshes of the game folder. */
+        Map<String, String> shared()
+        {
+            if (unreadable != null)
+                return Map.of("unreadable inputs", unreadable);
+            Map<String, String> inputs = new TreeMap<>(common);
+            inputs.keySet().removeIf(input -> input.startsWith(CLASS_FILE_INPUT));
+            return inputs;
+        }
+
+        /** What measuring reads from {@code type}; blank for a type that is not measured. */
+        String typeValue(InfoType type)
+        {
+            return typeValues.getOrDefault(typeKey(type), "");
         }
 
         /** The inputs of a pack that measures only models of its own class files. */
@@ -541,7 +578,9 @@ final class MuzzleMeasurementCache
             for (IContentProvider pack : packs)
                 definitions.put(pack, definitionInput(pack, definitionDigests, state));
             Map<IContentProvider, Map<String, String>> seatInputs = seatGunInputs(types, definitions);
-            Map<IContentProvider, String> values = typeValues(types);
+            Map<IContentProvider, Map<String, String>> typeValues = typeValues(types);
+            typeValues.values().forEach(result.typeValues::putAll);
+            Map<IContentProvider, String> values = typeValueDigests(typeValues);
             for (IContentProvider pack : packs)
             {
                 Map<String, String> inputs = new TreeMap<>();
@@ -631,6 +670,22 @@ final class MuzzleMeasurementCache
         }
         MeasuringCodeDigests.digest(classFiles).forEach((name, digest) -> inputs.put(MEASURING_CODE_INPUT + name, digest));
         return inputs;
+    }
+
+    /** The measuring classes as {@link MeasuringCodeDigests} reads them. */
+    static List<MeasuringCodeDigests.ParsedClass> measuringClasses()
+    {
+        try
+        {
+            List<MeasuringCodeDigests.ParsedClass> classes = new ArrayList<>();
+            for (Class<?> code : MEASURING_CODE)
+                classes.add(MeasuringCodeDigests.parse(classBytes(code)));
+            return classes;
+        }
+        catch (IOException e)
+        {
+            throw new UncheckedIOException(e);
+        }
     }
 
     private static String codeInput(Class<?> code)
@@ -734,11 +789,11 @@ final class MuzzleMeasurementCache
     }
 
     /**
-     * The digest of every value a measurement reads from the types of each pack, before anything is moved onto a model.
+     * Every value a measurement reads from the types of each pack, by type key, before anything is moved onto a model.
      * A model counts by the name its definition gives it, because the model trees cover where that leads.
      * Whatever {@link ModelMuzzleMeasurement} newly reads from a type has to be added here.
      */
-    private static Map<IContentProvider, String> typeValues(List<InfoType> types)
+    private static Map<IContentProvider, Map<String, String>> typeValues(List<InfoType> types)
     {
         Map<IContentProvider, Map<String, String>> values = new HashMap<>();
         for (InfoType type : types)
@@ -753,6 +808,11 @@ final class MuzzleMeasurementCache
             if (value != null)
                 values.computeIfAbsent(type.getContentPack(), ignored -> new TreeMap<>()).merge(typeKey(type), value, (first, second) -> first + "\n" + second);
         }
+        return values;
+    }
+
+    private static Map<IContentProvider, String> typeValueDigests(Map<IContentProvider, Map<String, String>> values)
+    {
         Map<IContentProvider, String> digests = new HashMap<>();
         values.forEach((pack, byType) ->
         {
@@ -884,7 +944,7 @@ final class MuzzleMeasurementCache
         return lower.endsWith(".class") || lower.endsWith(".java") || mesh(lower) || definitions && lower.endsWith(".txt") || categories && lower.endsWith(".json");
     }
 
-    private static boolean mesh(String name)
+    static boolean mesh(String name)
     {
         return name.endsWith(".obj") || name.endsWith(".mtl");
     }

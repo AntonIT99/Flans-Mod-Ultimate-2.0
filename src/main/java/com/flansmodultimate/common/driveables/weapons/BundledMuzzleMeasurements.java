@@ -35,6 +35,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -247,7 +248,7 @@ final class BundledMuzzleMeasurements
         return entries;
     }
 
-    /** Whether this run measures for the modules, which it only can when it replays nothing. */
+    /** Whether this run measures for the modules, which replays no whole pack, only the types {@link MeasuredModels} knows as unchanged. */
     static boolean isExporting()
     {
         String target = System.getProperty(EXPORT_PROPERTY);
@@ -370,8 +371,11 @@ final class BundledMuzzleMeasurements
      * Writes what this run measured where {@code -Dflansmod.muzzleExportDirectory} names where to put it:
      * one file per module whose measurements changed, and the confirmations of every other module. Packs of the flan folder and packs
      * that measure a model another pack ships are left out: no bundled entry can promise either.
+     *
+     * @param measuredModels
+     *            what each type was measured with, which is written beside them for the next export
      */
-    static void export(Map<IContentProvider, MuzzleMeasurementCache.Entry> entries)
+    static void export(Map<IContentProvider, MuzzleMeasurementCache.Entry> entries, MeasuredModels measuredModels)
     {
         FlansLog.log.info("Checked {} bundled muzzle cache file(s) in {} ms.", bundles.size(), bundleReadNanos / 1_000_000L);
         FlansLog.log.info("Verified bundled muzzle measurement inputs in {} ms.", bundleVerificationNanos / 1_000_000L);
@@ -379,7 +383,7 @@ final class BundledMuzzleMeasurements
         try
         {
             if (isExporting())
-                writeExport(entries, Paths.get(System.getProperty(EXPORT_PROPERTY)));
+                writeExport(entries, measuredModels, Paths.get(System.getProperty(EXPORT_PROPERTY)));
         }
         finally
         {
@@ -388,7 +392,7 @@ final class BundledMuzzleMeasurements
         }
     }
 
-    private static void writeExport(Map<IContentProvider, MuzzleMeasurementCache.Entry> entries, Path directory)
+    private static void writeExport(Map<IContentProvider, MuzzleMeasurementCache.Entry> entries, MeasuredModels measuredModels, Path directory)
     {
         Map<String, Map<IContentProvider, MuzzleMeasurementCache.Entry>> byModule = new TreeMap<>();
         entries.forEach((pack, entry) ->
@@ -404,13 +408,11 @@ final class BundledMuzzleMeasurements
         {
             Map<IContentProvider, Bundle> shipped = new HashMap<>();
             packs.keySet().forEach(pack -> shipped.put(pack, find(pack)));
-            if (packs.entrySet().stream().allMatch(pack -> sameResults(shipped.get(pack.getKey()), pack.getValue().results())))
+            boolean same = packs.entrySet().stream().allMatch(pack -> sameResults(shipped.get(pack.getKey()), pack.getValue().results()));
+            packs.forEach((pack, entry) -> measuredModels.store(pack, same ? shipped.get(pack).results() : entry.results()));
+            if (same)
             {
-                packs.forEach((pack, entry) ->
-                {
-                    if (!confirm(confirmed, pack, entry, shipped.get(pack)))
-                        unconfirmed.add(pack.getName());
-                });
+                packs.entrySet().stream().filter(pack -> !confirm(confirmed, pack.getKey(), pack.getValue(), shipped.get(pack.getKey()))).forEach(pack -> unconfirmed.add(pack.getKey().getName()));
                 FlansLog.log.info("The measurements '{}' ships still hold; its file stays as it is.", module);
             }
             else if (packs.values().stream().allMatch(entry -> isEmpty(entry.results())) && shipped.values().stream().allMatch(Objects::isNull))
@@ -420,7 +422,10 @@ final class BundledMuzzleMeasurements
         });
         // Without this file the export task stops before it stores anything.
         if (unconfirmed.isEmpty())
+        {
+            writeFile(directory.resolve(MeasuredModels.FILE_NAME), measuredModels.toJson(exportedModules().isEmpty()));
             writeFile(directory.resolve(MuzzleMeasurementConfirmations.FILE_NAME), confirmed.toJson());
+        }
         else
             FlansLog.log.error("Cannot confirm {} alone: the measuring code or options changed since the other packs were confirmed. Export all packs.", unconfirmed);
     }
@@ -438,9 +443,24 @@ final class BundledMuzzleMeasurements
         boolean namesMeasuringCode = !MuzzleMeasurementCache.recordsMeasuringCode(entry.inputs()) || MuzzleMeasurementCache.recordsMeasuringCode(shipped.inputs());
         if (shippedHolds && namesTypeValues && namesMeasuringCode && modelClasses(shipped.inputs()).equals(modelClasses(entry.inputs())))
             return true;
-        // An export measures every pack, so the entry names all it depends on.
+        // An export takes every pack apart into its models, so the entry names all it depends on.
         Map<String, String> current = guarded(entry.inputs());
         return confirmed.add(pack.getName(), shipped, MuzzleMeasurementCache.comparableInputs(current, current), treeDigest(pack));
+    }
+
+    /** What the module of a pack ships for it; nothing when it ships no measurements. */
+    static MuzzleMeasurementCache.Results shippedResults(IContentProvider pack)
+    {
+        Bundle bundle = find(pack);
+        return bundle == null ? new MuzzleMeasurementCache.Results() : bundle.results();
+    }
+
+    /** Digests what is replayed of {@code results}. */
+    static String resultsDigest(MuzzleMeasurementCache.Results results)
+    {
+        MessageDigest digest = MuzzleMeasurementCache.newDigest();
+        MuzzleMeasurementCache.update(digest, GSON.toJson(measurements(results)));
+        return MuzzleMeasurementCache.hex(digest);
     }
 
     private static boolean sameResults(@Nullable Bundle shipped, MuzzleMeasurementCache.Results measured)
@@ -600,7 +620,13 @@ final class BundledMuzzleMeasurements
      */
     static String treeDigest(IContentProvider pack)
     {
-        return treeDigests.computeIfAbsent(pack.getName() + "!" + pack.getPath(), ignored -> digestTrees(pack));
+        return treeDigests.computeIfAbsent(pack.getName() + "!" + pack.getPath(), ignored -> digestTrees(pack, BundledMuzzleMeasurements::relevant));
+    }
+
+    /** Digests the meshes among the model sources of a pack, which any of its models may read, as {@link #treeDigest} does. */
+    static String meshDigest(IContentProvider pack)
+    {
+        return treeDigests.computeIfAbsent("meshes " + pack.getName() + "!" + pack.getPath(), ignored -> digestTrees(pack, name -> MuzzleMeasurementCache.mesh(name.toLowerCase(Locale.ROOT))));
     }
 
     /**
@@ -652,15 +678,15 @@ final class BundledMuzzleMeasurements
         }
     }
 
-    private static String digestTrees(IContentProvider pack)
+    private static String digestTrees(IContentProvider pack, Predicate<String> counts)
     {
         MessageDigest digest = MuzzleMeasurementCache.newDigest();
         try
         {
             if (pack instanceof PackagedContentProvider packaged && packaged.isArchive())
-                archiveTrees(digest, packaged);
+                archiveTrees(digest, packaged, counts);
             else
-                directoryTrees(digest, pack);
+                directoryTrees(digest, pack, counts);
         }
         catch (IOException | RuntimeException e)
         {
@@ -671,7 +697,7 @@ final class BundledMuzzleMeasurements
         return MuzzleMeasurementCache.hex(digest);
     }
 
-    private static void archiveTrees(MessageDigest digest, PackagedContentProvider pack) throws IOException
+    private static void archiveTrees(MessageDigest digest, PackagedContentProvider pack, Predicate<String> counts) throws IOException
     {
         List<String> roots = new ArrayList<>();
         roots.add(pack.getArchiveModelsRoot());
@@ -687,7 +713,7 @@ final class BundledMuzzleMeasurements
                 if (prefix == null)
                     continue;
                 String label = TREE_LABELS.get(root);
-                List<? extends ZipEntry> entries = archive.stream().filter(entry -> !entry.isDirectory() && entry.getName().startsWith(prefix) && relevant(entry.getName()))
+                List<? extends ZipEntry> entries = archive.stream().filter(entry -> !entry.isDirectory() && entry.getName().startsWith(prefix) && counts.test(entry.getName()))
                     .sorted(java.util.Comparator.comparing(ZipEntry::getName)).toList();
                 for (ZipEntry entry : entries)
                     updateTreeDigest(digest, label, entry.getName().substring(prefix.length()), entry.getSize(), entry.getCrc(), compiled);
@@ -695,7 +721,7 @@ final class BundledMuzzleMeasurements
         }
     }
 
-    private static void directoryTrees(MessageDigest digest, IContentProvider pack) throws IOException
+    private static void directoryTrees(MessageDigest digest, IContentProvider pack, Predicate<String> counts) throws IOException
     {
         List<Path> roots = new ArrayList<>();
         roots.add(pack.getModelPath("Model", null).getParent());
@@ -713,12 +739,12 @@ final class BundledMuzzleMeasurements
             List<ModelFile> snapshot = modelSnapshots.get(directory);
             if (snapshot != null)
             {
-                for (ModelFile file : snapshot)
+                for (ModelFile file : snapshot.stream().filter(file -> counts.test(file.path().getFileName().toString())).toList())
                     updateTreeDigest(digest, label, relativeName(directory, file.path()), file.size(), file.crc() == null ? checksum(file.path()) : file.crc(), compiled);
             }
             else if (Files.isDirectory(directory))
             {
-                for (Path file : files(directory))
+                for (Path file : files(directory, counts))
                     updateTreeDigest(digest, label, relativeName(directory, file), Files.size(file), checksum(file), compiled);
             }
         }
@@ -743,11 +769,11 @@ final class BundledMuzzleMeasurements
         return compiled == null ? Map.of() : compiled;
     }
 
-    private static List<Path> files(Path directory) throws IOException
+    private static List<Path> files(Path directory, Predicate<String> counts) throws IOException
     {
         try (var paths = Files.walk(directory))
         {
-            return paths.filter(Files::isRegularFile).filter(file -> relevant(file.getFileName().toString())).sorted().toList();
+            return paths.filter(Files::isRegularFile).filter(file -> counts.test(file.getFileName().toString())).sorted().toList();
         }
     }
 
