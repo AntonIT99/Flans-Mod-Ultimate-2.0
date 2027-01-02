@@ -1,5 +1,6 @@
 package com.flansmodultimate.util;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassVisitor;
@@ -47,6 +48,7 @@ class BundledModelLinkageTest
     private static final Map<String, Set<String>> MOD_MEMBERS = new ConcurrentHashMap<>();
 
     @Test
+    @Tag("release")
     void everythingTheModelsUseWhileConstructedExists() throws IOException
     {
         List<Path> packs = packs();

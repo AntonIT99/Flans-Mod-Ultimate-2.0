@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
+import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -166,10 +167,9 @@ class LandingSearchTest
     @Test
     void onAThousandMadeUpGroundsItNeverBreaksARule()
     {
-        Random random = new Random(42L);
-        int found = 0;
-        for (int ground = 0; ground < 1000; ground++)
+        long found = IntStream.range(0, 1000).parallel().filter(ground ->
         {
+            Random random = new Random(ground);
             Land land = new Land(64, Ground.SOLID);
             int things = 100 + random.nextInt(1800);
             for (int i = 0; i < things; i++)
@@ -181,11 +181,10 @@ class LandingSearchTest
                 land.with(x, x + size, z, z + size, kind == 0 ? 64 : 63 + random.nextInt(8), kind == 0 ? Ground.LIQUID : kind == 1 ? Ground.UNFIT : Ground.SOLID);
             }
             Spot spot = find(land);
-            if (spot == null)
-                continue;
-            found++;
-            check(land, spot);
-        }
+            if (spot != null)
+                check(land, spot);
+            return spot != null;
+        }).count();
         assertTrue(found > 200 && found < 1000, "found " + found);
     }
 

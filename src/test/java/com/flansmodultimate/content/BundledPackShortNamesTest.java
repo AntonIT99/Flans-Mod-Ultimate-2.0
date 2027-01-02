@@ -35,6 +35,14 @@ class BundledPackShortNamesTest
     private record Definition(String pack, Path file)
     {}
 
+    /** The split lines of a file. */
+    private record Words(Path file, List<String[]> lines)
+    {}
+
+    /** The last file read, as the checks ask for one key of a file after the other. All files together would not fit into memory. */
+    private static Words last = new Words(Path.of(""), List.of());
+    private static List<Path> folders;
+
     @Test
     void bundledPacksNeverWriteTheSameIdTwice() throws IOException
     {
@@ -111,26 +119,36 @@ class BundledPackShortNamesTest
             mistakes.add(file + " has the paintjobs " + added + ", but " + PAINTJOB_ORDER + " records " + recorded.get(id));
     }
 
+    private static List<String[]> lines(Path file) throws IOException
+    {
+        if (!last.file().equals(file))
+            last = new Words(file, TextDecoding.readLines(file).stream().map(line -> line.trim().split("\\s+")).toList());
+        return last.lines();
+    }
+
     /** The words of every line with that key, the key included. */
     static List<String[]> values(Path file, String key) throws IOException
     {
-        return TextDecoding.readLines(file).stream().map(line -> line.trim().split("\\s+")).filter(split -> split.length > 1 && split[0].equalsIgnoreCase(key)).toList();
+        return lines(file).stream().filter(split -> split.length > 1 && split[0].equalsIgnoreCase(key)).toList();
     }
 
     /** Every {@code flans_content/<pack>/definitions} folder of the source sets and nested pack repositories. */
     static List<Path> definitionFolders() throws IOException
     {
-        List<Path> folders = new ArrayList<>();
+        if (folders != null)
+            return folders;
+        List<Path> found = new ArrayList<>();
         try (Stream<Path> paths = Files.walk(SOURCES, 6))
         {
             for (Path content : paths.filter(path -> path.getFileName().toString().equals(CONTENT) && Files.isDirectory(path)).toList())
             {
                 try (Stream<Path> packs = Files.list(content))
                 {
-                    packs.map(pack -> pack.resolve(DEFINITIONS)).filter(Files::isDirectory).forEach(folders::add);
+                    packs.map(pack -> pack.resolve(DEFINITIONS)).filter(Files::isDirectory).forEach(found::add);
                 }
             }
         }
+        folders = List.copyOf(found);
         return folders;
     }
 
@@ -138,9 +156,8 @@ class BundledPackShortNamesTest
     static String shortName(Path file) throws IOException
     {
         String value = "";
-        for (String line : TextDecoding.readLines(file))
+        for (String[] split : lines(file))
         {
-            String[] split = line.trim().split("\\s+");
             if (split.length > 1 && split[0].equalsIgnoreCase("ShortName"))
                 value = String.join("", List.of(split).subList(1, split.length));
         }

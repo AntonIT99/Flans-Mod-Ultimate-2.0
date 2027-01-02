@@ -1,5 +1,6 @@
 package com.flansmodultimate;
 
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -28,8 +29,7 @@ class LoaderBoundaryTest
     /** Files outside the platform seams that still reference a loader, with the reason. */
     private static final Map<String, String> ALLOWED = Map.ofEntries(
         // Mod entry points and deferred registries.
-        entry("src/main/java/com/flansmodultimate/FlansMod.java", "@Mod constructor"),
-        entry("src/main/java/com/flansmodultimate/FlansModRegistries.java", "deferred registries"),
+        entry("src/main/java/com/flansmodultimate/FlansMod.java", "@Mod constructor"), entry("src/main/java/com/flansmodultimate/FlansModRegistries.java", "deferred registries"),
         entry("src/main/java/com/flansmodultimate/apocalyse/ApocalypseContent.java", "deferred registries"),
         entry("src/main/java/com/flansmodultimate/common/EnchantmentModule.java", "Forge code-registered enchantments; data on NeoForge"),
         entry("src/npcs/java/com/wolffsmod/npcs/NpcsMod.java", "@Mod constructor"),
@@ -54,18 +54,25 @@ class LoaderBoundaryTest
         entry("src/main/java/com/flansmodultimate/common/teams/editor/EditorPermissions.java", "permission API"),
         entry("src/main/java/com/flansmodultimate/content/ModernAssetAliases.java", "mod list"),
         entry("src/main/java/com/flansmodultimate/content/PackagedContentLoader.java", "mod list and file locator"),
-        entry("src/main/java/com/flansmodultimate/content/SoundPriority.java", "pack resources"),
-        entry("src/npcs/java/com/wolffsmod/npcs/diag/BenchmarkReport.java", "mod list"),
+        entry("src/main/java/com/flansmodultimate/content/SoundPriority.java", "pack resources"), entry("src/npcs/java/com/wolffsmod/npcs/diag/BenchmarkReport.java", "mod list"),
         entry("src/npcs/java/com/wolffsmod/npcs/model/FlanModelEntities.java", "registry lookups"));
 
     /** Allowed files that reference a loader in only one version, so their entry is not stale in the other. */
     private static final Set<String> SINGLE_VERSION = Set.of("src/main/java/com/flansmodultimate/common/EnchantmentModule.java");
 
+    private static Map<Path, Set<String>> references;
+
+    @BeforeAll
+    static void scan() throws IOException
+    {
+        references = loaderReferences();
+    }
+
     @Test
-    void loaderReferencesStayInPlatformSeams() throws IOException
+    void loaderReferencesStayInPlatformSeams()
     {
         List<String> violations = new ArrayList<>();
-        for (Map.Entry<Path, Set<String>> file : loaderReferences().entrySet())
+        for (Map.Entry<Path, Set<String>> file : references.entrySet())
         {
             String path = SourceTree.logicalPath(file.getKey());
             if (!ALLOWED.containsKey(path))
@@ -75,10 +82,10 @@ class LoaderBoundaryTest
     }
 
     @Test
-    void allowlistHasNoStaleEntries() throws IOException
+    void allowlistHasNoStaleEntries()
     {
         Set<String> referencing = new HashSet<>();
-        for (Path file : loaderReferences().keySet())
+        for (Path file : references.keySet())
             referencing.add(SourceTree.logicalPath(file));
         List<String> stale = new ArrayList<>();
         for (String path : ALLOWED.keySet())

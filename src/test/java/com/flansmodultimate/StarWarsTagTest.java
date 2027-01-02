@@ -21,7 +21,7 @@ class StarWarsTagTest
 {
     /** Names the pack, or looks through the folders of all packs. */
     private static final Pattern READS_THE_PACK = Pattern.compile("\"[^\"\\n]*wolffstarwars|Path\\.of\\(\"src\"\\)|\\bdefinitionFolders\\(\\)");
-    /** Looks through all packs, but only at compiled legacy models, and this pack has none. */
+    /** Runs only before a release, with all packs. */
     private static final Set<String> EXEMPT = Set.of("BundledModelLinkageTest.java");
     private static final String TAG = "@Tag(\"starwars\")";
 

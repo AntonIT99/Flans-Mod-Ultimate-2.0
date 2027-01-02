@@ -14,6 +14,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -95,10 +96,9 @@ class PartBodyMovementTest
     {
         VoxelShape stairs = Shapes.or(Shapes.box(0D, 0D, 0D, 1D, 0.5D, 1D), Shapes.box(0D, 0.5D, 0.5D, 1D, 1D, 1D));
         VoxelShape[] kinds = {Shapes.block(), Shapes.block(), Shapes.box(0D, 0D, 0D, 1D, 0.5D, 1D), Shapes.box(0.375D, 0D, 0.375D, 0.625D, 1.5D, 0.625D), stairs};
-        Random random = new Random(42L);
-        int blocked = 0;
-        for (int round = 0; round < 1500; round++)
+        long blocked = IntStream.range(0, 1500).parallel().filter(round ->
         {
+            Random random = new Random(round);
             boolean straight = round % 5 == 0;
             DriveableHullGeometry hull = largeHull(1F, straight ? 90F * random.nextInt(4) : random.nextFloat() * 360F, straight ? 0F : random.nextFloat() * 60F - 30F,
                 straight ? 0F : random.nextFloat() * 40F - 20F);
@@ -122,7 +122,8 @@ class PartBodyMovementTest
                     }
                 }
             }
-            BlockShapes blocks = (x, y, z, tallOnly) -> {
+            BlockShapes blocks = (x, y, z, tallOnly) ->
+            {
                 VoxelShape shape = world.getOrDefault(List.of(x, y, z), Shapes.empty());
                 return tallOnly && (shape.isEmpty() || shape.max(Direction.Axis.Y) <= 1D) ? Shapes.empty() : shape;
             };
@@ -132,9 +133,8 @@ class PartBodyMovementTest
             Vec3 expected = PartBodyMovement.collide(hull, boxes, BlockShapes.NONE, offset, movement, step, true);
             Vec3 actual = PartBodyMovement.collide(hull, List.of(), blocks, offset, movement, step, true);
             assertEquals(0D, expected.distanceTo(actual), 1.0E-6D, "round " + round + ": expected " + expected + " but got " + actual);
-            if (expected.distanceTo(movement) > 1.0E-6D)
-                blocked++;
-        }
+            return expected.distanceTo(movement) > 1.0E-6D;
+        }).count();
         assertTrue(blocked > 700, "only " + blocked + " moves met a block");
     }
 
@@ -144,7 +144,8 @@ class PartBodyMovementTest
         // About the size of an aircraft carrier: its bounds hold over a million blocks.
         DriveableHullGeometry hull = largeHull(20F, 0F, 0F, 0F);
         AtomicInteger lookups = new AtomicInteger();
-        BlockShapes ground = (x, y, z, tallOnly) -> {
+        BlockShapes ground = (x, y, z, tallOnly) ->
+        {
             lookups.incrementAndGet();
             return y < 5 && !tallOnly ? Shapes.block() : Shapes.empty();
         };

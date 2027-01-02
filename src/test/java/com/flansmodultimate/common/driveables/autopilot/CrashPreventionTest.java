@@ -15,6 +15,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 import java.util.Random;
+import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -75,7 +76,8 @@ class CrashPreventionTest
 
         private Flight now()
         {
-            return flight == null ? new Flight(position, velocity, axes, 0F, 0F, 0F, 0F, 0F, 0F, THRUST, false, landing)
+            return flight == null
+                ? new Flight(position, velocity, axes, 0F, 0F, 0F, 0F, 0F, 0F, THRUST, false, landing)
                 : new Flight(position, velocity, flight.axes, stick, stickRoll, flight.flapPitch, flight.flapRoll, flight.spinPitch, flight.spinRoll, THRUST, false, landing);
         }
 
@@ -132,7 +134,7 @@ class CrashPreventionTest
     @MethodSource("ships")
     void aDiveIsPulledUpBeforeTheGround(Ship ship)
     {
-        for (float pitch : new float[]{10F, 30F, 60F, 88F})
+        List.of(10F, 30F, 60F, 88F).parallelStream().forEach(pitch ->
         {
             for (float roll : new float[]{0F, 50F, -120F, 180F})
             {
@@ -142,7 +144,7 @@ class CrashPreventionTest
                 assertTrue(pilot.least > 0D, pitch + "/" + roll + ": " + pilot.where());
                 assertTrue(pilot.pulled > 0, pitch + "/" + roll + ": " + pilot.where());
             }
-        }
+        });
     }
 
     @ParameterizedTest
@@ -163,7 +165,7 @@ class CrashPreventionTest
     void aWildPilotNeverGetsToTheGround(Ship ship)
     {
         Ground hills = (x, z) -> 90D + 25D * Math.sin(x / 300D) * Math.cos(z / 400D);
-        for (int seed = 0; seed < 25; seed++)
+        IntStream.range(0, 25).parallel().forEach(seed ->
         {
             Random random = new Random(seed);
             Pilot pilot = new Pilot(ship, hills, high(ship), ship.handling.topSpeed() * (0.5D + random.nextDouble() * 0.5D), random.nextFloat() * 60F - 30F, random.nextFloat() * 120F - 60F);
@@ -174,7 +176,7 @@ class CrashPreventionTest
                 pilot.fly(10 + random.nextInt(60));
             }
             assertTrue(pilot.least > 0D, seed + ": " + pilot.where());
-        }
+        });
     }
 
     @ParameterizedTest
