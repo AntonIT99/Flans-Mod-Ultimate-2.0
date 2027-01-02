@@ -93,3 +93,26 @@ do not accumulate session transcripts or duplicate command manuals. No update is
 needed when the maintained guidance already covers everything learned. Report
 useful updates and unresolved hypotheses in the task result. Maintenance does not
 schedule work or authorize additional game runs.
+
+## Which version, which client, which PC
+
+- Test in one Minecraft version only, unless the change contains code that could be version sensitive: files below
+  `versions/<version>/`, `platform/` code, mixins, or shared code whose Minecraft, loader or optional-mod calls behave
+  differently per version (`docs/minecraft-version-code-differences.md`). Pack content, configuration and logic built on our
+  own classes are not.
+- Use the version the user names or the report comes from, else one whose matching game is already running, else 1.20.1.
+- For version-sensitive code, run the full scenario on one version and only the sensitive part on the other. Stop your first
+  game before starting the second. Name the tested version in the report, and why the second was needed if it was.
+- When a client test only concerns one content pack, start its single-pack client without the other packs:
+  `runClientOnly<Module>`, see "Testing one content pack" in `docs/game-testing.md`.
+- Start every game, restarts included, with `powershell -NoProfile -File scripts/run-on.ps1 auto <Gradle task> [arguments]`, in
+  the background. `auto` uses the second PC when it has a free slot, sends the working tree with all packs and forwards the
+  ports of the test tools. `local` is refused while the second PC is free; add `-Reason '<why>'` only when the test cannot run there.
+- When it falls back to the main PC, run one game at a time there and say so in the report. Start only one local game across
+  all checkouts. Stop your job when done (`-Stop <job id>`), and do not edit files, install software or start games on the second
+  PC in another way without the user's request.
+- Tools: the Test Bridge for client UI, rendering and gameplay (`docs/test-bridge.md`, MCP server `minecraft_<version>`, check
+  `bridge_status` first); spark for profiling (`docs/spark.md`); Mineflayer for headless multiplayer players
+  (`docs/mineflayer.md`, check `get_server_status` first). Bots do not replace real-client rendering, GUI or physics checks.
+- Creating or maintaining testing documentation does not authorize a live run. After requested testing, bring confirmed reusable
+  lessons into this skill and the owning guides by the maintenance protocol in `docs/game-testing.md`; no transcripts.
