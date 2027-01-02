@@ -32,6 +32,8 @@
       "ServerPlayerMixin",
       "TaczEntityUtilMixin",
       "TracksRivetsBlastMixin",
+      "TracksRivetsChargesMixin",
+      "TracksRivetsFlamesMixin",
       "TracksRivetsShellEntityMixin",
       "WeatherCommandMixin"
   ],

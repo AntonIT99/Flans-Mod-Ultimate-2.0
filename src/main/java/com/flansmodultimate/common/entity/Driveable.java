@@ -6582,7 +6582,27 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             this::isDefinedAndDestroyed);
         ArmourImpactEffects.send(level(), hit.getHitPosition(), partDirectionToWorld(hit.getLocalProjectileDirection(), hit.getPart()), partDirectionToWorld(armor.virtualNormal(), hit.getPart()),
             round.massGrams(), armor, round.penetrationMm() < armor.effectiveArmorMm());
+        // The blast of the same warhead then spares the part its jet went through, as with Flan's own.
+        if (round.heat() && round.explosiveKg() > 0F && round.penetrationMm() >= armor.effectiveArmorMm())
+            shapedChargeImpact = new ShapedChargeImpact(hit.getPart(), hit.getHitPosition(), level().getGameTime());
         return applyForeignShot(hit.getPart(), armor, round, false, source, amount);
+    }
+
+    /**
+     * Burning fuel of another mod's flamethrower that splashes against a part. Armour that stops a shot of the same
+     * damage keeps it out; otherwise the part catches fire when the damage is of a fire type.
+     *
+     * @return whether it did damage
+     */
+    public boolean hurtByForeignFlame(@NotNull DriveableHit hit, @NotNull DamageSource source, float amount)
+    {
+        if (level().isClientSide || isInvulnerableTo(source) || sparesForeignShooter(source.getEntity()))
+            return false;
+        if (destroyed || configType == null || driveableData == null || !ModCommonConfig.foreignWeaponsMeetVehicleArmor())
+            return damagePart(destroyed ? EnumDriveablePart.CORE : hit.getPart(), amount, source);
+        ResolvedArmorHit armor = getResolvedArmor().resolveHit(hit.getPart(), hit.getFacing(), hit.getLocalProjectileDirection(), ModCommonConfig.maxArmorImpactAngleDeg(), false,
+            this::isDefinedAndDestroyed);
+        return applyForeignShot(hit.getPart(), armor, null, false, source, amount);
     }
 
     /**

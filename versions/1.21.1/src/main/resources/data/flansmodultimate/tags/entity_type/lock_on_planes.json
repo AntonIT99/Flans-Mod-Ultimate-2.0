@@ -10,6 +10,8 @@
     { "id": "superbwarfare:j_16", "required": false },
     { "id": "superbwarfare:ac_130h", "required": false },
     { "id": "superbwarfare:kirov", "required": false },
-    { "id": "superbwarfare:drone", "required": false }
+    { "id": "superbwarfare:drone", "required": false },
+    { "id": "tracksrivets:bf109e", "required": false },
+    { "id": "tracksrivets:d520", "required": false }
   ]
 }

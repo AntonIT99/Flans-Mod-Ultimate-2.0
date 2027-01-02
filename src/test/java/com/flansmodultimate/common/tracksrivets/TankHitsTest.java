@@ -141,6 +141,28 @@ class TankHitsTest
     }
 
     @Test
+    void roundThatComesOutOfAPlaneOrLorryWentThroughIt()
+    {
+        statics.when(() -> TracksRivetsHooks.kind(tank)).thenReturn(TracksRivetsHooks.Kind.VEHICLE);
+        when(hooks.hit(any(), any(), any(), any())).thenReturn(new Vec3(0D, 0D, 760D));
+        TankHits.Outcome outcome = strike();
+        assertTrue(outcome.pierced());
+        assertTrue(outcome.powerKept() > 0.9F);
+        when(hooks.hit(any(), any(), any(), any())).thenReturn(new Vec3(0D, 400D, 400D));
+        assertEquals(new TankHits.Outcome(true, false, 0F), strike());
+        verify(hooks, never()).isHoled(any(), anyLong());
+    }
+
+    @Test
+    void crewOfAnOpenVehicleIsHitLikeAnyoneElse()
+    {
+        Entity driver = mock(Entity.class);
+        statics.when(() -> TracksRivetsHooks.kind(tank)).thenReturn(TracksRivetsHooks.Kind.VEHICLE);
+        when(driver.getVehicle()).thenReturn(tank);
+        assertFalse(TankHits.isCovered(driver));
+    }
+
+    @Test
     void shapedChargeIsSpentOnTheTank()
     {
         when(type.isHeat()).thenReturn(true);

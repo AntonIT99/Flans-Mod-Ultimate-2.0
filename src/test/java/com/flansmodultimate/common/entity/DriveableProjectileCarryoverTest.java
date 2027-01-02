@@ -24,6 +24,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.MockedStatic;
 
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.phys.Vec3;
@@ -362,6 +363,45 @@ class DriveableProjectileCarryoverTest
             assertTrue(fixture.front.getHealth() < 30F);
             fixture.impactEffects.verify(() -> ArmourImpactEffects.send(any(), any(), any(), any(), anyFloat(), any(), eq(true)));
             fixture.impactEffects.verify(() -> ArmourImpactEffects.send(any(), any(), any(), any(), anyFloat(), any(), eq(false)));
+        }
+    }
+
+    @Test
+    void anotherModsShapedChargeSparesThePartItsJetWentThroughFromTheBlast()
+    {
+        try (Fixture fixture = new Fixture())
+        {
+            CommonConfigSnapshot config = ModCommonConfig.get();
+            when(config.foreignWeaponsMeetVehicleArmor()).thenReturn(true);
+            when(config.foreignWeaponVehicleDamageMultiplier()).thenReturn(1D);
+            DamageSource source = mock(DamageSource.class);
+            when(source.getMsgId()).thenReturn("shell");
+            DriveableHit hit = fixture.trace(2D).get(0);
+            fixture.vehicle.hurtByForeignRound(hit, source, new ForeignMappings.WeaponProfile(7650F, 600F, 60F, 0.5F, true), 20F);
+            assertNull(fixture.vehicle.consumeShapedChargeImpact(hit.getHitPosition()));
+            fixture.vehicle.hurtByForeignRound(hit, source, new ForeignMappings.WeaponProfile(7650F, 600F, 110F, 0.5F, true), 20F);
+            assertEquals(hit.getPart(), fixture.vehicle.consumeShapedChargeImpact(hit.getHitPosition()));
+        }
+    }
+
+    @Test
+    void anotherModsFlamesBurnOnlyPartsWithoutArmour()
+    {
+        try (Fixture fixture = new Fixture())
+        {
+            CommonConfigSnapshot config = ModCommonConfig.get();
+            when(config.foreignWeaponsMeetVehicleArmor()).thenReturn(true);
+            when(config.foreignWeaponVehicleDamageMultiplier()).thenReturn(1D);
+            when(config.foreignWeaponPenetrationPerDamage()).thenReturn(1D);
+            DamageSource source = mock(DamageSource.class);
+            when(source.getMsgId()).thenReturn("flame");
+            when(source.is(DamageTypeTags.IS_FIRE)).thenReturn(true);
+            List<DriveableHit> hits = fixture.trace(2D);
+            assertFalse(fixture.vehicle.hurtByForeignFlame(hits.get(0), source, 4F));
+            assertFalse(fixture.front.isOnFire());
+            when(config.foreignWeaponsMeetVehicleArmor()).thenReturn(false);
+            assertTrue(fixture.vehicle.hurtByForeignFlame(hits.get(0), source, 4F));
+            assertTrue(fixture.front.isOnFire());
         }
     }
 

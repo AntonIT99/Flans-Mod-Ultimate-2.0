@@ -20,14 +20,14 @@ import java.util.List;
 import java.util.OptionalDouble;
 
 /**
- * Lets Flan's rounds meet the tanks of Tracks &amp; Rivets plate by plate: the tank decides with its own armour whether
+ * Lets Flan's rounds meet the tanks, planes, lorries and guns of Tracks &amp; Rivets plate by plate: the target decides with its own armour whether
  * the round bounces, stops or goes through and what it wrecks inside.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class TankHits
 {
-    /** How far a tank reaches past its entity box, as the other mod's own search for them assumes. */
-    static final double TANK_REACH = 3.5D;
+    /** How far a tank or plane reaches past its entity box, as the other mod's own search for the planes assumes. */
+    static final double TANK_REACH = 8.5D;
     /** Contacts one round may have with one tank, such as a skirt, the hull side and the far side. */
     private static final int MAX_CONTACTS = 24;
     /** Farthest a round is followed from one contact to the next, longer than any of the tanks. */
@@ -51,7 +51,7 @@ public final class TankHits
         private static final Outcome STOPPED = new Outcome(true, false, 0F);
     }
 
-    /** @return whether the entity is a tank, or a piece torn off one, whose armour can answer rounds */
+    /** @return whether the entity is a tank, a piece torn off one, or another vehicle or gun of that mod, which answers rounds itself */
     public static boolean isTank(@Nullable Entity entity)
     {
         return TracksRivetsHooks.isTarget(entity);
@@ -71,7 +71,7 @@ public final class TankHits
         return ModUtils.queryEntities(level, round, reach, entity -> isTank(entity) && !searched.intersects(entity.getBoundingBox()));
     }
 
-    /** @return whether rounds reach the entity only through a tank: one of its boxes, or a crew member behind its armour */
+    /** @return whether rounds reach the entity only through a vehicle: one of its boxes, or a crew member behind its armour */
     public static boolean isCovered(Entity entity)
     {
         if (TracksRivetsHooks.kind(entity) == TracksRivetsHooks.Kind.TANK_PART)
@@ -161,7 +161,9 @@ public final class TankHits
             return Outcome.MISSED;
         boolean onLine = velocity.normalize().dot(arriving.normalize()) >= SAME_LINE;
         float kept = onLine ? (float) Math.min(1D, velocity.lengthSqr() / arriving.lengthSqr()) : 0F;
-        return new Outcome(true, hooks.isHoled(tank, level.getGameTime()), kept);
+        // Only tanks keep holes that can be looked up; anything else was gone through when the round comes out on its line.
+        boolean pierced = TracksRivetsHooks.kind(tank) == TracksRivetsHooks.Kind.VEHICLE ? kept > 0F : hooks.isHoled(tank, level.getGameTime());
+        return new Outcome(true, pierced, kept);
     }
 
     /** Rated penetration, or for solid rounds without a rating the one other mods' weapons are credited with for their damage. */

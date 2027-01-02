@@ -4,6 +4,7 @@ import com.flansmodultimate.common.driveables.EnumDriveablePart;
 import com.flansmodultimate.common.entity.Driveable;
 import com.flansmodultimate.common.entity.Vehicle;
 import com.flansmodultimate.common.raytracing.hits.DriveableHit;
+import com.flansmodultimate.common.types.DriveableType;
 import com.flansmodultimate.platform.entity.EntityTestBootstrap;
 import com.mojang.serialization.Lifecycle;
 import org.junit.jupiter.api.AfterEach;
@@ -70,11 +71,12 @@ class TankShellHitsTest
         when(shell.position()).thenReturn(Vec3.ZERO);
         when(hooks.velocity(shell)).thenReturn(VELOCITY);
         when(hooks.shooter(shell, level)).thenReturn(shooter);
-        when(hooks.round(shell)).thenReturn(new TracksRivetsHooks.Round(0.075D, 6.8D, 0D, false, 0D));
+        when(hooks.round(shell)).thenReturn(new TracksRivetsHooks.Round(0.075D, 6.8D, 0D, false, 0D, 0D));
         when(hooks.penetration(any(), anyDouble())).thenReturn(95D);
         when(hit.getHitPosition()).thenReturn(IMPACT);
         when(hit.getDriveable()).thenReturn(driveable);
         when(hit.getPart()).thenReturn(EnumDriveablePart.CORE);
+        doReturn(mock(DriveableType.class)).when(driveable).getConfigType();
         when(driveable.attackFromBullet(any(), any())).thenReturn(List.of(hit));
     }
 
@@ -104,7 +106,7 @@ class TankShellHitsTest
     @Test
     void highExplosiveGoesOffInFrontOfTheHull()
     {
-        when(hooks.round(shell)).thenReturn(new TracksRivetsHooks.Round(0.075D, 5.7D, 0D, true, 4D));
+        when(hooks.round(shell)).thenReturn(new TracksRivetsHooks.Round(0.075D, 5.7D, 0D, true, 4D, 0D));
         assertTrue(TankShellHits.strike(shell, level, STEP));
         verify(hooks).burst(eq(level), argThat(at -> at.z < IMPACT.z && at.z > IMPACT.z - 0.1D), eq(shell), eq(shooter), eq(4D));
     }
@@ -112,7 +114,7 @@ class TankShellHitsTest
     @Test
     void machineGunRoundDealsBulletDamage()
     {
-        when(hooks.round(shell)).thenReturn(new TracksRivetsHooks.Round(0.0079D, 0.0115D, 0D, false, 0D));
+        when(hooks.round(shell)).thenReturn(new TracksRivetsHooks.Round(0.0079D, 0.0115D, 0D, false, 0D, 0D));
         assertTrue(TankShellHits.strike(shell, level, STEP));
         verify(driveable).hurtByForeignRound(any(), argThat(source -> source.getMsgId().equals("bullet")), any(), anyFloat());
     }
@@ -149,6 +151,51 @@ class TankShellHitsTest
         when(hooks.trace(eq(tank), any(), any())).thenReturn(0.2D);
         assertFliesOn();
         when(hooks.trace(eq(tank), any(), any())).thenReturn(0.9D);
+        assertTrue(TankShellHits.strike(shell, level, STEP));
+    }
+
+    @Test
+    void shapedChargeBringsThePenetrationOfItsJet()
+    {
+        when(hooks.round(shell)).thenReturn(new TracksRivetsHooks.Round(0.088D, 7.65D, 0D, true, 3D, 110D));
+        assertTrue(TankShellHits.strike(shell, level, STEP));
+        verify(driveable).hurtByForeignRound(any(), any(), argThat(round -> round.penetrationMm() == 110F && round.heat() && Math.abs(round.explosiveKg() - 0.51F) < 1.0E-4F), anyFloat());
+        verify(hooks).burst(any(), any(), any(), any(), eq(3D));
+    }
+
+    @Test
+    void jetStrikesOnlyWithinItsReach()
+    {
+        when(hooks.round(shell)).thenReturn(new TracksRivetsHooks.Round(0.04D, 0.05D, 0D, false, 0D, 0.088D));
+        when(hooks.velocity(shell)).thenReturn(new Vec3(0D, 0D, 4000D)).thenReturn(new Vec3(0D, 0D, 1000D));
+        when(hooks.jetOrigin(shell)).thenReturn(new Vec3(0D, 0D, -1D));
+        when(hooks.penetration(shell, 1000D)).thenReturn(20D);
+        when(hit.getHitPosition()).thenReturn(new Vec3(0D, 0D, 1D));
+        assertTrue(TankShellHits.strike(shell, level, STEP));
+        verify(driveable).attackFromBullet(eq(Vec3.ZERO), argThat(motion -> Math.abs(motion.z - 1.64D) < 1.0E-6D && motion.y == 0D));
+        verify(hooks).thinJet(eq(shell), doubleThat(gap -> Math.abs(gap - 2D) < 1.0E-6D));
+        verify(driveable).hurtByForeignRound(any(), any(), argThat(round -> round.penetrationMm() == 20F && round.velocityMs() == 1000F && round.heat()), anyFloat());
+        verify(hooks, never()).burst(any(), any(), any(), any(), anyDouble());
+    }
+
+    @Test
+    void spentJetStrikesNothing()
+    {
+        when(hooks.round(shell)).thenReturn(new TracksRivetsHooks.Round(0.04D, 0.05D, 0D, false, 0D, 0.088D));
+        when(hooks.jetOrigin(shell)).thenReturn(new Vec3(0D, 0D, -3D));
+        assertFliesOn();
+    }
+
+    @Test
+    void vehicleInFrontStopsTheShellUnlessItWasFiredFromIt()
+    {
+        Entity lorry = mock(Entity.class);
+        statics.when(() -> TracksRivetsHooks.isTarget(lorry)).thenReturn(true);
+        statics.when(() -> TracksRivetsHooks.kind(lorry)).thenReturn(TracksRivetsHooks.Kind.VEHICLE);
+        when(level.getEntities(any(Entity.class), any(AABB.class), any())).thenReturn(List.of(lorry));
+        when(hooks.trace(eq(lorry), any(), any())).thenReturn(0.2D);
+        assertFliesOn();
+        when(hooks.isFiredFrom(eq(lorry), any(), anyInt())).thenReturn(true);
         assertTrue(TankShellHits.strike(shell, level, STEP));
     }
 
