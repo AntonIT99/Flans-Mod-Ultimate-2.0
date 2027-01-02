@@ -25,6 +25,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -36,7 +37,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import javax.imageio.ImageIO;
-
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.lang.reflect.Field;
@@ -61,6 +61,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
 /** The lightsabers of the Star Wars pack, which was split into parts. The pack is a repository of its own, which not every checkout holds. */
+@Tag("starwars")
 class StarWarsLightsaberTest
 {
     private static final Path PACK = Path.of("src", "wolffstarwarspack", "resources");
@@ -242,8 +243,10 @@ class StarWarsLightsaberTest
                 {
                     String[] reference = preset.partReferences().get(i).split("@");
                     if (reference.length > 1)
-                        assertTrue(parts.getParts(preset).stream().anyMatch(part -> part.type().getOriginalShortName().equalsIgnoreCase(reference[0])
-                            && part.paintjob().getDisplayName().equalsIgnoreCase(reference[1])), preset.name() + ": " + String.join("@", reference));
+                        assertTrue(
+                            parts.getParts(preset).stream()
+                                .anyMatch(part -> part.type().getOriginalShortName().equalsIgnoreCase(reference[0]) && part.paintjob().getDisplayName().equalsIgnoreCase(reference[1])),
+                            preset.name() + ": " + String.join("@", reference));
                 }
                 assertEquals(preset.title(), translations.get("item.flansmod." + preset.name()).getAsString());
             }

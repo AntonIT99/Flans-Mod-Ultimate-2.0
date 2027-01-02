@@ -3,6 +3,7 @@ package com.flansmodultimate.content;
 import com.flansmodultimate.common.types.EnumType;
 import com.flansmodultimate.util.ResourceUtils;
 import com.flansmodultimate.util.TextDecoding;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -22,6 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * loses the second definition, and one written in two packs gives the second a runtime alias. Items share one ID space; teams, player
  * classes and the other itemless types each have their own. Items also claim the IDs of the pieces merged into them.
  */
+@Tag("starwars")
 class BundledPackShortNamesTest
 {
     private static final Path SOURCES = Path.of("src");

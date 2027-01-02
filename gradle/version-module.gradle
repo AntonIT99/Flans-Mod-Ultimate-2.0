@@ -179,10 +179,31 @@ ext.configureModSourceSet = { SourceSet sourceSet, String modId ->
 configureModSourceSet(sourceSets.packsmanager, "$packs_manager_mod_id")
 configureModSourceSet(sourceSets.tapcompat, mod_id)
 
+// GitHub runs the tests in two jobs, each test in one of them: 'only' leaves those of the Star Wars pack and those of the main mod
+// tagged 'starwars', whose result depends on that pack; 'without' leaves the rest. Unset, as on a PC and for a release, all of them run.
+ext.starWarsTests = findProperty('starWarsTests')?.toString()
+if (!(starWarsTests in [null, 'only', 'without']))
+    throw new GradleException("starWarsTests must be 'only' or 'without', not '${starWarsTests}'")
+
 // Every test task of this project: the one of the main mod and those of the modules.
 tasks.withType(Test).configureEach { Test task ->
     // Tests tagged 'release' check all bundled content and run only before a release, not in the normal build.
-    useJUnitPlatform { task.name == 'releaseTest' ? includeTags('release') : excludeTags('release') }
+    useJUnitPlatform {
+        task.name == 'releaseTest' ? includeTags('release') : excludeTags('release')
+        if (task.name == 'test' && starWarsTests != null)
+            starWarsTests == 'only' ? includeTags('starwars') : excludeTags('starwars')
+    }
+    if (starWarsTests == 'without' && task.name == 'wolffstarwarspackTest')
+        enabled = false
+    if (starWarsTests == 'only') {
+        // The tests read the pack, which Gradle does not know as an input, so a stored result may be of another state of it.
+        outputs.upToDateWhen { false }
+        outputs.cacheIf { false }
+        enabled = task.name in ['test', 'wolffstarwarspackTest']
+        // Some tests of the main mod load classes of the pack and skip themselves when it is not compiled.
+        if (task.name == 'test')
+            dependsOn 'compileWolffstarwarspackJava'
+    }
     // Many tests read repository files by relative path.
     workingDir = rootProject.projectDir
     systemProperty 'fmu.versionDirectory', rootProject.relativePath(projectDir)
@@ -327,7 +348,7 @@ ext.registerFmuModule = { Map module ->
         }
     }
 
-    if (new File(moduleResources, 'flans_content').isDirectory())
+    if (new File(moduleResources, 'flans_content').isDirectory() && (starWarsTests != 'only' || name == 'wolffstarwarspack'))
         tasks.named('checkMuzzleMeasurements', JavaExec) { args name, new File(versionDirectory, 'resources').absolutePath }
 
     tasks.named(source.processResourcesTaskName, ProcessResources) {

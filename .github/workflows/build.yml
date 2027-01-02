@@ -52,14 +52,16 @@ jobs:
       - name: Make Gradle wrapper executable
         run: chmod +x gradlew
 
+      # The other job runs the tests that need the Star Wars pack, so that no test runs twice. Pull requests have only this job.
       - name: Run unit tests
-        run: ./gradlew "$PROJECT:unitTests" --stacktrace --console=plain
+        run: ./gradlew "$PROJECT:unitTests" ${{ github.event_name != 'pull_request' && '-PstarWarsTests=without' || '' }} --stacktrace --console=plain
 
       - name: Build with Gradle
-        run: ./gradlew "$PROJECT:build" -x "$PROJECT:test" -x "$PROJECT:npcsTest" --stacktrace --console=plain
+        run: ./gradlew "$PROJECT:build" -x "$PROJECT:test" -x "$PROJECT:npcsTest" -x "$PROJECT:checkMuzzleMeasurements" --stacktrace --console=plain
 
-  # The tests of the Star Wars pack and those of the main mod that read it. The pack's repository is private and these logs are
-  # public: the output of Gradle stays in a file, only the names of failed tasks and tests are printed, and nothing is cached.
+  # The tests of the Star Wars pack and those of the main mod that read it, and no others. The pack's repository is private and these
+  # logs are public: the output of Gradle stays in a file and only the names of failed tasks and tests are printed. The compiled main
+  # mod comes from the cache of the other job; nothing is written to the cache, so nothing of the pack gets there.
   star-wars-pack:
     name: Star Wars pack ${{ matrix.minecraft }}
     # Pull requests from forks get no secrets.
@@ -106,15 +108,10 @@ jobs:
         run: |
           chmod +x gradlew
           log="$RUNNER_TEMP/pack-tests.log"
-          failed=0
-          # The pack first: some tests of the main mod skip themselves while it is not compiled.
-          for task in wolffstarwarspackTest unitTests; do
-            if ./gradlew "$PROJECT:$task" --continue --no-build-cache --console=plain > "$log" 2>&1; then
-              echo "$task passed"
-            else
-              failed=1
-              echo "::error::$task failed on Minecraft ${{ matrix.minecraft }}"
-              grep -E ' FAILED$|tests completed' "$log" || true
-            fi
-          done
-          exit "$failed"
+          if ./gradlew "$PROJECT:unitTests" -PstarWarsTests=only --continue --console=plain > "$log" 2>&1; then
+            echo "All tests passed"
+          else
+            echo "::error::Tests failed on Minecraft ${{ matrix.minecraft }}"
+            grep -E ' FAILED$|tests completed' "$log" || true
+            exit 1
+          fi

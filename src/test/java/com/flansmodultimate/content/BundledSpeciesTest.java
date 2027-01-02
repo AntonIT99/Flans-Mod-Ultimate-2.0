@@ -11,6 +11,7 @@ import com.flansmodultimate.common.types.TypeFile;
 import com.flansmodultimate.util.ResourceUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.Nullable;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import javax.imageio.ImageIO;
@@ -34,6 +35,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Armor of bundled packs that makes its wearer a species must name one its pack has, and leave hiding the body to it. The looks a
  * species offers must have their textures.
  */
+@Tag("starwars")
 class BundledSpeciesTest
 {
     /** How far hit boxes may lie apart from the height of the body they are on, in blocks */

@@ -8,6 +8,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -30,6 +31,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /** The recipes that make the lightsabers of the Star Wars pack obtainable in survival. The pack is a repository of its own, which not every checkout holds. */
+@Tag("starwars")
 class StarWarsLightsaberRecipesTest
 {
     private static final Path PACK = Path.of("src", "wolffstarwarspack", "resources", "flans_content", "wolffstarwars");

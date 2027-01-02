@@ -10,6 +10,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import org.apache.commons.lang3.StringUtils;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import net.minecraft.client.renderer.block.model.BlockElement;
@@ -86,6 +87,7 @@ class PackBlockTypeTest
         assertFalse(load("ShortName wall", "HeldModel True").isHeldModel(), "a cube has no 3D model");
     }
 
+    @Tag("starwars")
     @Test
     void aPropCanOpenTheWorkbenchForParts() throws IOException
     {
@@ -98,6 +100,7 @@ class PackBlockTypeTest
         assertEquals(PackBlockType.Screen.PART_WORKBENCH, load(Files.readAllLines(forge).toArray(String[]::new)).getOpens());
     }
 
+    @Tag("starwars")
     @Test
     void aPropCanOpenTheSelectionOfSpecies() throws IOException
     {
@@ -166,9 +169,9 @@ class PackBlockTypeTest
     @Test
     void readsTheBuildingBlockKeys()
     {
-        PackBlockType block = load("ShortName crate", "Material Wood", "ToolTier Iron", "Drops iron_nugget 2 5", "Experience 1 3", "Slipperiness 0.98", "SpeedFactor 0.5", "JumpFactor 0.25", "Bounciness 0.8",
-            "Falling True", "Climbable True", "Flammability 20", "FireSpread 5", "Piston Break", "RedstonePower 99", "Emissive True", "RenderLayer Cutout", "Orientation Axis", "Instrument Bell",
-            "Sounds minecraft:bamboo", "MapColor red_wool");
+        PackBlockType block = load("ShortName crate", "Material Wood", "ToolTier Iron", "Drops iron_nugget 2 5", "Experience 1 3", "Slipperiness 0.98", "SpeedFactor 0.5", "JumpFactor 0.25",
+            "Bounciness 0.8", "Falling True", "Climbable True", "Flammability 20", "FireSpread 5", "Piston Break", "RedstonePower 99", "Emissive True", "RenderLayer Cutout", "Orientation Axis",
+            "Instrument Bell", "Sounds minecraft:bamboo", "MapColor red_wool");
 
         assertEquals(PackBlockType.Tool.AXE, block.getTool());
         assertEquals(PackBlockType.ToolTier.IRON, block.getToolTier());
@@ -452,6 +455,7 @@ class PackBlockTypeTest
     }
 
     /** The pack is a repository of its own, which not every checkout holds. */
+    @Tag("starwars")
     @Test
     void starWarsBlocksMatchTheirAssets() throws IOException
     {

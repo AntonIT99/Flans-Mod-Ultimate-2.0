@@ -3,6 +3,7 @@ package com.flansmodultimate.content;
 import com.flansmodultimate.common.types.EnumType;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -23,6 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * A class hands out its armour as the creative tab shows it, so it names an attachment only where it differs. Bundled packs must not
  * name one that is missing, that nothing in the class can wear, or that every piece comes with already.
  */
+@Tag("starwars")
 class BundledArmorAttachmentsTest
 {
     private static final Set<String> SLOTS = Set.of("hat", "chest", "legs", "shoes");
@@ -35,9 +37,8 @@ class BundledArmorAttachmentsTest
     {
         boolean takes(Attachment attachment)
         {
-            return points.contains(attachment.point())
-                && (attachment.tinted() && masks.contains(attachment.point()) || attachment.everywhere() || attachment.layouts().isEmpty() && !attachment.tinted()
-                || attachment.layouts().stream().anyMatch(layouts::contains));
+            return points.contains(attachment.point()) && (attachment.tinted() && masks.contains(attachment.point()) || attachment.everywhere()
+                || attachment.layouts().isEmpty() && !attachment.tinted() || attachment.layouts().stream().anyMatch(layouts::contains));
         }
 
         /** The piece as a merged definition wore it, whose own attachments take the place of the default ones at their point. */

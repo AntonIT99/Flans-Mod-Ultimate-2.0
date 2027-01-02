@@ -44,8 +44,11 @@ Three scripts, none of which waits for another session. The workflow itself is i
 
 - `.github/workflows/build.yml` runs all tests of both versions and builds the main jars on every push to `master`. A running
   build finishes; of the pushes made meanwhile only the newest is tested next. Nobody waits for it: the user says when it is red.
-- A job of its own repeats the tests with the Star Wars pack. That repository is private and the logs are public, so the log only names
-  the failed tests; run those here with `validate.ps1 -Tests` for the details. Other packs are only there in the release workflow.
+- No test runs twice: the tests of the Star Wars pack and those of the main mod that read it have a job of their own
+  (`-PstarWarsTests=only`), the other job runs the rest (`-PstarWarsTests=without`). A test of the main mod that reads the pack needs
+  `@Tag("starwars")`; `StarWarsTagTest` finds those without it. Pull requests have no access to the pack and run only the other job.
+- The pack's repository is private and the logs are public, so its log only names the failed tests; run those here with
+  `validate.ps1 -Tests` for the details. Other packs are only there in the release workflow.
 - A push to a pack alone starts nothing; its tests run with the next push to the main repository.
 
 ## On request only

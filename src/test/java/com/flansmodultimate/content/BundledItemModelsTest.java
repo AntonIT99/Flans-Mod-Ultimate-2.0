@@ -1,5 +1,6 @@
 package com.flansmodultimate.content;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -17,6 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /** An item in a paintjob shows the model its override names. Without that model file, the icon is the purple and black square. */
+@Tag("starwars")
 class BundledItemModelsTest
 {
     private static final Pattern OVERRIDE_MODEL = Pattern.compile("\"model\"\\s*:\\s*\"flansmod:([^\"]+)\"");
