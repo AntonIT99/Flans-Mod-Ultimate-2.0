@@ -5189,6 +5189,35 @@
         ]
     },
 
+    "30mm MK 101 Cannon": {
+        "properties": {
+            "IssueDate": "1940",
+            "RetirementDate": "1945",
+            "Recoil": 0.4,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.032,
+            "RandomRecoilYawRange": 0.04,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "MuzzleVelocity": 900,
+            "RoundsPerMin": 260,
+            "Dispersion": 0.2
+        },
+        "items": [
+            "wolffgermany_mk101"
+        ]
+    },
+
     "30mm MK 108 Cannon": {
         "properties": {
             "IssueDate": "1943",
@@ -13654,7 +13683,8 @@
             "Dispersion": 0.25
         },
         "items": [
-            "ww2_mg_bordkanonebk37_1a"
+            "ww2_mg_bordkanonebk37_1a",
+            "wolffgermany_bk37"
         ]
     },
 
@@ -36881,6 +36911,37 @@
         ]
     },
 
+    "MG 15 (carried)": {
+        "properties": {
+            "IssueDate": "1932",
+            "RetirementDate": "1945",
+            "Recoil": 2.9,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.29,
+            "RandomRecoilYawRange": 1.16,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "TacticalReloadMultiplier": 1.0,
+            "MuzzleVelocity": 755,
+            "RoundsPerMin": 1000,
+            "ReloadTime": 90,
+            "Dispersion": 0.26
+        },
+        "items": [
+            "maschinengewehr15"
+        ]
+    },
+
     "MG 17": {
         "properties": {
             "IssueDate": "~1934",
@@ -37109,6 +37170,69 @@
         },
         "items": [
             "ww2_mg_mg81zb_1a"
+        ]
+    },
+
+    "MG 81 (carried)": {
+        "properties": {
+            "IssueDate": "1940",
+            "RetirementDate": "1945",
+            "Recoil": 3.4,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.34,
+            "RandomRecoilYawRange": 1.36,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "TacticalReloadMultiplier": 1.0,
+            "MuzzleVelocity": 745,
+            "RoundsPerMin": 1500,
+            "ReloadTime": 110,
+            "Dispersion": 0.26
+        },
+        "items": [
+            "maschinengewehr81"
+        ]
+    },
+
+    "MG 81Z (carried)": {
+        "properties": {
+            "IssueDate": "1942",
+            "RetirementDate": "1945",
+            "Recoil": 4.8,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.48,
+            "RandomRecoilYawRange": 1.92,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "TacticalReloadMultiplier": 1.0,
+            "MuzzleVelocity": 745,
+            "RoundsPerMin": 1500,
+            "ReloadTime": 140,
+            "Dispersion": 0.32,
+            "NumBullets": 2
+        },
+        "items": [
+            "maschinengewehr81z"
         ]
     },
 

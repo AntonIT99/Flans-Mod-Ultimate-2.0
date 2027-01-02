@@ -2173,6 +2173,25 @@
         ]
     },
 
+    "7.92x57mm Mauser defensive belt": {
+        "properties": {
+            "AddRound": [
+                "SmK-Patrone 5 11.5 0 785 9",
+                "SmK-L'spur 1 10 0 800 8 flansmod.fmtracer",
+                "B-Patrone 4 10.2 0 790 5"
+            ],
+            "FallSpeed": 1.0,
+            "FlakParticles": 0
+        },
+        "propertyModes": {
+            "AddRound": "replace"
+        },
+        "items": [
+            "wolffgermany_drum_german79mmmg15",
+            "wolffgermany_belt_german79mmmg81"
+        ]
+    },
+
     "7.92x57mm Patrone 88": {
         "properties": {
             "Mass": 14.6,
@@ -6873,6 +6892,36 @@
         ]
     },
 
+    "30x184mmB MK 101 mine shell drum": {
+        "properties": {
+            "AddRound": [
+                "M-Geschoss_L'spur 1 330 115 900 6 flansmod.fmtracer"
+            ],
+            "FallSpeed": 1.0
+        },
+        "propertyModes": {
+            "AddRound": "replace"
+        },
+        "items": [
+            "wolffgermany_magazine_german30mmmk101mine"
+        ]
+    },
+
+    "30x184mmB MK 101 tungsten core drum": {
+        "properties": {
+            "AddRound": [
+                "H-Pzgr._L'spur 1 350 0 960 110 flansmod.fmtracer"
+            ],
+            "FallSpeed": 1.0
+        },
+        "propertyModes": {
+            "AddRound": "replace"
+        },
+        "items": [
+            "wolffgermany_magazine_german30mmmk101apcr"
+        ]
+    },
+
     "30x184mmB MK 103": {
         "properties": {
             "Mass": 330,
@@ -7513,6 +7562,36 @@
         },
         "items": [
             "planeammo_3.7cm_ju87g-2_ammo"
+        ]
+    },
+
+    "37x263mmB Sprgr. 18 clip (BK 3.7)": {
+        "properties": {
+            "AddRound": [
+                "Sprgr._18_L'spur 1 623 44 820 5 flansmod.fmtracer"
+            ],
+            "FallSpeed": 1.0
+        },
+        "propertyModes": {
+            "AddRound": "replace"
+        },
+        "items": [
+            "wolffgermany_clip_german37mmbk37he"
+        ]
+    },
+
+    "37x263mmB Hartkern clip (BK 3.7)": {
+        "properties": {
+            "AddRound": [
+                "H-Pzgr._L'spur 1 405 0 1140 140 flansmod.fmtracer"
+            ],
+            "FallSpeed": 1.0
+        },
+        "propertyModes": {
+            "AddRound": "replace"
+        },
+        "items": [
+            "wolffgermany_clip_german37mmbk37apcr"
         ]
     },
 

@@ -209,6 +209,11 @@ def pack(parts, width, limit=1024, G=None):
     G: places already taken. Parts packed first with an empty G of their own get the same places in every model that begins with them.
     """
     G, top, tried = np.zeros((limit, width), bool) if G is None else G, 0, {}  # tried: layout of a box -> rows above this one have no place for it
+
+    def bits(row):
+        """A row of places as one number, the first place is its lowest bit."""
+        return int.from_bytes(np.packbits(row, bitorder="little").tobytes(), "little")
+    taken = [bits(row) for row in G]
     for p in sorted(parts, key=lambda p: (-(p.d + p.h), -(p.d + p.w))):
         m = np.zeros((p.d + p.h, 2 * (p.d + p.w)), bool)
         for (face, _), (u1, v1, u2, v2) in zip(FACES, rects(p.w, p.h, p.d, 0, 0)):
@@ -216,14 +221,37 @@ def pack(parts, width, limit=1024, G=None):
                 m[v1:v2, u1:u2] = True
         h, w = m.shape
         key = m.shape, m.tobytes()
+        runs = []  # equal rows of the box together: their number, and start and length of each run of used places
+        for v in range(h):
+            edge = np.flatnonzero(np.diff(np.r_[0, m[v].astype(int), 0]))
+            row = [(int(a), int(b - a)) for a, b in zip(edge[::2], edge[1::2])]
+            if runs and runs[-1][1] == row:
+                runs[-1][0] += 1
+            else:
+                runs.append([1, row])
+        starts = (1 << max(width - w + 1, 0)) - 1
         for y in range(tried.get(key, 0), limit - h):
-            row = G[y:y + h]
-            if row[p.d:].sum() > row[p.d:].size - m[p.d:].sum():
-                continue
-            free = np.flatnonzero(~(np.lib.stride_tricks.sliding_window_view(row, (h, w))[0] & m).any((1, 2)))
-            if len(free):
-                x = int(free[0])
+            blocked, v = 0, y
+            for count, row in runs:
+                used = 0
+                for g in taken[v:v + count]:
+                    used |= g
+                v += count
+                for a, length in row:
+                    wide, done = used >> a, 1
+                    while done < length:  # a start is blocked when any place of the run is taken
+                        step = min(done, length - done)
+                        wide |= wide >> step
+                        done += step
+                    blocked |= wide
+                if blocked & starts == starts:
+                    break
+            free = ~blocked & starts
+            if free:
+                x = (free & -free).bit_length() - 1
                 G[y:y + h, x:x + w] |= m
+                for k in range(h):
+                    taken[y + k] |= bits(m[k]) << x
                 p.uv, top, tried[key] = (x, y), max(top, y + h), y
                 break
         else:

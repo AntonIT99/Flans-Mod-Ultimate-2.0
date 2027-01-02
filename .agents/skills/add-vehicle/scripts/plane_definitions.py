@@ -33,7 +33,10 @@ def plane(d):
     """Writes the definition of a plane with a tail wheel. d: a SimpleNamespace; the calls in the definitions.py of the Bf 109 and the Fw 190 show its values."""
     burner = f"HasAfterBurner true\nRealDryPowerPS {d.dry}\nAfterBurnFuelPenalty {d.penalty}\n" if d.dry else ""
     dyes = "".join(f"AddDye {count} {colour}\n" for count, colour in zip(d.dyes[1::2], d.dyes[::2]))
-    damage = "\n".join(("AddEmitter largesmoke 1 [20,4,0] [14,4,6] [-0.2,0.1,0] 0 1 0 0.5 nose", "AddEmitter flame 1 [20,4,0] [14,4,6] [-0.2,0.1,0] 0 1 0 0.25 nose"))
+    # what only some planes have: several engines, gear covers, guns of the crew and a bank of guns that fires in a fixed direction
+    more = {"camera": 10, "screws": [f"Propeller 0 {u(d.screw[0])} {u(d.screw[1])} 0 nose Luftschraube"] if hasattr(d, "screw") else [], "crew_guns": [], "fixed": "", "noses": [f"CollisionPoint {d.ends[0]} 0 0 nose"]} | vars(d)
+    bank = "Gun" if more["fixed"] else "Bomb"
+    damage = d.damage if hasattr(d, "damage") else "\n".join(("AddEmitter largesmoke 1 [20,4,0] [14,4,6] [-0.2,0.1,0] 0 1 0 0.5 nose", "AddEmitter flame 1 [20,4,0] [14,4,6] [-0.2,0.1,0] 0 1 0 0.25 nose"))
     write("planes", d.file, f"""
 // Identity
 Name {d.full}
@@ -46,7 +49,7 @@ Model wolffgermany.{d.model}
 Texture {d.skin}
 FlashModel DefaultFlash
 ModelScale 1
-CameraDistance 10
+CameraDistance {more["camera"]}
 
 // Paintjobs
 {chr(10).join(d.jobs)}
@@ -89,7 +92,7 @@ WheelPosition 0 {d.wheel[0]:g} {d.wheel[1]:g} {-d.wheel[2]:g}
 WheelPosition 1 {d.wheel[0]:g} {d.wheel[1]:g} {d.wheel[2]:g}
 WheelPosition 2 {d.tail_wheel[0]:g} {d.tail_wheel[1]:g} 0
 WheelSpringStrength 0.125
-Propeller 0 {u(d.screw[0])} {u(d.screw[1])} 0 nose Luftschraube
+{chr(10).join(more["screws"])}
 
 // Landing gear, flaps and canopy
 HasGear true
@@ -101,11 +104,11 @@ HasDoor true
 
 // Weapons
 Primary Gun
-{'Secondary Bomb' + chr(10) if d.stores else ''}ReadWeaponsFromGunTypes true
+{f'Secondary {bank}' + chr(10) if d.stores or more['fixed'] else ''}ReadWeaponsFromGunTypes true
 GunsFireIndependently true
 ModePrimary FullAuto
 AlternatePrimary false
-{'ModeSecondary SemiAuto' + chr(10) + 'AlternateSecondary false' + chr(10) if d.stores else ''}AllowAllAmmo false
+{more['fixed'] or ('ModeSecondary SemiAuto' + chr(10) + 'AlternateSecondary false' + chr(10) if d.stores else '')}AllowAllAmmo false
 BulletDetection 5
 {d.weapons}
 ShootParticlesPrimary flansmod.fmflame 0 0 0
@@ -117,14 +120,14 @@ CollisionDamageEnable true
 CollisionDamageThrottle 2
 CollisionDamageTimes 145
 {d.hitboxes}
-CollisionPoint {d.ends[0]} 0 0 nose
+{chr(10).join(more['noses'])}
 CollisionPoint -12 1 {-d.span * 8:g} leftWing
 CollisionPoint -12 1 {d.span * 8:g} rightWing
 CollisionPoint {d.ends[1]} 8 0 tail
 
 // Seats{d.seats_note}
 Pilot {d.pilot}
-{chr(10).join((f'Passengers {len(d.passengers)}', *(f'Passenger {n} {p}' for n, p in enumerate(d.passengers, 1))))}
+{chr(10).join((f'Passengers {len(d.passengers)}', *(f'Passenger {n} {p}' for n, p in enumerate(d.passengers, 1)), *more['crew_guns']))}
 
 // Sounds
 StartEngineSound {d.engine}_start
@@ -188,11 +191,11 @@ SoundLength 0
 
 
 def belts(table):
-    for short, (file, english, german, description, icon, rounds, mix) in table.items():
+    for short, (file, english, german, description, icon, rounds, mix, *model) in table.items():
         name(f"item.flansmod.{short.lower()}", english, german)
         big = mix[0][2] > 50
         explosive = any(r[3] for r in mix)
-        shell = ("30mm", "30mm_mine" if explosive else "30mm_apcr") if "MK103" in short else ("20mm", "20mm_flak_mine")
+        shell = model[0] if model else ("30mm", "30mm_mine" if explosive else "30mm_apcr") if "MK103" in short else ("20mm", "20mm_flak_mine")
         write("bullets", file, f"""
 // Identity
 Name {english}

@@ -15,7 +15,7 @@ icons), `stores.py` (bombs, ammunition, parts), `definitions.py`, `categories.py
   family, so one painter serves all.
 - Racks, tanks, pods and filters are attachments with a class per family, since the belly differs. They use free areas of the plane's texture.
 - In the animation values of the type file backward is positive x, since the game turns the class round. The right wheel takes the values of the left one with X and Y rotation negated.
-- Look at every icon of an attachment. A rack on both wings shrinks to a few pixels, so its icon shows one piece only.
+- Look at every icon of an attachment. Upright or wide parts need a smaller `fill`, or the frame cuts them off. A rack on both wings shrinks to a few pixels, so its icon shows one piece only.
 
 ## Definition
 
@@ -23,6 +23,10 @@ icons), `stores.py` (bombs, ammunition, parts), `definitions.py`, `categories.py
 - Each gun point is one ammunition slot. A row of rockets is one point per wing with a round item of several rockets, not one point per rocket.
 - Measure the gun points against the model: distance to the nearest corner of a barrel, and of an attachment for its own points.
 - Categories of other packs may already hold the version. Add the item there and take over its values, or the same aircraft differs between packs.
+- Each attachment needs a recipe unlike that of every other one, those of the other planes included. A unit test checks it.
+- A gunner is a `Passenger` with limits of his own and a gun item that players can carry too. The round leaves 1.35 blocks above the gun's origin.
+- `FixedSecondary` with `SecondaryAngle` turns the whole second bank, so a plane whose guns fire upwards carries no bombs.
+- A twin gun fed from two belts is one gun with `NumBullets 2`: one round of the belt stands for one from each side.
 - The bank of bombs fires only rounds of the type `MISSILE` from rocket tubes, and drops everything else.
 - `FuelTankSize` is 15 units per litre. Mass and lost speed of an attachment are real values.
 - Weight and performance belong to one state: clean, full fuel, with the engine rating named. Sources mix 1.3 ata and 1.42 ata, emergency power and climb power.

@@ -16,7 +16,7 @@ from PIL import Image
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)]
 import vehicle_kit as kit  # noqa: E402
-import definitions as texts  # noqa: E402
+import plane_definitions as texts  # noqa: E402
 from categories import CARRIED  # noqa: E402
 from vehicle_kit import Model, fbm, icon, number, pack, paint, read_back, render, save_class, shape_box  # noqa: E402
 
@@ -31,6 +31,10 @@ SIDES = (-1, 1)
 GUNS = {"17": ("MG17", "MG 17", "17", 1175), "131": ("MG131", "MG 131", "131", 1185), "ff": ("MGFF", "MG FF and MG FF/M", "ff", 1337), "151": ("MG151", "MG 151/15", "151", 1916),
         "151_20": ("MG15120", "MG 151/20", "151_20", 1766)}
 REAR = -.10  # rear end of the receiver
+# what the machine guns of other planes change, see bf_110/machine_guns.py
+OFF = {"MGFF": ("drum comes off to the left", "0F, -0.1F, -0.9F")}  # class: how the ammunition comes off
+MORE = {}  # item: further lines of the definition
+BEHIND = "MG42"  # class of the team that these follow
 
 
 class Gun(Model):
@@ -296,7 +300,7 @@ def definition_numbers(kind):
 
 def write_gun(m, name, title, height):
     fields = [k for k in ("gunModel", "bipodLeftModel", "bipodRightModel", "ammoModel") if m.sections.get(k)]
-    drum = name == "MGFF"
+    way, off = OFF.get(name, ("belt comes off to the left", "0F, -0.1F, -0.6F"))
     o = ["package com.flansmod.client.model.wolffgermany;", "", "import com.flansmod.client.model.EnumAnimationType;", "import com.flansmod.client.model.ModelGun;",
          "import com.flansmod.client.tmt.ModelRendererTurbo;", "import com.flansmod.common.vector.Vector3f;", "",
          "/**", f" * {title}, converted for use on the ground with shoulder rest and bipod.", " * Written by machine_guns.py of the add-vehicle skill.", " */",
@@ -306,8 +310,8 @@ def write_gun(m, name, title, height):
         o += [f"        {k} = new ModelRendererTurbo[{len(m.sections[k])}];", f"        init{k[0].upper()}{k[1:]}();"]
     at = lambda v: ", ".join(f"{number(c)} / 16F" if c else "0F" for c in v)  # noqa: E731
     o += ["", f"        scopeAttachPoint = new Vector3f({at((m.rail[0] * UNITS, -m.rail[1] * UNITS - m.G, 0))});", "", f"        bipodHinge = new Vector3f({at(m.hinge)});", "        bipodTwistAngle = 90F;", "        bipodSpreadAngle = 42F;", "", "        gunSlideDistance = 0F;",
-          "        animationType = EnumAnimationType.CUSTOM;", f"        // The {'drum' if drum else 'belt'} comes off to the left without turning",
-          f"        translateClip = new Vector3f(0F, -0.1F, {'-0.9F' if drum else '-0.6F'});", "", f"        muzzleFlashPoint = new Vector3f({at((m.muzzle * UNITS, m.G, 0))});", "    }"]
+          "        animationType = EnumAnimationType.CUSTOM;", f"        // The {way} without turning",
+          f"        translateClip = new Vector3f({off});", "", f"        muzzleFlashPoint = new Vector3f({at((m.muzzle * UNITS, m.G, 0))});", "    }"]
     worst = count = 0
     for k in fields:
         o += ["", f"    private void init{k[0].upper()}{k[1:]}()", "    {"]
@@ -384,7 +388,7 @@ Accuracy 2.65
 Dispersion {dispersion}
 ShootDelay {max(1, round(1200 / rate))}
 RoundsPerMin {rate:.1f}
-Recoil {recoil}
+{MORE.get(item, "")}Recoil {recoil}
 
 // Optics
 Scope None
@@ -424,7 +428,7 @@ ShowReloadTime True
 def team():
     path = texts.CONTENT / "teams/WolffGermany_Luftwaffe.txt"
     text = path.read_bytes().decode()
-    end, behind = "\r\n" if "\r\n" in text else "\n", "AddClass WolffGermany_Luftwaffe_MG42"
+    end, behind = "\r\n" if "\r\n" in text else "\n", f"AddClass WolffGermany_Luftwaffe_{BEHIND}"
     for w in WEAPONS:
         line = f"AddClass WolffGermany_Luftwaffe_{w[1]}"
         if line + end not in text:
@@ -434,14 +438,14 @@ def team():
 
 
 def class_names():
-    """Names of the classes behind that of the MG 42."""
+    """Names of the classes behind that of BEHIND."""
     for file, role in (("en_us", "Machine Gunner"), ("de_de", "MG-Schütze")):
         path = PACK / f"resources/encrypted/assets/flansmod/lang/{file}.json"
         lines = path.read_bytes().decode("utf8").split("\n")
         for w in reversed(WEAPONS):
             key = f'  "class.flansmod.wolffgermany_luftwaffe_{w[1].lower()}": '
             lines = [line for line in lines if not line.startswith(key)]
-            at = next(i for i, line in enumerate(lines) if '"class.flansmod.wolffgermany_luftwaffe_mg42"' in line)
+            at = next(i for i, line in enumerate(lines) if f'"class.flansmod.wolffgermany_luftwaffe_{BEHIND.lower()}"' in line)
             lines.insert(at + 1, key + f'"Stabsgefreiter - {role} ({w[2].split("(")[1]}",' + ("\r" if lines[at].endswith("\r") else ""))
         path.write_bytes("\n".join(lines).encode("utf8"))
 

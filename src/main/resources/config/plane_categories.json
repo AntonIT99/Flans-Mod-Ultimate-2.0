@@ -12179,11 +12179,68 @@
         ]
     },
 
+    "Messerschmitt Bf 110 B-1": {
+        "properties": {
+            "IssueDate": "1938",
+            "RetirementDate": "~1940",
+            "RealTurnRateDegPerSec": 16.32,
+            "RealMassKg": 5700,
+            "RealEnginePowerPS": 1400,
+            "RealMaxSpeedKmh": 431,
+            "RealWingSpanM": 16.25,
+            "RealWingAreaM2": 38.4,
+            "RealClimbRateMs": 7.5,
+            "ReadWeaponsFromGunTypes": "true",
+            "UseRealisticVehicleHealth": "true"
+        },
+        "items": [
+            "wolffgermany_bf110b1"
+        ]
+    },
+
+    "Messerschmitt Bf 110 B-2": {
+        "properties": {
+            "IssueDate": "1938",
+            "RetirementDate": "~1940",
+            "RealTurnRateDegPerSec": 16.32,
+            "RealMassKg": 5600,
+            "RealEnginePowerPS": 1400,
+            "RealMaxSpeedKmh": 435,
+            "RealWingSpanM": 16.25,
+            "RealWingAreaM2": 38.4,
+            "RealClimbRateMs": 7.6,
+            "ReadWeaponsFromGunTypes": "true",
+            "UseRealisticVehicleHealth": "true"
+        },
+        "items": [
+            "wolffgermany_bf110b2"
+        ]
+    },
+
+    "Messerschmitt Bf 110 B-3": {
+        "properties": {
+            "IssueDate": "1939",
+            "RetirementDate": "~1942",
+            "RealTurnRateDegPerSec": 16.32,
+            "RealMassKg": 5500,
+            "RealEnginePowerPS": 1400,
+            "RealMaxSpeedKmh": 435,
+            "RealWingSpanM": 16.25,
+            "RealWingAreaM2": 38.4,
+            "RealClimbRateMs": 7.7,
+            "ReadWeaponsFromGunTypes": "true",
+            "UseRealisticVehicleHealth": "true"
+        },
+        "items": [
+            "wolffgermany_bf110b3"
+        ]
+    },
+
 
 
     "Messerschmitt Bf 110 C-1/C-2": {
         "properties": {
-            "IssueDate": "1939",
+            "IssueDate": "1939-01",
             "RetirementDate": "~1941",
             "RealTurnRateDegPerSec": 16.32,
             "RealMassKg": 6028,
@@ -12191,7 +12248,7 @@
             "RealDryPowerPS": 2100,
             "HasAfterBurner": "true",
             "AfterBurnFuelPenalty": 1.2,
-            "RealMaxSpeedKmh": 475,
+            "RealMaxSpeedKmh": 541,
             "RealWingSpanM": 16.25,
             "RealWingAreaM2": 38.4,
             "RealClimbRateMs": 11,
@@ -12199,46 +12256,496 @@
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
-            "bf110c2"
+            "bf110c2",
+            "wolffgermany_bf110c1",
+            "wolffgermany_bf110c2"
+        ]
+    },
+
+    "Messerschmitt Bf 110 C-3": {
+        "properties": {
+            "IssueDate": "1940",
+            "RetirementDate": "~1942",
+            "RealTurnRateDegPerSec": 16.32,
+            "RealMassKg": 6050,
+            "RealEnginePowerPS": 2350,
+            "RealDryPowerPS": 2100,
+            "HasAfterBurner": "true",
+            "AfterBurnFuelPenalty": 1.2,
+            "RealMaxSpeedKmh": 540,
+            "RealWingSpanM": 16.25,
+            "RealWingAreaM2": 38.4,
+            "RealClimbRateMs": 10.9,
+            "ReadWeaponsFromGunTypes": "true",
+            "UseRealisticVehicleHealth": "true"
+        },
+        "items": [
+            "wolffgermany_bf110c3"
+        ]
+    },
+
+    "Messerschmitt Bf 110 C-4": {
+        "properties": {
+            "IssueDate": "1940",
+            "RetirementDate": "~1942",
+            "RealTurnRateDegPerSec": 16.32,
+            "RealMassKg": 6150,
+            "RealEnginePowerPS": 2350,
+            "RealDryPowerPS": 2100,
+            "HasAfterBurner": "true",
+            "AfterBurnFuelPenalty": 1.2,
+            "RealMaxSpeedKmh": 538,
+            "RealWingSpanM": 16.25,
+            "RealWingAreaM2": 38.4,
+            "RealClimbRateMs": 10.7,
+            "ReadWeaponsFromGunTypes": "true",
+            "UseRealisticVehicleHealth": "true"
+        },
+        "items": [
+            "wolffgermany_bf110c4"
+        ]
+    },
+
+    "Messerschmitt Bf 110 C-4/B": {
+        "properties": {
+            "IssueDate": "1940",
+            "RetirementDate": "~1942",
+            "RealTurnRateDegPerSec": 16.32,
+            "RealMassKg": 6300,
+            "RealEnginePowerPS": 2350,
+            "RealDryPowerPS": 2100,
+            "HasAfterBurner": "true",
+            "AfterBurnFuelPenalty": 1.2,
+            "RealMaxSpeedKmh": 535,
+            "RealWingSpanM": 16.25,
+            "RealWingAreaM2": 38.4,
+            "RealClimbRateMs": 10.5,
+            "ReadWeaponsFromGunTypes": "true",
+            "UseRealisticVehicleHealth": "true"
+        },
+        "items": [
+            "wolffgermany_bf110c4b"
+        ]
+    },
+
+    "Messerschmitt Bf 110 C-5": {
+        "properties": {
+            "IssueDate": "1940",
+            "RetirementDate": "~1942",
+            "RealTurnRateDegPerSec": 16.32,
+            "RealMassKg": 6000,
+            "RealEnginePowerPS": 2350,
+            "RealDryPowerPS": 2100,
+            "HasAfterBurner": "true",
+            "AfterBurnFuelPenalty": 1.2,
+            "RealMaxSpeedKmh": 545,
+            "RealWingSpanM": 16.25,
+            "RealWingAreaM2": 38.4,
+            "RealClimbRateMs": 11,
+            "ReadWeaponsFromGunTypes": "true",
+            "UseRealisticVehicleHealth": "true"
+        },
+        "items": [
+            "wolffgermany_bf110c5"
+        ]
+    },
+
+    "Messerschmitt Bf 110 C-6": {
+        "properties": {
+            "IssueDate": "1940",
+            "RetirementDate": "~1941",
+            "RealTurnRateDegPerSec": 16.32,
+            "RealMassKg": 6250,
+            "RealEnginePowerPS": 2350,
+            "RealDryPowerPS": 2100,
+            "HasAfterBurner": "true",
+            "AfterBurnFuelPenalty": 1.2,
+            "RealMaxSpeedKmh": 530,
+            "RealWingSpanM": 16.25,
+            "RealWingAreaM2": 38.4,
+            "RealClimbRateMs": 10.3,
+            "ReadWeaponsFromGunTypes": "true",
+            "UseRealisticVehicleHealth": "true"
+        },
+        "items": [
+            "wolffgermany_bf110c6"
+        ]
+    },
+
+    "Messerschmitt Bf 110 C-7": {
+        "properties": {
+            "IssueDate": "1940",
+            "RetirementDate": "~1942",
+            "RealTurnRateDegPerSec": 16.32,
+            "RealMassKg": 6350,
+            "RealEnginePowerPS": 2350,
+            "RealDryPowerPS": 2100,
+            "HasAfterBurner": "true",
+            "AfterBurnFuelPenalty": 1.2,
+            "RealMaxSpeedKmh": 533,
+            "RealWingSpanM": 16.25,
+            "RealWingAreaM2": 38.4,
+            "RealClimbRateMs": 10.4,
+            "ReadWeaponsFromGunTypes": "true",
+            "UseRealisticVehicleHealth": "true"
+        },
+        "items": [
+            "wolffgermany_bf110c7"
+        ]
+    },
+
+    "Messerschmitt Bf 110 D-0": {
+        "properties": {
+            "IssueDate": "1940",
+            "RetirementDate": "~1941",
+            "RealTurnRateDegPerSec": 16.32,
+            "RealMassKg": 6200,
+            "RealEnginePowerPS": 2350,
+            "RealDryPowerPS": 2100,
+            "HasAfterBurner": "true",
+            "AfterBurnFuelPenalty": 1.2,
+            "RealMaxSpeedKmh": 530,
+            "RealWingSpanM": 16.25,
+            "RealWingAreaM2": 38.4,
+            "RealClimbRateMs": 10.5,
+            "ReadWeaponsFromGunTypes": "true",
+            "UseRealisticVehicleHealth": "true"
+        },
+        "items": [
+            "wolffgermany_bf110d0"
+        ]
+    },
+
+    "Messerschmitt Bf 110 D-1": {
+        "properties": {
+            "IssueDate": "1940",
+            "RetirementDate": "~1941",
+            "RealTurnRateDegPerSec": 16.32,
+            "RealMassKg": 6200,
+            "RealEnginePowerPS": 2350,
+            "RealDryPowerPS": 2100,
+            "HasAfterBurner": "true",
+            "AfterBurnFuelPenalty": 1.2,
+            "RealMaxSpeedKmh": 530,
+            "RealWingSpanM": 16.25,
+            "RealWingAreaM2": 38.4,
+            "RealClimbRateMs": 10.5,
+            "ReadWeaponsFromGunTypes": "true",
+            "UseRealisticVehicleHealth": "true"
+        },
+        "items": [
+            "wolffgermany_bf110d1"
+        ]
+    },
+
+    "Messerschmitt Bf 110 D-2": {
+        "properties": {
+            "IssueDate": "1940",
+            "RetirementDate": "~1942",
+            "RealTurnRateDegPerSec": 16.32,
+            "RealMassKg": 6300,
+            "RealEnginePowerPS": 2350,
+            "RealDryPowerPS": 2100,
+            "HasAfterBurner": "true",
+            "AfterBurnFuelPenalty": 1.2,
+            "RealMaxSpeedKmh": 530,
+            "RealWingSpanM": 16.25,
+            "RealWingAreaM2": 38.4,
+            "RealClimbRateMs": 10.3,
+            "ReadWeaponsFromGunTypes": "true",
+            "UseRealisticVehicleHealth": "true"
+        },
+        "items": [
+            "wolffgermany_bf110d2"
+        ]
+    },
+
+    "Messerschmitt Bf 110 D-3": {
+        "properties": {
+            "IssueDate": "1940",
+            "RetirementDate": "~1943",
+            "RealTurnRateDegPerSec": 16.32,
+            "RealMassKg": 6400,
+            "RealEnginePowerPS": 2350,
+            "RealDryPowerPS": 2100,
+            "HasAfterBurner": "true",
+            "AfterBurnFuelPenalty": 1.2,
+            "RealMaxSpeedKmh": 528,
+            "RealWingSpanM": 16.25,
+            "RealWingAreaM2": 38.4,
+            "RealClimbRateMs": 10.2,
+            "ReadWeaponsFromGunTypes": "true",
+            "UseRealisticVehicleHealth": "true"
+        },
+        "items": [
+            "wolffgermany_bf110d3"
+        ]
+    },
+
+    "Messerschmitt Bf 110 D-4": {
+        "properties": {
+            "IssueDate": "1941",
+            "RetirementDate": "~1943",
+            "RealTurnRateDegPerSec": 16.32,
+            "RealMassKg": 6250,
+            "RealEnginePowerPS": 2350,
+            "RealDryPowerPS": 2100,
+            "HasAfterBurner": "true",
+            "AfterBurnFuelPenalty": 1.2,
+            "RealMaxSpeedKmh": 532,
+            "RealWingSpanM": 16.25,
+            "RealWingAreaM2": 38.4,
+            "RealClimbRateMs": 10.4,
+            "ReadWeaponsFromGunTypes": "true",
+            "UseRealisticVehicleHealth": "true"
+        },
+        "items": [
+            "wolffgermany_bf110d4"
+        ]
+    },
+
+    "Messerschmitt Bf 110 E-1": {
+        "properties": {
+            "IssueDate": "1940-08",
+            "RetirementDate": "~1943",
+            "RealTurnRateDegPerSec": 16.32,
+            "RealMassKg": 6650,
+            "RealEnginePowerPS": 2350,
+            "RealDryPowerPS": 2100,
+            "HasAfterBurner": "true",
+            "AfterBurnFuelPenalty": 1.2,
+            "RealMaxSpeedKmh": 532,
+            "RealWingSpanM": 16.25,
+            "RealWingAreaM2": 38.4,
+            "RealClimbRateMs": 10.4,
+            "ReadWeaponsFromGunTypes": "true",
+            "UseRealisticVehicleHealth": "true"
+        },
+        "items": [
+            "wolffgermany_bf110e1"
+        ]
+    },
+
+    "Messerschmitt Bf 110 E-2": {
+        "properties": {
+            "IssueDate": "1940-10",
+            "RetirementDate": "~1943",
+            "RealTurnRateDegPerSec": 16.32,
+            "RealMassKg": 6706,
+            "RealEnginePowerPS": 2350,
+            "RealDryPowerPS": 2100,
+            "HasAfterBurner": "true",
+            "AfterBurnFuelPenalty": 1.2,
+            "RealMaxSpeedKmh": 529,
+            "RealWingSpanM": 16.25,
+            "RealWingAreaM2": 38.4,
+            "RealClimbRateMs": 10.3,
+            "ReadWeaponsFromGunTypes": "true",
+            "UseRealisticVehicleHealth": "true"
+        },
+        "items": [
+            "wolffgermany_bf110e2"
+        ]
+    },
+
+    "Messerschmitt Bf 110 E-3": {
+        "properties": {
+            "IssueDate": "1941",
+            "RetirementDate": "~1943",
+            "RealTurnRateDegPerSec": 16.32,
+            "RealMassKg": 6550,
+            "RealEnginePowerPS": 2350,
+            "RealDryPowerPS": 2100,
+            "HasAfterBurner": "true",
+            "AfterBurnFuelPenalty": 1.2,
+            "RealMaxSpeedKmh": 535,
+            "RealWingSpanM": 16.25,
+            "RealWingAreaM2": 38.4,
+            "RealClimbRateMs": 10.6,
+            "ReadWeaponsFromGunTypes": "true",
+            "UseRealisticVehicleHealth": "true"
+        },
+        "items": [
+            "wolffgermany_bf110e3"
+        ]
+    },
+
+    "Messerschmitt Bf 110 F-1": {
+        "properties": {
+            "IssueDate": "1941-12",
+            "RetirementDate": "~1943",
+            "RealTurnRateDegPerSec": 16.32,
+            "RealMassKg": 6900,
+            "RealEnginePowerPS": 2700,
+            "RealDryPowerPS": 2400,
+            "HasAfterBurner": "true",
+            "AfterBurnFuelPenalty": 1.2,
+            "RealMaxSpeedKmh": 560,
+            "RealWingSpanM": 16.25,
+            "RealWingAreaM2": 38.4,
+            "RealClimbRateMs": 11.5,
+            "ReadWeaponsFromGunTypes": "true",
+            "UseRealisticVehicleHealth": "true"
+        },
+        "items": [
+            "wolffgermany_bf110f1"
+        ]
+    },
+
+    "Messerschmitt Bf 110 F-2": {
+        "properties": {
+            "IssueDate": "1942",
+            "RetirementDate": "~1943",
+            "RealTurnRateDegPerSec": 16.32,
+            "RealMassKg": 6900,
+            "RealEnginePowerPS": 2700,
+            "RealDryPowerPS": 2400,
+            "HasAfterBurner": "true",
+            "AfterBurnFuelPenalty": 1.2,
+            "RealMaxSpeedKmh": 565,
+            "RealWingSpanM": 16.25,
+            "RealWingAreaM2": 38.4,
+            "RealClimbRateMs": 11.7,
+            "ReadWeaponsFromGunTypes": "true",
+            "UseRealisticVehicleHealth": "true"
+        },
+        "items": [
+            "wolffgermany_bf110f2"
+        ]
+    },
+
+    "Messerschmitt Bf 110 F-3": {
+        "properties": {
+            "IssueDate": "1942",
+            "RetirementDate": "~1944",
+            "RealTurnRateDegPerSec": 16.32,
+            "RealMassKg": 6800,
+            "RealEnginePowerPS": 2700,
+            "RealDryPowerPS": 2400,
+            "HasAfterBurner": "true",
+            "AfterBurnFuelPenalty": 1.2,
+            "RealMaxSpeedKmh": 568,
+            "RealWingSpanM": 16.25,
+            "RealWingAreaM2": 38.4,
+            "RealClimbRateMs": 11.9,
+            "ReadWeaponsFromGunTypes": "true",
+            "UseRealisticVehicleHealth": "true"
+        },
+        "items": [
+            "wolffgermany_bf110f3"
+        ]
+    },
+
+    "Messerschmitt Bf 110 F-4": {
+        "properties": {
+            "IssueDate": "1942",
+            "RetirementDate": "~1944",
+            "RealTurnRateDegPerSec": 16.32,
+            "RealMassKg": 7300,
+            "RealEnginePowerPS": 2700,
+            "RealDryPowerPS": 2400,
+            "HasAfterBurner": "true",
+            "AfterBurnFuelPenalty": 1.2,
+            "RealMaxSpeedKmh": 555,
+            "RealWingSpanM": 16.25,
+            "RealWingAreaM2": 38.4,
+            "RealClimbRateMs": 10.8,
+            "ReadWeaponsFromGunTypes": "true",
+            "UseRealisticVehicleHealth": "true"
+        },
+        "items": [
+            "wolffgermany_bf110f4"
         ]
     },
 
     "Messerschmitt Bf 110 G-2": {
         "properties": {
-            "IssueDate": "~1943",
-            "RetirementDate": "~1945",
+            "IssueDate": "1942-05",
+            "RetirementDate": "~1944",
             "RealTurnRateDegPerSec": 16.32,
-            "RealMassKg": 6930,
+            "RealMassKg": 7514,
             "RealEnginePowerPS": 2950,
-            "RealMaxSpeedKmh": 555,
+            "RealMaxSpeedKmh": 581,
             "RealWingSpanM": 16.25,
             "RealWingAreaM2": 38.4,
-            "RealClimbRateMs": 9.9,
+            "RealClimbRateMs": 15.6,
+            "ReadWeaponsFromGunTypes": "true",
+            "UseRealisticVehicleHealth": "true",
+            "RealDryPowerPS": 2600,
+            "HasAfterBurner": "true",
+            "AfterBurnFuelPenalty": 1.2
+        },
+        "items": [
+            "44_bf110g2",
+            "wolffgermany_bf110g2"
+        ]
+    },
+
+    "Messerschmitt Bf 110 G-2/R3": {
+        "properties": {
+            "IssueDate": "1943",
+            "RetirementDate": "~1944",
+            "RealTurnRateDegPerSec": 16.32,
+            "RealMassKg": 7600,
+            "RealEnginePowerPS": 2950,
+            "RealDryPowerPS": 2600,
+            "HasAfterBurner": "true",
+            "AfterBurnFuelPenalty": 1.2,
+            "RealMaxSpeedKmh": 575,
+            "RealWingSpanM": 16.25,
+            "RealWingAreaM2": 38.4,
+            "RealClimbRateMs": 15.2,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "44_bf110g2"
+            "wolffgermany_bf110g2r3"
+        ]
+    },
+
+    "Messerschmitt Bf 110 G-3": {
+        "properties": {
+            "IssueDate": "1943",
+            "RetirementDate": "~1945",
+            "RealTurnRateDegPerSec": 16.32,
+            "RealMassKg": 7350,
+            "RealEnginePowerPS": 2950,
+            "RealDryPowerPS": 2600,
+            "HasAfterBurner": "true",
+            "AfterBurnFuelPenalty": 1.2,
+            "RealMaxSpeedKmh": 585,
+            "RealWingSpanM": 16.25,
+            "RealWingAreaM2": 38.4,
+            "RealClimbRateMs": 15.8,
+            "ReadWeaponsFromGunTypes": "true",
+            "UseRealisticVehicleHealth": "true"
+        },
+        "items": [
+            "wolffgermany_bf110g3"
         ]
     },
 
     "Messerschmitt Bf 110 G-4": {
         "properties": {
-            "IssueDate": "1943",
+            "IssueDate": "1942",
             "RetirementDate": "1945-05",
             "RealTurnRateDegPerSec": 16.32,
-            "RealMassKg": 6930,
+            "RealMassKg": 7900,
             "RealEnginePowerPS": 2950,
-            "RealMaxSpeedKmh": 555,
+            "RealMaxSpeedKmh": 585,
             "RealWingSpanM": 16.25,
             "RealWingAreaM2": 38.4,
-            "RealClimbRateMs": 9.9,
+            "RealClimbRateMs": 14,
             "ReadWeaponsFromGunTypes": "true",
-            "UseRealisticVehicleHealth": "true"
+            "UseRealisticVehicleHealth": "true",
+            "RealDryPowerPS": 2600,
+            "HasAfterBurner": "true",
+            "AfterBurnFuelPenalty": 1.2
         },
         "items": [
             "bf110g4",
-            "44_bf110g4"
+            "44_bf110g4",
+            "wolffgermany_bf110g4"
         ]
     },
 

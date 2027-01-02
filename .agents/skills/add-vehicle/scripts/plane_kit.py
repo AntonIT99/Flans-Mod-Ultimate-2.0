@@ -14,8 +14,10 @@ PLAIN = ("bodyModel", "noseModel", "leftWingModel", "rightWingModel", "tailModel
 HINGED = ("yawFlapModel", "pitchFlapLeftModel", "pitchFlapRightModel", "pitchFlapLeftWingModel", "pitchFlapRightWingModel")
 # section -> field of its point in ModelPlane
 ANIMATED = {"leftAnimWingWheelModel": "leftWingWheelAttach", "rightAnimWingWheelModel": "rightWingWheelAttach", "tailAnimWheelModel": "tailWheelAttach",
-            "leftAnimWingFlapModel": "leftWingFlapAttach", "rightAnimWingFlapModel": "rightWingFlapAttach", "doorAnimModel": "doorAttach"}
+            "leftAnimWingFlapModel": "leftWingFlapAttach", "rightAnimWingFlapModel": "rightWingFlapAttach", "doorAnimModel": "doorAttach",
+            "bodyAnimCoverModel1": "bodyCover1Attach", "bodyAnimCoverModel2": "bodyCover2Attach"}  # covers of the left and the right wheel bay
 PROPELLER = "propellerModels"
+GUN = "gunTurnModel", "gunRaiseModel"  # gun of a passenger: the parts that only turn, and those that are also raised
 LONGEST_METHOD = 380  # boxes; the bytecode of a method ends at 64 KB
 
 
@@ -24,9 +26,9 @@ class Plane(Model):
 
     def __init__(self, units=16., ground=0.):
         super().__init__(units, ground)
-        self.sections = {k: [] for k in (*PLAIN, *HINGED, *ANIMATED, PROPELLER)}
+        self.sections = {k: [] for k in (*PLAIN, *HINGED, *ANIMATED, PROPELLER, *GUN)}
         self.points = {}
-        self.blades, self.hub = 0, None
+        self.blades, self.hub, self.hubs, self.gun = 0, None, [], None
 
     def at(self, section, point=None):
         """Goes on in a section; point: its hinge or the point about which the game moves it."""
@@ -34,10 +36,18 @@ class Plane(Model):
         if point is not None:
             self.points[section] = self.units([point])[0]
 
-    def propeller(self, hub, blades):
-        """Boxes of the section propellerModels belong to the spinner, unless they have the attribute blade: these stand on every blade."""
+    def propeller(self, hub, blades, *others):
+        """Boxes of the section propellerModels belong to the spinner, unless they have the attribute blade: these stand on every blade.
+
+        others: hubs of further engines, which get copies of the propeller at the first hub."""
         self.at(PROPELLER)
-        self.hub, self.blades = self.units([hub])[0], blades
+        self.hubs = list(self.units([hub, *others]))
+        self.hub, self.blades = self.hubs[0], blades
+
+    def passenger_gun(self, name, pivot):
+        """Goes on in the gun that a passenger aims, drawn aiming backwards. gunTurnModel holds its mount, gunRaiseModel the gun."""
+        self.gun = name, self.units([pivot])[0]
+        self.at(GUN[0])
 
     def hexa(self, a, b, material, note=None, hide=(), flat="", **extra):
         """Box between two quads of four points, each in the order low left, low right, high right, high left.
@@ -110,7 +120,14 @@ class Plane(Model):
                     q = copy.copy(p)
                     q.P = (p.P - self.hub) @ R.T + self.hub
                     out.append(q)
-        return out + [p for p in self.sections[PROPELLER] if not getattr(p, "blade", False)]
+        out += [p for p in self.sections[PROPELLER] if not getattr(p, "blade", False)]
+        first = list(out)
+        for hub in self.hubs[1:]:
+            for p in first:
+                q = copy.copy(p)
+                q.P = p.P + hub - self.hub
+                out.append(q)
+        return out
 
     def turned(self, section, angles, shift=(0, 0, 0)):
         """Parts of an animated section as the game shows them after RotationX, Y, Z and the position shift of the definition (in units of the model)."""
@@ -167,15 +184,32 @@ def _write(model, fields, path, name, package, doc, texture):
         return out + [f"        {array}[{i}].setRotationPoint({', '.join(map(number, origin))});"]
 
     for section, field in fields.items():
-        parts, base = model.sections[section], f"init{field[0].upper()}{field[1:-5]}"
+        parts, base = model.sections[section], f"init{field[0].upper()}{field[1:].replace('Model', '')}"
         if field == PROPELLER:
             blade, spinner, hub = [p for p in parts if getattr(p, "blade", False)], [p for p in parts if not getattr(p, "blade", False)], model.hub * TURN
-            calls += [f"        propellerModels = new ModelRendererTurbo[1][{model.blades}];", "        initPropeller();"]
-            body += ["", "    /** One element per blade; the first one also holds the spinner, so that it turns with the blades. */", "    private void initPropeller()", "    {",
-                     "        ModelRendererTurbo[] blades = propellerModels[0];"]
+            calls.append(f"        propellerModels = new ModelRendererTurbo[{len(model.hubs)}][{model.blades}];")
+            several = len(model.hubs) > 1
+            calls += [f"        initPropeller({i}, {number((h * TURN)[2])});" for i, h in enumerate(model.hubs)] if several else ["        initPropeller();"]
+            body += ["", "    /** One element per blade; the first one also holds the spinner, so that it turns with the blades. */",
+                     "    private void initPropeller(int engine, float z)" if several else "    private void initPropeller()", "    {",
+                     f"        ModelRendererTurbo[] blades = propellerModels[{'engine' if several else 0}];"]
             for i in range(model.blades):
                 body += lines("blades", i, blade + (spinner if i == 0 else []), hub.round(3))
+                if several:
+                    body[-1] = f"        blades[{i}].setRotationPoint({number(hub.round(3)[0])}, {number(hub.round(3)[1])}, z);"
             body.append("    }")
+            continue
+        if field in GUN:
+            if field == GUN[0]:  # both rows at once
+                title, pivot = model.gun[0], (model.gun[1] * TURN).round(3)
+                rows = [model.sections[k] for k in GUN]
+                calls.append(f"        init{title}();")
+                body += ["", "    /** Aims backwards at rest: mount, then gun. */", f"    private void init{title}()", "    {"]
+                for row, boxes in zip(("mount", "gun"), rows):
+                    body.append(f"        ModelRendererTurbo[] {row} = new ModelRendererTurbo[{len(boxes)}];")
+                    for i, p in enumerate(boxes):
+                        body += lines(row, i, [p], pivot)
+                body += [f'        registerGunModel("{title}", new ModelRendererTurbo[][]{{mount, gun}});', "    }"]
             continue
         point = model.points.get(section)
         if field in ANIMATED:
@@ -191,7 +225,7 @@ def _write(model, fields, path, name, package, doc, texture):
                     body.append("        // " + p.note)
                 note = p.note
                 if field in HINGED:
-                    body += lines(field, i, [p], (point * TURN).round(3))
+                    body += lines(field, i, [p], (getattr(p, "pivot", point) * TURN).round(3))  # twin rudders have an axis each
                 elif field in ANIMATED:
                     q = copy.copy(p)
                     q.P = p.P - point
