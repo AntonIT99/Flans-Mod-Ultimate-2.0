@@ -27,6 +27,8 @@ function Write-Status($Value) { [IO.File]::WriteAllText($statusFile, ($Value | C
 if ($Status)
 {
     $last = Read-Status
+    $problem = Join-Path $state 'error.txt'
+    if (Test-Path -LiteralPath $problem) { 'The last run stopped with an error of the script itself:'; Get-Content -LiteralPath $problem }
     if (-not $last) { 'No master has been verified on this PC yet.'; exit 0 }
     $running = $null
     $free = [Threading.Mutex]::TryOpenExisting('Global\fmu-verify', [ref]$running)
@@ -104,5 +106,13 @@ try
         Invoke-Git -C $Main fetch -q origin master | Out-Null
         if (@(Invoke-Git -C $Main rev-parse origin/master)[0] -eq $heads['']) { break }
     }
+}
+catch
+{
+    # Nobody watches this process: what stopped it has to be readable afterwards.
+    [IO.File]::WriteAllText((Join-Path $state 'error.txt'), "$(Get-Date -Format 'yyyy-MM-dd HH:mm') $_
+$($_.ScriptStackTrace)
+")
+    throw
 }
 finally { $mutex.ReleaseMutex(); $mutex.Dispose() }
