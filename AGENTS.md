@@ -346,6 +346,12 @@ this PC: `expected about 4 min (7 earlier runs), look into it after 8 min`. Note
 - A turn that ends waiting says in its last message what it waits for, since when, and the time after which it is overdue, so that
   the user sees at a glance whether to ask.
 - When a job ends past its limit, say so in the report with the likely reason, such as a full queue or a cold build cache.
+- Anything that took more than 5 minutes, waiting included, is reported at once, whatever its limit was: what it was, how long it took
+  and why. Then remove the cause before you go on with anything else, so that it is fast the next time: a script, a rule, a missing
+  cache, the order of your own steps. Look first whether another session already works on the same cause, and join or wait for it
+  instead of changing the same files. A cause you may not touch by the rules above and below, such as another session's run, software
+  to install or a security setting, is not fixed but named to the user with the fix you propose. The same slowness is never reported
+  twice without a fix or that proposal.
 - A run without history prints `no earlier run of this kind`. Until there is one, take 10 minutes for Quick and Focused, 20 for
   Analysis and 30 for Deep and Release as the limit, besides the time the queue messages show others ahead.
 
