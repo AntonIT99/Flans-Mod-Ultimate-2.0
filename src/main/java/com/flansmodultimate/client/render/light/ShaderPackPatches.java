@@ -66,6 +66,13 @@ public final class ShaderPackPatches
     private static final String ANY_GLOW = "if (" + GLOW + " > 0.25)";
     private static final String EYES = "gbuffers_spidereyes";
 
+    private static final String SEUS_COLOUR = "(\\balbedo\\s*\\*=\\s*color;)";
+    private static final String SEUS_MATERIAL = "((?m:^)\\s*gbuffer\\.materialID\\s*=\\s*[^;]*;)";
+    private static final String SEUS_THINNED = """
+
+            %s albedo = flansmodultimateThinned(albedo);
+            else %s if (albedo.a < 0.9) flansmodultimateThinOut(pow(albedo.a, 2.2));""".formatted(GLOWING, ANY_GLOW);
+
     // spotless:off
     private static final List<GlowPatch> GLOW_PATCHES = List.of(
         // MakeUp draws eyes without the colour of their corners: the first hands it on, the second uses it
@@ -101,7 +108,18 @@ public final class ShaderPackPatches
                 %s albedoTexture = flansmodultimateThinned(albedoTexture);
                 else %s if (albedoTexture.a < 0.9) flansmodultimateThinOut(pow(albedoTexture.a, 2.2));$2
                 %s material.ao = 0.0;""".formatted(GLOWING, ANY_GLOW, ANY_GLOW)),
-        GlowPatch.of("gbuffers_block", "lightmap\\.x\\s*=\\s*max\\(handLight,\\s*lightmap\\.x\\);", "$0\n    " + ANY_GLOW + " emission = 1.0;"));
+        GlowPatch.of("gbuffers_block", "lightmap\\.x\\s*=\\s*max\\(handLight,\\s*lightmap\\.x\\);", "$0\n    " + ANY_GLOW + " emission = 1.0;"),
+        // SEUS PTGI replaces the surface behind what it draws and knows no glow. A material of its own tells it apart when the pack lights the surfaces
+        GlowPatch.of(EYES, SEUS_COLOUR + "([\\s\\S]*?)" + SEUS_MATERIAL, "$1" + SEUS_THINNED + "$2$3\n    " + ANY_GLOW + " gbuffer.materialID = 250.1 / 255.0;"),
+        // Without a program for eyes it takes this one, which cannot store a colour where solid surfaces do
+        GlowPatch.of("gbuffers_textured", SEUS_COLOUR + "([\\s\\S]*?OutputGBufferDataTransparent\\(gbuffer,\\s*(\\w+),\\s*(\\w+)\\);)", "$1" + SEUS_THINNED + """
+            $2
+                %s {
+                    $3 = vec4(0.0, 0.0, PackTwo8BitTo16Bit(251.1 / 255.0, 0.0), 1.0);
+                    $4 = vec4(EncodeNormal(gbuffer.geoNormal), PackTwo8BitTo16Bit(albedo.r, albedo.g), PackTwo8BitTo16Bit(albedo.b, 0.0));
+                }""".formatted(ANY_GLOW)),
+        GlowPatch.of("gbuffers_terrain", SEUS_MATERIAL, "$0\n    " + ANY_GLOW + " gbuffer.materialID = 250.1 / 255.0;"),
+        GlowPatch.of("gbuffers_block", SEUS_MATERIAL, "$0\n    " + ANY_GLOW + " gbuffer.materialID = 250.1 / 255.0;"));
     // spotless:on
 
     // The numbers of the lights: how bright they are, and the power that turns screen colours into those a pack calculates with
@@ -183,7 +201,10 @@ public final class ShaderPackPatches
         Patch.of("(sceneColor\\.rgb\\s*\\*=\\s*[^;]*\\bindirectLight\\s*\\+\\s*)(emission|blockLight);", "$1flansmodultimateLight($2, 0.7, 1.6);"),
         // Tukel
         Patch.of("(vec3 localLight\\s*=\\s*)(combineBlockAndHeldLight\\([^;]*\\)|[^;]*\\bmax\\(blockL, handL\\));", "$1flansmodultimateLight($2, 2.0, 2.2);"),
-        Patch.of("\\b(?:torchColor|vec3\\([\\d., ]+\\))\\s*\\*\\s*blockL\\b", "flansmodultimateLight($0, 2.0, 2.2)"));
+        Patch.of("\\b(?:torchColor|vec3\\([\\d., ]+\\))\\s*\\*\\s*blockL\\b", "flansmodultimateLight($0, 2.0, 2.2)"),
+        // SEUS PTGI, first where the sun shines
+        seus("[\\s\\S]*?\\bcolorSunlight\\b", "flansmodultimatePeak(colorSunlight)"),
+        seus("", "0.0"));
     // spotless:on
 
     /** How Nostalgia, Kappa and UShader shrink what they draw into a corner of the picture, which they enlarge at the end. */
@@ -206,6 +227,8 @@ public final class ShaderPackPatches
         vec3 flansmodultimateAdded = vec3(0.0);
         // Whether the surface belongs to the block that a light comes from
         bool flansmodultimateSource = false;
+        // The share of the block light that kept its own colour
+        float flansmodultimatePlain = 1.0;
 
         float flansmodultimatePeak(vec3 colour) {
             return max(colour.r, max(colour.g, colour.b));
@@ -242,7 +265,9 @@ public final class ShaderPackPatches
                     if (to.w > 0.0 && peak > 0.0) {
                         flansmodultimateSource = flansmodultimateSource || reach < 1.0 && facing <= 0.0;
                         vec3 tinted = pow(colour.rgb / peak, vec3(curve)) * flansmodultimatePeak(blockLight);
-                        blockLight = mix(blockLight, tinted, to.w * min(fade * 2.0, 1.0));
+                        float share = to.w * min(fade * 2.0, 1.0);
+                        blockLight = mix(blockLight, tinted, share);
+                        flansmodultimatePlain *= 1.0 - share;
                     }
                     added += pow(mix(colour.rgb, vec3(peak), 0.1) * fade * facing, vec3(curve));
                 }
@@ -289,6 +314,41 @@ public final class ShaderPackPatches
             return mix(lit, vec3(flansmodultimatePeak(blockLight) * 0.5), flansmodultimateSource ? 1.0 : shining);
         }
         """.formatted(BINDING, BLOCK, MAX_LIGHTS * VECTORS_PER_LIGHT);
+
+    /**
+     * SEUS PTGI traces the light of blocks that it knows and adds that of a held torch to each surface, where the coloured lights join it. Light
+     * of other blocks is not in its picture, so it is added here in the colour of the block.
+     *
+     * @param part
+     *            what the program contains besides
+     * @param day
+     *            how bright a white surface in the sun is
+     */
+    private static Patch seus(String part, String day)
+    {
+        return Patch.of("(GBufferData\\s+(\\w+)\\s*=\\s*GetGBufferData\\((\\w+)\\);" + part + "[\\s\\S]*?)\\b(\\w+)\\s*\\*=\\s*0?\\.001;(?=\\s*\\4\\s*=\\s*LinearToGamma\\(\\4\\);)", """
+            $1
+            float flansmodultimateMaterial = $2.materialID * 255.0;
+            if (flansmodultimateMaterial > 249.5 && flansmodultimateMaterial < 251.5) {
+                vec3 flansmodultimateColour = $2.albedo.rgb;
+                if (flansmodultimateMaterial > 250.5) {
+                    vec2 flansmodultimateStored = texture2DLod(colortex2, $3, 0.0).zw;
+                    flansmodultimateColour = vec3(UnpackTwo8BitFrom16Bit(flansmodultimateStored.x), UnpackTwo8BitFrom16Bit(flansmodultimateStored.y).x);
+                    flansmodultimateColour = TransformInputColor(GammaToLinear(flansmodultimateColour));
+                }
+                // White may outshine everything, but the pack turns a colour that is too bright into another one
+                float flansmodultimateWhite = min(flansmodultimateColour.r, min(flansmodultimateColour.g, flansmodultimateColour.b)) / max(flansmodultimatePeak(flansmodultimateColour), 0.001);
+                flansmodultimateWhite *= flansmodultimateWhite;
+                $4 = flansmodultimateColour * max(%s * mix(8.0, 24.0, flansmodultimateWhite), mix(0.15, 1.0, flansmodultimateWhite));
+            }
+            else if ($2.depth < 1.0) {
+                float flansmodultimateTorch = flansmodultimatePeak(colorTorchlight) * $2.mcLightmap.x * 0.0925;
+                vec3 flansmodultimateLit = flansmodultimateLightAt(vec3(flansmodultimateTorch),
+                    (gbufferModelViewInverse * vec4(GetViewPosition($3, $2.depth).xyz, 1.0)).xyz, normalize(mat3(gbufferModelViewInverse) * $2.normal), 0.18, 2.2);
+                $4 += $2.albedo.rgb * (flansmodultimateSource ? vec3(0.15) : flansmodultimateLit - flansmodultimateTorch * flansmodultimatePlain);
+            }
+            $4 *= 0.001;""".formatted(day));
+    }
 
     /**
      * @param program

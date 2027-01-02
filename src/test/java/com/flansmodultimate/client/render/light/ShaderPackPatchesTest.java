@@ -75,7 +75,9 @@ class ShaderPackPatchesTest
         "sceneColor.rgb     *= directLight * directCol + indirectLight + emission;", "sceneColor.rgb *= indirectLight + blockLight;",
         // Tukel
         "vec3 localLight = combineBlockAndHeldLight(\n blockL, torchColor, 1, 1, 1, 1, camDist, 1.0, flicker\n);",
-        "vec3 localLight = END_BLOCK_LIGHT_COLOR * flicker * max(blockL, handL);", "vec3 torchCol = vec3(1.55, 0.64, 0.16) * blockL;"
+        "vec3 localLight = END_BLOCK_LIGHT_COLOR * flicker * max(blockL, handL);", "vec3 torchCol = vec3(1.55, 0.64, 0.16) * blockL;",
+        // SEUS PTGI, with the sun and without
+        "GBufferData v=GetGBufferData(Texcoord); r+=colorSunlight; r*=.001;\n r=LinearToGamma(r);", "GBufferData v=GetGBufferData(Texcoord); n*=.001;\n n=LinearToGamma(n);"
     })
     void addsTheLightsToTheOtherPacks(String statement)
     {
@@ -145,7 +147,10 @@ class ShaderPackPatchesTest
         "gbuffers_spidereyes | base_color = read_tex(gtexture) * tint; float mask = float(material_mask); | flansmodultimateThinned(base_color);",
         // Noble
         "gbuffers_spidereyes | albedoTexture *= vertexColor; material.lightmap = vec2(lightmapCoords.x, 0.0); | flansmodultimateThinned(albedoTexture);",
-        "gbuffers_block | lightmap.x = max(handLight, lightmap.x); | emission = 1.0;"
+        "gbuffers_block | lightmap.x = max(handLight, lightmap.x); | emission = 1.0;",
+        // SEUS PTGI
+        "gbuffers_block | gbuffer.materialID = (MAT_ID_DYNAMIC_ENTITY + 0.1) / 255.0; | gbuffer.materialID = 250.1 / 255.0;",
+        "gbuffers_textured | albedo *= color; OutputGBufferDataTransparent(gbuffer, frag1, frag2); | frag1 = vec4("
     })
     void letsProgramsThatStoreSurfacesDrawTheGlow(String program, String statement, String expected)
     {
