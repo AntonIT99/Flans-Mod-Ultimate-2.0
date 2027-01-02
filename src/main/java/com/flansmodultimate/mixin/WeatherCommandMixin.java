@@ -1,6 +1,7 @@
 package com.flansmodultimate.mixin;
 
-import com.flansmodultimate.common.world.LevelWeather;
+import com.flansmodultimate.api.world.LevelWeather;
+import com.flansmodultimate.common.world.LevelWeatherHolder;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -38,7 +39,7 @@ public abstract class WeatherCommandMixin
     @Unique
     private static void flansmodultimateOrder(CommandSourceStack source, int time, boolean raining, boolean thundering, String answer, CallbackInfoReturnable<Integer> callback)
     {
-        LevelWeather weather = LevelWeather.of(source.getLevel());
+        LevelWeather weather = LevelWeatherHolder.of(source.getLevel());
         if (weather == null)
             return;
         weather.order(raining, thundering, time);

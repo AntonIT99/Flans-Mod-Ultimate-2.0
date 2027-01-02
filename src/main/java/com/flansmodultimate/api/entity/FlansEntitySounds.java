@@ -5,10 +5,12 @@
  */
 package com.flansmodultimate.api.entity;
 
+import com.flansmodultimate.common.entity.HoverManoeuvreSounds;
 import com.flansmodultimate.common.types.EntitySoundSupport;
 import org.jetbrains.annotations.ApiStatus;
 
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 
 import java.util.OptionalInt;
@@ -158,5 +160,19 @@ public final class FlansEntitySounds
     public static void stopEngineLoop(Entity source)
     {
         EntitySoundSupport.stopLoop(source);
+    }
+
+    /**
+     * Plays a sound to one player alone, which goes with them wherever they walk and fades out the one played before it in this
+     * way. For what somebody in the cabin of a large vehicle hears. Server thread.
+     *
+     * @param player
+     *            who hears it
+     * @param sound
+     *            id of the sound, with its namespace unless it is from a content pack
+     */
+    public static void playTo(ServerPlayer player, String sound)
+    {
+        HoverManoeuvreSounds.playTo(player, sound);
     }
 }

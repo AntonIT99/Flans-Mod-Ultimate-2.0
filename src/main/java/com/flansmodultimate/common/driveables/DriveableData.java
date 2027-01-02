@@ -330,6 +330,14 @@ public final class DriveableData implements Container
         return !attachment.isEmpty() && mountedAttachments.types().stream().noneMatch(type -> type.getOriginalShortName().equalsIgnoreCase(attachment));
     }
 
+    /** In what is saved of a driveable that is to go on elsewhere. It is limited to the tank when it is loaded. */
+    public static void setSavedHyperdriveFuel(CompoundTag saved, float fuel)
+    {
+        CompoundTag data = saved.getCompound(NBT_DATA);
+        if (!data.isEmpty())
+            data.putFloat(NBT_HYPERDRIVE_FUEL, Math.max(0F, fuel));
+    }
+
     public void setHyperdriveFuel(float fuel)
     {
         hyperdriveFuel = Float.isFinite(fuel) ? Mth.clamp(fuel, 0F, driveableType.getHyperdriveTankSize()) : 0F;

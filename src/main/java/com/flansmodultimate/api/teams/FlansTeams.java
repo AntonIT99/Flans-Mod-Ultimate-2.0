@@ -7,6 +7,7 @@ package com.flansmodultimate.api.teams;
 
 import com.flansmodultimate.common.block.entity.TeamSpawnerBlockEntity;
 import com.flansmodultimate.common.teams.ClassHorses;
+import com.flansmodultimate.common.teams.ClassMounts;
 import com.flansmodultimate.common.teams.TeamsCombatants;
 import com.flansmodultimate.common.teams.TeamsDeathDrops;
 import com.flansmodultimate.common.teams.TeamsListeners;
@@ -441,5 +442,15 @@ public final class FlansTeams
     {
         TeamsManager manager = TeamsManager.getInstance();
         return manager.isServerThread() ? Optional.of(manager) : Optional.empty();
+    }
+
+    /**
+     * @param entity
+     *            any entity, on the server
+     * @return whether it is a vehicle or aircraft that a player class arrived in, which is lent and leaves with its round or its owner
+     */
+    public static boolean isClassVehicle(Entity entity)
+    {
+        return ClassMounts.isClassMount(entity);
     }
 }

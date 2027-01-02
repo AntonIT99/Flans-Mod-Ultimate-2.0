@@ -5,9 +5,14 @@
  */
 package com.flansmodultimate.api.driveables;
 
+import com.flansmodultimate.common.FlanEntityPermissions;
+import com.flansmodultimate.common.driveables.ClosedCrew;
+import com.flansmodultimate.common.driveables.DriveableData;
 import com.flansmodultimate.common.driveables.EnumDriveablePart;
 import com.flansmodultimate.common.driveables.TroopHold;
 import com.flansmodultimate.common.driveables.autopilot.FlightControl;
+import com.flansmodultimate.common.driveables.autopilot.PilotWatch;
+import com.flansmodultimate.common.driveables.physics.HoverFlight;
 import com.flansmodultimate.common.driveables.weapons.SparedAmmunition;
 import com.flansmodultimate.common.entity.AutopilotFlights;
 import com.flansmodultimate.common.entity.Driveable;
@@ -18,11 +23,14 @@ import com.flansmodultimate.common.entity.DriveableSupplies;
 import com.flansmodultimate.common.entity.DriveableUseRules;
 import com.flansmodultimate.common.entity.HoverManoeuvreSounds;
 import com.flansmodultimate.common.entity.Plane;
+import com.flansmodultimate.common.entity.Seat;
+import com.flansmodultimate.common.entity.Wheel;
 import com.flansmodultimate.common.physics.DimensionPhysics;
 import com.flansmodultimate.config.ModCommonConfig;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.Entity;
@@ -30,6 +38,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 import java.util.Optional;
@@ -558,5 +567,110 @@ public final class FlansDriveables
     public static boolean loadAmmunition(Entity entity, ItemStack ammunition, boolean consume)
     {
         return entity instanceof Driveable driveable && DriveableSupplies.load(driveable, ammunition, consume);
+    }
+
+    /**
+     * Sets how full a driveable's fuel tank is, the counterpart of
+     * {@link com.flansmodultimate.api.entity.FlansEntityTypes#getFuelShare}. Server thread.
+     *
+     * @param entity
+     *            any entity; one without a tank stays as it is
+     * @param share
+     *            from 0 for empty to 1 for full
+     */
+    public static void setFuelShare(Entity entity, float share)
+    {
+        if (entity instanceof Driveable driveable && driveable.getDriveableData() != null)
+            driveable.getDriveableData().setFuelInTank(share * driveable.getDriveableData().getFuelCapacity());
+    }
+
+    /**
+     * Changes the hyperdrive fuel in what is saved of a driveable, for an addon that saves one to let it go on in another
+     * dimension and takes the price of the way out of its tank. Either side.
+     *
+     * @param saved
+     *            what {@link Entity#save} or {@link Entity#saveWithoutId} has written; stays as it is without the data of a driveable
+     * @param fuel
+     *            in the unit of the definition's {@code HyperdriveTankSize}; a driveable never loads more than its tank holds
+     */
+    public static void setSavedHyperdriveFuel(CompoundTag saved, float fuel)
+    {
+        DriveableData.setSavedHyperdriveFuel(saved, fuel);
+    }
+
+    /**
+     * The inventory of a driveable: its engine, fuel, ammunition and cargo, and the upgrades of a mecha. Server thread.
+     *
+     * @param entity
+     *            any entity
+     * @return the inventory itself, so changes count; empty for any other entity and while a driveable is still loading
+     */
+    public static Optional<Container> getInventory(Entity entity)
+    {
+        return entity instanceof Driveable driveable ? Optional.ofNullable(driveable.getDriveableData()) : Optional.empty();
+    }
+
+    /**
+     * Whether the permissions of the server let a player get into driveables, for an addon with a way in of its own. Locks and
+     * the rules of {@link #addUseRule} are not asked. Either side; clients always answer yes.
+     */
+    public static boolean mayEnter(Player player)
+    {
+        return FlanEntityPermissions.allows(player, FlanEntityPermissions.DRIVEABLE_ENTER);
+    }
+
+    /**
+     * Whether an entity sits in a driveable behind closed hatches or a canopy, which keep out cold, void and the like. The
+     * definition says so with {@code ClosedCrew}; without it armour above the crew or the age of an aircraft decides. Either side.
+     */
+    public static boolean isInClosedCabin(Entity entity)
+    {
+        return ClosedCrew.shelters(entity);
+    }
+
+    /**
+     * Whether an entity is a seat or a wheel, which belong to a driveable and come and go with it. Code that handles all
+     * entities in a place should leave these alone. Either side.
+     */
+    public static boolean isDriveablePart(Entity entity)
+    {
+        return entity instanceof Seat || entity instanceof Wheel;
+    }
+
+    /**
+     * Where one walks into an aircraft whose definition has an {@code AccessPoint}, at its present place and attitude. Either side.
+     *
+     * @param entity
+     *            any entity
+     * @return the ramp, or empty for an aircraft without one and for any other entity
+     */
+    public static Optional<AccessRamp> getAccessRamp(Entity entity)
+    {
+        return entity instanceof Plane plane ? Optional.ofNullable(plane.getAccessRamp()) : Optional.empty();
+    }
+
+    /**
+     * How far an aircraft that begins to hover still moves until its brakes have stopped it. Either side.
+     *
+     * @param velocity
+     *            its velocity when it begins, in blocks per tick
+     * @return the way from there to where it stands still, in blocks
+     */
+    public static Vec3 getHoverBrakingWay(Vec3 velocity)
+    {
+        return HoverFlight.brakingWay(velocity);
+    }
+
+    /**
+     * Begins to watch whether the pilot of an aircraft that something else steers takes over, as they may from the
+     * autopilot. Server thread.
+     *
+     * @param entity
+     *            any entity
+     * @return a watch for this flight, or empty if the entity is no driveable
+     */
+    public static Optional<IControlTakeover> watchControls(Entity entity)
+    {
+        return entity instanceof Driveable driveable ? Optional.of(new PilotWatch(driveable)) : Optional.empty();
     }
 }

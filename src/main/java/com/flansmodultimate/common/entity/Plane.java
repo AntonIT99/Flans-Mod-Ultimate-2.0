@@ -1953,6 +1953,20 @@ public class Plane extends Driveable implements PlaneVisual
         return getConfigType() instanceof PlaneType type ? type : null;
     }
 
+    /** Where one walks into it, in the world. Its hull and seats are not enlarged by {@code ModelScale}, and neither is the ramp. */
+    @Nullable
+    public AccessRamp getAccessRamp()
+    {
+        PlaneType type = getPlaneType();
+        AccessPoint point = type == null ? null : type.getAccessPoint();
+        return point == null ? null : new AccessRamp(definitionToWorld(point.foot()), definitionToWorld(point.top()));
+    }
+
+    private Vec3 definitionToWorld(Vec3 point)
+    {
+        return modelLocalToWorld(LegacyDriveableCoordinates.applyPlaneModelFacing(LegacyDriveableCoordinates.toLocal(point)));
+    }
+
     @Override
     public float getInitialPlacementPitch()
     {

@@ -1,8 +1,8 @@
 package com.flansmodultimate.common.world;
 
+import com.flansmodultimate.api.world.BlockProtectionRule;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -25,17 +25,9 @@ import java.util.function.Predicate;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ProtectedBlocks
 {
-    @FunctionalInterface
-    public interface Rule
-    {
-        /** @return which places of a chunk are protected, or null if none is */
-        @Nullable
-        Predicate<BlockPos> in(ServerLevel level, ChunkPos chunk);
-    }
+    private static final List<BlockProtectionRule> RULES = new CopyOnWriteArrayList<>();
 
-    private static final List<Rule> RULES = new CopyOnWriteArrayList<>();
-
-    public static void add(Rule rule)
+    public static void add(BlockProtectionRule rule)
     {
         RULES.add(rule);
     }
@@ -57,7 +49,7 @@ public final class ProtectedBlocks
     private static Predicate<BlockPos> of(ServerLevel level, ChunkPos chunk)
     {
         Predicate<BlockPos> all = pos -> false;
-        for (Rule rule : RULES)
+        for (BlockProtectionRule rule : RULES)
         {
             Predicate<BlockPos> places = rule.in(level, chunk);
             if (places != null)

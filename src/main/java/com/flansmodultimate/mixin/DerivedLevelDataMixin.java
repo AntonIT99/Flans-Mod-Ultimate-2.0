@@ -1,7 +1,9 @@
 package com.flansmodultimate.mixin;
 
-import com.flansmodultimate.common.world.DayClock;
-import com.flansmodultimate.common.world.LevelWeather;
+import com.flansmodultimate.api.world.DayClock;
+import com.flansmodultimate.api.world.LevelWeather;
+import com.flansmodultimate.common.world.DayClockHolder;
+import com.flansmodultimate.common.world.LevelWeatherHolder;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
@@ -14,7 +16,7 @@ import net.minecraft.world.level.storage.DerivedLevelData;
 
 /** Lets a dimension have a time of day and a weather of its own, where Minecraft always gives it those of the Overworld. */
 @Mixin(DerivedLevelData.class)
-public abstract class DerivedLevelDataMixin implements DayClock.Holder, LevelWeather.Holder
+public abstract class DerivedLevelDataMixin implements DayClockHolder, LevelWeatherHolder
 {
     @Unique
     @Nullable

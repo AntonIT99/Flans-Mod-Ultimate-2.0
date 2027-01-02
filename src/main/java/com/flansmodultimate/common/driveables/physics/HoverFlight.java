@@ -33,6 +33,8 @@ public final class HoverFlight
     public static final float HOLD_TOLERANCE = 0.05F;
     /** Keeps a throttle right at that limit on its inner side, whatever the subtraction rounds to. */
     private static final float ROUNDING = 1.0E-4F;
+    /** More ticks than it takes to stop from any speed, should one be endless. */
+    private static final int LONGEST_BRAKING = 2000;
     private static final float SETTLED_THROTTLE = 0.05F;
     private static final double SETTLED_SPEED = 0.05D;
     private static final float LEVEL_SHARE = 0.1F;
@@ -94,6 +96,19 @@ public final class HoverFlight
             return Vec3.ZERO;
         double kept = left / speed;
         return new Vec3(velocity.x * kept, velocity.y * (velocity.y < 0D ? kept * kept : kept), velocity.z * kept);
+    }
+
+    /** @return how far an aircraft still moves until it stands still */
+    public static Vec3 brakingWay(Vec3 velocity)
+    {
+        Vec3 way = Vec3.ZERO;
+        Vec3 now = brake(velocity);
+        for (int tick = 0; tick < LONGEST_BRAKING && now.lengthSqr() > 0D; tick++)
+        {
+            way = way.add(now);
+            now = brake(now);
+        }
+        return way;
     }
 
     /**

@@ -10,8 +10,10 @@ import com.flansmodultimate.api.driveables.*;
 import com.flansmodultimate.api.parts.PartArmor;
 import com.flansmodultimate.common.driveables.LegacyDriveableCoordinates;
 import com.flansmodultimate.common.driveables.MechaEquipmentSupport;
+import com.flansmodultimate.common.driveables.physics.SpaceFlight;
 import com.flansmodultimate.common.driveables.physics.SurfaceTraction;
 import com.flansmodultimate.common.entity.Driveable;
+import com.flansmodultimate.common.entity.IFlanEntity;
 import com.flansmodultimate.common.entity.Plane;
 import com.flansmodultimate.common.item.DriveableItem;
 import com.flansmodultimate.common.item.IPaintableItem;
@@ -667,5 +669,31 @@ public final class FlansEntityTypes
             return Optional.empty();
         driveable.wearDown(health);
         return Optional.of(driveable);
+    }
+
+    /**
+     * Whether an entity is made by a definition of a content pack, such as a driveable, an emplacement, a bullet or a grenade.
+     * These move by physics of their own, which the factors of {@link com.flansmodultimate.api.FlansModApi} change, so an addon that
+     * changes the gravity of entities should leave them out. Either side.
+     */
+    public static boolean isFlansEntity(Entity entity)
+    {
+        return entity instanceof IFlanEntity<?>;
+    }
+
+    /**
+     * How fast an aircraft flies in space at full throttle. Either side after content loading.
+     *
+     * @param type
+     *            selected definition
+     * @param kmhPerMglt
+     *            speed in km/h of one MGLT, the unit of {@code SpaceSpeedMglt}, as in a {@link FlightEnvironment}
+     * @return its speed in blocks per tick, which is that in the air without a {@code SpaceSpeedMglt}; empty for a definition that is no aircraft
+     */
+    public static OptionalDouble getSpaceSpeed(IContentType type, double kmhPerMglt)
+    {
+        if (!(type instanceof PlaneType plane))
+            return OptionalDouble.empty();
+        return OptionalDouble.of(SpaceFlight.topSpeed(plane.getSpaceSpeedMglt(), kmhPerMglt, getFlightPerformance(type).map(FlightPerformance::topSpeed).orElse(0D)));
     }
 }

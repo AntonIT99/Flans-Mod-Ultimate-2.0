@@ -45,6 +45,13 @@ class HoverFlightTest
         assertEquals(distance, stop.distance(), distance * 0.04D + 1D);
     }
 
+    @Test
+    void theBrakingWayIsTheOneItFlies()
+    {
+        assertEquals(stop(550D, 0D).distance(), HoverFlight.brakingWay(new Vec3(550D / 3.6D / 20D, 0D, 0D)).x, 1.0E-6D);
+        assertEquals(Vec3.ZERO, HoverFlight.brakingWay(Vec3.ZERO));
+    }
+
     @ParameterizedTest
     @CsvSource({"148, 7", "550, 28", "2170, 110", "2400, 122"})
     void aDiveIsPulledOut(double kmh, double drop)

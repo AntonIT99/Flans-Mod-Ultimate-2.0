@@ -13,6 +13,7 @@ import com.flansmodultimate.common.driveables.MechaEquipmentSupport;
 import com.flansmodultimate.common.driveables.weapons.DriveableAmmoLoader;
 import com.flansmodultimate.common.entity.Parachute;
 import com.flansmodultimate.common.guns.EquipmentSupport;
+import com.flansmodultimate.common.guns.GunArmPoses;
 import com.flansmodultimate.common.guns.MeleeBlocking;
 import com.flansmodultimate.common.guns.MeleeGuard;
 import com.flansmodultimate.common.item.CustomArmorItem;
@@ -630,5 +631,20 @@ public final class FlansEquipment
     public static Optional<ProjectileShot> prepareThrow(LivingEntity holder, ItemStack weapon)
     {
         return EquipmentSupport.prepareThrow(holder, weapon);
+    }
+
+    /**
+     * Whether somebody fires the gun in a hand, or has done so a moment ago. For poses and models that react to shots. Either side.
+     *
+     * @param holder
+     *            a player or any other living entity that fires Flan guns
+     * @param hand
+     *            the hand with the gun
+     * @param ticks
+     *            how long a shot counts
+     */
+    public static boolean hasFired(LivingEntity holder, InteractionHand hand, int ticks)
+    {
+        return GunArmPoses.isFiring(holder, hand, ticks);
     }
 }

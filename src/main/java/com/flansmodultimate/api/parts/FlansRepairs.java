@@ -132,6 +132,12 @@ public final class FlansRepairs
         return true;
     }
 
+    /** Whether a stack is a tool that repairs driveables, whose use a click on one must not swallow. Either side. */
+    public static boolean isRepairTool(ItemStack stack)
+    {
+        return ToolItem.isRepairTool(stack);
+    }
+
     /** Uses a real repair tool on one target, enforcing one-second actor cooldown, reach, tool HP cap and durability. Server thread. */
     public static boolean useTool(LivingEntity actor, Entity target, ItemStack stack)
     {

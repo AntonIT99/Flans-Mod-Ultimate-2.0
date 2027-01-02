@@ -11,6 +11,8 @@ import com.flansmodultimate.api.content.IContentType;
 import com.flansmodultimate.api.entity.IBotType;
 import com.flansmodultimate.api.teams.IPlayerClass;
 import com.flansmodultimate.api.teams.ITeam;
+import com.flansmodultimate.common.block.PropBlock;
+import com.flansmodultimate.common.item.IFlanItem;
 import com.flansmodultimate.common.types.*;
 import com.flansmodultimate.config.ModCommonConfig;
 import com.flansmodultimate.content.ContentManager;
@@ -21,7 +23,9 @@ import org.jetbrains.annotations.Nullable;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 
 import java.util.*;
 
@@ -118,6 +122,26 @@ public final class FlansModApi
     public static Optional<IContentType> getType(String shortName)
     {
         return Optional.ofNullable(InfoType.getInfoType(shortName));
+    }
+
+    /**
+     * @param stack
+     *            any item
+     * @return the definition it was made from, or empty for an item that is from no content pack; either side
+     */
+    public static Optional<IContentType> getType(ItemStack stack)
+    {
+        return stack.getItem() instanceof IFlanItem<?> item ? Optional.ofNullable(item.getConfigType()) : Optional.empty();
+    }
+
+    /**
+     * @param block
+     *            any block
+     * @return whether it is a decoration of a content pack with a model of its own, such as a lamp or a wrecked car; either side
+     */
+    public static boolean isPropBlock(Block block)
+    {
+        return block instanceof PropBlock;
     }
 
     /**
