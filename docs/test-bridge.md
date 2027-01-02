@@ -175,6 +175,10 @@ real mod, such as Sodium, is not unpacked this way: put it, and Iris with it, in
 **Shader packs need no menu.** Put the ZIP in the run's `shaderpacks` folder and name it in `config/oculus.properties` (1.20.1)
 or `config/iris.properties` (1.21.1) with `shaderPack=<ZIP>` and `enableShaders=true`. `shaderpacks/<ZIP>.txt` sets its options.
 
+**Look at the mods in `/state` before judging a picture.** A run keeps the `mods` folder of earlier tests, so Iris or Oculus may be in
+there with a shader pack on. Press `K` to switch the pack. Even with it off, they hand entity renderers a wrapper instead of the
+game's buffer: test drawing that relies on the buffer without the mod, with it, and with a pack.
+
 **Test a content pack in a throwaway worktree next to the main checkout.** Clone the pack from its folder under
 `src/` with `git clone -c core.longpaths=true`. Below `.gradle/` the paths of large packs become too long for Windows,
 and the checkout stops with `Filename too long`.
