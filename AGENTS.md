@@ -38,6 +38,8 @@ pack repository.
   background: it waits for its turn, rebases, checks, fast-forwards the main checkout and changed packs, pushes, and frees the dev worktree. Add
   `-Checked` if the same check has passed. If uncommitted edits in the main checkout block it, do not stash or overwrite them: say so. Do not
   merge by hand or with a script of your own, which would make others repeat their checks.
+- After starting a landing in the background, run no command that waits for it, such as a loop over its output file: you are notified when it
+  ends, and until then the session could not react to the user. Go on with other work or end the turn.
 - Each has its own builds, validation queue and game directories. Start only one local game across all checkouts.
 - Never remove them, or run `git clean -x` in them: their game directories and the packs would be lost.
 
