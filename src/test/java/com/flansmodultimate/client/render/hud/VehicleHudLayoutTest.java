@@ -93,6 +93,14 @@ class VehicleHudLayoutTest
     }
 
     @Test
+    void aLongSideLineStartsFurtherLeftInsteadOfRunningOffTheScreen()
+    {
+        assertEquals(309, VehicleHudLayout.sideLineLeft(309, 60, 427));
+        assertEquals(264, VehicleHudLayout.sideLineLeft(309, 160, 427));
+        assertEquals(0, VehicleHudLayout.sideLineLeft(309, 500, 427));
+    }
+
+    @Test
     void theLinesBesideTheHotbarOnlyMakeWayForAGaugeInTheirPlace()
     {
         // Narrow window: above the gauge. Wide window: beside it.

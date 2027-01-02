@@ -13,6 +13,7 @@ import com.flansmodultimate.common.entity.HomingMissiles;
 import com.flansmodultimate.common.entity.Mecha;
 import com.flansmodultimate.common.entity.Plane;
 import com.flansmodultimate.common.entity.Seat;
+import com.flansmodultimate.common.entity.Vehicle;
 import com.flansmodultimate.common.guns.reload.GunReloader;
 import com.flansmodultimate.common.item.AAGunItem;
 import com.flansmodultimate.common.item.AttachmentItem;
@@ -341,7 +342,8 @@ final class TutorialSituation
             return;
         }
         // An engine an enemy weapon has put out for a while needs neither fuel nor the engine key.
-        if (driving && !driven.isEngineDisabled())
+        // A submarine with an empty battery has to surface first, as its own display says.
+        if (driving && !driven.isEngineDisabled() && !(driven instanceof Vehicle vehicle && vehicle.isOutOfBattery()))
             stuckTicks++;
         if (stuckTicks >= STUCK_TICKS + type.getEngineStartTime())
             relevant.add(TutorialHint.VEHICLE_STUCK);

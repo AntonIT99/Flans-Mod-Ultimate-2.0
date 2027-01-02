@@ -166,7 +166,7 @@ public final class ClientHudOverlays
         int x = sw / 2 + ModClientConfig.vehicleHudOffset(ModClientConfig.VEHICLE_SIDE_LINES_X);
         int lowest = sh - ModClientConfig.vehicleHudOffset(ModClientConfig.VEHICLE_SIDE_LINES_Y);
         float lift = VehicleAttitudeHud.sideLinesLift(seat == null ? null : seat.getDriveable(), x, lowest, sw, sh);
-        g.drawString(mc.font, text, x, lowest - row - Math.round(lift), color);
+        g.drawString(mc.font, text, VehicleHudLayout.sideLineLeft(x, mc.font.width(text), sw), lowest - row - Math.round(lift), color);
     }
 
     public static void register(HudOverlayPlatform.Registrar registrar)
@@ -262,7 +262,7 @@ public final class ClientHudOverlays
         float oxygen = vehicle.getOxygen();
         // In tenths, so that a hull holding its depth never reads -0.0
         String rate = String.format(Locale.ROOT, "%+.1f", Math.round((vehicle.yo - vehicle.getY()) * 200D) / 10D);
-        boolean empty = !type.isUnlimitedOxygen() && oxygen <= 0.1F;
+        boolean empty = !SubmarineDiving.hasAir(oxygen, type.isUnlimitedOxygen());
         boolean low = !type.isUnlimitedOxygen() && oxygen < type.getMaxOxygen() * LOW_SUPPLY;
         Component label;
         if (empty)

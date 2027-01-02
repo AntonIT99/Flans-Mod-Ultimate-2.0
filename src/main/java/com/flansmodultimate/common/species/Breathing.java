@@ -2,6 +2,8 @@ package com.flansmodultimate.common.species;
 
 import com.flansmodultimate.FlansMod;
 import com.flansmodultimate.api.entity.IBreathingEntity;
+import com.flansmodultimate.common.entity.Seat;
+import com.flansmodultimate.common.entity.Vehicle;
 import com.flansmodultimate.common.types.SpeciesType;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -19,6 +21,12 @@ public final class Breathing
 {
     /** Entities that are not alive, whatever they are to the game. */
     private static final TagKey<EntityType<?>> NEEDS_NO_AIR = TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(FlansMod.MOD_ID, "needs_no_air"));
+
+    /** Whether an entity under water loses no air: it needs none, or it breathes that of the submarine it sits in. */
+    public static boolean breathesUnderWater(LivingEntity entity)
+    {
+        return !needsAir(entity) || entity.getVehicle() instanceof Seat seat && seat.getDriveable() instanceof Vehicle vehicle && vehicle.hasCrewAir();
+    }
 
     public static boolean needsAir(LivingEntity entity)
     {

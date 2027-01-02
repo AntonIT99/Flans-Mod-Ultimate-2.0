@@ -28,6 +28,7 @@ public final class SubmarineDiving
     private static final float RATE_SETTLE = 0.01F;
     private static final float BRAKE_RETENTION = 0.7F;
     private static final float OXYGEN_REFILL_PER_TICK = 15F;
+    private static final float NO_OXYGEN = 0.1F;
 
     /** How close a hull is to its crush depth, at the shares of it the Labjac fork warns at. */
     public enum DepthWarning
@@ -50,6 +51,12 @@ public final class SubmarineDiving
     public static int seconds(float ticks)
     {
         return (int) Math.ceil(Math.max(0F, ticks) / TICKS_PER_SECOND);
+    }
+
+    /** @return whether the crew can still breathe the stored oxygen */
+    public static boolean hasAir(float oxygen, boolean unlimited)
+    {
+        return unlimited || oxygen > NO_OXYGEN;
     }
 
     /** @return the depth rate after one tick of input */

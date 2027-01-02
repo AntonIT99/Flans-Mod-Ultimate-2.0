@@ -547,6 +547,13 @@ public class Vehicle extends Driveable implements VehicleVisual
         return oxygen >= 0F || type == null ? Math.max(0F, oxygen) : type.getMaxOxygen();
     }
 
+    /** @return whether the crew of a diving vehicle has air to breathe under water, which its hull carries */
+    public boolean hasCrewAir()
+    {
+        VehicleType type = getVehicleType();
+        return type != null && type.isCanDive() && SubmarineDiving.hasAir(getOxygen(), type.isUnlimitedOxygen());
+    }
+
     /** @return how deep the hull is below the water surface, in blocks, or NaN out of water. Measured once per tick. */
     public double getDiveDepth()
     {
@@ -612,6 +619,12 @@ public class Vehicle extends Driveable implements VehicleVisual
     {
         VehicleType type = getVehicleType();
         return type != null && type.hasBattery() && isSubmerged();
+    }
+
+    /** @return whether a submerged hull has no power left, so that it has to surface before it can drive */
+    public boolean isOutOfBattery()
+    {
+        return isOnBattery() && getBatteryCharge() <= 0F;
     }
 
     /** @return whether the engine is filling the battery now */
@@ -698,7 +711,7 @@ public class Vehicle extends Driveable implements VehicleVisual
         int mask = getInputMask();
         boolean driven = getControllingEntity() instanceof Player;
         divingRate = SubmarineDiving.stepRate(divingRate, driven && DriveableInput.isDown(mask, DriveableInput.DESCEND), driven && DriveableInput.isDown(mask, DriveableInput.SURFACE),
-            DriveableInput.isDown(mask, DriveableInput.BRAKE | DriveableInput.ASCEND), type.isAirship() || getOxygen() > 0.1F);
+            DriveableInput.isDown(mask, DriveableInput.BRAKE | DriveableInput.ASCEND), type.isAirship() || SubmarineDiving.hasAir(getOxygen(), false));
     }
 
     /** Whether an airship's gas carries it: in the air, on the ground, and out of water once it climbs. A wreck falls. */

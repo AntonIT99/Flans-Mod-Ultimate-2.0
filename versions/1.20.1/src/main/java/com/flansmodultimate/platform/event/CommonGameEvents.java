@@ -61,11 +61,11 @@ public final class CommonGameEvents
             event.setCanceled(true);
     }
 
-    /** Water takes the air of everyone who needs some. */
+    /** Water takes the air of everyone who needs some and does not sit in a submarine. */
     @SubscribeEvent
     public static void onLivingBreathe(LivingBreatheEvent event)
     {
-        if (!event.canBreathe() && !Breathing.needsAir(event.getEntity()))
+        if (!event.canBreathe() && Breathing.breathesUnderWater(event.getEntity()))
             event.setCanBreathe(true);
     }
 

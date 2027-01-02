@@ -28,6 +28,7 @@ final class VehicleHudLayout
     private static final int SIDE_LINE_HEIGHT = 9;
     private static final int SIDE_LINES_HEIGHT = 77;
     private static final int SIDE_LINES_GAP = 6;
+    private static final int SIDE_LINE_MARGIN = 3;
 
     private static final int TOAST_SLOT_HEIGHT = 32;
     static final int TOAST_WIDTH = 160;
@@ -129,6 +130,12 @@ final class VehicleHudLayout
         float left = corner.isLeft() ? x : screenWidth - x - width;
         float top = corner.isBottom() ? screenHeight - y - height : y;
         return new RadarLayout.Position(Math.max(0F, Math.min(left, screenWidth - width)), Math.max(0F, Math.min(top, screenHeight - height)));
+    }
+
+    /** @return where a side line starts: at its usual place, or further left when it would run off the screen */
+    static int sideLineLeft(int usual, int width, int screenWidth)
+    {
+        return Math.max(0, Math.min(usual, screenWidth - SIDE_LINE_MARGIN - width));
     }
 
     /**

@@ -5,6 +5,8 @@ import com.flansmodultimate.api.entity.IBreathingEntity;
 import com.flansmodultimate.api.equipment.IEquipmentPolicy;
 import com.flansmodultimate.api.species.FlansSpecies;
 import com.flansmodultimate.api.species.ISpeciesEntity;
+import com.flansmodultimate.common.entity.Seat;
+import com.flansmodultimate.common.entity.Vehicle;
 import com.flansmodultimate.common.item.CustomArmorItem;
 import com.flansmodultimate.common.raytracing.EnumHitboxType;
 import com.flansmodultimate.common.raytracing.PlayerSnapshot;
@@ -481,5 +483,21 @@ class SpeciesTest
         when(entity.getDeltaMovement()).thenReturn(Vec3.ZERO);
         when(entity.getArmorSlots()).thenReturn(List.of());
         return entity;
+    }
+
+    @Test
+    void theCrewOfASubmarineBreathesItsAirUntilThatIsUsedUp()
+    {
+        LivingEntity sailor = mock(LivingEntity.class, withSettings().extraInterfaces(IBreathingEntity.class));
+        when(((IBreathingEntity) sailor).flansmodultimateNeedsAir()).thenReturn(true);
+        assertFalse(Breathing.breathesUnderWater(sailor), "a swimmer");
+
+        Seat seat = mock(Seat.class);
+        Vehicle boat = mock(Vehicle.class);
+        when(sailor.getVehicle()).thenReturn(seat);
+        when(seat.getDriveable()).thenReturn(boat);
+        assertFalse(Breathing.breathesUnderWater(sailor), "a boat without air");
+        when(boat.hasCrewAir()).thenReturn(true);
+        assertTrue(Breathing.breathesUnderWater(sailor));
     }
 }
