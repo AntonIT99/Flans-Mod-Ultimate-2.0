@@ -3,11 +3,14 @@
 Run it in the root of the main repository: python .agents/skills/add-vehicle/scripts/bf_109/definitions.py
 The performance table below is also the source of the plane categories: categories.py writes them.
 """
-import json
+import sys
 from pathlib import Path
+from types import SimpleNamespace
 
-PACK = Path("src/wolffgermanypack")
-CONTENT = PACK / "resources/flans_content/wolffgermany/definitions"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from plane_definitions import plane as write_plane  # noqa: E402
+from plane_definitions import LANG, TRACER, belts, bombs, finish, launchers, name, point, write  # noqa: E402
+
 FAMILIES = {"jumo": ("a0", "b1", "b2", "c1", "d1"), "emil": ("e1", "e3", "e4", "e5", "e6", "e7", "e8", "e9"), "fritz": ("f1", "f2", "f3", "f4", "f5", "f6", "g1", "g2", "g3", "g4"),
             "gustav": ("g5", "g6", "g6u4", "g8", "g14", "g14u4"), "late": ("g6as", "g14as", "g10", "g10u4"), "trainer": ("g12",), "high": ("h1",), "kurfuerst": ("k4",)}
 MODELS = {"jumo": "Bf109A", "emil": "Bf109E", "fritz": "Bf109F", "gustav": "Bf109G", "late": "Bf109G10", "trainer": "Bf109G12", "high": "Bf109H", "kurfuerst": "Bf109K"}
@@ -83,17 +86,6 @@ ATTACHMENTS = {
     "dustfilter": ("DustFilter", "dustfilter", "intake", "Bf 109 Tropical Filter", "Bf 109 Tropenfilter", "Dust filter in front of the supercharger", 15, 6, "iron_ingot iron_ingot paper"),
 }
 
-LANG = {"en": {}, "de": {}}
-
-
-def name(kind, english, german=None):
-    LANG["en"][kind], LANG["de"][kind] = english, german or english
-
-
-def write(folder, file, text):
-    (CONTENT / folder).mkdir(parents=True, exist_ok=True)
-    (CONTENT / folder / f"{file}.txt").write_text(text.strip("\n") + "\n", encoding="utf8", newline="\n")
-
 
 def family_of(kind):
     return next(f for f, kinds in FAMILIES.items() if kind in kinds)
@@ -110,15 +102,6 @@ def paint(kind, scheme):
 def carriers(attachment):
     from build import ATTACHMENTS as fitted
     return fitted[attachment][2]
-
-
-def u(metres):
-    """Metres to units of the definition."""
-    return f"{round(metres * 16, 2):g}"
-
-
-def point(key, x, y, z, *rest):
-    return " ".join((key, u(x), u(y), u(z), *map(str, rest)))
 
 
 def geometry(family):
@@ -188,136 +171,25 @@ def plane(kind):
         title, english, german, dyes = paint(kind, scheme)
         name(f"paintjob.flansmod.bf109{title.lower()}", english, german)
         jobs.append(f"PaintjobName Bf109{title}" if i == 0 else f"AdvPaintJob Bf109{title} {icon}_{scheme} {skin}_{scheme} {dyes}")
-    default_dyes = paint(kind, schemes(kind)[0])[3].split()
     points = [p for p, names in (("belly", ("bombrack", "bombrack50", "droptank")), ("wings", ("gunpods", "rocketTubes")), ("intake", ("dustfilter",))) if any(kind in carriers(n) for n in names)]
-    burner = f"HasAfterBurner true\nRealDryPowerPS {dry}\nAfterBurnFuelPenalty {1.3 if power >= 1800 else 1.2}\n" if dry else ""
     rotation, shift = animation(family)
-    stores = any(kind in carriers(n) for n in ("bombrack", "bombrack50", "rocketTubes"))
-    engine = ENGINES.get(family, "db605" if kind[0] in "ghk" else "db601")
-    trainer = family == "trainer"
+    early, high, trainer = g["early"], family == "high", family == "trainer"
     exhaust = "\n".join(f"AddEmitter smoke 4 [18,-1,{s * 8.5:g}] [14,0.5,0.5] [-0.3,0,0] 0.02 1 0.5 1 nose" for s in (-1, 1))
-    damage = "\n".join(("AddEmitter largesmoke 1 [20,4,0] [14,4,6] [-0.2,0.1,0] 0 1 0 0.5 nose", "AddEmitter flame 1 [20,4,0] [14,4,6] [-0.2,0.1,0] 0 1 0 0.25 nose"))
-    write("planes", f"Bf 109 {designation.replace('/', ' ')}", f"""
-// Identity
-Name {full}
-ShortName {short}
-Description {what}_{others}_Built {built[0].lower() + built[1:] if built.startswith(('From', 'Spring', 'Autumn')) else built}
-
-// Visuals
-Icon {icon}
-Model wolffgermany.{MODELS[family]}
-Texture {skin}
-FlashModel DefaultFlash
-ModelScale 1
-CameraDistance 10
-
-// Paintjobs
-{chr(10).join(jobs)}
-
-// Recipe and Inventory
-AddRecipeParts core 1 Flugzeugrumpf {2 if trainer else 1} Fahrzeugsitz
-AddRecipeParts leftWing 1 Tragflaeche
-AddRecipeParts rightWing 1 Tragflaeche
-AddRecipeParts leftWingWheel 1 Fahrzeugrad
-AddRecipeParts rightWingWheel 1 Fahrzeugrad
-AddDye {default_dyes[1]} {default_dyes[0]}
-{f'AddDye {default_dyes[3]} {default_dyes[2]}{chr(10)}' if len(default_dyes) > 2 else ''}// 15 units are one litre
-FuelTankSize {litres * 15}
-CargoSlots 9
-BombSlots 0
-MissileSlots 0
-
-// Attachments
-{chr(10).join('AttachmentPoint ' + p for p in points)}
-
-// Movement and Physics
-Mode Plane
-RealMassKg {mass}
-RealEnginePowerPS {power}
-{burner}RealMaxSpeedKmh {speed}
-RealClimbRateMs {climb:g}
-RealWingSpanM {span}
-RealWingAreaM2 {area}
-RealTurnRateDegPerSec {265.2 / span:.2f}
-MaxThrottle 2.5
-MaxNegativeThrottle 0
-TurnLeftSpeed 1.5
-TurnRightSpeed 1.5
-LookUpSpeed 2
-LookDownSpeed 2
-RollLeftSpeed 2
-RollRightSpeed 2
-Drag 1
-RestingPitch 14
-WheelPosition 0 11.2 -20.88 {-31.5 if family == 'high' else -16}
-WheelPosition 1 11.2 -20.88 {31.5 if family == 'high' else 16}
-WheelPosition 2 -83 {1.8 if g['early'] else 2.7} 0
-WheelSpringStrength 0.125
-Propeller 0 {u(g['screw'])} {u(g['hub'])} 0 nose Luftschraube
-
-// Landing gear, flaps and canopy
-HasGear true
-AutoDeployLandingGearNearGround false
-WingWheelPosition2 {shift}
-WingWheelRotation2 {rotation}
-WingWheelRate [0.01,0.08,0.01]
-WingWheelRotRate [1.7,0.17,0.66]
-{TAILWHEEL if family == 'kurfuerst' or kind[0] == 'f' else ''}WingFlapRotation2 [0,0,-30]
-WingFlapRotRate [0,0,1]
-HasDoor true
-DoorPosition2 [0,{DOOR[0]},{DOOR[1]}]
-DoorRotation2 [{DOOR[2]},0,0]
-DoorRate [0,0.3,0.3]
-DoorRotRate [4,0,0]
-
-// Weapons
-Primary Gun
-{'Secondary Bomb' + chr(10) if stores else ''}ReadWeaponsFromGunTypes true
-GunsFireIndependently true
-ModePrimary FullAuto
-AlternatePrimary false
-{'ModeSecondary SemiAuto' + chr(10) + 'AlternateSecondary false' + chr(10) if stores else ''}AllowAllAmmo false
-BulletDetection 5
-{weapons(kind)}
-ShootParticlesPrimary flansmod.fmflame 0 0 0
-
-// Armour and Health
-UseRealisticVehicleHealth true
-IsExplosionWhenDestroyed true
-CollisionDamageEnable true
-CollisionDamageThrottle 2
-CollisionDamageTimes 145
-{hitboxes(family)}
-CollisionPoint 40 0 0 nose
-CollisionPoint -12 1 {-span * 8:g} leftWing
-CollisionPoint -12 1 {span * 8:g} rightWing
-CollisionPoint -98 8 0 tail
-
-// Seats{': pupil in front, teacher behind' if trainer else ''}
-Pilot -17 {-9 if g['early'] else -8} 0
-{f'Passengers 1{chr(10)}Passenger 1 -32.2 -8 0 core -120 120 -40 40' if trainer else 'Passengers 0'}
-
-// Sounds
-StartEngineSound {engine}_start
-StartEngineSoundLength 100
-IdleSound {engine}_idle
-IdleSoundLength 120
-PropSound {engine}_drive
-PropSoundLength 120
-EngineSoundPitchBase 0.6
-EngineSoundPitchAt50 0.82
-EngineSoundPitchAt100 1
-{'ShootSoundSecondary bomb_release' + chr(10) if stores else ''}
-// Particles
-{exhaust}
-{damage}
-""")
+    write_plane(SimpleNamespace(
+        file=f"Bf 109 {designation.replace('/', ' ')}", full=full, short=short, icon=icon, model=MODELS[family], skin=skin, jobs=jobs, dyes=paint(kind, schemes(kind)[0])[3].split(),
+        description=f"{what}_{others}_Built {built[0].lower() + built[1:] if built.startswith(('From', 'Spring', 'Autumn')) else built}",
+        litres=litres, points=points, mass=mass, power=power, dry=dry, penalty=1.3 if power >= 1800 else 1.2, speed=speed, climb=climb, span=span, area=area,
+        pitch=14, wheel=(11.2, -20.88, 31.5 if high else 16), tail_wheel=(-83, 1.8 if early else 2.7), screw=(g["screw"], g["hub"]),
+        gear=f"WingWheelPosition2 {shift}\nWingWheelRotation2 {rotation}\nWingWheelRate [0.01,0.08,0.01]\nWingWheelRotRate [1.7,0.17,0.66]\n{TAILWHEEL if family == 'kurfuerst' or kind[0] == 'f' else ''}",
+        hood=HOOD, stores=any(kind in carriers(n) for n in ("bombrack", "bombrack50", "rocketTubes")), weapons=weapons(kind), hitboxes=hitboxes(family), ends=(40, -98),
+        pilot=f"-17 {-9 if early else -8} 0", passengers=["-32.2 -8 0 core -120 120 -40 40"] if trainer else [], seats_note=": pupil in front, teacher behind" if trainer else "",
+        engine=ENGINES.get(family, "db605" if kind[0] in "ghk" else "db601"), exhaust=exhaust))
 
 
 # span and area
 WINGS = {"jumo": (9.9, 16.35), "emil": (9.87, 16.4), "high": (11.92, 20), **{k: (9.92, 16.05) for k in ("fritz", "gustav", "late", "trainer", "kurfuerst")}}
 # the hood turns about the right-hand sill, 6 units beside the middle; its parts turn about the middle, so it also shifts
-DOOR = (5.91, -4.96, -80)
+HOOD = "DoorPosition2 [0,5.91,-4.96]\nDoorRotation2 [-80,0,0]\nDoorRate [0,0.3,0.3]\nDoorRotRate [4,0,0]"
 TAILWHEEL = "TailWheelPosition2 [0,3.2,0]\nTailWheelRotation2 [0,0,62]\nTailWheelRate [0,0.064,0]\nTailWheelRotRate [0,0,1.24]\n"
 
 
@@ -348,58 +220,6 @@ ShapelessRecipe {recipe}
 """)
 
 
-def launchers():
-    """Guns of the planes that nobody carries."""
-    table = [("WolffGermany_MK108", "MK 108", "Maschinenkanone 108 (MK 108)", None, "30 mm cannon of aircraft, plane part_Built from 1943", "WolffGermany_Belt_German30mmMK108", 660, 505, .35, "FullAuto",
-              "maschinenkanone108shoot", "maschinenkanone108distant", "flak38_reload", 120),
-             ("WolffGermany_ETC500", "ETC 500", "ETC 500 Bomb Release", "ETC 500 Abwurfschloss", "Holds and drops one bomb, plane part", "WolffGermany_Bomb_SC250", 60, 0, 0, "SemiAuto", "bomb_release", None, None, 100),
-             ("WolffGermany_ETC50", "ETC 50", "ETC 50 Bomb Releases", "ETC 50 Abwurfschlösser", "Holds and drops four small bombs, plane part", "WolffGermany_Bomb_SC50", 60, 0, 0, "SemiAuto", "bomb_release", None, None,
-              100),
-             ("WolffGermany_Werfer21", "Werfer 21", "21 cm Rocket Tube", "21-cm-Werferrohr", "Launching tube of the 21 cm Wurfgranate 42, plane part", "WolffGermany_Rocket_Wurfgranate42", 60, 320, 1.1, "SemiAuto",
-              "wgr21_shoot", None, None, 200)]
-    for short, file, english, german, description, ammunition, rate, velocity, dispersion, mode, shot, distant, reload, ticks in table:
-        name(f"item.flansmod.{short.lower()}", english, german)
-        write("guns", file.replace(" ", ""), f"""
-// Identity
-Name {english}
-ShortName {short}
-Description {description}
-
-// Visuals
-Icon {short.lower()}
-Colour 255 255 255
-
-// Ammunition
-Ammo {ammunition}
-
-// Handling
-Mode {mode}
-Deployable false
-UsableByPlayers false
-UsableByMechas false
-Scope None
-
-// Fire rate and reload
-RoundsPerMin {rate}
-ReloadTime {ticks}
-
-// Ballistics
-{f'MuzzleVelocity {velocity}{chr(10)}' if velocity else ''}Dispersion {dispersion:g}
-
-// Damage
-Damage 1
-
-// Recoil
-Recoil {0.4 if mode == 'FullAuto' else 0}
-
-// Sounds
-ShootSound {shot}
-{f'DistantShootSound {distant}{chr(10)}' if distant else ''}DistortSound False
-SoundLength 0
-{f'ReloadSound {reload}{chr(10)}' if reload else ''}""")
-
-
-TRACER = "flansmod.fmtracer"
 # short name, file, English, German, description, icon, rounds, stack, belt: name, count, g, g TNT, m/s, mm at 100 m, tracer; mass, speed, model
 S17 = [("SmK-Patrone", 5, 11.5, 0, 895, 10, ""), ("SmK-L'spur", 1, 10, 0, 905, 8, TRACER), ("B-Patrone", 4, 10.2, 0, 885, 5, "")]
 S131 = [("Sprgr.Patr.L'spur", 1, 34, 2, 750, 1, TRACER), ("Pzgr.Patr.L'spur", 2, 38.5, 0, 710, 17, TRACER), ("Br.Sprgr.Patr.", 1, 34, 1.5, 750, 1, "")]
@@ -420,111 +240,18 @@ BELTS = {
     "WolffGermany_Belt_German20mmMG151": ("German Belt 20mmMG151", "20mm MG 151/20 Belt 200", "20mm MG 151/20 Gurt 200", "Belt of an aircraft: mine shells, explosive, armour-piercing", "belt_20mmmg151", 200, S20),
     "WolffGermany_Belt_German30mmMK108": ("German Belt 30mmMK108", "30mm MK 108 Belt 65", "30mm MK 108 Gurt 65", "Mine shells, a few hits bring down a bomber", "belt_30mmmk108", 65, S30),
 }
+LAUNCHERS = [("WolffGermany_MK108", "MK 108", "Maschinenkanone 108 (MK 108)", None, "30 mm cannon of aircraft, plane part_Built from 1943", "WolffGermany_Belt_German30mmMK108", 660, 505, .35, "FullAuto",
+              "maschinenkanone108shoot", "maschinenkanone108distant", "flak38_reload", 120),
+             ("WolffGermany_ETC500", "ETC 500", "ETC 500 Bomb Release", "ETC 500 Abwurfschloss", "Holds and drops one bomb, plane part", "WolffGermany_Bomb_SC250", 60, 0, 0, "SemiAuto", "bomb_release", None, None, 100),
+             ("WolffGermany_ETC50", "ETC 50", "ETC 50 Bomb Releases", "ETC 50 Abwurfschlösser", "Holds and drops four small bombs, plane part", "WolffGermany_Bomb_SC50", 60, 0, 0, "SemiAuto", "bomb_release", None, None,
+              100),
+             ("WolffGermany_Werfer21", "Werfer 21", "21 cm Rocket Tube", "21-cm-Werferrohr", "Launching tube of the 21 cm Wurfgranate 42, plane part", "WolffGermany_Rocket_Wurfgranate42", 60, 320, 1.1, "SemiAuto",
+              "wgr21_shoot", None, None, 200)]
+BOMBS = [("WolffGermany_Bomb_SC250", "German Bomb SC250", "SC 250 Bomb", "Sprengbombe SC 250", "250 kg general purpose bomb_For the ETC 500, ETC 501 and ETC 503 racks", "sc250", "SC250", 250000, 137.5, .4, 250),
+         ("WolffGermany_Bomb_SC50", "German Bomb SC50", "SC 50 Bomb", "Sprengbombe SC 50", "50 kg general purpose bomb_For the ETC 50 rack, which takes four", "sc50", "SC50", 50000, 27.5, .25, 120)]
 
 
-def belts():
-    for short, (file, english, german, description, icon, rounds, mix) in BELTS.items():
-        name(f"item.flansmod.{short.lower()}", english, german)
-        big = mix[0][2] > 50
-        explosive = any(r[3] for r in mix)
-        write("bullets", file, f"""
-// Identity
-Name {english}
-ShortName {short}
-Description {description}
-
-// Visuals
-Icon wolffgermany_{icon}
-{'Model wolffgermany.ShellGerman20mm' + chr(10) + 'Texture wolffgermany_shell_20mm_flak_mine' + chr(10) + 'HasLight True' if big else 'Model Bullet'}
-Colour 255 255 255
-
-// Inventory
-MaxStackSize {4 if rounds < 100 else 2}
-RoundsPerItem {rounds}
-
-// Belt: name, count, mass in g, explosive in g TNT, m/s, mm of armour at 100 m, tracer. The mix is estimated, the sources do not give one
-{chr(10).join(f"AddRound {r[0].replace(' ', '_')} {r[1]} {r[2]:g} {r[3]:g} {r[4]} {r[5]:g}{' ' + r[6] if r[6] else ''}" for r in mix)}
-
-// Projectile
-Bomb False
-{'Shell True' + chr(10) if big else ''}FallSpeed 1
-HitBoxSize 0.1
-Penetrates {'False' if big else 'True'}
-BreaksGlass True
-
-// Damage
-DamageVsLiving {50 if big else 10}
-DamageVsVehicles {50 if big else 10}
-
-// Detonation
-ExplodeOnImpact {'True' if explosive else 'False'}
-Fuse {120 if big else 0}
-Explosion 0
-{'FragType HE_SHELL' + chr(10) if big else ''}Fire 0
-
-// Particles
-FlakParticles {2 if big else 0}
-SmokeTrail False
-
-// Sounds
-HitSound bullet
-HitSoundEnable true
-EntityHitSoundEnable true
-""")
-
-
-def stores():
-    for short, file, english, german, description, icon, model, mass, tnt, size, damage in (
-            ("WolffGermany_Bomb_SC250", "German Bomb SC250", "SC 250 Bomb", "Sprengbombe SC 250", "250 kg general purpose bomb_For the ETC 500 rack", "sc250", "SC250", 250000, 137.5, .4, 250),
-            ("WolffGermany_Bomb_SC50", "German Bomb SC50", "SC 50 Bomb", "Sprengbombe SC 50", "50 kg general purpose bomb_For the ETC 50 rack, which takes four", "sc50", "SC50", 50000, 27.5, .25, 120)):
-        name(f"item.flansmod.{short.lower()}", english, german)
-        write("bullets", file, f"""
-// Identity
-Name {english}
-ShortName {short}
-Description {description}
-
-// Visuals
-Icon wolffgermany_{icon}
-Model wolffgermany.{model}
-Texture wolffgermany_{icon}
-Colour 255 255 255
-
-// Inventory
-MaxStackSize 1
-RoundsPerItem 1
-
-// Projectile
-Bomb True
-Mass {mass}
-FallSpeed 1
-HitBoxSize {size}
-Penetrates False
-BreaksGlass True
-
-// Damage
-DamageVsLiving 100
-DamageVsVehicles {damage}
-DamageVsPlanes {damage}
-
-// Detonation
-ExplodeOnImpact True
-Fuse 0
-ExplosiveMassTNTKg {tnt}
-FragType GP_BOMB
-Explosion {8 if mass > 100000 else 5}
-Fire 0
-
-// Particles
-FlakParticles 0
-NumExplodeParticles {8 if mass > 100000 else 4}
-FlareParticleCount 6
-DebrisParticleCount 4
-SmokeTrail False
-
-// Sounds
-HitSound bullet
-""")
+def rocket():
     short, english, german = "WolffGermany_Rocket_Wurfgranate42", "21 cm Wurfgranate 42 Rocket", "21-cm-Wurfgranate 42"
     name(f"item.flansmod.{short.lower()}", english, german)
     write("bullets", "German Rocket Wurfgranate42", f"""
@@ -602,67 +329,16 @@ Recipe {recipe}
 {extra}""")
 
 
-def item_models():
-    """Items without paintjobs need the plain model of their icon."""
-    folder = PACK / "resources/assets/flansmod/models/item"
-    sample = (folder / "maybachmotor.json").read_text(encoding="utf8")
-    for key in LANG["en"]:
-        short = key.removeprefix("item.flansmod.")
-        if key.startswith("item.") and short not in PLAIN and not (folder / f"{short}.json").exists():
-            (folder / f"{short}.json").write_text(sample.replace("wolffgermany_maybach_motor", ICONS[short]), encoding="utf8", newline="\n")
-
-
-PLAIN, ICONS = set(), {}
-
-
-def read_icons():
-    """Icon of every definition of the pack by its short name."""
-    for file in CONTENT.rglob("*.txt"):
-        lines = dict(line.split(" ", 1) for line in file.read_text(encoding="utf8", errors="replace").splitlines() if line.startswith(("ShortName ", "Icon ")))
-        if len(lines) == 2:
-            ICONS[lines["ShortName"].strip().lower()] = lines["Icon"].strip()
-
-
-def languages():
-    """Puts the names in at the end of the items or paintjobs, or changes those that exist."""
-    for file, texts in ((PACK / "resources/assets/flansmod/lang/en_us.json", LANG["en"]), (PACK / "resources/encrypted/assets/flansmod/lang/en_us.json", LANG["en"]),
-                        (PACK / "resources/encrypted/assets/flansmod/lang/de_de.json", LANG["de"])):
-        raw = file.read_bytes().decode("utf8")
-        end, lines = "\r\n" if "\r\n" in raw else "\n", raw.replace("\r\n", "\n").split("\n")
-        indent = " " * (len(lines[1]) - len(lines[1].lstrip()))
-        for kind in ("item", "paintjob"):
-            new = []
-            for key, text in texts.items():
-                if not key.startswith(kind):
-                    continue
-                entry = f"{json.dumps(key)}: {json.dumps(text, ensure_ascii=False)}"
-                at = next((i for i, line in enumerate(lines) if line.strip().startswith(json.dumps(key) + ":")), None)
-                if at is None:
-                    new.append(f"{indent}{entry},")
-                else:
-                    own = lines[at][:len(lines[at]) - len(lines[at].lstrip())]
-                    lines[at] = own + entry + ("," if lines[at].rstrip().endswith(",") else "")
-            last = max(i for i, line in enumerate(lines) if line.strip().startswith(f'"{kind}.flansmod.'))
-            if new and not lines[last].rstrip().endswith(","):
-                lines[last] += ","
-                new[-1] = new[-1][:-1]
-            lines[last + 1:last + 1] = new
-        text = "\n".join(lines)
-        json.loads(text)
-        file.write_bytes(text.replace("\n", end).encode("utf8"))
-
-
 def main():
     for kind in PLANES:
         plane(kind)
     attachments()
-    launchers()
-    belts()
-    stores()
+    launchers(LAUNCHERS)
+    belts(BELTS)
+    bombs(BOMBS)
+    rocket()
     parts()
-    read_icons()
-    item_models()
-    languages()
+    finish()
     print(len(PLANES), "planes,", len(LANG["en"]), "names")
 
 

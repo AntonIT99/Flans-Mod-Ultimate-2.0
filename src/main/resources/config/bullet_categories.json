@@ -6843,6 +6843,36 @@
         ]
     },
 
+    "30x184mmB MK 103 mine shell belt": {
+        "properties": {
+            "AddRound": [
+                "M-Geschoss_L'spur 1 330 115 900 6 flansmod.fmtracer"
+            ],
+            "FallSpeed": 1.0
+        },
+        "propertyModes": {
+            "AddRound": "replace"
+        },
+        "items": [
+            "wolffgermany_belt_german30mmmk103mine"
+        ]
+    },
+
+    "30x184mmB MK 103 tungsten core belt": {
+        "properties": {
+            "AddRound": [
+                "H-Pzgr._L'spur 1 350 0 960 110 flansmod.fmtracer"
+            ],
+            "FallSpeed": 1.0
+        },
+        "propertyModes": {
+            "AddRound": "replace"
+        },
+        "items": [
+            "wolffgermany_belt_german30mmmk103apcr"
+        ]
+    },
+
     "30x184mmB MK 103": {
         "properties": {
             "Mass": 330,
@@ -10849,6 +10879,20 @@
             "rl_panzerschrecke8_ammo",
             "worldwar3_panzerschreckammo",
             "raketenpanzerbuechse54ammo"
+        ]
+    },
+
+    "Panzerblitz 1 HEAT Rocket": {
+        "properties": {
+            "Mass": 7000,
+            "MuzzleVelocity": 410,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 210,
+            "HEAT": "true",
+            "ExplosiveMassTNTg": 860
+        },
+        "items": [
+            "wolffgermany_rocket_panzerblitz1"
         ]
     },
 
@@ -24794,7 +24838,8 @@
             "500kg",
             "1000of500kg",
             "2000of500kg",
-            "4000of500kg"
+            "4000of500kg",
+            "wolffgermany_bomb_sc500"
         ]
     },
 

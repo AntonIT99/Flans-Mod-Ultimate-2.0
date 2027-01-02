@@ -63,6 +63,8 @@ and the `AGENTS.md` of the pack. This skill holds the way of working and does no
 | `scripts/type_vii_c/` | A submarine: hull lofted from a table of stations, `collision.py` derives the walkable hull (`AddCollisionMesh`) from the same table, `sounds.py` cuts diesels, torpedo launch and deck gun |
 | `scripts/bismarck/`, `scripts/ship_kit.py` | A battleship with 40 mounts, one pixel per unit. `model.py` holds the table `TURRETS` with pivot and rest bearing of each mount; `layout.py` derives seats, muzzles, hitboxes, sights, muzzle blasts and the walkable hull from it and writes them into the definition, or draws them over the model |
 | `scripts/torpedoes.py` | Model, skins and icons of the 53.3 cm torpedoes |
+| `scripts/fw_190/` | 23 versions from three models, for a radial engine and the long nose of the Dora. The one to copy for the next plane: its `definitions.py`, `stores.py` and `categories.py` hold little more than tables |
+| `scripts/plane_definitions.py`, `scripts/plane_stores.py`, `scripts/plane_categories.py`, `scripts/plane_sounds.py` | What all planes share: the type file of a plane with tail wheel, launchers, belts and bombs, names and item models, icons of ammunition and parts, categories, engine and gun sounds |
 | `scripts/cat_parts.py` | What Panther and Tigers share: track path and link, steel wheel, cupola, ball mount, bow gun, fans, light muzzle brake, spare links, ring and mount of the anti-aircraft gun |
 | `scripts/markings.py` | Balkenkreuz, tactical numbers, words, stencils, bolts and seams for `paint.py` |
 | `scripts/sdkfz_251_ausf_d/` | An open half-track: interior, doors, steered front wheels, steering wheel and two mounts for handheld machine guns. `sounds.py` makes its engine sounds |

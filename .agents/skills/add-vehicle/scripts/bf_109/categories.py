@@ -3,13 +3,11 @@
 Run it in the root of the main repository: python .agents/skills/add-vehicle/scripts/bf_109/categories.py
 Categories that exist are written again, items are added to categories of other packs where the same aircraft or bomb is already there.
 """
-import json
 import re
-from pathlib import Path
 
 from definitions import BELTS, PLANES, WINGS, family_of
+from plane_categories import Categories, natural, rounds_of
 
-CONFIG = Path("src/main/resources/config")
 SERVICE = {"a0": ("1937", "~1939"), "b1": ("1937", "~1941"), "b2": ("1937", "~1941"), "c1": ("1938", "~1941"), "d1": ("1938", "~1942"), "e1": ("1939", "~1942"), "e3": ("1939", "1949"),
            "e4": ("1940", "~1943"), "e5": ("1940", "~1942"), "e6": ("1940", "~1942"), "e7": ("1940-08", "~1943"), "e8": ("1940", "~1942"), "e9": ("1940", "~1943"), "f1": ("1940", "~1942"),
            "f2": ("1940-10", "~1943"), "f3": ("1941", "~1943"), "f4": ("1941-05", "~1944"), "f5": ("1941", "~1943"), "f6": ("1941", "~1943"), "g1": ("1942-02", "~1944"), "g2": ("1942-05", "1945-05"),
@@ -18,49 +16,6 @@ SERVICE = {"a0": ("1937", "~1939"), "b1": ("1937", "~1941"), "b2": ("1937", "~19
            "g14as": ("1944-07", "1945-05"), "h1": ("1943", "~1944"), "k4": ("1944-08", "1945-05")}
 # the same aircraft is already in these categories, with items of other packs
 SHARED = {"e3": "Messerschmitt Bf 109 E-3", "g6": "Messerschmitt Bf 109 G-6", "g10": "Messerschmitt Bf 109 G-10"}
-
-
-def natural(text):
-    return [int(t) if t.isdigit() else t for t in re.split(r"(\d+)", text.lower())]
-
-
-class Categories:
-    """Changes single blocks of a category file and leaves every other line alone."""
-
-    def __init__(self, name):
-        self.path = CONFIG / f"{name}_categories.json"
-        raw = self.path.read_bytes().decode("utf8")
-        self.end = "\r\n" if "\r\n" in raw else "\n"
-        self.text = raw.replace("\r\n", "\n")
-
-    def span(self, name):
-        start = self.text.find(f"\n    {json.dumps(name, ensure_ascii=False)}: {{\n")
-        return None if start < 0 else (start + 1, self.text.index("\n    }", start) + 6)
-
-    def block(self, name, data):
-        body = json.dumps({name: data}, indent=4, ensure_ascii=False)
-        return body[2:-2]
-
-    def put(self, name, data, after=None):
-        """Writes a category, a new one behind `after` or behind the last of its name's relatives that sorts before it."""
-        at = self.span(name)
-        if at:
-            self.text = self.text[:at[0]] + self.block(name, data) + self.text[at[1]:]
-            return
-        end = self.span(after)[1]
-        comma = self.text[end] == ","
-        self.text = self.text[:end] + ",\n\n" + self.block(name, data) + ("," if comma else "") + self.text[end + comma:]
-
-    def change(self, name, properties=None, items=()):
-        at = self.span(name)
-        data = json.loads("{" + self.text[at[0]:at[1]] + "}")[name]
-        data["properties"].update(properties or {})
-        data["items"] += [i for i in items if i not in data["items"]]
-        self.put(name, data)
-
-    def save(self):
-        json.loads(self.text)
-        self.path.write_bytes(self.text.replace("\n", self.end).encode("utf8"))
 
 
 def planes():
@@ -117,7 +72,7 @@ MIXED = [("7.92x57mm Mauser aircraft belt", "7.92x57mm Mauser s.S.-Patrone", ("W
 def ammunition():
     c = Categories("bullet")
     for name, after, belts in MIXED:
-        rounds = [" ".join(f"{v:g}" if isinstance(v, (int, float)) else v.replace(" ", "_") for v in r if v != "") for r in BELTS[belts[0]][6]]
+        rounds = rounds_of(BELTS[belts[0]])
         c.put(name, {"properties": {"AddRound": rounds, "FallSpeed": 1.0, **({"FlakParticles": 0} if "79mm" in belts[0] else {})}, "propertyModes": {"AddRound": "replace"}, "items": [b.lower() for b in belts]}, after)
     c.change("SC 50 General-Purpose Bomb", items=["wolffgermany_bomb_sc50"])
     c.change("SC 250 General-Purpose Bomb", items=["wolffgermany_bomb_sc250"])

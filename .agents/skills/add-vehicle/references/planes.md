@@ -1,7 +1,8 @@
 # Planes
 
 What differs from a ground vehicle. `scripts/bf_109/` is the example: 36 versions of one aircraft from eight models. Its scripts run in this order: `build.py` (model, skins,
-icons), `stores.py` (bombs, ammunition, parts), `definitions.py`, `categories.py`, `machine_guns.py`, and `sounds.py` when the recordings change.
+icons), `stores.py` (bombs, ammunition, parts), `definitions.py`, `categories.py`, `machine_guns.py`, and `sounds.py` when the recordings change. Start the next plane from
+`scripts/fw_190/`, which builds on the shared modules `plane_*.py`. After a change to one of them, run the scripts of the finished planes again: their files must stay the same.
 
 ## Model
 
@@ -13,10 +14,15 @@ icons), `stores.py` (bombs, ammunition, parts), `definitions.py`, `categories.py
 - Versions that share a hull are states of one model (`only`), shown by the skin. Parts packed first with a grid of their own keep their place in the texture of every
   family, so one painter serves all.
 - Racks, tanks, pods and filters are attachments with a class per family, since the belly differs. They use free areas of the plane's texture.
+- In the animation values of the type file backward is positive x, since the game turns the class round. The right wheel takes the values of the left one with X and Y rotation negated.
+- Look at every icon of an attachment. A rack on both wings shrinks to a few pixels, so its icon shows one piece only.
 
 ## Definition
 
 - `AttachmentShootPoint` puts the guns, racks and tubes of an attachment on the plane. `GunsFireIndependently` lets guns with different rates of fire share the trigger.
+- Each gun point is one ammunition slot. A row of rockets is one point per wing with a round item of several rockets, not one point per rocket.
+- Measure the gun points against the model: distance to the nearest corner of a barrel, and of an attachment for its own points.
+- Categories of other packs may already hold the version. Add the item there and take over its values, or the same aircraft differs between packs.
 - The bank of bombs fires only rounds of the type `MISSILE` from rocket tubes, and drops everything else.
 - `FuelTankSize` is 15 units per litre. Mass and lost speed of an attachment are real values.
 - Weight and performance belong to one state: clean, full fuel, with the engine rating named. Sources mix 1.3 ata and 1.42 ata, emergency power and climb power.
