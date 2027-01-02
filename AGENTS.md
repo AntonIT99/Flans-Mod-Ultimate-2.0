@@ -39,7 +39,8 @@ pack repository.
   `-Checked` if the same check has passed. If uncommitted edits in the main checkout block it, do not stash or overwrite them: say so. Do not
   merge by hand or with a script of your own, which would make others repeat their checks.
 - After starting a landing in the background, run no command that waits for it, such as a loop over its output file: you are notified when it
-  ends, and until then the session could not react to the user. Go on with other work or end the turn.
+  ends, and until then the session could not react to the user. Go on with other work or end the turn, following "Waiting for checks and
+  landings" below.
 - Each has its own builds, validation queue and game directories. Start only one local game across all checkouts.
 - Never remove them, or run `git clean -x` in them: their game directories and the packs would be lost.
 
@@ -321,12 +322,30 @@ Pass only task-owned files, including deletions; never select the whole dirty wo
 - Run Gradle and Qodana only through `scripts/validate.ps1` or `scripts/run-validation.ps1`, never competing
   direct `gradlew` calls in the same checkout. Never delete another task's outputs, remove lock files, run
   global `gradlew --stop` or kill processes by name. Concurrency details: `docs/validation.md`.
-- All worktrees share a few check slots. Run checks in the background and let them wait; never bypass the queue, turn off the build cache
-  or start a check again because it waits. Details: "Slots, landing queue and other PCs" in `docs/validation.md`.
+- All worktrees share a few check slots. Run checks in the background and let them wait their turn; never bypass the queue, turn off the
+  build cache or start a check again because it waits. Details: "Slots, landing queue and other PCs" in `docs/validation.md`.
 - While working, use Quick with only the tests of the change. Run Focused on both versions, or Analysis with SonarLint, once at the end.
 - Finish related edits, then batch checks once. Reuse successful validation while its inputs are unchanged;
   after a fix, rerun only the affected check. Read the compact result first and open only the relevant
   log excerpt on failure. Do not poll tools or reread guides to fill waiting time.
+
+### Waiting for checks and landings
+
+Waiting is normal only within a time budget. Every check and landing prints one when it starts, from earlier runs of the same kind on
+this PC: `expected about 4 min (7 earlier runs), look into it after 8 min`. Note the start time and that limit.
+
+- Whenever you are active (a message, a notification, the end of other work) and a job of yours is past its limit, or waits behind a
+  run that the waiting message or `scripts/run-validation.ps1 Status` marks `OVERDUE`, look into it once: `Status` and the end of its
+  log. That one look is not polling. Say what you found instead of waiting on in silence.
+- Slow is not stuck. Cancel and restart only a run of your own (`-RunId <id> Cancel`), and only when its phase and output no longer
+  move. Report another session's overdue run to the user and leave it alone.
+- Before ending a turn to wait, check that something of yours is really running or queued. If nothing is, read its result and go on:
+  do not wait for a notification that has come already or cannot come.
+- A turn that ends waiting says in its last message what it waits for, since when, and the time after which it is overdue, so that
+  the user sees at a glance whether to ask.
+- When a job ends past its limit, say so in the report with the likely reason, such as a full queue or a cold build cache.
+- A run without history prints `no earlier run of this kind`. Until there is one, take 10 minutes for Quick and Focused, 20 for
+  Analysis and 30 for Deep and Release as the limit, besides the time the queue messages show others ahead.
 
 Before completion, review the scoped diff and complete the profile's relevant checks. Report the profile,
 outcome and material validation gaps concisely.

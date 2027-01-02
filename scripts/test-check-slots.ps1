@@ -25,6 +25,22 @@ $again.Dispose()
 $second.Dispose()
 'PASS: limited slots, readable holders, timeout, and recovery from stale tickets'
 
+# Time budgets: the kind of a run ignores filters and files, and the expectation follows the runs that passed.
+$key = Get-DurationKey 'Gradle' @(':b:test', '--rerun', '--tests', '*OneTest', ':a:compileJava', '--init-script', 'scope.gradle')
+Assert ($key -eq 'Gradle :a:compileJava :b:test') "Unexpected kind of run: $key"
+Assert ($key -eq (Get-DurationKey 'Gradle' @(':a:compileJava', ':b:test', '--tests', '*OtherTest'))) 'Another test filter made another kind of run'
+Assert ($null -eq (Get-RunBudget $key)) 'A run without history has a budget'
+Assert ((Format-RunBudget $null) -match 'no earlier run') 'A missing budget is not said'
+foreach ($seconds in 100, 300, 120) { Save-RunDuration $key $seconds }
+$budget = Get-RunBudget $key
+Assert ($budget.Expected -eq 120 -and $budget.Runs -eq 3) "Expected the median of three runs, got $($budget.Expected) of $($budget.Runs)"
+Assert ($budget.Limit -eq 360) "The limit does not cover the slowest run: $($budget.Limit)"
+Save-RunDuration 'Data' 10
+Assert ((Get-RunBudget 'Data').Limit -eq 130) 'A short run is overdue too early'
+Assert ((Format-RunBudget $budget) -eq 'expected about 2 min (3 earlier runs), look into it after 6 min') "Unexpected wording: $(Format-RunBudget $budget)"
+Assert ((Format-Duration 45) -eq '45 s' -and (Format-Duration 5400) -eq '1 h 30 min') 'Durations are not readable'
+Assert (-not @(Get-CheckTickets 'check').Count -and -not @(Get-CheckHolders 'check').Count) 'The history counts as a ticket or a holder'
+'PASS: time budgets from earlier runs'
 # Order: a landing overtakes waiting checks, which otherwise run in the order they came. A killed holder frees its slot.
 [IO.File]::WriteAllText("$fixture/waiter.ps1", @'
 param([string]$Name, [string]$Priority, [int]$Hold)

@@ -64,9 +64,18 @@ if ($Tool -in @('Status', 'Cancel'))
         {
             $runtime = $null
             try { $runtime = Get-Content -LiteralPath $owner.runtime -Raw | ConvertFrom-Json } catch { }
-            $status = @{ state = 'running'; runId = $owner.runId; task = $owner.task; pid = $owner.pid; command = $owner.command; started = $owner.started; runtime = $runtime }
+            $status = @{ state = 'running'; runId = $owner.runId; task = $owner.task; pid = $owner.pid; command = $owner.command; started = $owner.started; expectedSeconds = $owner.expectedSeconds; limitSeconds = $owner.limitSeconds; runtime = $runtime }
             if ($OutputMode -eq 'Json') { $status | ConvertTo-Json -Depth 4 -Compress }
-            else { "$($owner.task) [$($owner.runId)] | $($owner.command) | PID $($owner.pid) | phase $($runtime.phase) | elapsed $($runtime.elapsedSeconds)s | quiet $($runtime.quietSeconds)s (liveness only)" }
+            else
+            {
+                $budget = 'no expectation'
+                if ($owner.limitSeconds)
+                {
+                    $budget = "expected about $(Format-Duration $owner.expectedSeconds)"
+                    if ([double]$runtime.elapsedSeconds -gt $owner.limitSeconds) { $budget += ", OVERDUE: past $(Format-Duration $owner.limitSeconds), look at the phase and the logs" }
+                }
+                "$($owner.task) [$($owner.runId)] | $($owner.command) | PID $($owner.pid) | phase $($runtime.phase) | elapsed $($runtime.elapsedSeconds)s ($budget) | quiet $($runtime.quietSeconds)s (liveness only)"
+            }
         }
     }
     finally { $cancelEvent.Dispose() }
@@ -106,7 +115,7 @@ try
             {
                 $owner = Get-Content -LiteralPath $ownerFile -Raw | ConvertFrom-Json
                 $elapsed = [int]([DateTime]::UtcNow - [DateTime]::Parse($owner.started).ToUniversalTime()).TotalSeconds
-                $ownerDescription = "Owner PID $($owner.pid), task $($owner.task), command $($owner.command), running ${elapsed}s."
+                $ownerDescription = "Owner PID $($owner.pid), task $($owner.task), command $($owner.command), running ${elapsed}s$(if ($owner.limitSeconds) { " of about $($owner.expectedSeconds)s expected$(if ($elapsed -gt $owner.limitSeconds) { ', OVERDUE' })" })."
             }
             catch { }
             [Console]::Error.WriteLine("$Task waiting: $([int]$waitClock.Elapsed.TotalSeconds)s / ${WaitSeconds}s. $ownerDescription")
@@ -114,11 +123,14 @@ try
         }
         Start-Sleep -Milliseconds 200
     }
+    # A game lasts as long as its test, and a Data check a few seconds: neither has a budget.
+    $durationKey = if (-not $game -and $Tool -ne 'Data') { Get-DurationKey $(if ($Tool -eq 'Idea') { 'Qodana' } else { $Tool }) $ToolArguments }
+    $budget = if ($durationKey) { Get-RunBudget $durationKey }
     # Only the one whose turn it is in this checkout queues for the PC, so that no slot is held by someone who still waits.
     if (-not $game -and $Tool -in @('Gradle', 'Qodana', 'Idea'))
     {
         $limits = Get-CheckLimits
-        $queueTask = "$Task in $(Split-Path $checkoutRoot -Leaf)"
+        $queueTask = "$Task in $(Split-Path $checkoutRoot -Leaf)$(if ($budget) { ", expected about $(Format-Duration $budget.Expected)" })"
         $remaining = { [Math]::Max(0, $WaitSeconds - [int]$waitClock.Elapsed.TotalSeconds) }
         if ($Tool -ne 'Gradle' -or @($ToolArguments | Where-Object { $_ -match '(^|:)(sonarlint[A-Z]\w*|staticAnalysis)$' }).Count)
         {
@@ -146,7 +158,8 @@ try
         $cancelEvent = [Threading.EventWaitHandle]::new($false, [Threading.EventResetMode]::ManualReset, $cancelName)
         # A check on another PC does not occupy this checkout.
         $ownerTemporary = "$ownerFile.$RunId.tmp"
-        @{ runId = $RunId; task = $Task; pid = $PID; command = "$Tool $($ToolArguments -join ' ')"; started = [DateTime]::UtcNow.ToString('o'); runtime = $runtime; cancelEvent = $cancelName } |
+        if ($durationKey) { [Console]::Error.WriteLine("$Task [$RunId] | $Tool started $(Get-Date -Format 'HH:mm:ss'): $(Format-RunBudget $budget).") }
+        @{ runId = $RunId; task = $Task; pid = $PID; command = "$Tool $($ToolArguments -join ' ')"; started = [DateTime]::UtcNow.ToString('o'); runtime = $runtime; cancelEvent = $cancelName; expectedSeconds = [int]$budget.Expected; limitSeconds = [int]$budget.Limit } |
             ConvertTo-Json -Compress | Set-Content -LiteralPath $ownerTemporary -Encoding UTF8
         if ($Tool -eq 'Remote') { Remove-Item -LiteralPath $ownerTemporary } else { Move-Item -LiteralPath $ownerTemporary -Destination $ownerFile -Force }
         $runClock = [Diagnostics.Stopwatch]::StartNew()
@@ -227,6 +240,7 @@ try
         }
         $result = @{ runId = $RunId; task = $Task; tool = $Tool; command = @($ToolArguments); state = $(if ($toolExitCode -eq 0) { 'passed' } else { $terminationState }); exitCode = $toolExitCode; elapsedSeconds = [Math]::Round($runClock.Elapsed.TotalSeconds, 1); stdout = $stdout; stderr = $stderr; error = $failure; diagnostics = $diagnostics; analysis = $findings }
         $result | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $runDirectory 'result.json') -Encoding UTF8
+        if ($durationKey -and $toolExitCode -eq 0) { Save-RunDuration $durationKey $runClock.Elapsed.TotalSeconds }
         if ($OutputMode -eq 'Json') { $result | ConvertTo-Json -Depth 5 -Compress }
         else
         {

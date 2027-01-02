@@ -55,7 +55,7 @@ powershell -NoProfile -File scripts/run-validation.ps1 -OutputMode Json Status
 powershell -NoProfile -File scripts/run-validation.ps1 -RunId '<ID shown by Status>' Cancel
 ```
 
-Status identifies the task, command, supervisor, last observed Gradle task and age of the last output.
+Status identifies the task, command, supervisor, last observed Gradle task, elapsed time against the expected one, and age of the last output.
 An alive process with quiet output is not automatically healthy or stuck. Some phases, particularly
 Qodana indexing, emit no phase events. Cancellation signals the exact run, rather than killing by process
 name or a potentially recycled PID. The supervisor stops its descendants before releasing the queue.
@@ -126,7 +126,12 @@ shared caches. The coordinator therefore limits them for the whole PC (`scripts/
 - **Cores:** each check gets an equal share of the processors and runs at low priority.
 - **Settings:** `%USERPROFILE%\.fmu\checks\settings.json`, such as `{ "Slots": 3, "Cores": 7 }`. Without it there is one slot per
   six logical processors.
-- **Waiting is normal:** run checks in the background, and do not cancel, repeat or bypass a waiting one.
+- **Waiting has a budget:** run checks in the background, and do not cancel, repeat or bypass one that waits its turn. Each run
+  prints on start how long the last runs of the same Gradle tasks took on this PC and from when on to look into it: twice their
+  median, but at least the slowest of them plus a fifth, and two minutes more than the median. The waiting messages show the
+  expectation of the run ahead, and `Status` marks a run past its limit as `OVERDUE`. The history is in `duration-*.txt` beside the
+  settings; only runs that passed count. Games and Data checks have no budget. What to do past the limit: "Waiting for checks and
+  landings" in `AGENTS.md`.
 - **Other PCs:** a Quick or Focused check that would have to wait runs on a free PC of `docs/second-pc.md` instead, with the
   files as they are at that moment. Only its log comes back. Checks with `-Apply` or `-Artifacts`, SonarLint and Qodana stay
   here, because their results are needed in the checkout. `-Local` keeps a check here. Format with `-Apply` once, then check without it.
@@ -141,7 +146,8 @@ powershell -NoProfile -File scripts/land.ps1 -Profile Focused -Task 'Banner edit
 
 It lets one worktree land at a time. It rebases the branch and those of changed packs on `master`, runs the check, fast-forwards
 the main checkouts, pushes, and returns the worktree to a detached `master`. Since `master` cannot move meanwhile, one check is
-enough. With `-Checked` the check is only repeated if the rebase brought in something new. A conflict, a failed check or
+enough. With `-Checked` the check is only repeated if the rebase brought in something new; a landing that repeats none takes under
+a minute, one with its check prints its budget like a check. A conflict, a failed check or
 uncommitted edits in the main checkout stop it before anything lands. `-KeepBranch` stays on the branch, `-NoPush` skips the push.
 
 `scripts/test-check-slots.ps1` tests the queues and the landing without Gradle.

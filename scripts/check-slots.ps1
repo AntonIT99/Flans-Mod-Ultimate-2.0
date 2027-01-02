@@ -101,3 +101,70 @@ function Enter-CheckQueue([string]$Queue, [int]$Places, [string]$Task, [int]$Wai
     }
     finally { $ticket.Dispose() }
 }
+
+# Time budgets: how long earlier runs of the same kind took on this PC, so that a run can say what to expect and from
+# when on it is worth a look. They never stop a check: every failure here is swallowed.
+function Get-DurationFile([string]$Key)
+{
+    $hasher = [Security.Cryptography.SHA256]::Create()
+    try { $name = [BitConverter]::ToString($hasher.ComputeHash([Text.Encoding]::UTF8.GetBytes($Key.ToLowerInvariant()))).Replace('-', '').Substring(0, 16).ToLowerInvariant() }
+    finally { $hasher.Dispose() }
+    Join-Path (Get-CheckDirectory) "duration-$name.txt"
+}
+
+# The kind of a run: its tool and Gradle tasks, without options, test filters and files, which differ from task to task.
+function Get-DurationKey([string]$Tool, [string[]]$Arguments)
+{
+    $tasks = @()
+    $skip = $false
+    foreach ($argument in @($Arguments))
+    {
+        if ($skip) { $skip = $false; continue }
+        if ($argument -in @('--tests', '--init-script', '-InitScript', '-Files', '-x')) { $skip = $true; continue }
+        if ($argument -and -not $argument.StartsWith('-')) { $tasks += $argument }
+    }
+    "$Tool $(@($tasks | Sort-Object -Unique) -join ' ')".Trim()
+}
+
+function Save-RunDuration([string]$Key, [double]$Seconds)
+{
+    try
+    {
+        $file = Get-DurationFile $Key
+        Add-Content -LiteralPath $file -Value ('{0}|{1}|{2}' -f [int][Math]::Round($Seconds), (Get-Date -Format 'yyyy-MM-dd HH:mm'), $Key) -Encoding UTF8
+        $lines = @(Get-Content -LiteralPath $file)
+        if ($lines.Count -gt 100) { Set-Content -LiteralPath $file -Value ($lines | Select-Object -Last 20) -Encoding UTF8 }
+    }
+    catch { }
+}
+
+# Expected is the median of the last runs that passed. Limit is the time after which the run should be looked at:
+# twice the median, but not before the slowest of them plus a fifth, and never less than two minutes more.
+function Get-RunBudget([string]$Key)
+{
+    try
+    {
+        $file = Get-DurationFile $Key
+        if (-not (Test-Path -LiteralPath $file)) { return $null }
+        $seconds = @(Get-Content -LiteralPath $file | Select-Object -Last 9 | ForEach-Object { [int]($_ -split '\|')[0] } | Sort-Object)
+        if (-not $seconds.Count) { return $null }
+        $expected = $seconds[[int][Math]::Floor(($seconds.Count - 1) / 2)]
+        $limit = [int](@(($expected * 2), ($seconds[-1] * 1.2), ($expected + 120)) | Measure-Object -Maximum).Maximum
+        [pscustomobject]@{ Expected = $expected; Limit = $limit; Runs = $seconds.Count }
+    }
+    catch { $null }
+}
+
+function Format-Duration([double]$Seconds)
+{
+    if ($Seconds -lt 90) { return "$([int]$Seconds) s" }
+    $minutes = [int][Math]::Round($Seconds / 60)
+    if ($minutes -lt 90) { return "$minutes min" }
+    "$([int][Math]::Floor($minutes / 60)) h $($minutes % 60) min"
+}
+
+function Format-RunBudget($Budget)
+{
+    if (-not $Budget) { return 'no earlier run of this kind to compare with' }
+    "expected about $(Format-Duration $Budget.Expected) ($($Budget.Runs) earlier runs), look into it after $(Format-Duration $Budget.Limit)"
+}

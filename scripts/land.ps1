@@ -56,10 +56,17 @@ foreach ($directory in @(Get-ChildItem -LiteralPath (Join-Path $root 'src') -Dir
 {
     $repositories += [pscustomobject]@{ Path = $directory.FullName; Main = (Join-Path $main "src/$($directory.Name)"); Branch = $null }
 }
-$place = Enter-CheckQueue 'landing' 1 "Landing of $(Split-Path $root -Leaf)" $WaitSeconds
+# A landing that repeats no check is a matter of seconds, so the two kinds are timed apart.
+$profileAt = [Array]::IndexOf($Validation, '-Profile')
+$durationKey = "Landing $(if ($profileAt -ge 0 -and $profileAt + 1 -lt $Validation.Count) { $Validation[$profileAt + 1] })"
+$budget = Get-RunBudget $durationKey
+$place = Enter-CheckQueue 'landing' 1 "Landing of $(Split-Path $root -Leaf)$(if ($budget) { ", expected about $(Format-Duration $budget.Expected)" })" $WaitSeconds
 $savedPriority = $env:FMU_CHECK_PRIORITY
+$ranCheck = $false
+$clock = [Diagnostics.Stopwatch]::StartNew()
 try
 {
+    [Console]::Error.WriteLine("Landing started $(Get-Date -Format 'HH:mm:ss'), with its check: $(Format-RunBudget $budget). Without one it takes under a minute.")
     Assert-Clean $repositories
     $moved = $false
     foreach ($repository in $repositories)
@@ -94,6 +101,7 @@ try
 
     if ($moved -or -not $Checked)
     {
+        $ranCheck = $true
         $env:FMU_CHECK_PRIORITY = 'landing'
         & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'validate.ps1') @Validation
         if ($LASTEXITCODE -ne 0) { throw "The check failed ($LASTEXITCODE); nothing was landed." }
@@ -125,6 +133,7 @@ try
             $null = Invoke-Git -C $repository.Path branch -d $repository.Branch
         }
     }
+    if ($ranCheck) { Save-RunDuration $durationKey $clock.Elapsed.TotalSeconds }
 }
 finally
 {
