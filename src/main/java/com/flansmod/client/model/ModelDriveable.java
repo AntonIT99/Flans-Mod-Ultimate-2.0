@@ -9,6 +9,7 @@ import com.flansmodultimate.common.driveables.*;
 import com.flansmodultimate.common.driveables.visual.DriveableVisual;
 import com.flansmodultimate.common.driveables.visual.SeatVisual;
 import com.flansmodultimate.common.types.DriveableType;
+import com.flansmodultimate.common.types.PlaneType;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import lombok.Getter;
@@ -228,9 +229,48 @@ public class ModelDriveable extends ModelBase implements IFlanTypeModel<Driveabl
     {
         for (Map.Entry<String, ModelRendererTurbo[][]> gun : gunModels.entrySet())
         {
-            if (mountFilter == GunMountFilter.ALL || carriedByTurret(driveableType, gun.getKey()) == (mountFilter == GunMountFilter.TURRET))
-                renderPartMatrix(gun.getValue(), poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
+            if (mountFilter != GunMountFilter.ALL && carriedByTurret(driveableType, gun.getKey()) != (mountFilter == GunMountFilter.TURRET))
+                continue;
+            SeatInfo seat = previewSeat(driveableType, gun.getKey());
+            float yaw = seat == null ? 0F : previewGunYaw(seat);
+            renderPreviewGun(gun.getValue(), yaw, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
+            for (int mount = 1; seat != null && mount <= seat.getBatteryMounts().size(); mount++)
+            {
+                poseStack.pushPose();
+                Vec3 offset = batteryOffset(seat, mount, driveableType.getModelScale(), driveableType instanceof PlaneType ? GunYawConvention.PLANE : GunYawConvention.VEHICLE);
+                poseStack.translate(offset.x, offset.y, offset.z);
+                renderPreviewGun(gun.getValue(), yaw, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
+                poseStack.popPose();
+            }
         }
+    }
+
+    @SuppressWarnings("java:S107") // The parameters every legacy model render method takes, and the yaw
+    private void renderPreviewGun(ModelRendererTurbo[][] gun, float yaw, PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue,
+        float alpha, float scale, EnumRenderPass renderPass)
+    {
+        if (yaw == 0F)
+        {
+            renderPartMatrix(gun, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
+            return;
+        }
+        for (ModelRendererTurbo[] row : gun)
+            ModelRendererTurbo.renderRotated(row, 0F, yaw, 0F, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass, oldRotateOrder);
+    }
+
+    /** How far the neutral preview turns the gun of a seat about its axis, in radians. As written, the guns of an aircraft point aft. */
+    protected float previewGunYaw(SeatInfo seat)
+    {
+        return 0F;
+    }
+
+    /** The first seat with the registered gun of this name, if any. */
+    @Nullable
+    private static SeatInfo previewSeat(@Nullable DriveableType driveableType, String gunName)
+    {
+        if (driveableType == null)
+            return null;
+        return driveableType.getSeats().stream().filter(seat -> seat != null && gunName.equals(seat.getGunName())).findFirst().orElse(null);
     }
 
     /** Whether a seat that the renderer draws inside the turret transform carries the registered gun of this name. */

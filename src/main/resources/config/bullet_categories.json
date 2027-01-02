@@ -20976,6 +20976,31 @@
         ]
     },
 
+    "Fury Heavy Seeker Missile (Fictional)": {
+        "properties": {
+            "Damage": 3000,
+            "MuzzleVelocity": 150,
+            "FallSpeed": 0,
+            "PenetrationAt100m": 500,
+            "ExplosiveMassTNTg": 12000
+        },
+        "items": [
+            "furyseekermissile"
+        ]
+    },
+
+    "Fury Laser Bolt (Fictional)": {
+        "properties": {
+            "Damage": 160,
+            "MuzzleVelocity": 400,
+            "FallSpeed": 0,
+            "PenetrationAt100m": 100
+        },
+        "items": [
+            "furylasercharge"
+        ]
+    },
+
     "Gadgetron Annihilator Impact Rocket (Fictional)": {
         "properties": {
             "Mass": 240,
@@ -21582,6 +21607,44 @@
         },
         "items": [
             "coalenergy"
+        ]
+    },
+
+    "Harrower Proton Torpedo (Fictional)": {
+        "properties": {
+            "Damage": 5000,
+            "MuzzleVelocity": 150,
+            "FallSpeed": 0,
+            "PenetrationAt100m": 800,
+            "ExplosiveMassTNTg": 20000
+        },
+        "items": [
+            "harrowertorpedo"
+        ]
+    },
+
+    "Harrower Quad Laser Bolt (Fictional)": {
+        "properties": {
+            "Damage": 120,
+            "MuzzleVelocity": 400,
+            "FallSpeed": 0,
+            "PenetrationAt100m": 80
+        },
+        "items": [
+            "harrowerlasercharge"
+        ]
+    },
+
+    "Harrower Turbolaser Bolt (Fictional)": {
+        "properties": {
+            "Damage": 2400,
+            "MuzzleVelocity": 300,
+            "FallSpeed": 0,
+            "PenetrationAt100m": 600,
+            "ExplosiveMassTNTg": 5000
+        },
+        "items": [
+            "harrowerturbolasercharge"
         ]
     },
 
