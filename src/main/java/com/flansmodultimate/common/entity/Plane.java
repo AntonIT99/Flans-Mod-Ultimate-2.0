@@ -1183,7 +1183,7 @@ public class Plane extends Driveable implements PlaneVisual
     public boolean canHover()
     {
         PlaneType type = getPlaneType();
-        return type != null && type.isHasHover() && !type.isRemoteDrone() && !type.isQuadcopter() && !targetAircraft && !hasHoverHold();
+        return type != null && type.canHover() && !targetAircraft && !hasHoverHold();
     }
 
     /** @return what this aircraft does about hovering; on the pilot's own client ahead of the server */

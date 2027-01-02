@@ -29,6 +29,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.*;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -39,11 +40,14 @@ import net.minecraft.world.phys.*;
 
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 /** Common, server-authoritative placement item for every driveable family. */
 public abstract class DriveableItem<T extends DriveableType, D extends Driveable> extends FlanItem implements IPaintableItem<T>, ICustomRendereredItem<T>
 {
     private static final double PLACEMENT_REACH = 5D;
+    /** How far below the world Minecraft removes an entity, in blocks. */
+    private static final int VOID_DEPTH = 64;
 
     @Getter
     protected final T configType;
@@ -69,10 +73,8 @@ public abstract class DriveableItem<T extends DriveableType, D extends Driveable
             return InteractionResultHolder.fail(heldStack);
 
         BlockHitResult hit = raytracePlacement(level, player);
-        if (hit.getType() != HitResult.Type.BLOCK)
-            return InteractionResultHolder.pass(heldStack);
-
-        Placement placement = resolvePlacement(level, hit);
+        boolean inAir = hit.getType() != HitResult.Type.BLOCK;
+        Placement placement = inAir ? resolveAirPlacement(level, hit.getLocation()) : resolvePlacement(level, hit);
         if (placement == null)
             return InteractionResultHolder.pass(heldStack);
 
@@ -81,7 +83,8 @@ public abstract class DriveableItem<T extends DriveableType, D extends Driveable
             // Driveable yaw keeps the legacy model basis; convert so the model's
             // front ends up facing where the placing player looks.
             float yaw = LegacyDriveableCoordinates.driveableYawFromRenderedForward(player.getYRot(), configType instanceof PlaneType);
-            D driveable = spawnDriveable(level, placement.x(), placement.y() + configType.getYOffset(), placement.z(), yaw, player, heldStack);
+            Team roundTeam = TeamsCombatants.getPlayingTeam(TeamsManager.getInstance(), player);
+            D driveable = spawnPrepared(level, placement.x(), placement.y() + configType.getYOffset(), placement.z(), yaw, player, heldStack, roundTeam, placed -> !inAir || holdInAir(placed));
             if (driveable == null)
                 return InteractionResultHolder.fail(heldStack);
             if (!player.getAbilities().instabuild)
@@ -117,6 +120,19 @@ public abstract class DriveableItem<T extends DriveableType, D extends Driveable
     public D spawnDriveable(Level level, double x, double y, double z, float yaw, @Nullable Player placer, ItemStack sourceStack, @Nullable Team roundTeam,
         Consumer<? super D> preparation)
     {
+        return spawnPrepared(level, x, y, z, yaw, placer, sourceStack, roundTeam, driveable ->
+        {
+            preparation.accept(driveable);
+            return true;
+        });
+    }
+
+    /** @param preparation gets the driveable right before it joins the world, and says whether it may */
+    @SuppressWarnings("java:S107") // What spawnDriveable takes, which hands all of it on
+    @Nullable
+    private D spawnPrepared(Level level, double x, double y, double z, float yaw, @Nullable Player placer, ItemStack sourceStack, @Nullable Team roundTeam,
+        Predicate<? super D> preparation)
+    {
         if (level.isClientSide)
             return null;
         ItemStack entityStack = sourceStack == null || sourceStack.isEmpty() ? new ItemStack(this) : sourceStack.copyWithCount(1);
@@ -138,8 +154,7 @@ public abstract class DriveableItem<T extends DriveableType, D extends Driveable
         }
         if (placer != null)
             EraEntities.tagIfBypassing(driveable, placer);
-        preparation.accept(driveable);
-        if (level.addFreshEntity(driveable))
+        if (preparation.test(driveable) && level.addFreshEntity(driveable))
             return driveable;
         limits.placementFailed(driveable);
         driveable.discard();
@@ -170,6 +185,18 @@ public abstract class DriveableItem<T extends DriveableType, D extends Driveable
             tooltip.add(Component.translatable(planeType.isCarrierLandable() ? TooltipKeys.CARRIER_AIRCRAFT : TooltipKeys.DECK_AIRCRAFT).withStyle(ChatFormatting.GOLD));
         if (configType instanceof PlaneType planeType && planeType.isCanReachOrbit())
             tooltip.add(Component.translatable(planeType.isCanClimbToOrbit() ? TooltipKeys.REACHES_ORBIT : TooltipKeys.DIVES_FROM_ORBIT).withStyle(ChatFormatting.AQUA));
+    }
+
+    /** @return whether it can be placed where there is nothing to stand on, as it then holds itself in the air */
+    protected boolean isPlaceableInAir()
+    {
+        return false;
+    }
+
+    /** Has a driveable that is placed in the air stay there. @return whether it does; one that would fall is not placed */
+    protected boolean holdInAir(D driveable)
+    {
+        return false;
     }
 
     protected abstract D createDriveable(Level level, double x, double y, double z, float yaw, @Nullable Player placer, ItemStack sourceStack);
@@ -286,6 +313,19 @@ public abstract class DriveableItem<T extends DriveableType, D extends Driveable
         if (!configType.isPlaceableOnLand() || !state.isFaceSturdy(level, hitPos, Direction.UP))
             return null;
         return new Placement(hitPos.getX() + 0.5D, hitPos.getY() + 1D, hitPos.getZ() + 0.5D);
+    }
+
+    /** Nothing is in reach, so it goes to the end of the reach. */
+    @Nullable
+    private Placement resolveAirPlacement(Level level, Vec3 end)
+    {
+        return isPlaceableInAir() && isOpenAir(level, end, configType.getYOffset()) ? new Placement(end.x, end.y, end.z) : null;
+    }
+
+    /** Whether a driveable stays at a place without ground: not in a fluid, nor so deep in the void that it would be lost at once. */
+    static boolean isOpenAir(BlockGetter level, Vec3 place, double yOffset)
+    {
+        return place.y + yOffset >= level.getMinBuildHeight() - VOID_DEPTH && level.getFluidState(BlockPos.containing(place)).isEmpty();
     }
 
     /** Whether the type names this block as one it can stand on, even when it cannot be placed on land. */

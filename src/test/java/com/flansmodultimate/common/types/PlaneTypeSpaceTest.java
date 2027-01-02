@@ -57,6 +57,15 @@ class PlaneTypeSpaceTest
     }
 
     @Test
+    void droneFlightAndRotorsRuleHoveringOut()
+    {
+        assertTrue(read(file("ship", "HasHover True")).canHover());
+        assertFalse(read(file("jet")).canHover());
+        assertFalse(read(file("drone", "HasHover True", "RemoteDrone True")).canHover());
+        assertFalse(read(file("helicopter", "HasHover True", "Mode HELI")).canHover());
+    }
+
+    @Test
     void onlyAnAircraftThatHoversKeepsItselfOffTheGround()
     {
         assertTrue(read(file("ship", "HasHover True", "HasCrashPrevention True")).isHasCrashPrevention());

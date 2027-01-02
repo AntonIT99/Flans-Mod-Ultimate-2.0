@@ -16,6 +16,19 @@ public final class PlaneItem extends DriveableItem<PlaneType, Plane>
     }
 
     @Override
+    protected boolean isPlaceableInAir()
+    {
+        return configType.canHover();
+    }
+
+    @Override
+    protected boolean holdInAir(Plane plane)
+    {
+        plane.startHover();
+        return plane.isHovering();
+    }
+
+    @Override
     protected Plane createDriveable(Level level, double x, double y, double z, float yaw, @Nullable Player placer, ItemStack sourceStack)
     {
         return new Plane(level, configType, x, y, z, yaw, placer, sourceStack);

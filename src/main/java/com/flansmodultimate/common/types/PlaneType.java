@@ -404,6 +404,12 @@ public class PlaneType extends DriveableType
         return Float.isFinite(value) && value >= 0F ? value : fallback;
     }
 
+    /** @return whether it stops in the air and stays there; a drone is flown in another way */
+    public boolean canHover()
+    {
+        return hasHover && !remoteDrone;
+    }
+
     /** @return whether this remote drone flies by the quadcopter flight model */
     public boolean isQuadcopter()
     {
