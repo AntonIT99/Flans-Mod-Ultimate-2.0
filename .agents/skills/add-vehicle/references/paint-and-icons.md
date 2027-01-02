@@ -11,6 +11,11 @@ of boxes, and a new scheme needs no new layout.
 - Keep contrast low between neighbouring pixels: the game adds its own light. Check at a distance of 10 and 30 blocks.
 - `pack` lays out all boxes. One layout serves all schemes, so paintjobs only exchange the texture.
 - `camouflage.py` holds the patterns. Adjust scale and `shift` until the three colours have the intended shares, and measure them on the finished skin.
+- **Glass**: the game draws skins as cutouts, without half transparency. Leave panes fully transparent and paint only a small glint in one corner, or the crew cannot see out.
+- **Number plates** and other small text: put the edges of the box on whole units and give the letters a grid of four texture pixels per unit or a fraction of it. Half a pixel
+  of offset makes them illegible.
+- **Canvas tops, windscreens and the like** that were up or down on the same vehicle: model both states and let the skins show one (`only`). An attachment is worth it only for parts with
+  their own hitbox.
 
 ## Schemes
 

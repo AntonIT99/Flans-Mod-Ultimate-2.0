@@ -27532,7 +27532,8 @@
             "ww2_vehicle_opelblitz_2a",
             "taphip_ww2_vehicle_opelblitz_2a",
             "truck_opelblitz",
-            "redemption_44_opelblitz"
+            "redemption_44_opelblitz",
+            "wolffgermany_opelblitz"
         ]
     },
 
@@ -34112,6 +34113,30 @@
             "kettenkrad",
             "kittenkrad",
             "sdkfz2"
+        ]
+    },
+
+    "Sd.Kfz. 7 mittlerer Zugkraftwagen 8t (KM m 11)": {
+        "properties": {
+            "IssueDate": "1937",
+            "RetirementDate": "1945",
+            "SquashMobs": "true",
+            "RealTurnRateDegPerSec": 18,
+            "RealMassKg": 11530,
+            "RealEnginePowerPS": 140,
+            "RealMaxSpeedKmh": 50,
+            "DriveType": "TRACKED",
+            "RealMaxReverseSpeedKmh": 9,
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "wolffgermany_sdkfz7"
         ]
     },
 
@@ -44512,7 +44537,8 @@
             "legacykubel",
             "ww2_vehicle_vwtype82_1a",
             "tapmk5_ww2_vehicle_vwtype82_1a",
-            "militarycar_kubelwagen"
+            "militarycar_kubelwagen",
+            "wolffgermany_kuebelwagen"
         ]
     },
 

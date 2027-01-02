@@ -430,8 +430,8 @@ def write_class(model, path, name, package, doc, texture, trunnion, methods, bow
         o += [*(["", "        // Small turrets: the first row only traverses, the second also pitches."] if k == fields[0] else []),
               f'        registerGunModel("{gun}", new ModelRendererTurbo[][]{{{k}, {pitching}}});']
     o += ["", *(["        barrelAttach = new Vector3f(TRUNNION_X / 16F, TRUNNION_Y / 16F, 0F);"] if trunnion else []),
-          *(["        // The horns of a link are not in its middle, so the right track needs the links turned round.", "        flipLeftFancyTrack = true;"] if "fancyTrackModel" in methods else []),
-          "    }"]
+          *(["        // The horns of a link are not in its middle, so the right track needs the links turned round.", "        flipLeftFancyTrack = true;"]
+            if model.sections["fancyTrackModel"] else []), "    }"]
     if len(links):
         depth = round(-min(p.P[:, 1].min() for p in links), 2)
         o += ["", "    /** The vehicle rests on its track links, which the measurement of the wheels and the hull leaves out. */", "    @Override",

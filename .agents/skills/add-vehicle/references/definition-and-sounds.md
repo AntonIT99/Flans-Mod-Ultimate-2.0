@@ -54,6 +54,9 @@ Wrong signs and forgotten offsets show at once. Mounted guns: the round leaves 2
   Call the wheels `leftBackWheelModel` and `rightBackWheelModel`, which turn but do not steer, with their parts `backLeftWheel` and `backRightWheel`. `RotatedDriverOffset` moves the gunner along with the gun.
   Leave such guns out of categories with an engine power.
   gets `ShellDelay 999` and `ShootDelay 999` and no `AddAmmo`.
+- **Transport vehicles**: real seats for the places a player uses, spaced about 1 m lengthwise, since seated players look forward and their legs need the room. Further places can be a troop hold
+  (`troopCapacity` and a `DeploymentPoint` behind the tailboard) for soldiers who follow the driver; players cannot use it. Seats and hold together do not exceed the real number. Give the
+  engine a part of its own (`SetupPart engine`), from which the damage smoke rises. No key supplies other vehicles from a truck.
 - Check with Focused validation: reference, language, icon, category and sound length tests of the pack.
 
 ## Sounds
