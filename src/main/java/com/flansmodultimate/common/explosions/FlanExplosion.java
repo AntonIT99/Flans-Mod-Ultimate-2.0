@@ -807,7 +807,8 @@ public class FlanExplosion extends Explosion
             return;
 
         // A tank works out where the blast struck it from the source's position, which a hitscan warhead has none of.
-        DamageSource src = TankHits.isTank(e) ? FlanDamageSources.explosionAt(level, center, explosive, causingEntity)
+        DamageSource src = TankHits.isTank(e)
+            ? FlanDamageSources.explosionAt(level, center, explosive, causingEntity)
             : FlanDamageSources.createDamageSource(level, explosive, causingEntity, FlanDamageSources.EXPLOSION);
         boolean hurt = e.hurt(src, damage);
         if (hurt && causingEntity instanceof ServerPlayer sp)
@@ -838,6 +839,9 @@ public class FlanExplosion extends Explosion
     protected void applyKnockback(Entity e, double seen, double falloff)
     {
         if (seen < 0.001 || falloff < 0.001 || e instanceof LivingEntity guarded && AbilityBarrier.isGuarded(guarded, center))
+            return;
+        // Rounds in flight keep their course. Otherwise the first round of a salvo to go off would push the others back before they land.
+        if (e instanceof Bullet)
             return;
 
         // normalized direction (for knockback)
