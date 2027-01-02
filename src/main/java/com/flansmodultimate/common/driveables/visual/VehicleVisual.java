@@ -23,6 +23,12 @@ public interface VehicleVisual extends DriveableVisual
 
     float getRightTrackStep();
 
+    /** @return whether another vehicle pulls it, so that it is drawn in its travelling position */
+    default boolean isTowed()
+    {
+        return false;
+    }
+
     /** @return how far a leaping walker has drawn up its legs, from 0 on the ground to 1 */
     default float getLeapPose(float partialTick)
     {

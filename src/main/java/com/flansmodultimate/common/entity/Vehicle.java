@@ -25,6 +25,7 @@ import com.flansmodultimate.config.ModCommonConfig;
 import com.flansmodultimate.network.PacketHandler;
 import com.flansmodultimate.network.client.effects.*;
 import com.flansmodultimate.platform.entity.SynchedDataDefinition;
+import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import org.apache.commons.lang3.StringUtils;
@@ -51,6 +52,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /** Wheel-, track- and water-capable server vehicle simulation. */
@@ -75,6 +77,11 @@ public class Vehicle extends Driveable implements VehicleVisual
     private float leftTrackStep;
     @Getter
     private float rightTrackStep;
+    /** What it tows, and what tows it. */
+    @Getter(AccessLevel.PACKAGE)
+    private final TowHitch towHitch = new TowHitch(this);
+    /** The tick in which it last moved, so that a trailer follows once both have. */
+    private long movedAt = Long.MIN_VALUE;
     private int throttleDecayDelay;
     private boolean fixedThrottle;
     /** Progressive throttle lever state. Transient, and tracked per side. */
@@ -88,6 +95,9 @@ public class Vehicle extends Driveable implements VehicleVisual
     private boolean ammoRackDriverKilled;
     /** The fire a hit has started in the ammunition. Server-side. */
     private final AmmoFire ammoFire = new AmmoFire();
+    /** Entity ids of the trailer it pulls and of the vehicle that pulls it, or -1. */
+    private static final EntityDataAccessor<Integer> DATA_TRAILER = SynchedEntityData.defineId(Vehicle.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> DATA_TRACTOR = SynchedEntityData.defineId(Vehicle.class, EntityDataSerializers.INT);
     /** Seconds a smouldering ammunition fire leaves the crew, and above them the extinguishers left; 0 for no such fire. */
     private static final EntityDataAccessor<Integer> DATA_AMMO_FIRE = SynchedEntityData.defineId(Vehicle.class, EntityDataSerializers.INT);
     /** Entity events telling clients that a pulse of a cook-off throws up its column of fire, from the turret or the hull. */
@@ -223,7 +233,7 @@ public class Vehicle extends Driveable implements VehicleVisual
         float previousRightPhase = rightTrackProgress;
         if (isClamped())
             advanceAnimations(type, 0D, 0D, 0F);
-        else
+        else if (!isTowed())
             advanceAnimations(type, getX() - previousX, getZ() - previousZ, Mth.wrapDegrees(getYaw() - previousYaw));
         tickWalkerStompSounds(type, previousLeftPhase, previousRightPhase);
         tickAmmoFireWarning();
@@ -239,7 +249,190 @@ public class Vehicle extends Driveable implements VehicleVisual
             if (tickCount % 5 == 0)
                 updateFireControlElevation();
             tickDivingSupplies(type);
+            towHitch.tick();
         }
+        drawTrailer();
+    }
+
+    /** Whichever of the two ticks second moves the trailer, which then follows within the tick and is drawn without a jump. */
+    private void drawTrailer()
+    {
+        movedAt = level().getGameTime();
+        Vehicle tractor = getTractor();
+        if (tractor != null && tractor.movedAt == movedAt)
+            followTractor(tractor);
+        Vehicle trailer = getTrailer();
+        if (trailer != null && trailer.movedAt == movedAt && trailer.getTractor() == this)
+            trailer.followTractor(this);
+    }
+
+    private void followTractor(Vehicle tractor)
+    {
+        VehicleType type = getVehicleType();
+        if (type == null)
+            return;
+        double previousX = getX();
+        double previousZ = getZ();
+        float previousYaw = getYaw();
+        towHitch.follow(tractor);
+        advanceAnimations(type, getX() - previousX, getZ() - previousZ, Mth.wrapDegrees(getYaw() - previousYaw));
+        if (!level().isClientSide)
+            settleAfterPull();
+    }
+
+    /** Moves a towed vehicle along the ground by this much, on the wheels of its axle. */
+    void roll(Vec3 step)
+    {
+        VehicleType type = getVehicleType();
+        if (type == null)
+            return;
+        Vec3 velocity = applyVehicleVerticalPhysics(new Vec3(step.x, getDeltaMovement().y, step.z), type);
+        velocity = applyWheelContactPhysics(velocity, false, verticalGravity(type));
+        moveWithCollisions(new Vec3(step.x, velocity.y, step.z));
+    }
+
+    // Towing
+
+    @Override
+    public boolean isTowed()
+    {
+        return hasTractor();
+    }
+
+    boolean hasTractor()
+    {
+        return entityData.get(DATA_TRACTOR) >= 0;
+    }
+
+    boolean hasTrailer()
+    {
+        return entityData.get(DATA_TRAILER) >= 0;
+    }
+
+    /** @return the vehicle that pulls this one, or null. Either side. */
+    @Nullable
+    public Vehicle getTractor()
+    {
+        return hasTractor() && level().getEntity(entityData.get(DATA_TRACTOR)) instanceof Vehicle tractor ? tractor : null;
+    }
+
+    /** @return the vehicle this one pulls, or null. Either side. */
+    @Nullable
+    public Vehicle getTrailer()
+    {
+        return hasTrailer() && level().getEntity(entityData.get(DATA_TRAILER)) instanceof Vehicle trailer ? trailer : null;
+    }
+
+    void setTrailerEntity(@Nullable Vehicle trailer)
+    {
+        entityData.set(DATA_TRAILER, trailer == null ? -1 : trailer.getId());
+    }
+
+    /** Puts it into its travelling position behind this vehicle, or with null back into its firing position, which takes the crew a moment. Server side. */
+    void hitchTo(@Nullable Vehicle tractor)
+    {
+        entityData.set(DATA_TRACTOR, tractor == null ? -1 : tractor.getId());
+        if (tractor == null)
+        {
+            VehicleType type = getVehicleType();
+            int ticks = type == null ? 0 : type.getTowDeployTicks();
+            holdBank(false, ticks);
+            holdBank(true, ticks);
+            return;
+        }
+        releaseTieDown();
+        setThrottle(0F);
+        setTurretAim(0F, 0F);
+    }
+
+    @Override
+    protected void toggleDocking(@NotNull Player player)
+    {
+        towHitch.toggle(player);
+    }
+
+    @Override
+    protected boolean isFollowingHook()
+    {
+        return getTractor() != null;
+    }
+
+    @Override
+    protected boolean isHitchedTo(@NotNull Entity other)
+    {
+        return other == getTractor() || other == getTrailer();
+    }
+
+    /** The barrel stays in its travel lock. */
+    @Override
+    protected void setTurretAim(float yaw, float pitch)
+    {
+        if (isTowed())
+            super.setTurretAim(0F, 0F);
+        else
+            super.setTurretAim(yaw, pitch);
+    }
+
+    @Override
+    protected boolean isWheelDown(int index)
+    {
+        if (!isTowed())
+            return true;
+        Vec3 axle = towAxleLocal();
+        return axle == null || TowBar.isOnAxle(wheelLocal(index), axle);
+    }
+
+    /** On a trailer the gun stands higher, by what its wheels reach further down. */
+    @Override
+    protected double wheelAnchorLift()
+    {
+        VehicleType type = getVehicleType();
+        return isTowed() && type != null ? -type.getTowLift() : 0D;
+    }
+
+    private Vec3 wheelLocal(int index)
+    {
+        return worldToModelLocal(getWheelWorldPosition(index));
+    }
+
+    /** The middle of the axle it rolls on behind another vehicle, in the model's frame. */
+    @Nullable
+    Vec3 towAxleLocal()
+    {
+        VehicleType type = getVehicleType();
+        Vec3 eye = towEyeLocal();
+        if (type == null || eye == null)
+            return null;
+        List<Vec3> wheels = new ArrayList<>();
+        for (int index = 0; index < type.getWheelPositions().size(); index++)
+            wheels.add(wheelLocal(index));
+        return TowBar.axle(wheels, eye);
+    }
+
+    @Nullable
+    Vec3 towEyeLocal()
+    {
+        VehicleType type = getVehicleType();
+        return type == null || type.getTowEye() == null ? null : worldToModelLocal(legacyPointToWorld(type.getTowEye()));
+    }
+
+    Vec3 towEyePosition()
+    {
+        VehicleType type = getVehicleType();
+        return type == null || type.getTowEye() == null ? position() : legacyPointToWorld(type.getTowEye());
+    }
+
+    Vec3 towHookPosition()
+    {
+        VehicleType type = getVehicleType();
+        return type == null || type.getTowHook() == null ? position() : legacyPointToWorld(type.getTowHook());
+    }
+
+    /** What it weighs with its attachments and the trailer behind it. */
+    private double drawnMassKg(ResolvedVehiclePhysics physics)
+    {
+        Vehicle trailer = getTrailer();
+        return physics.massKg() + getMountedAttachments().massKg() + (trailer == null ? 0D : trailer.getImpulseMassKg());
     }
 
     @Override
@@ -249,6 +442,8 @@ public class Vehicle extends Driveable implements VehicleVisual
         data.define(DATA_FIRE_CONTROL_ELEVATION, 0F);
         data.define(DATA_OXYGEN, -1F);
         data.define(DATA_AMMO_FIRE, 0);
+        data.define(DATA_TRAILER, -1);
+        data.define(DATA_TRACTOR, -1);
     }
 
     @Override
@@ -258,6 +453,7 @@ public class Vehicle extends Driveable implements VehicleVisual
         if (tag.contains(NBT_OXYGEN, Tag.TAG_ANY_NUMERIC))
             entityData.set(DATA_OXYGEN, tag.getFloat(NBT_OXYGEN));
         ammoFire.load(tag);
+        towHitch.load(tag);
     }
 
     @Override
@@ -267,6 +463,7 @@ public class Vehicle extends Driveable implements VehicleVisual
         if (entityData.get(DATA_OXYGEN) >= 0F)
             tag.putFloat(NBT_OXYGEN, entityData.get(DATA_OXYGEN));
         ammoFire.save(tag);
+        towHitch.save(tag);
     }
 
     /** @return the oxygen ticks a diving vehicle's crew has left: a fresh one has its full supply */
@@ -612,6 +809,12 @@ public class Vehicle extends Driveable implements VehicleVisual
             setThrottle(0F);
             return;
         }
+        if (isTowed())
+        {
+            // The vehicle in front moves it, see drawTrailer().
+            setThrottle(0F);
+            return;
+        }
         if (followTieDown())
             return;
         VehicleType type = getVehicleType();
@@ -683,7 +886,7 @@ public class Vehicle extends Driveable implements VehicleVisual
         // Downhill its driver holds it back on the engine instead, so that it does not take a steep descent at road speed.
         if (derivedPhysics)
         {
-            float powerToWeight = physics.powerToWeightKwPerKg() * physics.massKg() / (physics.massKg() + getMountedAttachments().massKg());
+            float powerToWeight = physics.powerToWeightKwPerKg() * physics.massKg() / (float) drawnMassKg(physics);
             targetSpeed *= GroundSlopePhysics.propulsionFactor(getPitch(), Math.signum(normalizedThrottle), powerToWeight, physics.driveType(), surface.grip());
             targetSpeed *= GroundSlopePhysics.descentFactor(getPitch(), Math.signum(normalizedThrottle));
         }
@@ -796,7 +999,7 @@ public class Vehicle extends Driveable implements VehicleVisual
             velocity = enforceSpeedCap(velocity, ModCommonConfig.maxVehicleSpeedKmh());
 
         velocity = applyGroundFriction(current, velocity, effectiveThrottle, halting, tracked, pushed, derivedPhysics && drivetrain.isShifting() ? Math.abs(normalizedThrottle) : 0F, surface.grip());
-        moveWithCollisions(velocity);
+        moveWithCollisions(towHitch.holdBack(velocity));
 
         handleLandingImpact(type, descent);
 
@@ -915,7 +1118,7 @@ public class Vehicle extends Driveable implements VehicleVisual
     @Override
     public boolean supportsClientPrediction()
     {
-        return !getFlag(FLAG_TIED_DOWN) && !isPassenger();
+        return !getFlag(FLAG_TIED_DOWN) && !isPassenger() && !isTowed();
     }
 
     @Override
@@ -1083,7 +1286,7 @@ public class Vehicle extends Driveable implements VehicleVisual
 
         double terminal = physics.maxSpeedBlocksPerTick(speedScale);
         double power = physics.effectivePowerWatts();
-        double massKg = (double) physics.massKg() + getMountedAttachments().massKg();
+        double massKg = drawnMassKg(physics);
         // Demand against the direction still being travelled finds the gearbox
         // in neutral: the vehicle sheds its momentum before the opposite gear
         // engages, and that gear's clutch then takes up gradually.

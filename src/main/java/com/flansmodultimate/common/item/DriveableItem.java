@@ -147,6 +147,15 @@ public abstract class DriveableItem<T extends DriveableType, D extends Driveable
     }
 
     /** A ship's aircraft spots and weight limit, or that an aircraft can park on them, and a transport's troop hold. */
+    private void appendTowing(List<Component> tooltip)
+    {
+        if (configType.getTowHook() != null)
+            tooltip.add((configType.getTowCapacityKg() > 0F ? Component.translatable(TooltipKeys.TOWS_UP_TO, IFlanItem.formatFloat(configType.getTowCapacityKg())) : Component.translatable(TooltipKeys.TOWS))
+                .withStyle(ChatFormatting.DARK_BLUE));
+        if (configType.getTowEye() != null)
+            tooltip.add(Component.translatable(TooltipKeys.TOWABLE).withStyle(ChatFormatting.DARK_BLUE));
+    }
+
     private void appendCarrierLines(List<Component> tooltip)
     {
         if (configType.getTroopCapacity() > 0)
@@ -213,6 +222,9 @@ public abstract class DriveableItem<T extends DriveableType, D extends Driveable
             appendCarrierLines(tooltip);
             if (configType.getRepairRange() > 0F)
                 tooltip.add(Component.translatable(TooltipKeys.REPAIRS_NEARBY, IFlanItem.formatFloat(configType.getRepairRange())).withStyle(ChatFormatting.DARK_BLUE));
+            if (configType.getSupplyRange() > 0F)
+                tooltip.add(Component.translatable(TooltipKeys.SUPPLIES_NEARBY, IFlanItem.formatFloat(configType.getSupplyRange())).withStyle(ChatFormatting.DARK_BLUE));
+            appendTowing(tooltip);
             VehicleAttachments.appendHoverText(data, tooltip);
 
             float totalHealth = 0F;

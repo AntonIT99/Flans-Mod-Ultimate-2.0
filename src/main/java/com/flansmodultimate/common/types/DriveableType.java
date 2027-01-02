@@ -63,6 +63,7 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
     private static final float DEFAULT_ROUNDS_PER_MIN = 60F;
     private static final float DEFAULT_WHEEL_GROUND_CLEARANCE = 0.375F;
     private static final float MAX_REPAIR_RANGE = 32F;
+    private static final float MAX_SUPPLY_RANGE = 32F;
     /** No driveable rests this far below its origin, in blocks: a deeper measurement is not a resting height. */
     private static final float MAX_MEASURED_CONTACT_DEPTH = 8F;
     /** How far, in blocks, a {@code cannonRecoil} punch reaches, as in the Labjac fork. */
@@ -342,6 +343,8 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
     protected int shipRepairTime = 800;
     /** How far from its collision box a recovery vehicle repairs others while its own repair session runs, in blocks; 0 for none */
     protected float repairRange;
+    /** How far from it a supply vehicle hands out the ammunition and fuel in its cargo, in blocks; 0 for anything else. */
+    protected float supplyRange;
     protected float floatOffset;
     protected float bulletDetectionRadius = -1F;
     /**
@@ -461,6 +464,18 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
     /** {@code ClampPoint}: where an aircraft's clamp holds this vehicle, as its part boxes count; null for the middle of the core's top. */
     @Nullable
     protected Vec3 clampPoint;
+    /** {@code TowHook}: where this vehicle pulls others, in the coordinates of its wheels; null for none. */
+    @Nullable
+    protected Vec3 towHook;
+    /** {@code TowCapacity}: the heaviest trailer in kilograms; 0 for no limit. */
+    protected float towCapacityKg;
+    /** {@code TowEye}: where others pull this vehicle; null when it is not towed. */
+    @Nullable
+    protected Vec3 towEye;
+    /** {@code TowLift}: blocks by which its trailer lifts it off the ground while it is towed, given in model pixels. */
+    protected float towLift;
+    /** {@code TowDeployTime}: ticks until its weapons fire after it was unhitched, given in seconds. */
+    protected int towDeployTicks = 60;
     /** Labjac {@code centralControl}: the driver aims and fires the guns of seats nobody sits in, and can lock the passenger seats. */
     protected boolean centralControl;
     /** Labjac {@code canStab}: energy blades and thrown spears ({@code SwordEnergy}) strike this machine instead of passing through it to its crew. */
@@ -1267,6 +1282,13 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
         vehicleBaySize = baySize == null ? vehicleBaySize : new Vec3(baySize.x, baySize.y, baySize.z);
         Vector3f clamp = scaledVector("ClampPoint", null, file);
         clampPoint = clamp == null ? clampPoint : LegacyDriveableCoordinates.toLocal(clamp);
+        Vector3f hook = scaledVector("TowHook", null, file);
+        towHook = hook == null ? towHook : new Vec3(hook.x, hook.y, hook.z);
+        towCapacityKg = Math.max(0F, readValue("TowCapacity", towCapacityKg, file));
+        Vector3f eye = scaledVector("TowEye", null, file);
+        towEye = eye == null ? towEye : new Vec3(eye.x, eye.y, eye.z);
+        towLift = Math.max(0F, readValue("TowLift", towLift * 16F, file) / 16F);
+        towDeployTicks = Math.max(0, Math.round(readValue("TowDeployTime", towDeployTicks / 20F, file) * 20F));
         evilGolem = readValue("evilGolem", evilGolem, file);
         evilRange = Math.max(1, readValue("evilRange", evilRange, file));
         evilGravity = readValue("evilGravity", evilGravity, file);
@@ -1331,6 +1353,7 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
         repairTime = Math.max(1, readValue("RepairTime", repairTime, file));
         shipRepairTime = Math.max(1, readValue("ShipRepairTime", shipRepairTime, file));
         repairRange = Mth.clamp(readValue("RepairRange", repairRange, file), 0F, MAX_REPAIR_RANGE);
+        supplyRange = Mth.clamp(readValue("SupplyRange", supplyRange, file), 0F, MAX_SUPPLY_RANGE);
         floatOffset = readValue("FloatOffset", floatOffset, file);
         canMountEntity = readValue("CanMountEntity", canMountEntity, file);
         wheelStepHeight = aliasFloat(wheelStepHeight, file, "WheelRadius", "WheelStepHeight");

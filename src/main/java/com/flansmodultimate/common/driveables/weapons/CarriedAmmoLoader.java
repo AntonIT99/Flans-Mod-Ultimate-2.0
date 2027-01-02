@@ -1,5 +1,6 @@
 package com.flansmodultimate.common.driveables.weapons;
 
+import com.flansmodultimate.common.driveables.DriveableCargo;
 import com.flansmodultimate.common.item.ShootableItem;
 import com.flansmodultimate.platform.item.ItemStackData;
 import lombok.AccessLevel;
@@ -15,7 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Moves rounds a player carries into weapon slots. Only the hotbar and the main inventory count: the driveable's menu
+ * Moves rounds a player carries into weapon slots. Of a player only the hotbar and the main inventory count: the driveable's menu
  * does not show the offhand, so a client would not learn about rounds taken from there.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -102,7 +103,8 @@ public final class CarriedAmmoLoader
     private static List<ItemStack> carried(Container carrier, Item round)
     {
         List<ItemStack> stacks = new ArrayList<>();
-        for (int slot = 0; slot < Math.min(Inventory.INVENTORY_SIZE, carrier.getContainerSize()); slot++)
+        int slots = carrier instanceof DriveableCargo ? carrier.getContainerSize() : Math.min(Inventory.INVENTORY_SIZE, carrier.getContainerSize());
+        for (int slot = 0; slot < slots; slot++)
         {
             ItemStack stack = carrier.getItem(slot);
             if (!stack.isEmpty() && stack.is(round))

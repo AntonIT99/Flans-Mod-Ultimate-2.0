@@ -1319,12 +1319,12 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         return entityData.get(DATA_TROOPS_ABOARD);
     }
 
-    /** The pilot parks the aircraft on a nearby carrier spot, or leaves the spot it is parked on. Only aircraft dock. */
+    /** The pilot parks the aircraft on a nearby carrier spot, or leaves the spot it is parked on. Only aircraft dock; a ground vehicle hitches a trailer. */
     // Base implementation of a hook; the aircraft override uses the parameter.
     @SuppressWarnings("java:S1172")
     protected void toggleDocking(@NotNull Player player)
     {
-        // Nothing but an aircraft parks on a carrier.
+        // Nothing but an aircraft parks on a carrier, and nothing but a ground vehicle tows.
     }
 
     /** Lets go of the vehicles on its clamps and in its bays. Only aircraft carry any. */
@@ -1823,7 +1823,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             prevRoll = clientVisualRoll;
             prevTurretYaw = clientVisualTurretYaw;
             prevTurretPitch = clientVisualTurretPitch;
-            if (prediction == null)
+            if (prediction == null && !isFollowingHook())
                 tickClientTransformInterpolation();
             tickClientTurretInterpolation();
         }
@@ -1910,6 +1910,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         updateFlares();
         tickRepairs();
         refuelFromInventory();
+        FieldSupply.tick(this);
         updateRiderVisibility();
         updateEngineState();
         updateLockOnTargeting();
@@ -2040,6 +2041,35 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     protected final boolean isPredictingMovement()
     {
         return prediction != null;
+    }
+
+    /** Whether another vehicle draws it along, which then moves it on both sides, and its weapons are stowed. */
+    protected boolean isFollowingHook()
+    {
+        return false;
+    }
+
+    /** Whether the other one is coupled to it, so that the two do not push each other. */
+    // Base implementation of a hook; the ground vehicle override uses the parameter.
+    @SuppressWarnings("java:S1172")
+    protected boolean isHitchedTo(@NotNull Entity other)
+    {
+        return false;
+    }
+
+    /** Whether this wheel rests on the ground where the terrain allows it. */
+    // Base implementation of a hook; the ground vehicle override uses the parameter.
+    @SuppressWarnings("java:S1172")
+    protected boolean isWheelDown(int index)
+    {
+        return true;
+    }
+
+    /** Puts right what depends on the position after something else than its own tick moved it. Server side. */
+    void settleAfterPull()
+    {
+        externalImpulses.settle(getDeltaMovement());
+        updateProxyPositions();
     }
 
     /** Whether the driver's client may predict this driveable's movement. */
@@ -2520,7 +2550,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
 
     protected boolean canFireWeaponBank(boolean secondary)
     {
-        if (isEngineDisabled() || configType != null && weaponHeat.locked(configType.getOverheatLimit()) || ticksRepairing > 0 || !epicShipWeaponsAllowed())
+        if (isFollowingHook() || isEngineDisabled() || configType != null && weaponHeat.locked(configType.getOverheatLimit()) || ticksRepairing > 0 || !epicShipWeaponsAllowed())
             return false;
         if (configType == null || !configType.isWorksUnderWater() && isUnderWater())
             return false;
@@ -2845,7 +2875,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
      * Holds a bank up for a reload: the cooldown that gates firing, and alongside
      * it the reload portion of that cooldown, which is what the crew is shown.
      */
-    private void holdBank(boolean secondary, float reloadTicks)
+    protected void holdBank(boolean secondary, float reloadTicks)
     {
         int index = secondary ? 1 : 0;
         bankReloadTicks[index] = Math.max(bankReloadTicks[index], reloadTicks);
@@ -4357,7 +4387,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     /** One shot from a seat gun. Returns false when the seat had nothing to fire. */
     private boolean firePassengerGun(Seat seat, SeatInfo info, GunType gun, int index)
     {
-        if (configType != null && weaponHeat.locked(configType.getOverheatLimit()) || ticksRepairing > 0 || !epicShipWeaponsAllowed())
+        if (isFollowingHook() || configType != null && weaponHeat.locked(configType.getOverheatLimit()) || ticksRepairing > 0 || !epicShipWeaponsAllowed())
             return false;
         DriveableData data = initializedData();
         int ammoSlot = info.getGunnerID();
@@ -8987,7 +9017,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         for (int index = 0; index < configType.getWheelPositions().size(); index++)
         {
             DriveablePosition definition = configType.getWheelPosition(index);
-            if (definition == null || !isPartIntact(definition.getPart()))
+            if (definition == null || !isPartIntact(definition.getPart()) || !isWheelDown(index))
                 continue;
             Vec3 local = LegacyDriveableCoordinates.toLocal(definition.getPosition()).scale(scale);
             BlockHitResult carrying = sampler.add(getWheelWorldPosition(index), LegacyDriveableCoordinates.legacyForwardCoordinate(local), LegacyDriveableCoordinates.legacyRightCoordinate(local),
@@ -9221,7 +9251,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         double reach = Math.min(1.5D, horizontalSpeed + 0.25D);
         AABB contactBox = getBoundingBox().inflate(reach, 0.25D, reach);
         double selfMass = getImpulseMassKg();
-        for (Entity entity : level().getEntities(this, contactBox, candidate -> candidate instanceof IMassiveEntity && candidate.isAlive() && !isPartOfThis(candidate)))
+        for (Entity entity : level().getEntities(this, contactBox, candidate -> candidate instanceof IMassiveEntity && candidate.isAlive() && !isPartOfThis(candidate) && !isHitchedTo(candidate)))
         {
             Vec3 normal = new Vec3(entity.getX() - getX(), 0D, entity.getZ() - getZ());
             if (normal.lengthSqr() < 1.0E-6D)
@@ -9266,7 +9296,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         boolean squash = shouldSquashEntities();
         double squashMassKg = squash ? getImpulseMassKg() : 0D;
         AABB impactBox = getBoundingBox().inflate(Math.min(1.5D, horizontalSpeed + 0.25D), 0.25D, Math.min(1.5D, horizontalSpeed + 0.25D));
-        for (Entity entity : level().getEntities(this, impactBox, candidate -> candidate.isAlive() && !isPartOfThis(candidate)))
+        for (Entity entity : level().getEntities(this, impactBox, candidate -> candidate.isAlive() && !isPartOfThis(candidate) && !isHitchedTo(candidate)))
         {
             // Projectiles use their own hit tracing, not the driveable's coarse entity push.
             // Pushing a newly dropped bomb here reverses its inherited aircraft velocity.

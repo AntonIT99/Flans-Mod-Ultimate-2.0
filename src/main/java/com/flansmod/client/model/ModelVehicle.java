@@ -7,6 +7,7 @@ import com.flansmodultimate.common.driveables.*;
 import com.flansmodultimate.common.driveables.collision.CollisionBox;
 import com.flansmodultimate.common.driveables.physics.TrackAnimationPhysics;
 import com.flansmodultimate.common.driveables.visual.DriveableVisual;
+import com.flansmodultimate.common.driveables.visual.VehicleVisual;
 import com.flansmodultimate.common.driveables.weapons.ShootPoint;
 import com.flansmodultimate.common.types.DriveableType;
 import com.flansmodultimate.common.types.VehicleType;
@@ -60,6 +61,11 @@ public class ModelVehicle extends ModelDriveable
     /** Draws the links of one fancy track rotated by 180 degrees around Y */
     public boolean flipLeftFancyTrack;
 
+    /** What a towed gun shows only ready to fire, such as spread trails, and only behind another vehicle, such as closed trails or a trailer. */
+    public ModelRendererTurbo[] firingPositionModel = new ModelRendererTurbo[0];
+    public ModelRendererTurbo[] travellingPositionModel = new ModelRendererTurbo[0];
+    /** The wheels of the trailer that a gun is towed on. */
+    public ModelRendererTurbo[] travellingWheelModel = new ModelRendererTurbo[0];
     public ModelRendererTurbo[] bodyDoorOpenModel = new ModelRendererTurbo[0];
     public ModelRendererTurbo[] bodyDoorCloseModel = new ModelRendererTurbo[0];
     /** Infantry riding on the hull (TaP tank desant models); drawn and damaged with the body */
@@ -469,6 +475,11 @@ public class ModelVehicle extends ModelDriveable
         renderTinted(driveable, EnumDriveablePart.LEFT_SKIRT, leftSkirtModel, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
         renderTinted(driveable, EnumDriveablePart.CORE, state.doorProgress() >= 0.5F ? bodyDoorOpenModel : bodyDoorCloseModel, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue,
             alpha, scale, renderPass);
+        boolean towed = driveable instanceof VehicleVisual vehicle && vehicle.isTowed();
+        renderTinted(driveable, EnumDriveablePart.CORE, towed ? travellingPositionModel : firingPositionModel, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale,
+            renderPass);
+        if (towed)
+            renderWheelIfIntact(driveable, EnumDriveablePart.CORE, travellingWheelModel, wheelSpin, 0F, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
         renderTinted(driveable, EnumDriveablePart.CORE, infantryModel, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
 
         if (driveable.isPartDrawn(EnumDriveablePart.TURRET))
@@ -520,6 +531,7 @@ public class ModelVehicle extends ModelDriveable
     {
         renderPart(bodyModel, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
         renderPart(bodyDoorCloseModel, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
+        renderPart(firingPositionModel, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
         renderPart(infantryModel, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
         renderPreviewGuns(driveableType, GunMountFilter.BODY, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
         renderPart(leftBackWheelModel, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
@@ -1102,6 +1114,9 @@ public class ModelVehicle extends ModelDriveable
         flip(rightAnimTrackModel4);
         flip(leftAnimTrackModel4);
         flip(fancyTrackModel2);
+        flip(firingPositionModel);
+        flip(travellingPositionModel);
+        flip(travellingWheelModel);
         flip(bodyDoorOpenModel);
         flip(bodyDoorCloseModel);
         flip(infantryModel);
@@ -1157,6 +1172,9 @@ public class ModelVehicle extends ModelDriveable
         translate(rightAnimTrackModel4, x, y, z);
         translate(leftAnimTrackModel4, x, y, z);
         translate(fancyTrackModel2, x, y, z);
+        translate(firingPositionModel, x, y, z);
+        translate(travellingPositionModel, x, y, z);
+        translate(travellingWheelModel, x, y, z);
         translate(bodyDoorOpenModel, x, y, z);
         translate(bodyDoorCloseModel, x, y, z);
         translate(infantryModel, x, y, z);

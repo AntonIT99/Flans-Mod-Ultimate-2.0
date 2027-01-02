@@ -122,6 +122,7 @@ public final class KeyInputHandler
     private static final KeyMapping surfaceKey = key("vehicle.surface", InputConstants.KEY_G, EnumKeyConflictContext.VEHICLE, CATEGORY_VEHICLES);
     // M docks an aircraft; in a ground vehicle it puts the troops out. Neither context is live with the other.
     private static final KeyMapping deployTroopsKey = key("vehicle.deploy_troops", InputConstants.KEY_M, EnumKeyConflictContext.VEHICLE, CATEGORY_VEHICLES);
+    private static final KeyMapping hitchKey = key("vehicle.hitch", InputConstants.KEY_J, EnumKeyConflictContext.VEHICLE, CATEGORY_VEHICLES);
     private static final KeyMapping recallTroopsKey = key("vehicle.recall_troops", InputConstants.KEY_COMMA, EnumKeyConflictContext.VEHICLE, CATEGORY_VEHICLES);
     private static final KeyMapping vehicleZoomKey = mouseKey("vehicle.zoom", GLFW.GLFW_MOUSE_BUTTON_MIDDLE, EnumKeyConflictContext.DRIVEABLE, CATEGORY_DRIVEABLES);
     private static final KeyMapping cycleSightKey = key("driveable.cycle_sight", InputConstants.KEY_B, EnumKeyConflictContext.DRIVEABLE, CATEGORY_DRIVEABLES);
@@ -181,7 +182,7 @@ public final class KeyInputHandler
     /** Ground binds plus the persistent throttle lever that only vehicles answer. */
     private static final List<KeyMapping> VEHICLE_BINDS = List.of(driveForwardKey, driveBackwardKey, steerLeftKey, steerRightKey, brakeKey, decreaseVehicleThrottleKey, increaseVehicleThrottleKey,
         vehicleZoomKey, cycleSightKey, rangefinderKey, resetRangeKey, opticsEditorKey, driveableInventoryKey, primaryKey, primaryAlternativeKey, secondaryKey, secondaryAlternativeKey, changeSeatKey,
-        doorKey, engineKey, flareKey, repairKey, driveablePlayerInventoryKey, turretStabilizerKey, diveKey, surfaceKey, deployTroopsKey, recallTroopsKey, radarKey, extendedHudKey, shellCameraKey);
+        doorKey, engineKey, flareKey, repairKey, driveablePlayerInventoryKey, turretStabilizerKey, diveKey, surfaceKey, hitchKey, deployTroopsKey, recallTroopsKey, radarKey, extendedHudKey, shellCameraKey);
     /** Binds that claim their key only in a driveable with central gun control. */
     private static final List<KeyMapping> CENTRAL_GUN_BINDS = List.of(fireEmptyGunsKey, lockPassengersKey);
     private static final List<KeyMapping> SHARED_GUN_BINDS = List.of(fireEmptyGunsKey);
@@ -198,7 +199,7 @@ public final class KeyInputHandler
      * but not consumeClick, so a press made outside the context stays queued and
      * would fire the moment the player mounts. These are drained instead.
      */
-    private static final List<KeyMapping> CLICK_BINDS = List.of(driveableInventoryKey, changeSeatKey, doorKey, engineKey, flareKey, repairKey, controlModeKey, gearKey, airBrakeKey, afterburnerKey, modeKey, hoverKey, autopilotKey, crashPreventionKey, dockKey,
+    private static final List<KeyMapping> CLICK_BINDS = List.of(driveableInventoryKey, changeSeatKey, doorKey, engineKey, flareKey, repairKey, controlModeKey, gearKey, airBrakeKey, afterburnerKey, modeKey, hoverKey, autopilotKey, crashPreventionKey, dockKey, hitchKey,
         driveablePlayerInventoryKey, vehicleZoomKey, cycleSightKey, rangefinderKey, resetRangeKey, opticsEditorKey, turretStabilizerKey, radarKey, extendedHudKey, shellCameraKey, lockPassengersKey);
 
     private static final int[] LEGACY_KEYS = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 34};
@@ -365,6 +366,7 @@ public final class KeyInputHandler
         register.accept(turretStabilizerKey);
         register.accept(diveKey);
         register.accept(surfaceKey);
+        register.accept(hitchKey);
         register.accept(deployTroopsKey);
         register.accept(recallTroopsKey);
         register.accept(vehicleZoomKey);
@@ -871,7 +873,7 @@ public final class KeyInputHandler
                 edgeMask |= DriveableInput.HOVER;
                 MouseInputHandler.resetFlightControls();
             }
-            if (dockKey.consumeClick())
+            if (dockKey.consumeClick() || hitchKey.consumeClick())
                 edgeMask |= DriveableInput.DOCK;
             if (repairKey.consumeClick())
                 edgeMask |= DriveableInput.REPAIR;

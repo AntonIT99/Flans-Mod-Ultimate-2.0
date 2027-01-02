@@ -4,6 +4,8 @@ import com.flansmodultimate.config.Category;
 import com.flansmodultimate.content.ContentPack;
 import org.junit.jupiter.api.Test;
 
+import net.minecraft.world.phys.Vec3;
+
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -28,6 +30,25 @@ class VehicleTypeSteeringTest
         assertEquals(8F, vehicle("RepairRange 8").getRepairRange());
         assertEquals(0F, vehicle("RepairRange -3").getRepairRange());
         assertEquals(32F, vehicle("RepairRange 500").getRepairRange());
+        assertEquals(0F, vehicle("Driver 0 0 0").getSupplyRange());
+        assertEquals(10F, vehicle("SupplyRange 10").getSupplyRange());
+        assertEquals(32F, vehicle("SupplyRange 500").getSupplyRange());
+    }
+
+    @Test
+    void towPointsAreGivenInModelUnits()
+    {
+        VehicleType plain = vehicle("Driver 0 0 0");
+        assertNull(plain.getTowHook());
+        assertNull(plain.getTowEye());
+        VehicleType truck = vehicle("TowHook -40 8 0", "TowCapacity 2000");
+        assertEquals(new Vec3(-2.5D, 0.5D, 0D), truck.getTowHook());
+        assertEquals(2000F, truck.getTowCapacityKg());
+        VehicleType gun = vehicle("TowEye -32 4 0", "TowLift 8", "TowDeployTime 5");
+        assertEquals(new Vec3(-2D, 0.25D, 0D), gun.getTowEye());
+        assertEquals(0.5F, gun.getTowLift());
+        assertEquals(0F, plain.getTowLift());
+        assertEquals(100, gun.getTowDeployTicks());
     }
 
     @Test

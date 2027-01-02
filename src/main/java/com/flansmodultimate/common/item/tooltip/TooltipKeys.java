@@ -64,6 +64,10 @@ public final class TooltipKeys
     public static final String DURABILITY = "tooltip.flansmodultimate.durability";
     public static final String REPAIR_AMOUNT = "tooltip.flansmodultimate.repair_amount";
     public static final String REPAIRS_NEARBY = "tooltip.flansmodultimate.repairs_nearby";
+    public static final String SUPPLIES_NEARBY = "tooltip.flansmodultimate.supplies_nearby";
+    public static final String TOWS = "tooltip.flansmodultimate.tows";
+    public static final String TOWS_UP_TO = "tooltip.flansmodultimate.tows_up_to";
+    public static final String TOWABLE = "tooltip.flansmodultimate.towable";
     public static final String TOOL_USES = "tooltip.flansmodultimate.tool_uses";
     public static final String TOOL_USES_UNLIMITED = "tooltip.flansmodultimate.tool_uses.unlimited";
     public static final String TREATS_LIGHT_BLEEDING = "tooltip.flansmodultimate.medicine.light";
