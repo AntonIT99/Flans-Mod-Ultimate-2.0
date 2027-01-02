@@ -36,9 +36,6 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
-          fetch-tags: true
 
       # The last JDK becomes JAVA_HOME and runs Gradle; the toolchain of each project finds its own.
       - name: Setup JDK 17 and 21
@@ -82,9 +79,6 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
-          fetch-tags: true
 
       - name: Checkout Wolff Star Wars Pack
         uses: actions/checkout@v5
