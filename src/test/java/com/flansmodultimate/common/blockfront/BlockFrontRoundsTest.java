@@ -63,6 +63,7 @@ class BlockFrontRoundsTest
     private static Driveable driveable(double distance)
     {
         Driveable driveable = mock(Driveable.class);
+        when(driveable.isAlive()).thenReturn(true);
         DriveableType type = mock(DriveableType.class);
         when(driveable.getConfigType()).thenReturn(type);
         DriveableHit hit = mock(DriveableHit.class);

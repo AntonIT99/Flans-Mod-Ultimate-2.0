@@ -158,6 +158,7 @@ class ImmersiveBulletsTest
     private Driveable driveable(double distance)
     {
         Driveable driveable = mock(Driveable.class);
+        when(driveable.isAlive()).thenReturn(true);
         DriveableHit hit = mock(DriveableHit.class);
         DriveableType type = mock(DriveableType.class);
         when(driveable.getConfigType()).thenReturn(type);
