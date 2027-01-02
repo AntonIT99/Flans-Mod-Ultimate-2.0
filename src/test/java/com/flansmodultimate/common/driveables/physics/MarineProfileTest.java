@@ -79,4 +79,21 @@ class MarineProfileTest
         IContentProvider pack = new ContentPack("test", Path.of("build", "test-packs", "marine"));
         return RealWorldSpecReader.read(new TypeFile("testHull", EnumType.PLANE, pack, List.of(lines)));
     }
+
+    /** A battleship has little power for her weight: any further drag per tick would hold her far below her speed. */
+    @Test
+    void aHeavyHullReachesHerAuthoredSpeedAfloat()
+    {
+        double powerW = 112.0E6D;
+        double massKg = 50.3E6D;
+        double terminal = VehiclePhysicsUnits.kmhToBlocksPerTick(57F);
+        double speed = 0D;
+        for (int tick = 0; tick < 20 * 300; tick++)
+        {
+            double budget = GroundPropulsionPhysics.accelerationBlocksPerTickSquared(speed, powerW, massKg, terminal, 0.35D);
+            speed = GroundPropulsionPhysics.approach(speed, terminal, budget, 0D) * GroundPropulsionPhysics.flotationHorizontalDrag(true);
+        }
+        assertEquals(terminal, speed, terminal * 0.05D);
+        assertEquals(0.92D, GroundPropulsionPhysics.flotationHorizontalDrag(false));
+    }
 }

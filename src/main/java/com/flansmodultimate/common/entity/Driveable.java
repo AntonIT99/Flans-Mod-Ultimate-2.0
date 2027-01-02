@@ -8851,7 +8851,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
                 if (Double.isFinite(surface))
                 {
                     double corrected = MarineDraftPhysics.verticalVelocity(carried, bottom, surface, draft, ceiling);
-                    double drag = ModPhysics.dragRetention(0.92D, level());
+                    double drag = ModPhysics.dragRetention(GroundPropulsionPhysics.flotationHorizontalDrag(physics.hasMarineProfile()), level());
                     return applyEpicShipFlotation(new Vec3(velocity.x, corrected, velocity.z).multiply(drag, 1D, drag));
                 }
             }

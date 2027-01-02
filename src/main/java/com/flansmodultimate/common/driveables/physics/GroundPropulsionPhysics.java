@@ -25,6 +25,8 @@ import com.flansmodultimate.common.physics.ModPhysics;
  */
 public final class GroundPropulsionPhysics
 {
+    private static final double LEGACY_FLOTATION_DRAG = 0.92D;
+
     private GroundPropulsionPhysics() {}
 
     /**
@@ -177,6 +179,16 @@ public final class GroundPropulsionPhysics
             return 1D;
         double configured = Float.isFinite(legacyDrag) ? Math.max(0F, legacyDrag) : 1D;
         return Math.max(0.75D, Math.min(0.995D, 0.98D - Math.max(0D, configured - 1D) * 0.01D));
+    }
+
+    /**
+     * Horizontal drag of the water on a floating hull. A ship with a marine profile already meets a resistance that
+     * balances at her authored top speed; the flat share on top would hold a heavy hull with little power for her
+     * weight to a walking pace.
+     */
+    public static double flotationHorizontalDrag(boolean marineProfile)
+    {
+        return marineProfile ? 1D : LEGACY_FLOTATION_DRAG;
     }
 
     /**

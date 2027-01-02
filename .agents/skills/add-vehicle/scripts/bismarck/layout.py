@@ -21,7 +21,6 @@ SEAT = {"10.5 cm": (-.2, -.63, -.75), "3.7 cm": (.3, -.88, -.75), "quad": (-.97,
 PARTS = {"lightA": "superstructure", "lightB": "conningTower", "lightC": "superstructure", "lightD": "superstructure", "quad": "bridge", "singleA": "deck", "singleB": "conningTower",
          "singleC": "hangar", "singleD": "aftTower", "singleE": "aftTower", "singleF": "deck"}
 # side by side: number of barrels and metres between them. The quad mount has two pairs one above the other, which fire as two
-BARRELS = {"38 cm": (2, 3.74), "15 cm": (2, 1.66), "10.5 cm": (2, .54), "3.7 cm": (2, .4), "quad": (2, .72)}
 EYE, MUZZLE = 18 / 16, 21.6 / 16
 
 
@@ -65,15 +64,16 @@ def seats():
     out, parts = [], part_names()
     for n, (name, (_, pivot, rest)) in enumerate(TURRETS.items(), 1):
         k, c = kind(name), np.array(pivot)
-        at = c + SEAT[k] if k in SEAT else np.array((c[0] - 2, bounds(name)[1][1] + .3 - EYE, c[2]))
+        # where the gunner sits while the mount points over the bow, then turned with it to the middle of its arc, from which the game carries the seat round
+        ahead, up, right = SEAT[k] if k in SEAT else (-2, bounds(name)[1][1] + .3 - EYE - c[1], 0)
+        cos, sin = np.cos(np.radians(rest)), np.sin(np.radians(rest))
+        at = c + (ahead * cos - right * sin, up, ahead * sin + right * cos)
         if abs(rest) == 90:
             arc = (0, 180) if rest > 0 else (-180, 0)
         else:
             arc = (rest - 145, rest + 145) if k == "38 cm" else (rest - 135, rest + 135)
         out += [f"Passenger {n} {units(*at)} {parts[name]} {number(arc[0])} {number(arc[1])} {PITCH[k][0]} {PITCH[k][1]} {GUN[k]} PassengerGun{n}", f"PassengerTurnAxis {n} {units(*c)}",
                 f"GunOrigin {n} {units(c[0] + BARREL[k], c[1] - MUZZLE, c[2])}", f"PassengerAimSpeed {n} {SPEED[k][0]} {SPEED[k][1]} 0"]
-        if k in BARRELS:
-            out += [f"barrels {n} {BARRELS[k][0]}", f"barrelSpread {n} {BARRELS[k][1]}"]
     return out
 
 
@@ -157,14 +157,15 @@ def collision():
 
 
 def particles():
-    heavy = ["largeexplode 0 0 0", "largeexplode 0.25 0 0", "explode 1.55 0 0", "flansmod.fmflame 1.9 0 0", "flansmod.fmflame 1.35 0.12 0.1", "flansmod.fmflame 1.3 -0.11 -0.11", "flansmod.fmflame 0.95 0.09 -0.16",
-             "flansmod.fmflame 0.9 -0.08 0.17", "largesmoke 0.58 0.14 0.12", "largesmoke 0.56 -0.13 -0.13", "largesmoke 0.5 0.1 -0.18", "largesmoke 0.48 -0.09 0.19", "largesmoke 0.42 0.18 0",
-             "largesmoke 0.4 -0.17 0", "cloud 0.1 0.18 0.22", "cloud 0.1 0.18 -0.22", "cloud 0.09 -0.17 0.23", "cloud 0.09 -0.17 -0.23", "cloud 0.07 0 0.28", "cloud 0.07 0 -0.28"]
-    middle = ["largeexplode 0 0 0", "explode 1.4 0 0", "flansmod.fmflame 1.7 0 0", "flansmod.fmflame 1.25 0.1 0.08", "flansmod.fmflame 1.18 -0.09 -0.09", "largesmoke 0.52 0.12 0.1", "largesmoke 0.5 -0.11 -0.11",
-              "largesmoke 0.44 0.08 -0.16", "cloud 0.09 0.13 0.18", "cloud 0.09 -0.12 -0.19"]
-    blast = {"38 cm": heavy, "15 cm": middle, "10.5 cm": ["explode 0.9 0 0", "flansmod.fmflame 0.9 0 0", "smoke 0.35 0.06 0.06", "smoke 0.35 -0.06 -0.06"],
-             "3.7 cm": ["flansmod.fmflame 0.5 0 0", "smoke 0.2 0.03 0"], "quad": ["flansmod.fmflame 0.4 0 0", "smoke 0.15 0.02 0"], "2 cm": ["flansmod.fmflame 0.4 0 0", "smoke 0.15 0.02 0"]}
-    return [f"ShootParticlesPassenger {n} {line}" for n, name in enumerate(TURRETS, 1) for line in blast[kind(name)]]
+    """Muzzle blasts: name, metres ahead of and above the muzzle, speed ahead, up and to the side. The blast of a 38 cm gun is a fireball longer than the barrel with a cloud of smoke before it."""
+    fire, cloud, smoke = "flansmod.fireexplosion", "flansmod.rocketexhaust", "flansmod.shipsmoke"
+    blast = {"38 cm": [f"{fire} {ahead} {up} {speed} {up / 8} {side}" for ahead, up, speed, side in
+                       ((.5, 0, .1, 0), (1.5, .3, .15, .05), (2.5, -.4, .2, -.07), (3.5, .6, .25, .09), (4.5, -.5, .3, .1), (5, .2, .3, -.14), (6, 0, .4, 0), (7, .5, .4, .06), (8, -.2, .5, -.05))]
+             + [f"{cloud} 8 0 .2 .02 0"] + [f"{smoke} {ahead} {up} {speed} .02 {side}" for ahead, up, speed, side in ((2, 0, .06, .03), (4, .6, .1, -.05), (6, -.4, .14, .06), (8, .4, .18, -.03), (10, 0, .22, .02))],
+             "15 cm": [f"{fire} .3 0 .1 0 0", f"{fire} 1.3 .2 .2 .02 .04", f"{fire} 2.3 -.2 .3 -.02 -.05", f"{fire} 3.3 0 .4 0 0", f"{smoke} 1.5 0 .08 .02 .03", f"{smoke} 3 .3 .14 .02 -.03", f"{smoke} 4.5 0 .2 .02 0"],
+             "10.5 cm": [f"{fire} .3 0 .15 0 0", f"{fire} 1.3 0 .3 0 0", f"{smoke} 2 0 .12 .02 0"],
+             "3.7 cm": ["flansmod.fmflame 0 0 .5 0 0", "smoke 0 0 .2 .03 0"], "quad": ["flansmod.fmflame 0 0 .4 0 0", "smoke 0 0 .15 .02 0"], "2 cm": ["flansmod.fmflame 0 0 .4 0 0", "smoke 0 0 .15 .02 0"]}
+    return [line for n, name in enumerate(TURRETS, 1) for line in [f"PassengerHasParticles {n} true"] + [f"PassengerShootParticles {n} {row}" for row in blast[kind(name)]]]
 
 
 def armour():
