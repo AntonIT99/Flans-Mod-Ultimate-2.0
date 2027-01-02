@@ -112,7 +112,7 @@ class DistantImpostorPassGlTest
             // A red dot one block across in the lower left corner
             List<DistantImpostorPass.Dot> dots = List.of(new DistantImpostorPass.Dot(DistantImpostorPass.Quad.plain(0, 1F, 1F, new Vector3f(-4F, -4F, -5F), new Vector3f(0.5F, 0F, 0F),
                 new Vector3f(0F, 0.5F, 0F), 0F, 0F, 0F, 0F, 1F), 0xFFFF0000));
-            pass.draw(new IDistantImpostorPass.Frame(projection, color, depth, reverseZ, 0F), quads, dots, new float[]{0.5F, 1F, 1F}, false);
+            pass.draw(new IDistantImpostorPass.Frame(projection, color, depth, reverseZ, 0F), quads, dots, List.of(), new float[]{0.5F, 1F, 1F}, false);
             assertEquals(GL_NO_ERROR, glGetError());
 
             assertEquals(sentinelFramebuffer, glGetInteger(GL_DRAW_FRAMEBUFFER_BINDING));
@@ -156,15 +156,31 @@ class DistantImpostorPassGlTest
             glBindFramebuffer(GL_READ_FRAMEBUFFER, target);
             List<DistantImpostorPass.Quad> lit = new ArrayList<>(List.of(new DistantImpostorPass.Quad(atlas, 8F, 8F, new Vector3f(0F, 0F, -4F), new Vector3f(1.6F, 0F, 0F),
                 new Vector3f(0F, 1.6F, 0F), 0.0625F, 0.9375F, 0.0625F, 0.9375F, 1F, normals, new Quaternionf().rotateX((float) Math.PI))));
-            pass.draw(new IDistantImpostorPass.Frame(projection, color, depth, reverseZ, 0F), lit, List.of(), new float[]{0.5F, 1F, 1F}, false);
+            pass.draw(new IDistantImpostorPass.Frame(projection, color, depth, reverseZ, 0F), lit, List.of(), List.of(), new float[]{0.5F, 1F, 1F}, false);
             assertEquals(GL_NO_ERROR, glGetError());
             assertPixel(40, 30, 51, 255);
             // Upright it keeps the light it was captured under
             lit = new ArrayList<>(List.of(new DistantImpostorPass.Quad(atlas, 8F, 8F, new Vector3f(0F, 0F, -3F), new Vector3f(1.2F, 0F, 0F), new Vector3f(0F, 1.2F, 0F), 0.0625F, 0.9375F, 0.0625F,
                 0.9375F, 1F, normals, new Quaternionf())));
-            pass.draw(new IDistantImpostorPass.Frame(projection, color, depth, reverseZ, 0F), lit, List.of(), new float[]{0.5F, 1F, 1F}, false);
+            pass.draw(new IDistantImpostorPass.Frame(projection, color, depth, reverseZ, 0F), lit, List.of(), List.of(), new float[]{0.5F, 1F, 1F}, false);
             assertEquals(GL_NO_ERROR, glGetError());
             assertPixel(40, 30, 128, 255);
+
+            // A model's own surface nearer still, facing up: lit in full upright and by its ambient share upside down, cut out like its skin
+            float[][] corners = {{-0.8F, -0.8F, 0F, 0.0625F, 0.9375F, 0.8F, -0.8F, 0F, 0.9375F, 0.9375F, 0.8F, 0.8F, 0F, 0.9375F, 0.0625F, -0.8F, 0.8F, 0F, 0.0625F, 0.0625F}};
+            DistantImpostorPass.Mesh mesh = DistantImpostorPass.Mesh.of(corners, new float[][]{{0F, 1F, 0F, 0F, 1F, 0F, 0F, 1F, 0F, 0F, 1F, 0F}});
+            Vector3f white = new Vector3f(1F, 1F, 1F);
+            pass.draw(new IDistantImpostorPass.Frame(projection, color, depth, reverseZ, 0F), new ArrayList<>(), List.of(),
+                List.of(new DistantImpostorPass.Solid(mesh, 0, atlas, new Vector3f(0F, 0F, -2F), new Quaternionf().rotateX((float) Math.PI), white)), new float[]{0.5F, 1F, 1F}, false);
+            assertEquals(GL_NO_ERROR, glGetError());
+            assertPixel(40, 30, 51, 255);
+            assertPixel(24, 30, 0, 0);
+            assertPixel(40, 44, 0, 0);
+            pass.draw(new IDistantImpostorPass.Frame(projection, color, depth, reverseZ, 0F), new ArrayList<>(), List.of(),
+                List.of(new DistantImpostorPass.Solid(mesh, 0, atlas, new Vector3f(0F, 0F, -1.9F), new Quaternionf(), white)), new float[]{0.5F, 1F, 1F}, false);
+            assertEquals(GL_NO_ERROR, glGetError());
+            assertPixel(40, 30, 128, 255);
+            mesh.close();
         }
         finally
         {

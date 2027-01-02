@@ -8,6 +8,7 @@ import com.flansmodultimate.client.model.ModelPreloader;
 import com.flansmodultimate.client.render.entity.DriveableAnimationHistory;
 import com.flansmodultimate.client.render.entity.DriveableImpostorCache;
 import com.flansmodultimate.client.render.entity.DriveableRenderer;
+import com.flansmodultimate.client.render.texture.PackTextures;
 import com.flansmodultimate.client.render.thermal.ThermalVision;
 import com.flansmodultimate.common.driveables.EnumDriveablePart;
 import com.flansmodultimate.common.driveables.damage.DamageVisualCurves;
@@ -77,6 +78,10 @@ public final class DistantContactsClient
 
         /** Whether {@link #atlas()} holds a picture to draw the shape from, rather than its boxes. */
         boolean hasImpostor();
+
+        /** What the shape is drawn from in place of a picture or boxes, or null: its own model, while it looks too large for a picture. */
+        @Nullable
+        DistantModel model();
 
         /** How far the shape reaches from its origin, in blocks. */
         double reach();
@@ -219,6 +224,18 @@ public final class DistantContactsClient
         }
     }
 
+    /** How far away the farthest point of a shape drawn from its model is, in blocks; 0 without any. */
+    public static float farthestModel(Vec3 camera)
+    {
+        double farthest = 0D;
+        for (Proxy proxy : proxies.values())
+        {
+            if (proxy.model != null && (proxy.near || proxy.sky))
+                farthest = Math.max(farthest, proxy.at(1F).distanceTo(camera) + proxy.model.reach());
+        }
+        return (float) farthest;
+    }
+
     /** Visits the boxes of every shape that lies on the vanilla terrain this tick. */
     static void forEachNear(DistantBoxRenderer.ShapeConsumer boxes)
     {
@@ -229,12 +246,12 @@ public final class DistantContactsClient
         }
     }
 
-    /** Visits every impostor drawn into the far terrain this tick, in place of its boxes there. */
+    /** Visits every impostor and model drawn into the far terrain this tick, in place of its boxes there. */
     static void forEachFarImpostor(Consumer<Shape> action)
     {
         for (Proxy proxy : proxies.values())
         {
-            if (proxy.farImpostor && proxy.atlas != null)
+            if (proxy.farImpostor && (proxy.atlas != null || proxy.model != null))
                 action.accept(proxy);
         }
     }
@@ -280,9 +297,12 @@ public final class DistantContactsClient
         /** The atlas the shape is drawn from as an impostor, or null for boxes; asked for again every tick. */
         @Nullable
         private DriveableImpostorCache.DistantAtlas atlas;
+        /** The model the shape is drawn from while it looks too large for a picture. */
+        @Nullable
+        private DistantModel model;
         /** Blocks the impostor is pulled towards the camera; none for what floats, whose hull the water should hide. */
         private float pull;
-        /** Whether the shape is drawn as an impostor into the far terrain this tick, rather than as boxes. */
+        /** Whether the shape is drawn as an impostor or from its model into the far terrain this tick, rather than as boxes. */
         private boolean farImpostor;
 
         private Proxy(int id)
@@ -336,7 +356,7 @@ public final class DistantContactsClient
             return report.position(age(report, partialTick), updateInterval);
         }
 
-        /** Never null while visited as an impostor, which only happens while it holds an atlas. */
+        /** Never null while visited as an impostor without a model, which only happens while it holds an atlas. */
         @Override
         public DriveableImpostorCache.DistantAtlas atlas()
         {
@@ -417,6 +437,13 @@ public final class DistantContactsClient
         public boolean hasImpostor()
         {
             return atlas != null;
+        }
+
+        @Override
+        @Nullable
+        public DistantModel model()
+        {
+            return model;
         }
 
         @Override
@@ -517,8 +544,21 @@ public final class DistantContactsClient
             return requested;
         }
 
+        /** The model to draw the shape from, or null while it looks small enough for a picture of it, or its model or skin is not ready. */
+        @Nullable
+        private DistantModel largeModel(double distance)
+        {
+            ModelDriveable neutral = neutralModel();
+            if (neutral == null || type == null || !DriveableImpostorCache.needsModel(neutral, type, DistantBoxRenderer.pixelsPerBlock(), distance, atlas != null && model == null))
+                return null;
+            ResourceLocation texture = DriveableRenderer.skin(type, modelPaintjob());
+            return PackTextures.isReady(texture) ? new DistantModel(neutral, type, texture, DriveableImpostorCache.modelRadius(neutral, type)) : null;
+        }
+
         private void update(IDistantTerrain terrain, Vec3 camera, DistantHandoff handoff, boolean thermal, boolean impostors, double skyRange)
         {
+            DistantModel large = thermal || type == null ? null : largeModel(at(1F).distanceTo(camera));
+            model = large;
             atlas = null;
             farImpostor = false;
             boolean wasSky = sky;
@@ -538,9 +578,9 @@ public final class DistantContactsClient
             // Views are only worth capturing where an impostor can be drawn
             if (impostors && (near || sky || farImpostors))
                 atlas = requestAtlas(camera);
-            farImpostor = !near && farImpostors && atlas != null;
+            farImpostor = !near && farImpostors && (atlas != null || model != null);
             // Without a picture the shape is its boxes, drawn by the mod on the vanilla terrain and by the far terrain beyond
-            if (atlas == null && (near || farTerrain))
+            if (atlas == null && model == null && (near || farTerrain))
                 boxes = Objects.requireNonNullElse(voxelBoxes(thermal, position.distanceTo(camera)), boxes);
             if (near || sky || farImpostor || !farTerrain)
             {

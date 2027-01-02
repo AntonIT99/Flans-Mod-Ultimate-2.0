@@ -2,10 +2,12 @@ package com.flansmodultimate.client.render.entity;
 
 import com.flansmod.client.model.ModelDriveable;
 import com.flansmod.client.model.ModelVehicle;
+import com.flansmod.client.tmt.ModelRendererTurbo;
 import com.flansmodultimate.client.model.ModelCache;
 import com.flansmodultimate.client.render.CustomRenderType;
 import com.flansmodultimate.client.render.EnumRenderPass;
 import com.flansmodultimate.client.render.LegacyTransformApplier;
+import com.flansmodultimate.client.render.gpu.GpuModelCache;
 import com.flansmodultimate.client.render.texture.PackTextures;
 import com.flansmodultimate.common.types.DriveableType;
 import com.flansmodultimate.common.types.VehicleType;
@@ -158,7 +160,7 @@ public final class DriveableImpostorCache
         if (!bounds.valid())
             return Result.notRendered();
         float radius = bounds.radius() * parentScale;
-        float projectedPixels = projectedDiameter(radius, projectionPixels, cameraDistance);
+        float projectedPixels = DriveableLodPolicy.projectedDiameter(radius, projectionPixels, cameraDistance);
         Result exact = Result.exact(projectedPixels, radius);
         if (!allowImpostor)
             return exact;
@@ -168,7 +170,7 @@ public final class DriveableImpostorCache
         float minimumDistance = config.driveableImpostorMinimumDistance * sizeDistanceScale;
         float maximumDistance = config.driveableImpostorMaximumDistance > 0F ? config.driveableImpostorMaximumDistance * sizeDistanceScale : 0F;
         float impostorThreshold = DriveableLodPolicy.impostorThreshold((float) config.driveableImpostorPixelSize, cameraDistance, minimumDistance, maximumDistance, groundVehicle,
-            settings.resolution());
+            settings.resolution(), screenHeight());
         if ((impostorThreshold <= 0F && maximumDistance <= 0F) || cameraDistance < minimumDistance / PREWARM_MULTIPLIER)
             return exact;
 
@@ -198,7 +200,7 @@ public final class DriveableImpostorCache
                 request(entry, layer, pose.view);
         }
 
-        if (!captured || cameraDistance < minimumDistance || !DriveableLodPolicy.withinImageQuality(projectedPixels, settings.resolution(), wasUsingImpostor)
+        if (!captured || cameraDistance < minimumDistance || !DriveableLodPolicy.withinImageQuality(projectedPixels, settings.resolution(), screenHeight(), wasUsingImpostor)
             || !shouldUseImpostor(projectedPixels, cameraDistance, impostorThreshold, maximumDistance, wasUsingImpostor))
             return exact;
 
@@ -211,6 +213,31 @@ public final class DriveableImpostorCache
         float activePixelThreshold = wasUsingImpostor ? pixelThreshold * HYSTERESIS : pixelThreshold;
         double activeDistanceThreshold = wasUsingImpostor ? maximumDistance / HYSTERESIS : maximumDistance;
         return (pixelThreshold > 0F && projectedPixels <= activePixelThreshold) || (maximumDistance > 0F && cameraDistance >= activeDistanceThreshold);
+    }
+
+    private static int screenHeight()
+    {
+        return Minecraft.getInstance().getWindow().getHeight();
+    }
+
+    /**
+     * Whether a distant shape of this model looks too large for a picture of it, and has to be drawn from the model itself.
+     *
+     * @param projectionPixels
+     *            pixels a block one block away covers; 0 before the first frame
+     * @param wasPicture
+     *            whether the shape was drawn as a picture until now, which it then stays a little longer
+     */
+    public static boolean needsModel(ModelDriveable model, DriveableType type, float projectionPixels, double cameraDistance, boolean wasPicture)
+    {
+        ModClientConfig config = ModClientConfig.get();
+        if (config == null || projectionPixels <= 0F)
+            return false;
+        ModelBounds bounds = cachedBounds(model, type);
+        if (!bounds.valid())
+            return false;
+        ensureSettings(config);
+        return !DriveableLodPolicy.withinImageQuality(DriveableLodPolicy.projectedDiameter(bounds.radius(), projectionPixels, cameraDistance), settings.resolution(), screenHeight(), wasPicture);
     }
 
     public static void clear()
@@ -323,6 +350,74 @@ public final class DriveableImpostorCache
             layers[layer] = surface.toArray();
         }
         return layers;
+    }
+
+    /** The way each corner of {@link #surfaceQuads} faces, three values each in the same order and frame. */
+    public static float[][] surfaceNormals(ModelDriveable model, DriveableType type)
+    {
+        ModelShape shape = shape(model, type);
+        if (!shape.whole.valid())
+            return new float[0][];
+        float[][] layers = new float[shape.kinds.length][];
+        for (int layer = 0; layer < layers.length; layer++)
+        {
+            NormalConsumer normals = new NormalConsumer();
+            renderNeutralModel(model, type, shape.kinds[layer], new PoseStack(), normals, LightTexture.FULL_BRIGHT, 1F, 1F, 1F, ModelCache.getRenderPasses(model));
+            layers[layer] = Arrays.copyOf(normals.values, normals.size);
+        }
+        return layers;
+    }
+
+    /**
+     * Draws the model itself for a distant shape, without an entity to take its state from: at rest, with the turret turned. The
+     * pose's origin is the shape's. Parts too small on screen are left out as for any driveable.
+     */
+    public static void renderDistantModel(ModelDriveable model, DriveableType type, ResourceLocation texture, DistantPose shape, PoseStack poseStack, MultiBufferSource buffers, int light,
+        float projectionPixels)
+    {
+        ModClientConfig config = ModClientConfig.get();
+        ModelShape layers = shape(model, type);
+        float minimumPixels = 0F;
+        if (config.enableDriveableLod)
+        {
+            float distanceScale = DriveableLodPolicy.distanceScale(layers.whole.radius(), type instanceof VehicleType && !type.isFloatOnWater(), (float) config.groundVehicleLodDistanceFactor);
+            minimumPixels = DriveableLodPolicy.partThreshold((float) config.minimumDriveablePartPixelSize, (float) config.maximumDriveableLodPartPixelSize, (float) config.driveableLodDetailMultiplier,
+                shape.offset().length(), distanceScale);
+        }
+        int colour = type.getColour();
+        float red = (colour >> 16 & 255) / 255F * shape.tint();
+        float green = (colour >> 8 & 255) / 255F * shape.tint();
+        float blue = (colour & 255) / 255F * shape.tint();
+        boolean culling = minimumPixels > 0F && projectionPixels > 0F;
+        poseStack.pushPose();
+        poseStack.mulPose(shape.rotation());
+        if (culling)
+            ModelRendererTurbo.beginScreenSpaceCulling(minimumPixels, projectionPixels);
+        try
+        {
+            for (LayerKind kind : layers.kinds)
+            {
+                poseStack.pushPose();
+                if (kind == LayerKind.TURRET && layers.turret != null)
+                {
+                    Quaternionf turn = new Quaternionf();
+                    Vector3f shift = new Vector3f();
+                    layers.turret.turn(shape.turretYaw(), turn, shift);
+                    poseStack.translate(shift.x(), shift.y(), shift.z());
+                    poseStack.mulPose(turn);
+                }
+                for (EnumRenderPass renderPass : ModelCache.getRenderPasses(model))
+                    GpuModelCache.render(buffers, renderPass, texture, config.useTranslucentRendering(type), config.useCullingRendering(type), true,
+                        vertices -> renderNeutralModel(model, type, kind, poseStack, vertices, light, red, green, blue, List.of(renderPass)));
+                poseStack.popPose();
+            }
+        }
+        finally
+        {
+            if (culling)
+                ModelRendererTurbo.endScreenSpaceCulling();
+            poseStack.popPose();
+        }
     }
 
     /**
@@ -980,12 +1075,6 @@ public final class DriveableImpostorCache
         }
     }
 
-    private static float projectedDiameter(float radius, float projectionPixels, double cameraDistance)
-    {
-        double nearestDistance = Math.max(0.01D, cameraDistance - radius);
-        return (float) (2D * radius * projectionPixels / nearestDistance);
-    }
-
     private static void clearNow()
     {
         for (Entry entry : entries)
@@ -1295,6 +1384,28 @@ public final class DriveableImpostorCache
         private float[] toArray()
         {
             return Arrays.copyOf(values, size);
+        }
+    }
+
+    private static final class NormalConsumer extends SurfaceCollector
+    {
+        private float[] values = new float[4096];
+        private int size;
+
+        @Override
+        public void surfaceVertex(float x, float y, float z, float u, float v)
+        {
+            // Only the normals are collected
+        }
+
+        @Override
+        public void surfaceNormal(float x, float y, float z)
+        {
+            if (size + 3 > values.length)
+                values = Arrays.copyOf(values, values.length * 2);
+            values[size++] = x;
+            values[size++] = y;
+            values[size++] = z;
         }
     }
 

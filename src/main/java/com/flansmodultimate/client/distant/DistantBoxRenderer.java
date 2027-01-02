@@ -2,6 +2,7 @@ package com.flansmodultimate.client.distant;
 
 import com.flansmodultimate.client.render.WhiteTexture;
 import com.flansmodultimate.client.render.entity.DriveableImpostorCache;
+import com.flansmodultimate.client.render.entity.LargeHullView;
 import com.flansmodultimate.client.render.thermal.ThermalVision;
 import com.flansmodultimate.config.ModClientConfig;
 import com.flansmodultimate.platform.render.VertexPlatform;
@@ -145,6 +146,14 @@ public final class DistantBoxRenderer
         {
             for (DistantContactsClient.Shape shape : shapes)
             {
+                if (shape.model() != null)
+                {
+                    // A model is drawn where it is, in the haze of the ships drawn as entities, so that nothing changes when it becomes one
+                    RenderSystem.setShaderFogStart(fogStart);
+                    RenderSystem.setShaderFogEnd(fogEnd);
+                    LargeHullView.inHaze(() -> drawContact(view, shape, 1F, SKY_LIGHT));
+                    continue;
+                }
                 double distance = shape.at(view.partialTick()).distanceTo(cameraPosition);
                 // Every vertex lies the same small way into a fog that starts far behind the camera, so all take the same share of its colour
                 float position = DistantContactOptics.fogPosition(DistantContactOptics.haze(distance, edge, range));
@@ -162,7 +171,7 @@ public final class DistantBoxRenderer
     }
 
     /**
-     * Draws one distant driveable: as the picture of its model when it has one, else as its boxes. One whose thinnest
+     * Draws one distant driveable: from its model while it looks large, else as the picture of its model when it has one, else as its boxes. One whose thinnest
      * side spans less than the least size on screen also gets a dot of that size, behind whatever of it still
      * reaches past the dot; an aircraft far away is a line too thin to show, long before it is too short.
      *
@@ -174,6 +183,12 @@ public final class DistantBoxRenderer
         PoseStack poseStack = view.poseStack();
         Vec3 offset = shape.at(view.partialTick()).subtract(view.camera().getPosition());
         double distance = offset.length();
+        DistantModel model = shape.model();
+        if (model != null)
+        {
+            drawModel(view, shape, model, offset, light);
+            return;
+        }
         poseStack.pushPose();
         // The pose's origin is the camera
         poseStack.scale(depthScale, depthScale, depthScale);
@@ -187,6 +202,19 @@ public final class DistantBoxRenderer
             new DriveableImpostorCache.DistantPose(offset, shape.rotation(view.partialTick(), new Quaternionf()), shape.turretYaw(view.partialTick()), shape.pull(), shape.tint()), poseStack, view.buffers(), light)))
             emit(poseStack, view.buffers().getBuffer(renderType(DistantBoxStyle.SOLID)), offset, shape.boxes(), light);
         poseStack.popPose();
+    }
+
+    /** Draws a distant driveable that looks too large for a picture from its own model. */
+    private static void drawModel(View view, DistantContactsClient.Shape shape, DistantModel model, Vec3 offset, int light)
+    {
+        PoseStack poseStack = view.poseStack();
+        poseStack.pushPose();
+        poseStack.translate(offset.x, offset.y, offset.z);
+        var pose = new DriveableImpostorCache.DistantPose(offset, shape.rotation(view.partialTick(), new Quaternionf()), shape.turretYaw(view.partialTick()), 0F, shape.tint());
+        DriveableImpostorCache.renderDistantModel(model.model(), model.type(), model.texture(), pose, poseStack, view.buffers(), light, view.pixelsPerBlock());
+        poseStack.popPose();
+        // Its render types are its own, and have to be drawn with the fog set now
+        view.buffers().endBatch();
     }
 
     /** A square facing the camera, wound both ways so that it shows whichever side the pipeline culls. */

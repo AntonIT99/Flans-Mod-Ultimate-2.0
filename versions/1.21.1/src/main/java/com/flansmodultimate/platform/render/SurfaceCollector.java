@@ -16,6 +16,12 @@ public abstract class SurfaceCollector implements VertexConsumer
     /** Called once per emitted vertex, in emission order. */
     public abstract void surfaceVertex(float x, float y, float z, float u, float v);
 
+    /** Called once per emitted vertex with the way it faces, in emission order, before or after {@link #surfaceVertex}. */
+    public void surfaceNormal(float x, float y, float z)
+    {
+        // Few readers of a surface need to know
+    }
+
     @Override
     public final VertexConsumer addVertex(float x, float y, float z)
     {
@@ -54,6 +60,7 @@ public abstract class SurfaceCollector implements VertexConsumer
     @Override
     public final VertexConsumer setNormal(float x, float y, float z)
     {
+        surfaceNormal(x, y, z);
         return this;
     }
 }

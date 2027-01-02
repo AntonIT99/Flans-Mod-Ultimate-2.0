@@ -1,8 +1,10 @@
 package com.flansmodultimate.client.distant;
 
+import com.flansmod.client.model.ModelDriveable;
 import com.flansmodultimate.client.render.LightmapPixels;
 import com.flansmodultimate.client.render.entity.DriveableImpostorCache;
 import com.flansmodultimate.client.render.thermal.ThermalVision;
+import com.flansmodultimate.common.types.DriveableType;
 import com.flansmodultimate.util.FlansLog;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -29,12 +31,16 @@ import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Draws the distant driveables shown as impostors into the far terrain's own colour and depth, as camera-facing
  * billboards cut from the atlases of {@link DriveableImpostorCache}. The far terrain then hides them behind its
- * hills, fogs them and puts them on screen with itself.
+ * hills, fogs them and puts them on screen with itself. One that looks too large for a picture is drawn from the
+ * surface of its model instead.
  *
  * <p>
  * Only raw OpenGL is used. Every piece of state the pass changes is read first and put back before it returns,
@@ -54,6 +60,14 @@ public final class DistantImpostorPass implements IDistantImpostorPass
     private static final int UV_ATTRIBUTE = 1;
     private static final int CELL_ATTRIBUTE = 2;
     private static final int TURN_ATTRIBUTE = 3;
+    /** Position 3, texture coordinates 2, normal 3. */
+    private static final int FLOATS_PER_MESH_VERTEX = 8;
+    /** Floats of a corner of a model's surface, as {@link DriveableImpostorCache#surfaceQuads} gives it. */
+    private static final int FLOATS_PER_CORNER = 5;
+    /** The two triangles of a quad, by its corners. */
+    private static final int[] QUAD_CORNERS = {0, 1, 2, 0, 2, 3};
+    /** Models kept on the graphics card; few driveables look large from beyond the vanilla terrain at once. */
+    private static final int MAX_MESHES = 16;
     /** Vanilla's two level lights in the world, as a level with a sky has them and as one with constant ambient light has them. */
     private static final float[] SKY_LEVEL_LIGHTS = {0.2F, 1F, -0.7F, -0.2F, 1F, 0.7F};
     private static final float[] AMBIENT_LEVEL_LIGHTS = {0.2F, 1F, -0.7F, -0.2F, -1F, 0.7F};
@@ -66,6 +80,8 @@ public final class DistantImpostorPass implements IDistantImpostorPass
         #version 150 core
 
         uniform mat4 uViewProjection;
+        uniform float uMesh;
+        uniform vec4 uMeshTurn;
 
         in vec3 aPosition;
         in vec2 aUv;
@@ -80,7 +96,8 @@ public final class DistantImpostorPass implements IDistantImpostorPass
         {
             vUv = aUv;
             vCell = aCell;
-            vTurn = aTurn;
+            // A mesh has a normal there, which is turned as the model is
+            vTurn = uMesh > 0.5 ? vec4(aTurn.xyz + 2.0 * cross(uMeshTurn.xyz, cross(uMeshTurn.xyz, aTurn.xyz) + uMeshTurn.w * aTurn.xyz), 0.0) : aTurn;
             gl_Position = uViewProjection * vec4(aPosition, 1.0);
         }
         """;
@@ -95,7 +112,8 @@ public final class DistantImpostorPass implements IDistantImpostorPass
      * <p>
      * A picture holds its model as the level lights it when it is not turned. Where a second page tells which way
      * each texel faces in the model's frame, that light is taken out again and the light the model has as it is
-     * turned now is put in its place, as vanilla lights an entity.
+     * turned now is put in its place, as vanilla lights an entity. A mesh is lit that way from its own normals, and
+     * its skin, unlike an atlas, is not weighted by coverage.
      * </p>
      */
     private static final String FRAGMENT_SHADER = """
@@ -112,6 +130,7 @@ public final class DistantImpostorPass implements IDistantImpostorPass
         uniform float uRelight;
         uniform vec3 uLevelLight0;
         uniform vec3 uLevelLight1;
+        uniform float uMesh;
 
         in vec2 vUv;
         flat in vec4 vCell;
@@ -145,7 +164,14 @@ public final class DistantImpostorPass implements IDistantImpostorPass
                 for (int j = 0; j < taps; j++)
                 {
                     vec2 offset = (vec2(float(i), float(j)) + 0.5) / float(taps) - 0.5;
-                    vec2 uv = clamp(vUv + dx * offset.x + dy * offset.y, vCell.xy, vCell.zw);
+                    vec2 uv = vUv + dx * offset.x + dy * offset.y;
+                    if (uMesh > 0.5)
+                    {
+                        vec4 texel = textureLod(uAtlas, uv, 0.0);
+                        sum += vec4(texel.rgb * texel.a, texel.a);
+                        continue;
+                    }
+                    uv = clamp(uv, vCell.xy, vCell.zw);
                     sum += textureLod(uAtlas, uv, 0.0);
                     if (uRelight > 0.5)
                         facing += textureLod(uNormals, uv, 0.0);
@@ -154,7 +180,7 @@ public final class DistantImpostorPass implements IDistantImpostorPass
             vec4 colour = sum / float(taps * taps);
             if (colour.a < 0.5)
                 discard;
-            float relight = 1.0;
+            float relight = uMesh > 0.5 ? shade(uLevelLight0, uLevelLight1, normalize(vTurn.xyz)) : 1.0;
             if (facing.a > 0.0)
             {
                 vec3 normal = facing.rgb / facing.a * 2.0 - 1.0;
@@ -173,6 +199,9 @@ public final class DistantImpostorPass implements IDistantImpostorPass
 
     private final List<Quad> quads = new ArrayList<>();
     private final List<Dot> dots = new ArrayList<>();
+    private final List<Solid> solids = new ArrayList<>();
+    /** The surfaces of models drawn lately, the one drawn longest ago first. */
+    private final Map<MeshKey, Mesh> meshes = new LinkedHashMap<>(16, 0.75F, true);
     private final DriveableImpostorCache.DistantBillboard[] billboards = new DriveableImpostorCache.DistantBillboard[DriveableImpostorCache.DistantBillboard.MAX_LAYERS];
     private final Quaternionf rotation = new Quaternionf();
     private final float[] light = new float[3];
@@ -191,6 +220,8 @@ public final class DistantImpostorPass implements IDistantImpostorPass
     private int relightUniform;
     private int levelLight0Uniform;
     private int levelLight1Uniform;
+    private int meshUniform;
+    private int meshTurnUniform;
     private int vertexArray;
     private int vertexBuffer;
     private int framebuffer;
@@ -243,12 +274,13 @@ public final class DistantImpostorPass implements IDistantImpostorPass
             float minPixels = DistantBoxRenderer.minPixels();
             quads.clear();
             dots.clear();
+            solids.clear();
             DistantContactsClient.forEachFarImpostor(shape -> collect(shape, camera, frame.partialTick(), pixelsPerBlock, minPixels));
-            if (quads.isEmpty() && dots.isEmpty())
+            if (quads.isEmpty() && dots.isEmpty() && solids.isEmpty())
                 return;
             boolean thermal = ThermalVision.active();
             levelLights = minecraft.level != null && minecraft.level.effects().constantAmbientLight() ? AMBIENT_LEVEL_LIGHTS : SKY_LEVEL_LIGHTS;
-            draw(frame, quads, dots, thermal ? WHITE : skyLight(), thermal);
+            draw(frame, quads, dots, solids, thermal ? WHITE : skyLight(), thermal);
         }
         catch (RuntimeException | LinkageError exception)
         {
@@ -265,6 +297,14 @@ public final class DistantImpostorPass implements IDistantImpostorPass
     {
         Vec3 offset = impostor.at(partialTick).subtract(camera.getPosition());
         double distance = offset.length();
+        DistantModel model = impostor.model();
+        if (model != null)
+        {
+            // Looked up before the OpenGL state is read, as it may load the texture
+            int texture = Minecraft.getInstance().getTextureManager().getTexture(model.texture()).getId();
+            addSolids(model, texture, offset, impostor.rotation(partialTick, new Quaternionf()), impostor.turretYaw(partialTick), impostor.tint());
+            return;
+        }
         if (DistantContactOptics.needsDot(impostor.thickness(), distance, pixelsPerBlock, minPixels))
         {
             float half = DistantContactOptics.dotHalfSize(minPixels, distance, pixelsPerBlock);
@@ -277,6 +317,28 @@ public final class DistantImpostorPass implements IDistantImpostorPass
         int filled = DriveableImpostorCache.fillDistantBillboards(impostor.atlas(), shape, billboards);
         for (int layer = 0; layer < filled; layer++)
             quads.add(Quad.of(billboards[layer], impostor.tint()));
+    }
+
+    /** Adds the whole model, or its hull and its turret, which is turned about its pivot on top of the hull's turn. */
+    private void addSolids(DistantModel model, int texture, Vec3 offset, Quaternionf turned, float turretYaw, float tint)
+    {
+        MeshKey key = new MeshKey(model.model(), model.type());
+        Mesh mesh = meshes.computeIfAbsent(key, ignored -> Mesh.of(DriveableImpostorCache.surfaceQuads(model.model(), model.type()), DriveableImpostorCache.surfaceNormals(model.model(), model.type())));
+        int colour = model.type().getColour();
+        Vector3f tinted = new Vector3f((colour >> 16 & 0xFF) / 255F, (colour >> 8 & 0xFF) / 255F, (colour & 0xFF) / 255F).mul(tint);
+        for (int layer = 0; layer < mesh.counts.length; layer++)
+        {
+            Quaternionf layerRotation = new Quaternionf(turned);
+            Vector3f origin = new Vector3f((float) offset.x, (float) offset.y, (float) offset.z);
+            Quaternionf turn = new Quaternionf();
+            Vector3f shift = new Vector3f();
+            if (layer == 1 && DriveableImpostorCache.turnTurret(model.model(), model.type(), turretYaw, turn, shift))
+            {
+                origin.add(shift.rotate(turned));
+                layerRotation.mul(turn);
+            }
+            solids.add(new Solid(mesh, layer, texture, origin, layerRotation, tinted));
+        }
     }
 
     /** The lightmap's colour for full sky light, as Distant Horizons lights its own boxes. */
@@ -301,11 +363,11 @@ public final class DistantImpostorPass implements IDistantImpostorPass
     /** Draws the quads into the frame's textures. Package-private for the optional GPU test. */
     void draw(Frame frame, List<Quad> drawn, float[] lightColor, boolean thermal)
     {
-        draw(frame, drawn, List.of(), lightColor, thermal);
+        draw(frame, drawn, List.of(), List.of(), lightColor, thermal);
     }
 
-    /** Draws the quads and then the dots into the frame's textures. Package-private for the optional GPU test. */
-    void draw(Frame frame, List<Quad> drawn, List<Dot> dotted, float[] lightColor, boolean thermal)
+    /** Draws the quads, then the dots and the models into the frame's textures. Package-private for the optional GPU test. */
+    void draw(Frame frame, List<Quad> drawn, List<Dot> dotted, List<Solid> modelled, float[] lightColor, boolean thermal)
     {
         GlState saved = GlState.capture();
         int depthAttachment = 0;
@@ -379,6 +441,8 @@ public final class DistantImpostorPass implements IDistantImpostorPass
                 GL20.glUniform4f(dotUniform, (argb >> 16 & 0xFF) / 255F, (argb >> 8 & 0xFF) / 255F, (argb & 0xFF) / 255F, 1F);
                 GL11.glDrawArrays(GL11.GL_TRIANGLES, (drawn.size() + dot) * VERTICES_PER_IMPOSTOR, VERTICES_PER_IMPOSTOR);
             }
+            if (!modelled.isEmpty())
+                drawSolids(frame, modelled, lightColor);
         }
         finally
         {
@@ -413,6 +477,41 @@ public final class DistantImpostorPass implements IDistantImpostorPass
         GL20.glUniform1f(tintUniform, batch.tint());
         GL11.glDrawArrays(GL11.GL_TRIANGLES, first * VERTICES_PER_IMPOSTOR, (end - first) * VERTICES_PER_IMPOSTOR);
         return end;
+    }
+
+    private void drawSolids(Frame frame, List<Solid> modelled, float[] lightColor)
+    {
+        GL20.glUniform4f(dotUniform, 0F, 0F, 0F, 0F);
+        GL20.glUniform1f(relightUniform, 0F);
+        GL20.glUniform1f(meshUniform, 1F);
+        GL20.glUniform1f(tintUniform, 1F);
+        for (Solid solid : modelled)
+        {
+            solid.mesh().upload();
+            GL30.glBindVertexArray(solid.mesh().vertexArray);
+            GL11.glBindTexture(GL11.GL_TEXTURE_2D, solid.texture());
+            GL20.glUniform2f(atlasTexelsUniform, GL11.glGetTexLevelParameteri(GL11.GL_TEXTURE_2D, 0, GL11.GL_TEXTURE_WIDTH),
+                GL11.glGetTexLevelParameteri(GL11.GL_TEXTURE_2D, 0, GL11.GL_TEXTURE_HEIGHT));
+            GL20.glUniform3f(lightUniform, lightColor[0] * solid.colour().x(), lightColor[1] * solid.colour().y(), lightColor[2] * solid.colour().z());
+            GL20.glUniform4f(meshTurnUniform, solid.turn().x(), solid.turn().y(), solid.turn().z(), solid.turn().w());
+            try (MemoryStack stack = MemoryStack.stackPush())
+            {
+                Matrix4f placed = new Matrix4f(frame.viewProjection()).translate(solid.origin()).rotate(solid.turn());
+                GL20.glUniformMatrix4fv(viewProjectionUniform, false, placed.get(stack.mallocFloat(16)));
+            }
+            int first = 0;
+            for (int layer = 0; layer < solid.layer(); layer++)
+                first += solid.mesh().counts[layer];
+            GL11.glDrawArrays(GL11.GL_TRIANGLES, first, solid.mesh().counts[solid.layer()]);
+        }
+        GL20.glUniform1f(meshUniform, 0F);
+        // Only after drawing, so that no model of this frame is among those let go
+        Iterator<Mesh> eldest = meshes.values().iterator();
+        while (meshes.size() > MAX_MESHES)
+        {
+            eldest.next().close();
+            eldest.remove();
+        }
     }
 
     private static boolean hasStencil(int internalFormat)
@@ -477,6 +576,8 @@ public final class DistantImpostorPass implements IDistantImpostorPass
         relightUniform = GL20.glGetUniformLocation(linked, "uRelight");
         levelLight0Uniform = GL20.glGetUniformLocation(linked, "uLevelLight0");
         levelLight1Uniform = GL20.glGetUniformLocation(linked, "uLevelLight1");
+        meshUniform = GL20.glGetUniformLocation(linked, "uMesh");
+        meshTurnUniform = GL20.glGetUniformLocation(linked, "uMeshTurn");
         GL20.glUseProgram(linked);
         GL20.glUniform1i(GL20.glGetUniformLocation(linked, "uAtlas"), 0);
         GL20.glUniform1i(GL20.glGetUniformLocation(linked, "uNormals"), 1);
@@ -522,6 +623,8 @@ public final class DistantImpostorPass implements IDistantImpostorPass
     /** Frees what the pass made. Package-private for the optional GPU test, which owns its context. */
     void close()
     {
+        meshes.values().forEach(Mesh::close);
+        meshes.clear();
         if (program != 0)
             GL20.glDeleteProgram(program);
         if (vertexArray != 0)
@@ -587,6 +690,84 @@ public final class DistantImpostorPass implements IDistantImpostorPass
     /** A square of one colour facing the camera, placed by a quad whose texture is not used. */
     record Dot(Quad quad, int argb)
     {}
+
+    private record MeshKey(ModelDriveable model, DriveableType type)
+    {}
+
+    /** One layer of a model, drawn at {@code origin} relative to the camera and turned by {@code turn}. */
+    record Solid(Mesh mesh, int layer, int texture, Vector3f origin, Quaternionf turn, Vector3f colour)
+    {}
+
+    /** The surface of a model as triangles, layer after layer. Compared by identity. */
+    static final class Mesh
+    {
+        private final int[] counts;
+        /** What is still to be sent to the graphics card, or null once it is there. */
+        @Nullable
+        private float[] unsent;
+        private int vertexArray;
+        private int vertexBuffer;
+
+        private Mesh(int[] counts, float[] unsent)
+        {
+            this.counts = counts;
+            this.unsent = unsent;
+        }
+
+        /** Builds the triangles of quads whose corners are given with a position and a texture coordinate, and of their normals. */
+        static Mesh of(float[][] quads, float[][] normals)
+        {
+            int[] counts = new int[quads.length];
+            int total = 0;
+            for (int layer = 0; layer < quads.length; layer++)
+            {
+                counts[layer] = quads[layer].length / (4 * FLOATS_PER_CORNER) * QUAD_CORNERS.length;
+                total += counts[layer];
+            }
+            float[] vertices = new float[total * FLOATS_PER_MESH_VERTEX];
+            int next = 0;
+            for (int layer = 0; layer < quads.length; layer++)
+            {
+                for (int vertex = 0; vertex < counts[layer]; vertex++)
+                {
+                    int corner = vertex / QUAD_CORNERS.length * 4 + QUAD_CORNERS[vertex % QUAD_CORNERS.length];
+                    System.arraycopy(quads[layer], corner * FLOATS_PER_CORNER, vertices, next, FLOATS_PER_CORNER);
+                    System.arraycopy(normals[layer], corner * 3, vertices, next + FLOATS_PER_CORNER, 3);
+                    next += FLOATS_PER_MESH_VERTEX;
+                }
+            }
+            return new Mesh(counts, vertices);
+        }
+
+        private void upload()
+        {
+            if (unsent == null)
+                return;
+            vertexArray = GL30.glGenVertexArrays();
+            vertexBuffer = GL15.glGenBuffers();
+            GL30.glBindVertexArray(vertexArray);
+            GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, vertexBuffer);
+            GL15.glBufferData(GL15.GL_ARRAY_BUFFER, unsent, GL15.GL_STATIC_DRAW);
+            int stride = FLOATS_PER_MESH_VERTEX * Float.BYTES;
+            GL20.glEnableVertexAttribArray(POSITION_ATTRIBUTE);
+            GL20.glVertexAttribPointer(POSITION_ATTRIBUTE, 3, GL11.GL_FLOAT, false, stride, 0L);
+            GL20.glEnableVertexAttribArray(UV_ATTRIBUTE);
+            GL20.glVertexAttribPointer(UV_ATTRIBUTE, 2, GL11.GL_FLOAT, false, stride, 3L * Float.BYTES);
+            GL20.glEnableVertexAttribArray(TURN_ATTRIBUTE);
+            GL20.glVertexAttribPointer(TURN_ATTRIBUTE, 3, GL11.GL_FLOAT, false, stride, 5L * Float.BYTES);
+            unsent = null;
+        }
+
+        void close()
+        {
+            if (vertexArray != 0)
+                GL30.glDeleteVertexArrays(vertexArray);
+            if (vertexBuffer != 0)
+                GL15.glDeleteBuffers(vertexBuffer);
+            vertexArray = 0;
+            vertexBuffer = 0;
+        }
+    }
 
     /** The raw OpenGL state the pass changes, read before and written back after. */
     private static final class GlState

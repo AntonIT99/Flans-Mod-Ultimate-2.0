@@ -1,5 +1,6 @@
 package com.flansmodultimate.client.render.entity;
 
+import com.flansmodultimate.client.distant.DistantContactsClient;
 import com.flansmodultimate.client.distant.DistantHorizonsClient;
 import com.flansmodultimate.common.driveables.collision.DriveableSearch;
 import com.flansmodultimate.common.entity.Driveable;
@@ -31,6 +32,9 @@ public final class LargeHullView
             return far;
         Vec3 camera = minecraft.gameRenderer.getMainCamera().getPosition();
         float farthest = far;
+        float model = DistantContactsClient.farthestModel(camera);
+        if (model > 0F)
+            farthest = Math.max(farthest, model + FAR_MARGIN);
         for (Driveable driveable : DriveableSearch.largeHulls(level))
             farthest = Math.max(farthest, (float) driveable.position().distanceTo(camera) + driveable.getConfigType().getHullReach() + FAR_MARGIN);
         return farthest;
@@ -42,11 +46,13 @@ public final class LargeHullView
      */
     static void renderInHaze(MultiBufferSource buffer, Runnable render)
     {
-        if (!(buffer instanceof MultiBufferSource.BufferSource buffers) || !isHazeClearer())
+        if (!isHazeClearer())
         {
             render.run();
             return;
         }
+        // Shader mods, also with their shaders off, and glowing entities hand over a wrapper, behind which is the game's own buffer
+        MultiBufferSource.BufferSource buffers = buffer instanceof MultiBufferSource.BufferSource own ? own : Minecraft.getInstance().renderBuffers().bufferSource();
         // What was drawn before keeps its own fog, which the buffered geometry only takes when it is flushed
         buffers.endBatch();
         inHaze(() -> {
