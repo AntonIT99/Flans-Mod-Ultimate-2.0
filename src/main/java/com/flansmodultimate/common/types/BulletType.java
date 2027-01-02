@@ -92,6 +92,15 @@ public class BulletType extends ShootableType
     /** Whether a melee block with {@code BlockDeflectChance}, such as a lightsaber's, can send this projectile back */
     @Getter
     protected boolean deflectable = true;
+    /** Effect on the deflector shields of driveables */
+    @Getter
+    protected float deflectorDamageMultiplier = 1F;
+    /** Damage to those shields instead of its own, as of an ion weapon, or 0 */
+    @Getter
+    protected float deflectorDamage;
+    /** Share of the damage that passes them */
+    @Getter
+    protected float deflectorPierce;
 
     /** Labjac {@code SwordEnergy}: the reach of a blade or a thrown spear, which passes through driveables without {@code canStab} and wounds their crew. */
     @Getter
@@ -574,6 +583,9 @@ public class BulletType extends ShootableType
         flakParticles = readValue("FlakParticleType", flakParticles, file);
         setEntitiesOnFire = readValue("SetEntitiesOnFire", setEntitiesOnFire, file);
         deflectable = readValue("Deflectable", deflectable, file);
+        deflectorDamageMultiplier = finitePositive(readValue("DeflectorDamageMultiplier", deflectorDamageMultiplier, file), 1F);
+        deflectorDamage = finitePositive(readValue("DeflectorDamage", deflectorDamage, file), 0F);
+        deflectorPierce = Math.min(1F, finitePositive(readValue("DeflectorPierce", deflectorPierce, file), 0F));
         readArmourImpactSounds(file);
         hitSoundEnable = readValue("HitSoundEnable", hitSoundEnable, file);
         dynamicHitSoundConfigured = file.hasConfigLine("DynamicHitSoundEnable");
@@ -923,6 +935,17 @@ public class BulletType extends ShootableType
     public float applySpeedMultiplier(float speedBlocksPerTick)
     {
         return !explicitBulletSpeed && Float.isFinite(speedMultiplier) && speedMultiplier > 0F && speedMultiplier != 1F ? speedBlocksPerTick * speedMultiplier : speedBlocksPerTick;
+    }
+
+    private static float finitePositive(float value, float fallback)
+    {
+        return Float.isFinite(value) ? Math.max(0F, value) : fallback;
+    }
+
+    /** Whether the round is a bolt of energy rather than a solid one, which makes a difference to deflector shields. Only solid rounds have a mass. */
+    public boolean isEnergyBolt()
+    {
+        return getMass() <= 0F && !heat && !hesh && (weaponType == EnumWeaponType.GUN || weaponType == EnumWeaponType.SHELL || weaponType == EnumWeaponType.NONE);
     }
 
     @Override

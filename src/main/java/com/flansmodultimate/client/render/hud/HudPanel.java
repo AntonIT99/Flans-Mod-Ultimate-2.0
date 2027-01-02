@@ -1,11 +1,15 @@
 package com.flansmodultimate.client.render.hud;
 
+import com.flansmodultimate.common.driveables.damage.HullDeflector;
+
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -109,6 +113,14 @@ final class HudPanel
         return this;
     }
 
+    /** The sides of a deflector shield around a small outline of the craft. */
+    HudPanel shield(Component label, HullDeflector shield, int colour)
+    {
+        barLabels.add(label);
+        rows.add(new ShieldRow(label, shield, colour));
+        return this;
+    }
+
     HudPanel lamps(List<Lamp> lamps)
     {
         if (!lamps.isEmpty())
@@ -188,7 +200,12 @@ final class HudPanel
         }
     }
 
-    /** The bars of a panel start below each other, behind the longest of their labels. */
+    /** Left end of the bars, which start below each other behind the longest of their labels. */
+    private int barLeft(Font font)
+    {
+        return barLabels.stream().mapToInt(font::width).max().orElse(0) + GAP;
+    }
+
     private final class BarRow implements Row
     {
         private final Component label;
@@ -202,11 +219,6 @@ final class HudPanel
             this.share = share;
             this.value = value;
             this.colour = colour;
-        }
-
-        private int barLeft(Font font)
-        {
-            return barLabels.stream().mapToInt(font::width).max().orElse(0) + GAP;
         }
 
         @Override
@@ -233,6 +245,56 @@ final class HudPanel
             int filled = share > 0F ? Math.max(1, Math.round(share * BAR_WIDTH)) : 0;
             g.fill(left, top, left + filled, top + BAR_HEIGHT, colour);
             g.drawString(font, value, left + BAR_WIDTH + GAP, y, colour, true);
+        }
+    }
+
+    private final class ShieldRow implements Row
+    {
+        private static final int SIZE = 23;
+        private static final int MIDDLE = SIZE / 2;
+        private static final int DOTS = 28;
+        private static final int CRAFT = 0xFFB8C0C8;
+        /** Half the width of the outline in each of its lines, from the bow to the stern. */
+        private static final int[] OUTLINE = {0, 0, 1, 1, 1, 2, 3, 3, 1, 1};
+
+        private final Component label;
+        private final HullDeflector shield;
+        private final int colour;
+
+        private ShieldRow(Component label, HullDeflector shield, int colour)
+        {
+            this.label = label;
+            this.shield = shield;
+            this.colour = colour;
+        }
+
+        @Override
+        public int width(Font font)
+        {
+            return barLeft(font) + SIZE;
+        }
+
+        @Override
+        public int height(Font font)
+        {
+            return SIZE + 2;
+        }
+
+        @Override
+        public void draw(GuiGraphics g, Font font, int y)
+        {
+            g.drawString(font, label, 0, y + (SIZE - font.lineHeight) / 2 + 1, OPAQUE | 0xFFFFFF, true);
+            int left = barLeft(font);
+            for (int line = 0; line < OUTLINE.length; line++)
+                g.fill(left + MIDDLE - OUTLINE[line], y + MIDDLE - OUTLINE.length / 2 + line, left + MIDDLE + OUTLINE[line] + 1, y + MIDDLE - OUTLINE.length / 2 + line + 1, CRAFT);
+            for (int dot = 0; dot < DOTS; dot++)
+            {
+                double angle = 2D * Math.PI * (dot + 0.5D) / DOTS;
+                int region = HullDeflector.region(shield.regions(), ShieldColours.CRAFT, new Vec3(Math.sin(angle), 0D, -Math.cos(angle)));
+                int x = left + MIDDLE + (int) Math.round(Math.sin(angle) * (MIDDLE - 1));
+                int top = y + MIDDLE - (int) Math.round(Math.cos(angle) * (MIDDLE - 1));
+                g.fill(x - 1, top - 1, x + 1, top + 1, ShieldColours.of(shield, region, colour, Util.getMillis()));
+            }
         }
     }
 

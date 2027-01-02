@@ -360,6 +360,9 @@ the fiction insists on a scale the cap forbids, keep the cap and express the fic
 through role and behaviour — barrel count, reload, armour distribution — rather than
 through a number that makes every real vehicle irrelevant.
 
+One exception, decided by the user: starships of Wolff's Star Wars Pack and their weapons follow the scale of
+`src/wolffstarwarspack/docs/damage-and-shields.md`, so that capital ships keep the mass of their size.
+
 Below the cap, place the item by its role within its own franchise, not by its
 narrative reputation. Within one franchise the ordering must be internally
 consistent: if a pack's elite trooper rifle and standard trooper rifle share one

@@ -623,6 +623,9 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
     private final Map<Integer, List<VehicleAttachmentType>> defaultAttachments = new ConcurrentHashMap<>();
     /** Immutable definition-time armour table used by projectile and explosion hits. */
     protected ResolvedVehicleArmor resolvedArmor = VehicleArmorResolver.resolve(VehicleArmorSpec.EMPTY, List.of());
+    /** The deflector shield on its hull, or null without one */
+    @Nullable
+    protected HullDeflectorType hullDeflector;
     /** Explicit opt-in; false preserves authored HP exactly. */
     protected boolean useRealisticVehicleHealth;
     /** Final normalized or legacy health allocation exposed to UI/debug consumers. */
@@ -656,6 +659,7 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
         readParticles(file);
         readRealWorldSpec(file);
         readArmorAndHealthSpec(file);
+        hullDeflector = HullDeflectorType.read(file);
         readAttachments(file);
         // After the armour, which decides where the key is absent.
         closedCrew = readValue("ClosedCrew", isClosedByDefault(), file);

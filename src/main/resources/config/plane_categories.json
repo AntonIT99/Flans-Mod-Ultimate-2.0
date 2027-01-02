@@ -1442,7 +1442,12 @@
             "RealWingAreaM2": 10,
             "RealClimbRateMs": 20,
             "UseRealisticVehicleHealth": "true",
-            "ClosedCrew": "false"
+            "ClosedCrew": "false",
+            "DeflectorShare": 0.5,
+            "DeflectorRegions": 2,
+            "DeflectorRechargeTime": 30,
+            "DeflectorHitSound": "deflectorhit",
+            "DeflectorBreakSound": "deflectorbreak"
         },
         "items": [
             "basiliskwardroid"
@@ -6380,6 +6385,46 @@
         ]
     },
 
+    "Fury-class Interceptor (Fictional)": {
+        "properties": {
+            "HasHover": "true",
+            "HasAutopilot": "true",
+            "HasCrashPrevention": "true",
+            "IssueDate": "Future",
+            "RealMassKg": 60000,
+            "RealEngineThrustKn": 900,
+            "RealMaxSpeedKmh": 1100,
+            "RealWingSpanM": 31,
+            "RealWingAreaM2": 400,
+            "RealClimbRateMs": 100,
+            "UseRealisticVehicleHealth": "true",
+            "TurnLeftSpeed": 1.3,
+            "TurnRightSpeed": 1.3,
+            "LookUpSpeed": 1.6,
+            "LookDownSpeed": 1.6,
+            "RollLeftSpeed": 1.8,
+            "RollRightSpeed": 1.8,
+            "MaxG": 10,
+            "ShotsInheritSpeed": "true",
+            "CanReachOrbit": "true",
+            "SpaceSpeedMglt": 100,
+            "HyperdriveClass": 1,
+            "ArmorFrontMm": 25,
+            "ArmorSideMm": 20,
+            "ArmorRearMm": 20,
+            "ArmorTopMm": 15,
+            "ArmorBottomMm": 15,
+            "DeflectorShare": 2,
+            "DeflectorRegions": 2,
+            "DeflectorRechargeTime": 30,
+            "DeflectorHitSound": "deflectorhit",
+            "DeflectorBreakSound": "deflectorbreak"
+        },
+        "items": [
+            "furyinterceptor"
+        ]
+    },
+
     "GA-TL1 Longsword (C712 basis)": {
         "properties": {
             "IssueDate": "Future",
@@ -7567,6 +7612,47 @@
         },
         "items": [
             "z-20f"
+        ]
+    },
+
+    "Harrower-class Dreadnought (Fictional)": {
+        "properties": {
+            "HasHover": "true",
+            "HasAutopilot": "true",
+            "HasCrashPrevention": "true",
+            "IssueDate": "Future",
+            "RealMassKg": 100000000,
+            "RealEngineThrustKn": 1500000,
+            "RealMaxSpeedKmh": 500,
+            "RealWingSpanM": 433,
+            "RealWingAreaM2": 150000,
+            "RealClimbRateMs": 20,
+            "UseRealisticVehicleHealth": "true",
+            "TurnLeftSpeed": 0.12,
+            "TurnRightSpeed": 0.12,
+            "LookUpSpeed": 0.12,
+            "LookDownSpeed": 0.12,
+            "RollLeftSpeed": 0.12,
+            "RollRightSpeed": 0.12,
+            "MaxG": 3,
+            "ShotsInheritSpeed": "true",
+            "CanReachOrbit": "true",
+            "SpaceSpeedMglt": 60,
+            "HyperdriveClass": 2,
+            "ArmorFrontMm": 90,
+            "ArmorSideMm": 90,
+            "ArmorRearMm": 90,
+            "ArmorTopMm": 90,
+            "ArmorBottomMm": 90,
+            "DeflectorShare": 2,
+            "DeflectorRegions": 4,
+            "DeflectorRechargeTime": 200,
+            "DeflectorGenerators": "leftWing rightWing",
+            "DeflectorHitSound": "deflectorhit",
+            "DeflectorBreakSound": "deflectorbreak"
+        },
+        "items": [
+            "harrower"
         ]
     },
 
@@ -19111,7 +19197,12 @@
             "ShotsInheritSpeed": "true",
             "CanReachOrbit": "true",
             "SpaceSpeedMglt": 100,
-            "HyperdriveClass": 1
+            "HyperdriveClass": 1,
+            "DeflectorShare": 2.5,
+            "DeflectorRegions": 2,
+            "DeflectorRechargeTime": 30,
+            "DeflectorHitSound": "deflectorhit",
+            "DeflectorBreakSound": "deflectorbreak"
         },
         "items": [
             "starwarsbattle_xwing",

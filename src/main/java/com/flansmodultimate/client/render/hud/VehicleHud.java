@@ -8,6 +8,8 @@ import com.flansmodultimate.common.driveables.DriveableData;
 import com.flansmodultimate.common.driveables.DriveablePart;
 import com.flansmodultimate.common.driveables.EnumWeaponType;
 import com.flansmodultimate.common.driveables.SeatInfo;
+import com.flansmodultimate.common.driveables.damage.DriveableDeflector;
+import com.flansmodultimate.common.driveables.damage.HullDeflector;
 import com.flansmodultimate.common.driveables.physics.DriveableControlPhysics;
 import com.flansmodultimate.common.driveables.physics.HoverDrive;
 import com.flansmodultimate.common.driveables.physics.HoverSpec;
@@ -53,6 +55,8 @@ public final class VehicleHud
 {
     private static final Pattern NUMBER = Pattern.compile("-?\\d+");
     private static final String KEY = "hud.flansmodultimate.driveable.";
+    /** In the order of the regions of a shield. */
+    private static final String[] SHIELD_SIDES = {"shield.front", "shield.rear", "shield.left", "shield.right"};
     private static final int WHITE = 0xFFFFFF;
     private static final int GREY = 0xC8C8C8;
     private static final int GREEN = 0x00FF00;
@@ -222,6 +226,7 @@ public final class VehicleHud
         if (data != null)
         {
             addHealth(panel, data, extended);
+            addDeflector(panel, driveable, extended);
             addFuel(panel, driveable, extended);
             addHyperdrive(panel, driveable, extended);
             addCrew(panel, driveable, extended);
@@ -247,6 +252,26 @@ public final class VehicleHud
             panel.line(Component.translatable(KEY + "health", percent, Math.round(health), Math.round(maxHealth)), healthColor(percent));
         else
             panel.bar(Component.translatable(KEY + "compact.health"), health / maxHealth, percentBelow(percent, 100), healthColor(percent));
+    }
+
+    private static void addDeflector(HudPanel panel, Driveable driveable, boolean extended)
+    {
+        DriveableDeflector deflector = driveable.getDeflector();
+        if (deflector == null)
+            return;
+        HullDeflector shield = deflector.getState();
+        int colour = deflector.getType().getColour();
+        if (!extended)
+        {
+            panel.shield(Component.translatable(KEY + "compact.shield"), shield, colour);
+            return;
+        }
+        for (int region = 0; region < shield.regions(); region++)
+        {
+            int percent = Math.round(shield.strength(region) * 100F);
+            Component strength = shield.isBroken(region) ? Component.translatable(KEY + "shield.broken", percent) : Component.literal(percent + "%");
+            panel.line(Component.translatable(KEY + (shield.regions() == 1 ? "shield" : SHIELD_SIDES[region]), strength), ShieldColours.of(shield, region, colour, Util.getMillis()));
+        }
     }
 
     private static void addFuel(HudPanel panel, Driveable driveable, boolean extended)

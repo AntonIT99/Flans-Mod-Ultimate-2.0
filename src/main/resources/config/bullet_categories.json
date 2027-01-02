@@ -20407,7 +20407,7 @@
             "Damage": 38,
             "MuzzleVelocity": 700.0,
             "FallSpeed": 0.0,
-            "PenetrationAt100m": 24
+            "PenetrationAt100m": 100
         },
         "items": [
             "ammopowerpackcolonialblastercannon",

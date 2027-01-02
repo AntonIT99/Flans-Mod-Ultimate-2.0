@@ -83,7 +83,7 @@ public final class PacketHandler
 
         addClientPackets(PacketAimPoseState.class, PacketAllowDebug.class, PacketApocalypseCountdown.class, PacketArenaGuide.class, PacketArmourImpact.class, PacketBaseEditState.class, PacketCapturePointEditState.class,
             PacketBleedingState.class, PacketBlockHitEffect.class, PacketBulletFlyby.class, PacketBulletTrail.class, PacketCombatFeedback.class, PacketCancelGunReloadClient.class, PacketCancelSound.class,
-            PacketCommonConfigValues.class, PacketContentFingerprint.class, PacketDebugHitboxes.class, PacketDebugShootPoint.class, PacketDistantContacts.class, PacketDistantExplosion.class,
+            PacketCommonConfigValues.class, PacketContentFingerprint.class, PacketDebugHitboxes.class, PacketDeflectorHit.class, PacketDebugShootPoint.class, PacketDistantContacts.class, PacketDistantExplosion.class,
             PacketDriveableBankFired.class, PacketDriveableCrashFireball.class, PacketDriveableCollisionBypass.class, PacketDriveableDamage.class, PacketDriveableDestroyed.class,
             PacketDriveableImpact.class, PacketDriveablePassengerFired.class, PacketDriveablePrediction.class, PacketDriveableRenderState.class, PacketDriveableScreenShake.class, PacketDriveableShakePunch.class,
             PacketEngineLoopSound.class, PacketEraState.class, PacketExplodeParticles.class, PacketFlak.class, PacketFlanExplosionBlockParticles.class, PacketFlanExplosionParticles.class, PacketFlashBang.class, PacketFlyOverAttack.class, PacketGunFireModeClient.class,

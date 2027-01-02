@@ -21,6 +21,7 @@ import com.flansmodultimate.common.driveables.EnumDriveablePart;
 import com.flansmodultimate.common.driveables.HandheldGunMount;
 import com.flansmodultimate.common.driveables.SeatInfo;
 import com.flansmodultimate.common.driveables.weapons.DerivedMuzzle;
+import com.flansmodultimate.common.driveables.damage.DriveableDeflector;
 import com.flansmodultimate.common.entity.Driveable;
 import com.flansmodultimate.common.guns.ImpactSparks;
 import com.flansmodultimate.common.item.GunItem;
@@ -144,6 +145,14 @@ public final class ClientRenderHooksImpl implements IClientRenderHooks
     public void spawnSmokeCloud(int sourceId, Vec3 position, int count, String particleType, float radius)
     {
         SmokeClouds.emit(sourceId, position, count, particleType, radius);
+    }
+
+    @Override
+    public void deflectorHit(Driveable driveable, Vec3 point, Vec3 normal, float radius, float strength, boolean broke)
+    {
+        DriveableDeflector deflector = driveable.getDeflector();
+        if (deflector != null)
+            DeflectorEffects.strike(driveable, deflector.getType(), point, normal, radius, strength, broke);
     }
 
     @Override

@@ -201,8 +201,12 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     private static final String NBT_VELOCITY = "driveable_velocity";
 
     protected static final EntityDataAccessor<Integer> DATA_WEAPON_HEAT = SynchedEntityData.defineId(Driveable.class, EntityDataSerializers.INT);
+    protected static final EntityDataAccessor<Integer> DATA_DEFLECTOR = SynchedEntityData.defineId(Driveable.class, EntityDataSerializers.INT);
     protected static final EntityDataAccessor<Boolean> DATA_WEAPON_OVERHEATED = SynchedEntityData.defineId(Driveable.class, EntityDataSerializers.BOOLEAN);
     private final VehicleWeaponHeat weaponHeat = new VehicleWeaponHeat();
+    /** The deflector shield on its hull, or null without one */
+    @Nullable
+    private DriveableDeflector deflector;
 
     protected static final EntityDataAccessor<String> DATA_DRIVEABLE_TYPE = SynchedEntityData.defineId(Driveable.class, EntityDataSerializers.STRING);
     protected static final EntityDataAccessor<Float> DATA_YAW = SynchedEntityData.defineId(Driveable.class, EntityDataSerializers.FLOAT);
@@ -252,6 +256,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     protected static final EntityDataAccessor<Float> DATA_ARTILLERY_RANGE = SynchedEntityData.defineId(Driveable.class, EntityDataSerializers.FLOAT);
     /** Ticks between two estimates of an artillery calculator's range. */
     private static final int ARTILLERY_RANGE_INTERVAL = 5;
+    private static final int DEFLECTOR_SYNC_INTERVAL = 5;
     /** Stands in {@link #loadedOrdnanceSlot} for a default round that lies in no slot; above every real slot number. */
     private static final int ISSUED_SLOT = 1 << 16;
 
@@ -628,6 +633,8 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         driveableData = stack.isEmpty() ? new DriveableData(type, level().registryAccess()) : DriveableData.fromStack(type, stack, level().registryAccess());
         if (!level().isClientSide)
             entityData.set(DATA_PAINTJOB_ID, driveableData.getPaintjobID());
+        deflector = DriveableDeflector.of(this, type);
+        publishDeflector();
         if (!sourceStack.isEmpty())
         {
             CompoundTag sourceData = ItemStackData.copy(sourceStack);
@@ -1425,6 +1432,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         data.define(DATA_MOUSE_CONTROL, false);
         data.define(DATA_RECOIL_PROGRESS, 0F);
         data.define(DATA_WEAPON_HEAT, 0);
+        data.define(DATA_DEFLECTOR, 0);
         data.define(DATA_WEAPON_OVERHEATED, false);
         data.define(DATA_IT1_DOOR_ANGLE, 0F);
         data.define(DATA_PREV_IT1_DOOR_ANGLE, 0F);
@@ -1513,6 +1521,9 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         }
         if (!level().isClientSide)
             entityData.set(DATA_PAINTJOB_ID, driveableData.getPaintjobID());
+        if (deflector != null)
+            deflector.load(tag);
+        publishDeflector();
         if (tag.contains(NBT_WRECK_AGE, Tag.TAG_INT))
         {
             // A wreck saved with the world comes back as one; one saved before it struck the ground still crashes.
@@ -1680,6 +1691,8 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         tag.putFloat(NBT_TURRET_YAW, getTurretYaw());
         tag.putFloat(NBT_TURRET_PITCH, getTurretPitch());
         tag.putInt(NBT_FLAGS, entityData.get(DATA_FLAGS));
+        if (deflector != null)
+            deflector.save(tag);
         if (getDeltaMovement().lengthSqr() > 1D)
         {
             ListTag velocity = new ListTag();
@@ -1737,6 +1750,8 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             clientTargetTurretPitch = getSyncedTurretPitch();
             clientTurretLerpSteps = Math.max(clientTurretLerpSteps, 2);
         }
+        if (DATA_DEFLECTOR.equals(key) && deflector != null && level().isClientSide)
+            deflector.getState().unpack(entityData.get(DATA_DEFLECTOR));
         if (DATA_FUEL.equals(key) && driveableData != null)
             driveableData.setFuelInTank(getFuel());
         if (DATA_HYPERDRIVE_FUEL.equals(key) && driveableData != null)
@@ -1904,6 +1919,12 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
 
         weaponHeat.tick(type.getOverheatLimit(), type.getCoolingBonus());
         publishWeaponHeat();
+        if (deflector != null)
+        {
+            deflector.tick();
+            if (tickCount % DEFLECTOR_SYNC_INTERVAL == 0)
+                publishDeflector();
+        }
         expireInput();
 
         int previousPrimaryShootDelay = ShotCooldown.displayTicks(primaryShootDelay);
@@ -4112,6 +4133,19 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         return entityData.get(DATA_WEAPON_OVERHEATED);
     }
 
+    /** @return the deflector shield on its hull, or null when it has none or is a wreck */
+    @Nullable
+    public DriveableDeflector getDeflector()
+    {
+        return destroyed || getWreckAge() >= 0 ? null : deflector;
+    }
+
+    private void publishDeflector()
+    {
+        if (deflector != null && !level().isClientSide)
+            entityData.set(DATA_DEFLECTOR, deflector.getState().pack());
+    }
+
     private void publishWeaponHeat()
     {
         entityData.set(DATA_WEAPON_HEAT, weaponHeat.getHeat());
@@ -6266,7 +6300,15 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         // The rounds of evil machines spare each other, as in the Labjac fork.
         if (configType.isEvilGolem() && shot != null && shot.getOwnerEntities().stream().anyMatch(EvilCrew::isEvilSource))
             return hitData;
-        return VehicleProjectileImpact.hit(new ProjectileTarget(shot, bulletType), shot, bulletType, hit, hitData);
+        ProjectileTarget target = new ProjectileTarget(shot, bulletType);
+        DriveableDeflector shield = getDeflector();
+        HullDeflector.Outcome met = shield == null ? HullDeflector.Outcome.UNSHIELDED : shield.meet(target, shot, bulletType, hit, hitData);
+        if (met.passed() <= 0F)
+            return VehicleProjectileImpact.stop(hitData);
+        target.passedShare = met.passed();
+        ShootingHelper.HitData result = VehicleProjectileImpact.hit(target, shot, bulletType, hit, hitData);
+        // What a shield weakened gets no further than the hull.
+        return met.passed() < 1F ? VehicleProjectileImpact.stop(result) : result;
     }
 
     /** @return its armour with that of the attachments it carries */
@@ -6279,11 +6321,18 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     {
         private final FiredShot shot;
         private final BulletType bulletType;
+        private float passedShare = 1F;
 
         private ProjectileTarget(@Nullable FiredShot shot, BulletType bulletType)
         {
             this.shot = shot;
             this.bulletType = bulletType;
+        }
+
+        @Override
+        public float passedShare()
+        {
+            return passedShare;
         }
 
         @Override
@@ -8674,6 +8723,14 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     public Vec3 modelLocalToWorld(@NotNull Vec3 local)
     {
         return position().add(modelLocalDirectionToWorld(local));
+    }
+
+    /** Render-time place of a model-authored point, with the same transform as the model. */
+    public Vec3 modelLocalToWorld(@NotNull Vec3 local, float partialTick)
+    {
+        Vec3 root = new Vec3(Mth.lerp(partialTick, xo, getX()), Mth.lerp(partialTick, yo, getY()), Mth.lerp(partialTick, zo, getZ()));
+        return root.add(modelLocalDirectionToWorld(local, Mth.rotLerp(partialTick, prevYaw, getYaw()), Mth.rotLerp(partialTick, prevPitch, getPitch()),
+            Mth.rotLerp(partialTick, prevRoll, getRoll())));
     }
 
     public Vec3 modelLocalDirectionToWorld(@NotNull Vec3 local)

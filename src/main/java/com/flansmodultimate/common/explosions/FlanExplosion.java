@@ -9,6 +9,7 @@ import com.flansmodultimate.common.blockfront.BlockFrontVehicles;
 import com.flansmodultimate.common.distant.DistantSync;
 import com.flansmodultimate.common.driveables.EnumDriveablePart;
 import com.flansmodultimate.common.driveables.armor.*;
+import com.flansmodultimate.common.driveables.damage.DriveableDeflector;
 import com.flansmodultimate.common.driveables.parts.PartBodies;
 import com.flansmodultimate.common.driveables.parts.PartBody;
 import com.flansmodultimate.common.entity.*;
@@ -506,6 +507,18 @@ public class FlanExplosion extends Explosion
 
         boolean intact(EnumDriveablePart part);
 
+        /**
+         * A deflector shield meets the blast first.
+         *
+         * @param damage
+         *            what the blast would do to an unarmoured hull
+         * @return share of the damage that reaches the hull
+         */
+        default float passedShield(float damage, VehicleExplosionTarget nearest, @Nullable BulletType round)
+        {
+            return 1F;
+        }
+
         boolean damage(EnumDriveablePart part, float amount, DamageSource source);
     }
 
@@ -534,6 +547,13 @@ public class FlanExplosion extends Explosion
         {
             // A wreck's hull is still there to take the blasts that break it up.
             return entity.isPartIntact(part) || entity.isWreckHull(part);
+        }
+
+        @Override
+        public float passedShield(float damage, VehicleExplosionTarget nearest, @Nullable BulletType round)
+        {
+            DriveableDeflector deflector = entity.getDeflector();
+            return deflector == null ? 1F : deflector.meetBlast(damage, nearest.surfaceWorldPosition(), nearest.facing().outwardNormal(), round);
         }
 
         @Override
@@ -595,6 +615,9 @@ public class FlanExplosion extends Explosion
         EnumDriveablePart penetratedByJet = blasted.penetratedByJet(center);
         List<VehicleExplosionTarget> affectedParts = new ArrayList<>();
         List<Float> rawDamage = new ArrayList<>();
+        // What a deflector shield has to take: the blast as if the hull had no armour.
+        List<Float> bareDamage = new ArrayList<>();
+        double bareTotal = 0D;
         double knockbackExposure = 0D;
         double knockbackSeen = 0D;
         double knockbackFalloff = 0D;
@@ -615,6 +638,9 @@ public class FlanExplosion extends Explosion
                 ModCommonConfig.armoredBlastResistanceKPaPerMm(), ModCommonConfig.minimumBlastDistanceMeters());
             affectedParts.add(target);
             rawDamage.add(target.part() == penetratedByJet ? 0F : channels.totalDamage());
+            float bare = target.part() == penetratedByJet ? 0F : blast + fragmentation;
+            bareDamage.add(bare);
+            bareTotal += bare;
             if (seen * blastFalloff > knockbackExposure)
             {
                 knockbackExposure = seen * blastFalloff;
@@ -623,6 +649,12 @@ public class FlanExplosion extends Explosion
             }
         }
 
+        float shieldLoad = (float) Math.min(bareTotal, VehicleExplosionDamageBudget.maximumTotal(bareDamage));
+        if (shieldLoad > 0F)
+        {
+            float passed = blasted.passedShield(shieldLoad, affectedParts.get(0), explosive instanceof Bullet bullet ? bullet.getConfigType() : null);
+            rawDamage.replaceAll(damage -> damage * passed);
+        }
         double damageBudget = VehicleExplosionDamageBudget.maximumTotal(rawDamage);
         double committedDamage = 0D;
         DamageSource source = FlanDamageSources.createDamageSource(level, explosive, causingEntity, FlanDamageSources.EXPLOSION);

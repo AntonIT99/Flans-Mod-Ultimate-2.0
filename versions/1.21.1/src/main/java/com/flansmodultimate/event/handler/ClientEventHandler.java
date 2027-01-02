@@ -315,6 +315,7 @@ public final class ClientEventHandler
         GunScreenShake.tick();
         AbilityClient.tick();
         AbilityEffects.tick();
+        DeflectorEffects.tick();
         ModClient.tick();
         ParticleHelper.tick();
         DriveableDamageEffects.tickClient();
@@ -394,6 +395,7 @@ public final class ClientEventHandler
         OpStickConnectionRenderer.render(event.getPoseStack(), buffers, event.getCamera(), partialTick);
         GuidanceWireRenderer.render(event.getPoseStack(), buffers, event.getCamera(), partialTick);
         AbilityEffects.render(event.getPoseStack(), buffers, event.getCamera(), partialTick);
+        DeflectorEffects.render(event.getPoseStack(), buffers, event.getCamera(), partialTick);
 
         if (ModClient.isDebug())
         {
@@ -702,6 +704,7 @@ public final class ClientEventHandler
         AbilityClient.reset();
         SpeciesChoices.clearClient();
         AbilityEffects.reset();
+        DeflectorEffects.reset();
         FireControlClient.reset();
         DriveableCollisionBypass.reset();
         VehicleOpticsClient.reset();

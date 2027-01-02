@@ -60,6 +60,12 @@ public final class VehicleProjectileImpact
             return 0F;
         }
 
+        /** Share of the round's damage that a deflector shield let through to the hull. */
+        default float passedShare()
+        {
+            return 1F;
+        }
+
         default boolean shotOff(EnumDriveablePart part)
         {
             DriveablePart state = part(part);
@@ -147,7 +153,7 @@ public final class VehicleProjectileImpact
         if (bulletType.isHeat() && Float.isFinite(limit) && armor.isArmoured())
             return new PartResult(stop(data), 0F, true);
         Impact impact = resolveDamage(target, shot, bulletType, hit, data, armor);
-        float amount = impact.damage().damage();
+        float amount = impact.damage().damage() * target.passedShare();
         if (impact.blocked())
             amount = 0F;
         else if (Float.isFinite(limit))
@@ -191,7 +197,15 @@ public final class VehicleProjectileImpact
         return new Impact(armor, damage, bulletType.isHeat() || bulletType.isHesh() ? 0F : remainingPower, ratio);
     }
 
-    private static ShootingHelper.HitData stop(ShootingHelper.HitData data)
+    /** What the round would do here if there were no armour, which is what a deflector shield has to take. */
+    public static <H extends VehiclePartHit> float unarmouredDamage(Target<H> target, @Nullable FiredShot shot, BulletType bulletType, H hit, ShootingHelper.HitData data)
+    {
+        ResolvedArmorHit bare = new ResolvedArmorHit(null, hit.getFacing(), ArmorPlate.UNARMOURED, hit.getFacing().outwardNormal(), 0F, 0F);
+        return resolveDamage(target, shot, bulletType, hit, data, bare).damage().damage();
+    }
+
+    /** The round ends where it is. */
+    public static ShootingHelper.HitData stop(ShootingHelper.HitData data)
     {
         return new ShootingHelper.HitData(0F, data.lastHitPenAmount(), false, data.resolvedDriveableParts());
     }

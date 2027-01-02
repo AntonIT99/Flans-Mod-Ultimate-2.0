@@ -128,6 +128,10 @@ public interface IClientRenderHooks
     /** Gives off the smoke, fire, steam and sparks of the driveable's damage and, once it is a wreck, of its burning out. Client tick. */
     void tickDriveableDamageEffects(Driveable driveable);
 
+    /** Lights up the deflector shield on a hull around a point of its model; the strength is the share its side has left. */
+    default void deflectorHit(Driveable driveable, Vec3 point, Vec3 normal, float radius, float strength, boolean broke)
+    {}
+
     /** Shows parts being shot off the driveable together: a burst where each was, and each thrown clear with the parts it carries. */
     void onDriveablePartsDestroyed(Driveable driveable, List<EnumDriveablePart> parts);
 

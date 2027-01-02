@@ -7,6 +7,7 @@ import com.flansmodultimate.client.damage.DriveableDamageEffects;
 import com.flansmodultimate.client.particle.ParticleHelper;
 import com.flansmodultimate.client.particle.ParticleWind;
 import com.flansmodultimate.client.render.LightmapPixels;
+import com.flansmodultimate.client.render.effects.DeflectorEffects;
 import com.flansmodultimate.client.render.effects.GuidanceWireRenderer;
 import com.flansmodultimate.client.render.effects.InstantBulletRenderer;
 import com.flansmodultimate.client.render.layer.LateArmorGlow;
@@ -241,6 +242,7 @@ public final class OutsideScene
         DriveableDamageEffects.tickClient();
         InstantBulletRenderer.updateAllTrails();
         GuidanceWireRenderer.tick(world);
+        DeflectorEffects.tick();
         AbilityEffects.tick();
     }
 
@@ -408,6 +410,7 @@ public final class OutsideScene
             ParticlePlatform.render(pose, minecraft.gameRenderer.lightTexture(), camera, partialTick, frustum);
             useWorldState();
             InstantBulletRenderer.renderAllTrails(pose, buffers, partialTick, camera);
+            DeflectorEffects.render(pose, buffers, camera, partialTick);
             GuidanceWireRenderer.render(pose, buffers, camera, partialTick);
             buffers.endBatch();
             AbilityEffects.render(pose, buffers, camera, partialTick);
