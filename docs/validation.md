@@ -27,7 +27,7 @@ Three scripts, none of which waits for another session. The workflow itself is i
 
 ## After the push: `scripts/verify.ps1`
 
-- One runs per PC, started by `land.ps1`, in the worktree `../Flans-Mod-Ultimate-2.0-verify` that it creates by itself. It takes the
+- One runs per PC, started by `land.ps1`, in the worktree `../Flans-Mod-Ultimate-2.0-v` that it creates by itself. It takes the
   newest `master` of origin and of every pack and runs `build` for all versions at low priority. Pushes that arrive during a run are
   covered by one more run.
 - Green: the main checkout and its packs are fast-forwarded to that state. They never receive anything else.

@@ -17,7 +17,7 @@ $statusFile = Join-Path $state 'status.json'
 function Invoke-Git
 {
     $ErrorActionPreference = 'Continue'
-    $lines = @(& git @args 2>&1 | ForEach-Object { "$_" })
+    $lines = @(& git -c core.longpaths=true @args 2>&1 | ForEach-Object { "$_" })
     if ($LASTEXITCODE -ne 0) { throw "git $($args -join ' ') failed: $($lines -join ' ')" }
     $lines
 }
@@ -50,7 +50,8 @@ try { if (-not $mutex.WaitOne(0)) { exit 0 } } catch [Threading.AbandonedMutexEx
 try
 {
     $packs = @(Get-ChildItem -LiteralPath (Join-Path $Main 'src') -Directory | Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName '.git') } | ForEach-Object { $_.Name })
-    $work = "$Main-verify"
+    # A short name: some pack files are close to the longest path Windows takes.
+    $work = "$Main-v"
     while ($true)
     {
         # The state to verify: origin's master of the main repository and of every pack.
@@ -70,7 +71,7 @@ try
             {
                 $source = if ($name) { Join-Path $Main "src\$name" } else { $Main }
                 $target = if ($name) { Join-Path $work "src\$name" } else { $work }
-                if (-not (Test-Path -LiteralPath (Join-Path $target '.git'))) { Invoke-Git -C $source worktree add -f --detach $target $heads[$name] | Out-Null }
+                if (-not (Test-Path -LiteralPath (Join-Path $target '.git'))) { Invoke-Git -C $source worktree add -q -f --detach $target $heads[$name] | Out-Null }
                 else { Invoke-Git -C $target checkout -q -f --detach $heads[$name] | Out-Null }
             }
             $log = Join-Path $state 'last.log'
