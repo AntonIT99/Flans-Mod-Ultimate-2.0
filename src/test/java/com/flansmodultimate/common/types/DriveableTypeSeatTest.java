@@ -212,6 +212,37 @@ class DriveableTypeSeatTest
         org.junit.jupiter.api.Assertions.assertFalse(type.isDefaultMuzzleFlash());
     }
 
+    @Test
+    void theGunsOfABatteryFireInTurn()
+    {
+        SeatInfo seat = readVehicle("Driver 0 0 0", "Passenger 1 0 0 0 core", "GunOrigin 1 16 32 48", "GunBattery 1 160 0 0", "GunBattery 1 320 16 0").getSeat(1);
+        assertTrue(seat.isBattery());
+        assertEquals(3, seat.getGunBarrelCount());
+        assertEquals(1F, seat.getGunOrigin(0).x);
+        assertEquals(11F, seat.getGunOrigin(1).x);
+        assertEquals(21F, seat.getGunOrigin(2).x);
+        assertEquals(3F, seat.getGunOrigin(2).y);
+        assertEquals(1F, seat.getGunOrigin(3).x);
+    }
+
+    @Test
+    void everyGunOfABatteryHasAllBarrels()
+    {
+        SeatInfo seat = readVehicle("Driver 0 0 0", "Passenger 1 0 0 0 core", "GunOrigin 1 0 0 0", "GunBattery 1 160 0 0").getSeat(1);
+        seat.setAuthoredBarrels(2);
+        seat.setBarrelSpread(1F);
+        assertEquals(4, seat.getGunBarrelCount());
+        assertEquals(new Vec3(0D, 0D, -0.5D), vec(seat.getGunOrigin(0)));
+        assertEquals(new Vec3(10D, 0D, -0.5D), vec(seat.getGunOrigin(1)));
+        assertEquals(new Vec3(0D, 0D, 0.5D), vec(seat.getGunOrigin(2)));
+        assertEquals(new Vec3(10D, 0D, 0.5D), vec(seat.getGunOrigin(3)));
+    }
+
+    private static Vec3 vec(Vector3f vector)
+    {
+        return new Vec3(vector.x, vector.y, vector.z);
+    }
+
     private static VehicleType readVehicle(String... lines)
     {
         IContentProvider pack = new ContentPack("test", Path.of("build", "test-packs", "seats"));

@@ -297,39 +297,56 @@ public class ModelDriveable extends ModelBase implements IFlanTypeModel<Driveabl
             float yaw = angles[0];
             float pitch = angles[1];
 
-            poseStack.pushPose();
-            poseStack.scale(gunScale, gunScale, gunScale);
-            float recoil = recoilOffset(driveable);
-            for (int row = 0; row < gun.length; row++)
+            for (int mount = 0; mount <= seatInfo.getBatteryMounts().size(); mount++)
             {
-                ModelRendererTurbo[] parts = gun[row];
-                if (parts == null)
+                poseStack.pushPose();
+                Vec3 offset = batteryOffset(seatInfo, mount, driveableType.getModelScale(), yawConvention);
+                poseStack.translate(offset.x, offset.y, offset.z);
+                renderRegisteredGun(driveable, seat, gun, yaw, pitch, gunScale, state, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
+                poseStack.popPose();
+            }
+        }
+    }
+
+    /** Where one gun of a seat's battery is drawn, in blocks at the size of the model, from the seat's own gun, which is mount zero. */
+    static Vec3 batteryOffset(SeatInfo seat, int mount, float modelScale, GunYawConvention yawConvention)
+    {
+        Vector3f offset = seat.getBatteryOffset(mount);
+        double scale = 1D / Math.max(1.0E-4F, modelScale);
+        // The definition of an aircraft counts forward the other way round than its model.
+        return new Vec3(yawConvention == GunYawConvention.PLANE ? -offset.x : offset.x, offset.y, offset.z).scale(scale);
+    }
+
+    // The pose, light and tint travel together through all model rendering.
+    @SuppressWarnings("java:S107")
+    private void renderRegisteredGun(DriveableVisual driveable, SeatVisual seat, ModelRendererTurbo[][] gun, float yaw, float pitch, float gunScale, RenderState state, PoseStack poseStack,
+        VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha, float scale, EnumRenderPass renderPass)
+    {
+        poseStack.scale(gunScale, gunScale, gunScale);
+        float recoil = recoilOffset(driveable);
+        for (int row = 0; row < gun.length; row++)
+        {
+            ModelRendererTurbo[] parts = gun[row];
+            if (parts == null)
+                continue;
+            poseStack.pushPose();
+            poseStack.translate(row == 2 ? recoil : 0F, 0F, 0F);
+            for (ModelRendererTurbo part : parts)
+            {
+                if (part == null)
                     continue;
-                boolean recoilingRow = row == 2 && recoil != 0F;
-                if (recoilingRow)
-                {
-                    poseStack.pushPose();
-                    poseStack.translate(recoil, 0F, 0F);
-                }
-                for (ModelRendererTurbo part : parts)
-                {
-                    if (part == null)
-                        continue;
-                    float oldX = part.rotateAngleX;
-                    float oldY = part.rotateAngleY;
-                    float oldZ = part.rotateAngleZ;
-                    part.rotateAngleY = yaw;
-                    if (row > 0)
-                        part.rotateAngleZ = pitch;
-                    if (row > 2 && seat.isInputDown(DriveableInput.PRIMARY_FIRE | DriveableInput.SECONDARY_FIRE))
-                        part.rotateAngleX = state.animationTime() * 0.75F;
-                    part.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass, oldRotateOrder);
-                    part.rotateAngleX = oldX;
-                    part.rotateAngleY = oldY;
-                    part.rotateAngleZ = oldZ;
-                }
-                if (recoilingRow)
-                    poseStack.popPose();
+                float oldX = part.rotateAngleX;
+                float oldY = part.rotateAngleY;
+                float oldZ = part.rotateAngleZ;
+                part.rotateAngleY = yaw;
+                if (row > 0)
+                    part.rotateAngleZ = pitch;
+                if (row > 2 && seat.isInputDown(DriveableInput.PRIMARY_FIRE | DriveableInput.SECONDARY_FIRE))
+                    part.rotateAngleX = state.animationTime() * 0.75F;
+                part.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass, oldRotateOrder);
+                part.rotateAngleX = oldX;
+                part.rotateAngleY = oldY;
+                part.rotateAngleZ = oldZ;
             }
             poseStack.popPose();
         }

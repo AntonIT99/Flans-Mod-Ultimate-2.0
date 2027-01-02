@@ -71,6 +71,43 @@ class CentralGunControlTest
     }
 
     @Test
+    void gunsFarApartConvergeOnThePointTheDriverLooksAt()
+    {
+        try (EntityTestWorld world = new EntityTestWorld())
+        {
+            ServerPlayer driver = mock(ServerPlayer.class);
+            when(driver.getUUID()).thenReturn(UUID.randomUUID());
+            Vehicle ship = ship(driver);
+            doAnswer(call -> Vec3.directionFromRotation(call.getArgument(1, Float.class), call.getArgument(0, Float.class))).when(ship).aimedDirection(anyFloat(), anyFloat());
+            Seat driverSeat = seat(world, ship, info(0, -180F, 180F));
+            Seat port = seat(world, ship, info(1, -90F, 90F));
+            Seat starboard = seat(world, ship, info(2, -90F, 90F));
+            when(ship.getDriverSeat()).thenReturn(driverSeat);
+            when(ship.getPassengerGunCentre(1)).thenReturn(new Vec3(50D, 0D, 0D));
+            when(ship.getPassengerGunCentre(2)).thenReturn(new Vec3(-50D, 0D, 0D));
+            Vec3 target = new Vec3(0D, 0D, 100D);
+            boolean bears = false;
+            for (int tick = 0; tick < 40; tick++)
+                bears = port.followAim(driverSeat, target) & starboard.followAim(driverSeat, target);
+            assertTrue(bears);
+            float inwards = (float) Math.toDegrees(Math.atan2(50D, 100D));
+            assertEquals(inwards, port.getAimYaw(), 0.05F);
+            assertEquals(-inwards, starboard.getAimYaw(), 0.05F);
+        }
+    }
+
+    @Test
+    void theGunsOfABatteryMeetAtTheRangeButNeverAtASharpAngle()
+    {
+        Vec3 ahead = new Vec3(0D, 0D, 1D);
+        Vec3 gun = new Vec3(10D, 0D, 0D);
+        Vec3 shot = Driveable.converge(gun, Vec3.ZERO, ahead, 200D);
+        assertEquals(0D, gun.add(shot.scale(200D / shot.z)).x, 1.0E-6D);
+        Vec3 close = Driveable.converge(gun, Vec3.ZERO, ahead, 5D);
+        assertTrue(close.dot(ahead) > Math.cos(Math.toRadians(15D)));
+    }
+
+    @Test
     void anEmptyGunSeatTurnsToTheDriversLookAndFiresOnceItBears()
     {
         try (EntityTestWorld world = new EntityTestWorld())

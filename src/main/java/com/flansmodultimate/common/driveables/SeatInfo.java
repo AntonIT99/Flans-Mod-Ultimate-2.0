@@ -14,6 +14,7 @@ import org.jetbrains.annotations.Nullable;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /** Immutable-position, mutable-aim definition for a driver or passenger seat. */
@@ -115,6 +116,8 @@ public final class SeatInfo
     /** Whether each barrel of this seat's gun turns in a mount of its own straight behind it, such as the turrets in both wings of a gunship. */
     @Setter
     private boolean separateGunMounts;
+    /** Where the further guns of a battery stand, as offsets in blocks from this seat's gun. All of them turn alike and fire in turn. */
+    private final List<Vector3f> batteryMounts = new ArrayList<>();
 
     /**
      * Where the seat gun turns round as it aims, in blocks in the same frame as {@link #gunOrigin}, measured off the model
@@ -197,10 +200,34 @@ public final class SeatInfo
         gunBarrels = ShootPoint.copyBarrels(offsets);
     }
 
-    /** How many barrels this seat's gun fires from in turn, at least one. */
+    /** Adds another gun like this seat's own to its battery, at an offset in blocks from it. */
+    public void addBatteryMount(Vector3f offset)
+    {
+        batteryMounts.add(offset);
+    }
+
+    /** Whether the seat fires several guns that stand apart from each other. */
+    public boolean isBattery()
+    {
+        return !batteryMounts.isEmpty();
+    }
+
+    /** How many barrels this seat's gun fires from in turn, at least one, with those of its whole battery. */
     public int getGunBarrelCount()
     {
+        return barrelsPerGun() * (1 + batteryMounts.size());
+    }
+
+    private int barrelsPerGun()
+    {
         return authoredBarrels > 0 ? authoredBarrels : Math.max(1, gunBarrels.size());
+    }
+
+    /** How far, in blocks, the gun with this barrel stands from the seat's own. The guns of a battery take turns before their barrels do. */
+    public Vector3f getBatteryOffset(int barrel)
+    {
+        int gun = Math.floorMod(barrel, 1 + batteryMounts.size());
+        return gun == 0 ? new Vector3f() : batteryMounts.get(gun - 1);
     }
 
     /**
@@ -215,12 +242,15 @@ public final class SeatInfo
     /** The rest-pose muzzle, in blocks, of one barrel of this seat's gun: {@link #gunOrigin} for a single gun. */
     public Vector3f getGunOrigin(int barrel)
     {
+        Vector3f offset = getBatteryOffset(barrel);
+        Vector3f gun = new Vector3f(gunOrigin.x + offset.x, gunOrigin.y + offset.y, gunOrigin.z + offset.z);
+        int ownBarrel = Math.floorDiv(barrel, 1 + batteryMounts.size());
         if (authoredBarrels > 0)
         {
-            float side = authoredBarrels <= 1 ? 0F : (Math.floorMod(barrel, authoredBarrels) - (authoredBarrels - 1F) / 2F) * barrelSpread;
-            return new Vector3f(gunOrigin.x, gunOrigin.y, gunOrigin.z + side);
+            float side = authoredBarrels <= 1 ? 0F : (Math.floorMod(ownBarrel, authoredBarrels) - (authoredBarrels - 1F) / 2F) * barrelSpread;
+            return new Vector3f(gun.x, gun.y, gun.z + side);
         }
-        return ShootPoint.plusBarrel(gunOrigin, gunBarrels, barrel);
+        return ShootPoint.plusBarrel(gun, gunBarrels, ownBarrel);
     }
 
     public int getX()

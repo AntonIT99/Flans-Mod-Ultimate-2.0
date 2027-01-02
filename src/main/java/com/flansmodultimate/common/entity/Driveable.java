@@ -10,6 +10,7 @@ import com.flansmodultimate.api.projectiles.DetonationRadii;
 import com.flansmodultimate.common.*;
 import com.flansmodultimate.common.block.IFlanBlock;
 import com.flansmodultimate.common.distant.DistantRenderRange;
+import com.flansmodultimate.common.distant.LineOfFireLoader;
 import com.flansmodultimate.common.driveables.*;
 import com.flansmodultimate.common.driveables.armor.*;
 import com.flansmodultimate.common.driveables.attachments.MountedAttachments;
@@ -94,6 +95,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import java.util.*;
 import java.util.function.UnaryOperator;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /**
  * Server-authoritative common runtime for planes, vehicles and mechas.
@@ -271,6 +273,10 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     private static final double SHOVED_SHIP_LENGTH = 8D;
     /** Fireball of each part of a large hull that strikes the ground, in blocks. */
     private static final float LARGE_HULL_FIREBALL = 24F;
+    /** How far behind the point they aim at the guns of a large hull keep the chunks loaded, in blocks. */
+    private static final double LINE_OVERSHOOT = 64D;
+    /** How many times further away than it stands from the middle of its battery a gun aims at least, which is 14 degrees inwards. */
+    private static final double MIN_CONVERGENCE = 4D;
     /** Matches the radius the server used when it still broadcast emitter particles. */
     private static final double EMITTER_PARTICLE_RANGE = 128D;
     /** Just below what movement packets cut the velocity off at in every direction, in blocks per tick. */
@@ -290,6 +296,8 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     private final TroopHold troopHold = new TroopHold();
     /** The driver's hold on the guns of empty seats. Server side and transient. */
     private final CentralGunControl centralGuns = new CentralGunControl();
+    /** Keeps the chunks around the guns of a large hull loaded; unused by others. */
+    private final LineOfFireLoader lineOfFire = new LineOfFireLoader();
     /** The target of an evil machine's crew. Server side and transient. */
     private final EvilCrew.Command evilCommand = new EvilCrew.Command();
     /** The shell count last seen on this client, and the tick of the latest shot, for the hull's rock. Client side. */
@@ -2464,7 +2472,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         if (!launch.isRunning() && mayFireBank(secondary) && hasLoadedShootPoint(secondary))
         {
             // The whole launch is one recording, so it starts with the trigger rather than with the round.
-            playShotSound(secondary);
+            playShotSound(secondary, bankEffectPosition(secondary, List.of()));
             launch.begin(launchDelay);
         }
         return false;
@@ -3491,7 +3499,9 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         {
             recordWeaponHeat(fired.size());
             playBankEffects(secondary, fired);
-            sendShotShakes(type, secondary);
+            sendShotShakes(type, secondary, bankEffectPosition(secondary, fired));
+            for (FiredMuzzle muzzle : fired)
+                noteLineOfFire(getShootOrigin(points.get(muzzle.pointIndex()), muzzle.barrel()), getShootDirection(points.get(muzzle.pointIndex()), secondary));
             if (weapon == EnumWeaponType.SHELL)
             {
                 beginRecoil();
@@ -4102,28 +4112,29 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     }
 
     /** The fancy camera kick, and the Labjac {@code cannonRecoil} punch for those close by, of a shot from the bank. */
-    private void sendShotShakes(DriveableType type, boolean secondary)
+    private void sendShotShakes(DriveableType type, boolean secondary, Vec3 from)
     {
         DriveableType.ScreenShake shake = type.screenShake(secondary);
         if (shake != null)
-            PacketHandler.sendToAllAround(new PacketDriveableScreenShake(shake), position(), type.getFancyScreenShakeRange(), level().dimension());
+            PacketHandler.sendToAllAround(new PacketDriveableScreenShake(shake), from, type.getFancyScreenShakeRange(), level().dimension());
         int recoilPunch = type.cannonRecoilShake(secondary);
         if (recoilPunch > 0)
-            PacketHandler.sendToAllAround(new PacketDriveableShakePunch(position(), 0D, recoilPunch), position(), DriveableType.CANNON_RECOIL_RANGE, level().dimension());
+            PacketHandler.sendToAllAround(new PacketDriveableShakePunch(from, 0D, recoilPunch), from, DriveableType.CANNON_RECOIL_RANGE, level().dimension());
     }
 
     /** Plays the near and the distant shot of every kind of gun that fired, in a bank whose guns fire independently. */
     private void playGunSounds(boolean secondary, List<FiredMuzzle> fired)
     {
         List<ShootPoint> points = initializedType().shootPoints(secondary);
+        Vec3 from = bankEffectPosition(secondary, fired);
         fired.stream().map(muzzle -> points.get(muzzle.pointIndex()).getRootPos()).filter(PilotGun.class::isInstance).map(gun -> ((PilotGun) gun).getType()).filter(Objects::nonNull).distinct()
             .forEach(gun ->
             {
                 String shot = gun.getShootSound(null, false);
                 if (StringUtils.isNotBlank(shot))
-                    PacketPlaySound.sendSoundPacket(this, gun.getGunSoundRange(), shot, true);
+                    playShotSoundAt(from, gun.getGunSoundRange(), shot, true);
                 if (StringUtils.isNotBlank(gun.getDistantShootSound()) && gun.getDistantSoundRange() > 0)
-                    PacketPlaySound.sendSoundPacket(this, gun.getDistantSoundRange(), gun.getDistantShootSound(), false);
+                    playShotSoundAt(from, gun.getDistantSoundRange(), gun.getDistantShootSound(), false);
             });
     }
 
@@ -4138,26 +4149,27 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     protected void playBankEffects(boolean secondary, List<FiredMuzzle> fired)
     {
         DriveableType type = initializedType();
+        Vec3 from = bankEffectPosition(secondary, fired);
         String distantSound = secondary ? type.getDistantShootSoundSecondary() : type.getDistantShootSoundPrimary();
         if (StringUtils.isNotBlank(distantSound) && type.getDistantSoundRange() > 0)
-            PacketPlaySound.sendSoundPacket(this, type.getDistantSoundRange(), distantSound, false);
+            playShotSoundAt(from, type.getDistantSoundRange(), distantSound, false);
         ShotSound shot = shotSound(secondary);
         if (type.firesIndependently(secondary) || firedFromAttachments(type, secondary, fired))
             playGunSounds(secondary, fired);
         else if (StringUtils.isNotBlank(shot.name()))
         {
             if (!launchSoundPlayed[secondary ? 1 : 0])
-                playShotSound(secondary);
+                playShotSound(secondary, from);
             // The fork's simple screen shake rode on the shot sound, fading out to its range.
             int punch = type.simpleScreenShake(secondary);
             if (punch > 0)
-                PacketHandler.sendToAllAround(new PacketDriveableShakePunch(position(), shot.range(), punch), position(), shot.range(), level().dimension());
+                PacketHandler.sendToAllAround(new PacketDriveableShakePunch(from, shot.range(), punch), from, shot.range(), level().dimension());
         }
         if (fired.isEmpty())
             return;
         // The same shot event drives both authored particles and the flash at each fired barrel.
         PacketHandler.sendToAllAround(
-            new PacketDriveableBankFired(getId(), secondary, fired.stream().mapToInt(FiredMuzzle::pointIndex).toArray(), fired.stream().mapToInt(FiredMuzzle::barrel).toArray()), position(), 128D,
+            new PacketDriveableBankFired(getId(), secondary, fired.stream().mapToInt(FiredMuzzle::pointIndex).toArray(), fired.stream().mapToInt(FiredMuzzle::barrel).toArray()), from, shotEffectRange(),
             level().dimension());
     }
 
@@ -4178,15 +4190,15 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         return new ShotSound(type.shootSound(secondary), ModCommonConfig.get().gunFireSoundRange());
     }
 
-    private void playShotSound(boolean secondary)
+    private void playShotSound(boolean secondary, Vec3 from)
     {
         ShotSound shot = shotSound(secondary);
         if (StringUtils.isBlank(shot.name()))
             return;
-        PacketPlaySound.sendSoundPacket(this, shot.range(), shot.name(), true);
+        playShotSoundAt(from, shot.range(), shot.name(), true);
         // Labjac loudCannon and earRape play the shot over again, each copy heard further, as the fork did.
         for (int copy = 1; copy <= 2 * initializedType().getLoudCannonLevel(); copy++)
-            PacketPlaySound.sendSoundPacket(this, shot.range() + 5D * copy, shot.name(), false);
+            playShotSoundAt(from, shot.range() + 5D * copy, shot.name(), false);
     }
 
     /**
@@ -4254,6 +4266,8 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     protected void tickPassengerGuns()
     {
         centralGuns.tick(getOperator());
+        centralGuns.findAimedPoint(this);
+        loadLinesOfFire();
         for (int index = 0; index < seats.length; index++)
         {
             passengerShootDelay[index] = ShotCooldown.tick(passengerShootDelay[index]);
@@ -4275,6 +4289,46 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             passengerAmmoRounds[index] = ShootableItem.getTotalRounds(ammo);
         }
         passengerAmmoTracked = true;
+    }
+
+    /** Keeps the chunks loaded that the guns of a large hull fire from, as long as players man them, and those along their lines while they fire. */
+    private void loadLinesOfFire()
+    {
+        if (!hasLargeHull() || !LineOfFireLoader.isDue(tickCount) || !(level() instanceof ServerLevel serverLevel))
+            return;
+        for (Seat seat : seats)
+        {
+            SeatInfo info = seat == null ? null : seat.getSeatInfo();
+            if (info != null && info.getGunType() != null)
+                addLinesOfFire(seat, info);
+        }
+        if (getOperator() instanceof Player)
+            Stream.concat(mountedShootPoints(false).stream(), mountedShootPoints(true).stream()).forEach(point -> lineOfFire.addMuzzle(getShootOrigin(point, 0)));
+        lineOfFire.load(serverLevel, getId());
+    }
+
+    /** Adds a seat's gun that a player fires, from the seat or from the controls. */
+    private void addLinesOfFire(Seat seat, SeatInfo info)
+    {
+        Vec3 aimed = seat.getRiddenByEntity() == null ? centralGuns.getAimedPoint() : null;
+        if (aimed == null && !(seat.getRiddenByEntity() instanceof Player))
+            return;
+        boolean firing = aimed != null && centralGuns.isTriggerHeld(getOperator());
+        for (int barrel = 0; barrel < info.getGunBarrelCount(); barrel++)
+        {
+            Vec3 muzzle = getPassengerShootOrigin(seat, info, barrel);
+            if (firing)
+                lineOfFire.addLine(muzzle, aimed.add(aimed.subtract(muzzle).normalize().scale(LINE_OVERSHOOT)));
+            else
+                lineOfFire.addMuzzle(muzzle);
+        }
+    }
+
+    /** Notes a shot of a large hull, so that the chunks ahead of it stay loaded while it fires on. */
+    private void noteLineOfFire(Vec3 muzzle, Vec3 direction)
+    {
+        if (hasLargeHull())
+            lineOfFire.addLine(muzzle, muzzle.add(direction.scale(Rangefinder.MAX_RANGE)));
     }
 
     /** What a seat's gun would fire for its occupant: mostly what sits in its ammunition slot; nothing when the seat mounts none. */
@@ -4407,7 +4461,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         if (index < passengerBarrelIndices.length)
             passengerBarrelIndices[index] = (barrel + 1) % info.getGunBarrelCount();
         Vec3 origin = getPassengerShootOrigin(seat, info, barrel);
-        Vec3 direction = aimedDirection(seat.getHullAimYaw(), seat.getAimPitch());
+        Vec3 direction = passengerShotDirection(seat, info, origin);
         boolean creative = SparedAmmunition.spares(attacker) || issuedAmmunition.contains(ammo);
         ShootingHelper.fireWeapon(level(), fireable, shootableType, gun.getNumBullets(null, shootableType), origin, direction, this, attacker, ShootableItem.getRoundsFired(ammo), () ->
         {
@@ -4423,9 +4477,10 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             }
         });
         String sound = gun.getShootSound(null, !ShootableItem.hasRoundsLeft(ammo));
-        if (StringUtils.isNotBlank(sound))
-            PacketPlaySound.sendSoundPacket(this, gun.getGunSoundRange(), sound, true);
-        PacketHandler.sendToAllAround(new PacketDriveablePassengerFired(getId(), index, barrel), position(), 128D, level().dimension());
+        Vec3 heardFrom = shotEffectPosition(origin);
+        playSeatGunSounds(gun, sound, heardFrom);
+        PacketHandler.sendToAllAround(new PacketDriveablePassengerFired(getId(), index, barrel), heardFrom, shotEffectRange(), level().dimension());
+        noteLineOfFire(origin, direction);
         recordWeaponHeat(1);
         reloadPassengerGun(index, gun, ammo);
         return true;
@@ -4454,7 +4509,84 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         passengerReloadTicks[index] = Math.max(passengerReloadTicks[index], reload);
         String reloadSound = gun.getReloadSound(null);
         if (StringUtils.isNotBlank(reloadSound))
-            PacketPlaySound.sendSoundPacket(this, gun.getReloadSoundRange(), reloadSound, false);
+        {
+            Vec3 gunPosition = getPassengerGunCentre(index);
+            playShotSoundAt(shotEffectPosition(gunPosition == null ? position() : gunPosition), gun.getReloadSoundRange(), reloadSound, false);
+        }
+    }
+
+    /**
+     * Where a shot is heard and seen from: the middle of the driveable, but the gun itself on a large hull, whose middle
+     * may be hundreds of blocks away.
+     */
+    private Vec3 shotEffectPosition(Vec3 muzzle)
+    {
+        return hasLargeHull() ? muzzle : position();
+    }
+
+    /** As {@link #shotEffectPosition}, for the muzzles of a bank that fired, or all of them before the shot. */
+    private Vec3 bankEffectPosition(boolean secondary, List<FiredMuzzle> fired)
+    {
+        if (!hasLargeHull())
+            return position();
+        List<ShootPoint> points = initializedType().shootPoints(secondary);
+        Stream<Vec3> origins = fired.isEmpty() ? points.stream().map(this::getShootOrigin) : fired.stream().map(muzzle -> getShootOrigin(points.get(muzzle.pointIndex()), muzzle.barrel()));
+        List<Vec3> muzzles = origins.toList();
+        return muzzles.isEmpty() ? position() : muzzles.stream().reduce(Vec3.ZERO, Vec3::add).scale(1D / muzzles.size());
+    }
+
+    /** How far away players are told of a shot, in blocks. The crew of a large hull sees guns fire at its other end. */
+    private double shotEffectRange()
+    {
+        return hasLargeHull() ? Rangefinder.MAX_RANGE + configType.getHullReach() : 128D;
+    }
+
+    private void playSeatGunSounds(GunType gun, @Nullable String shot, Vec3 from)
+    {
+        if (StringUtils.isNotBlank(shot))
+            playShotSoundAt(from, gun.getGunSoundRange(), shot, true);
+        if (StringUtils.isNotBlank(gun.getDistantShootSound()) && gun.getDistantSoundRange() > 0)
+            playShotSoundAt(from, gun.getDistantSoundRange(), gun.getDistantShootSound(), false);
+    }
+
+    private void playShotSoundAt(Vec3 position, double range, String sound, boolean distort)
+    {
+        PacketPlaySound.sendSoundPacket(position, range, level().dimension(), sound, distort, this);
+    }
+
+    /** The middle of the muzzles of a passenger's gun, or of its whole battery; null for a seat without one. */
+    @Nullable
+    public Vec3 getPassengerGunCentre(int seatIndex)
+    {
+        Seat seat = getSeat(seatIndex);
+        SeatInfo info = configType == null ? null : configType.getSeat(seatIndex);
+        if (seat == null || info == null || info.getGunType() == null)
+            return null;
+        Vec3 sum = Vec3.ZERO;
+        int barrels = info.getGunBarrelCount();
+        for (int barrel = 0; barrel < barrels; barrel++)
+            sum = sum.add(getPassengerShootOrigin(seat, info, barrel));
+        return sum.scale(1D / barrels);
+    }
+
+    /** Where a shot of a passenger's gun goes: along the gun, but from the guns of a battery, which stand apart, to the one point they aim at together. */
+    private Vec3 passengerShotDirection(Seat seat, SeatInfo info, Vec3 muzzle)
+    {
+        Vec3 direction = aimedDirection(seat.getHullAimYaw(), seat.getAimPitch());
+        Vec3 centre = info.isBattery() ? getPassengerGunCentre(seat.getSeatIndex()) : null;
+        if (centre == null)
+            return direction;
+        Vec3 aimed = seat.getRiddenByEntity() == null ? centralGuns.getAimedPoint() : null;
+        if (aimed == null)
+            aimed = new Rangefinder().aimedPoint(this, centre, direction);
+        return converge(muzzle, centre, direction, centre.distanceTo(aimed));
+    }
+
+    /** The direction from one gun of a battery to the point the battery aims at, far enough away for no shot to leave its barrel at a visible angle. */
+    static Vec3 converge(Vec3 muzzle, Vec3 centre, Vec3 direction, double range)
+    {
+        double distance = Math.max(range, MIN_CONVERGENCE * muzzle.distanceTo(centre));
+        return centre.add(direction.scale(distance)).subtract(muzzle).normalize();
     }
 
     /**
@@ -4516,7 +4648,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             pivot = gunOriginModelLocal(info.getGunOrigin());
         if (pivot == null)
             return modelLocalToWorld(muzzle);
-        pivot = info.mountOf(pivot, muzzle);
+        pivot = info.mountOf(pivot.add(attachmentModelLocal(info.getBatteryOffset(barrel))), muzzle);
 
         // Aircraft draw seat guns turned half round from their rest pose
         // (ModelDriveable.registeredGunAngles), so an aircraft gun rests aiming aft.

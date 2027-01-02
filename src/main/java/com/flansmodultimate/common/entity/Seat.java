@@ -1053,16 +1053,33 @@ public class Seat extends FlanEntity implements IControllable, ISeat, SeatVisual
     /**
      * Turns the gun of this empty seat for one tick towards where the player in the driver seat looks. Server side.
      *
+     * @param target
+     *            the point that player looks at, which the gun aims at from where it stands; null to turn it parallel to the look
      * @return whether the gun now bears on it
      */
-    public boolean followAim(Seat driverSeat)
+    public boolean followAim(Seat driverSeat, @Nullable Vec3 target)
     {
         Driveable parent = driveable;
         if (level().isClientSide || parent == null || seatInfo == null || !getPassengers().isEmpty())
             return false;
-        float yaw = Mth.wrapDegrees(driverSeat.lookYaw - parent.getSeatAimFrameYaw(this, 1F));
-        turnAim(CentralGunControl.nextYaw(seatInfo, getAimYaw(), yaw), driverSeat.lookPitch, 1L);
-        return CentralGunControl.bears(getAimYaw(), getAimPitch(), yaw, driverSeat.lookPitch);
+        float yaw = driverSeat.lookYaw;
+        float pitch = driverSeat.lookPitch;
+        Vec3 gun = target == null ? null : parent.getPassengerGunCentre(getSeatIndex());
+        if (gun != null)
+        {
+            SeatAimSolver.Aim aim = SeatAimSolver.solve(parent::aimedDirection, target.subtract(gun), getHullAimYaw(), getAimPitch());
+            yaw = aim.yaw();
+            pitch = aim.pitch();
+        }
+        yaw = Mth.wrapDegrees(yaw - parent.getSeatAimFrameYaw(this, 1F));
+        turnAim(CentralGunControl.nextYaw(seatInfo, getAimYaw(), yaw), pitch, 1L);
+        return CentralGunControl.bears(getAimYaw(), getAimPitch(), yaw, pitch);
+    }
+
+    /** The world direction the occupant looks in, which the seat's own gun may still be turning to. Server side. */
+    public Vec3 getLookDirection()
+    {
+        return driveable == null ? getLookAngle() : driveable.aimedDirection(lookYaw, lookPitch);
     }
 
     // --- Automation, for occupants that are not players ---

@@ -3,18 +3,20 @@ package com.flansmodultimate.common.driveables;
 import com.flansmodultimate.common.entity.Driveable;
 import com.flansmodultimate.common.entity.Mecha;
 import com.flansmodultimate.common.entity.Seat;
+import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.UUID;
 
 /**
  * The Labjac fork's central gun control, for a driveable whose definition sets {@code centralControl}. Every gun seat nobody sits
  * in turns to where the player at the controls looks, at its own speed and within its own limits, and fires while that player
- * holds the key, as soon as it bears. A seat with an occupant is left to its occupant, unless its definition shares the gun
+ * holds the key, as soon as it bears. The guns aim at the point the player looks at ({@link Rangefinder}), each from where it stands. A seat with an occupant is left to its occupant, unless its definition shares the gun
  * ({@code SharedGun}): then the occupant aims and both fire. A shared gun needs no {@code centralControl}. One per driveable,
  * server side and transient.
  */
@@ -35,6 +37,13 @@ public final class CentralGunControl
 
     @Nullable
     private UUID firedBy;
+    private final Rangefinder rangefinder = new Rangefinder();
+    /**
+     * -- GETTER --
+     * The point the player at the controls looks at, where the guns converge; null while nobody is there to look.
+     */
+    @Getter @Nullable
+    private Vec3 aimedPoint;
 
     /** The player at the controls presses or releases the fire key. */
     public void setTrigger(Player driver, boolean held)
@@ -52,6 +61,18 @@ public final class CentralGunControl
             firedBy = null;
     }
 
+    /** Finds the point the player at the controls looks at. Called every tick, before the guns turn. */
+    public void findAimedPoint(Driveable driveable)
+    {
+        Seat driverSeat = driveable.hasDriverFiredSeatGuns() ? driveable.getDriverSeat() : null;
+        aimedPoint = null;
+        if (driverSeat != null && driveable.getOperator() instanceof Player driver)
+        {
+            Vec3 eye = driver.getVehicle() == driverSeat ? driver.getEyePosition() : driverSeat.position();
+            aimedPoint = rangefinder.aimedPoint(driveable, eye, driverSeat.getLookDirection());
+        }
+    }
+
     /** Whether the one at the controls holds the fire key. */
     public boolean isTriggerHeld(@Nullable LivingEntity operator)
     {
@@ -64,7 +85,7 @@ public final class CentralGunControl
         if (!driveable.hasCentralGunControl() && !isShared(driveable, gunSeat) || gunSeat.isDriverSeat() || !(driveable.getOperator() instanceof Player driver))
             return false;
         Seat driverSeat = driveable.getDriverSeat();
-        return driverSeat != null && gunSeat.followAim(driverSeat) && isTriggerHeld(driver);
+        return driverSeat != null && gunSeat.followAim(driverSeat, aimedPoint) && isTriggerHeld(driver);
     }
 
     /** @return whether the driver holds the trigger of a shared gun, which fires wherever its gunner points it */

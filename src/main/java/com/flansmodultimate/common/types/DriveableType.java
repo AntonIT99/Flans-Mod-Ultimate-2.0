@@ -804,6 +804,7 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
         readSeatBooleanLines("PassengerHasParticles", file, SeatInfo::setPassengerHasParticles);
         readSeatBooleanLines("SharedGun", file, SeatInfo::setSharedGun);
         readSeatBooleanLines("SeparateGunMounts", file, SeatInfo::setSeparateGunMounts);
+        readSeatVectorLines("GunBattery", file, SeatInfo::addBatteryMount, true);
         for (String key : List.of("barrelSpread", "SeatGunSpread"))
             forEachLine(key, file, 2, values ->
             {
