@@ -224,7 +224,8 @@ foreach ($path in @('.') + @(Get-ChildItem "$checkout/src" -Directory | Where-Ob
             [pscustomobject]@{ Path = $path; Commit = "$commit"; Bundle = $bundle }
         }
         $job = [pscustomobject]@{ Id = $id; From = $env:COMPUTERNAME; Checkout = $Entry.Checkout; Slots = $Entry.Slots; JavaHome = $Entry.JavaHome; Ref = $ref; Repositories = @($repositories)
-            InitScript = $(if ($InitScript) { Split-Path $InitScript -Leaf }); Arguments = @($Arguments); Ports = $forward; TimeoutSeconds = $TimeoutSeconds }
+            # Quoted, since an empty result would arrive as an object, which counts as a given script.
+            InitScript = "$(if ($InitScript) { Split-Path $InitScript -Leaf })"; Arguments = @($Arguments); Ports = $forward; TimeoutSeconds = $TimeoutSeconds }
         [IO.File]::WriteAllText((Join-Path $local 'job.json'), ($job | ConvertTo-Json -Depth 4))
         Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'run-on-host.ps1') -Destination $local
         if ($InitScript) { Copy-Item -LiteralPath $InitScript -Destination $local }
