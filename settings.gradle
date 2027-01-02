@@ -29,3 +29,9 @@ rootProject.name = 'Flans-Mod-Ultimate-2.0'
 include 'forge-1.20.1', 'neoforge-1.21.1'
 project(':forge-1.20.1').projectDir = file('versions/1.20.1')
 project(':neoforge-1.21.1').projectDir = file('versions/1.21.1')
+
+// Worktrees share one build cache, whose lock makes builds fail when many of them run at once. A permanent worktree has its
+// own instead: create this folder to switch it on.
+def ownBuildCache = new File(rootDir, '.gradle/build-cache')
+if (ownBuildCache.isDirectory())
+    buildCache { local { directory = ownBuildCache } }
