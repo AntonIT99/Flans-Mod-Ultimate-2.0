@@ -83,6 +83,8 @@ $null = New-Item -ItemType Directory -Force "$main/scripts", $pack
 foreach ($name in 'land.ps1', 'check-slots.ps1') { Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination "$main/scripts" }
 [IO.File]::WriteAllText("$main/scripts/validate.ps1", "Add-Content -LiteralPath '$fixture/checks.log' (`$args -join ' ')`nif (Test-Path '$fixture/fail') { exit 3 }`n")
 [IO.File]::WriteAllText("$main/.gitignore", "/src/pack/`n")
+# A check during which another PC lands: it pushes a commit of the clone $fixture/other to origin.
+Add-Content -LiteralPath "$main/scripts/validate.ps1" -Value "if (Test-Path '$fixture/land-elsewhere') { [IO.File]::Delete('$fixture/land-elsewhere'); Set-Content '$fixture/other/during.txt' x; git -C '$fixture/other' add during.txt; git -C '$fixture/other' -c user.name=Fixture -c user.email=fixture@example.invalid -c commit.gpgSign=false commit -q -m during; git -C '$fixture/other' push -q origin master 2>&1 | Out-Null }"
 # A check during which another worktree lands.
 Add-Content -LiteralPath "$main/scripts/validate.ps1" -Value "if (Test-Path '$fixture/land-meanwhile') { `$file = (Get-Content '$fixture/land-meanwhile').Trim(); Remove-Item '$fixture/land-meanwhile'; Set-Content ('$main/' + `$file) x; git -C '$main' add `$file; git -C '$main' -c core.hooksPath=.git/hooks commit -q -m `$file }; exit 0"
 foreach ($repository in $main, $pack)
@@ -154,6 +156,39 @@ while (-not @(Get-CheckTickets 'landing').Count) { if ($clock.Elapsed.TotalSecon
 Assert ((Get-Checks) -eq $count + 1) 'The full check waited for the landing queue'
 $occupied.Dispose()
 Assert ($early.WaitForExit(120000) -and $early.ExitCode -eq 0 -and (Get-Checks) -eq $count + 1 -and (Test-Path "$main/waiting.txt")) 'The waiting landing failed or checked twice'
+
+# Another PC lands through origin: its commits are taken over during the turn, also when they arrive during the short check.
+$other = "$fixture/other"
+Invoke-FixtureGit clone -q -b master "$main-origin" $other
+function Add-Elsewhere([string]$File) { Invoke-FixtureGit -C $other pull -q --ff-only origin master; Add-Commit $other $File; Invoke-FixtureGit -C $other push -q origin master }
+function Assert-Landed([string[]]$Files, [string]$Message)
+{
+    Assert (-not @($Files | Where-Object { -not (Test-Path "$main/$_") }).Count -and (Get-Commit $main master) -eq (Get-Commit "$main-origin" master)) "${Message}: $landingOutput"
+}
+Add-Commit $dev third.txt
+Add-Elsewhere elsewhere.txt
+$count = Get-Checks
+Assert ((Start-Landing @('-Checked', '-KeepBranch')) -eq 0) "Landing after another PC failed: $landingOutput"
+Assert ((Get-Checks) -eq $count + 1) 'Commits of another PC were taken over without a short check'
+Assert-Landed @('third.txt', 'elsewhere.txt') 'The main checkout and origin do not hold both landings'
+
+Add-Commit $dev fourth.txt
+Add-Elsewhere before.txt
+[IO.File]::WriteAllText("$fixture/land-elsewhere", '')
+$count = Get-Checks
+Assert ((Start-Landing @('-Checked', '-KeepBranch')) -eq 0) "Landing while another PC landed failed: $landingOutput"
+Assert ((Get-Checks) -eq $count + 2) 'A landing of another PC during the short check did not start the turn again'
+Assert-Landed @('fourth.txt', 'before.txt', 'during.txt') 'A landing of another PC during the short check was lost'
+
+Add-Elsewhere sync.txt
+Assert ((Start-Landing @('-SyncOnly')) -eq 0 -and (Test-Path "$main/sync.txt")) "The main checkout was not updated from origin: $landingOutput"
+[IO.File]::WriteAllText("$main/later.txt", 'edit of someone else')
+Add-Elsewhere later.txt
+$before = Get-Commit $main master
+Assert ((Start-Landing @('-SyncOnly')) -ne 0 -and $landingOutput -match 'block the update' -and (Get-Commit $main master) -eq $before) 'An update from origin overwrote edits in the main checkout'
+Remove-Item "$main/later.txt"
+Assert ((Start-Landing @('-SyncOnly')) -eq 0 -and (Test-Path "$main/later.txt")) "The update from origin did not follow once the edit was gone: $landingOutput"
+Invoke-FixtureGit -C $dev merge -q --ff-only master
 
 [IO.File]::WriteAllText("$main/base.txt", "main`n"); Invoke-FixtureGit -C $main commit -q -am main
 [IO.File]::WriteAllText("$dev/base.txt", "dev`n"); Invoke-FixtureGit -C $dev commit -q -am dev
