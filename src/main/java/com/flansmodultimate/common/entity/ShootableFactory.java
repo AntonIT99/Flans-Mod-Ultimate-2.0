@@ -15,7 +15,9 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.HashSet;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * The single place a fired projectile entity is created.
@@ -63,24 +65,42 @@ public final class ShootableFactory
     }
 
     /**
-     * For Spawning submunitions
-     * @param firedShot: the shot that spawns the submunitions
+     * Creates one submunition; each call gives a new entity, scattered anew.
+     *
+     * @param firedShot the shot that releases the submunition
      */
     public static Optional<Shootable> createSubmunition(Level level, @NotNull FiredShot firedShot, Vec3 origin, Vec3 direction)
     {
         BulletType bulletType = firedShot.getBulletType();
-        ShootableType submunitionType = ShootableType.findAmmoType(bulletType.getSubmunition(), bulletType.getContentPack()).orElse(null);
+        ShootableType submunitionType = findSubmunitionType(bulletType).orElse(null);
         FireableGun fireableGun = firedShot.getFireableGun();
 
         if (submunitionType == null || fireableGun == null)
             return Optional.empty();
 
-        // The submunition keeps the parent's weapon but scatters with its own spread.
-        FireableGun submunitionGun = new FireableGun(fireableGun.getType(), fireableGun.getDamage(),
-            submunitionType instanceof BulletType subBulletType ? subBulletType.getSubmunitionSpread() : fireableGun.getSpread(),
+        // The submunition keeps the parent's weapon but scatters as the parent round says.
+        FireableGun submunitionGun = new FireableGun(fireableGun.getType(), fireableGun.getDamage(), bulletType.getSubmunitionSpread(),
             fireableGun.getBulletSpeed(), fireableGun.getBulletSpeedMultiplier(), fireableGun.getSpreadPattern());
 
         return Optional.of(createShootable(level, submunitionGun, submunitionType, origin, direction,
             firedShot.getCausingEntity().orElse(null), firedShot.getAttacker().orElse(null), 0));
+    }
+
+    /**
+     * Whether the submunitions of a round lead back to the round itself, as with sabot shells that name themselves as their submunition.
+     * Released at every generation, they would multiply without end.
+     */
+    static boolean releasesItself(BulletType bulletType)
+    {
+        Set<ShootableType> seen = new HashSet<>();
+        ShootableType next = bulletType;
+        while (next instanceof BulletType carrier && carrier.isHasSubmunitions() && seen.add(carrier))
+            next = findSubmunitionType(carrier).orElse(null);
+        return next == bulletType && !seen.isEmpty();
+    }
+
+    private static Optional<ShootableType> findSubmunitionType(BulletType bulletType)
+    {
+        return ShootableType.findAmmoType(bulletType.getSubmunition(), bulletType.getContentPack());
     }
 }

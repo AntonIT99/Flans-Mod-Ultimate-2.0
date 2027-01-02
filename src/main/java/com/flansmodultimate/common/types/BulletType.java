@@ -682,7 +682,7 @@ public class BulletType extends ShootableType
 
         // Submunitions
         hasSubmunitions = readValue("HasSubmunitions", hasSubmunitions, file);
-        submunition = readValue("Submunition", submunition, file);
+        submunition = readResource("Submunition", submunition, file);
         numSubmunitions = readValue("NumSubmunitions", numSubmunitions, file);
         subMunitionTimer = readValue("SubmunitionDelay", subMunitionTimer, file);
         submunitionSpread = readValue("SubmunitionSpread", submunitionSpread, file);

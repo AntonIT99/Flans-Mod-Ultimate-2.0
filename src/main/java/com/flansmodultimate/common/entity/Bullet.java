@@ -83,6 +83,7 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
 
     public static final String NBT_SHOT = "shot";
     public static final String NBT_ROUND_TRACER = "round_tracer";
+    public static final String NBT_SUBMUNITIONS_SPENT = "submunitions_spent";
     public static final String NBT_ATTACKER = "attacker_uuid";
     public static final String NBT_SHOOTER = "shooter_uuid";
     public static final String NBT_FIREABLE_GUN = "fireable_gun";
@@ -183,6 +184,8 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
     /** Submunitions */
     protected int submunitionDelay = 20;
     protected boolean hasSetSubDelay;
+    /** Whether this is a submunition of a kind that would release itself again, and so releases nothing. Server side. */
+    private boolean submunitionsSpent;
 
     /** VLS */
     protected boolean hasSetVlsDelay;
@@ -682,6 +685,8 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
         super.addAdditionalSaveData(tag);
         tag.putString(NBT_ROUND_TRACER, roundTracerParticle);
         tag.putInt(NBT_SHOT, firedShot.getShot());
+        if (submunitionsSpent)
+            tag.putBoolean(NBT_SUBMUNITIONS_SPENT, true);
 
         FireableGun gun = firedShot.getFireableGun();
 
@@ -711,6 +716,7 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
     protected void readAdditionalSaveData(@NotNull CompoundTag tag)
     {
         super.readAdditionalSaveData(tag);
+        submunitionsSpent = tag.getBoolean(NBT_SUBMUNITIONS_SPENT);
         FireableGun fireableGun = null;
 
         if (InfoType.getInfoType(shortname) instanceof BulletType bType)
@@ -1038,14 +1044,19 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
 
     public void deploySubmunitions(Level level)
     {
-        if (StringUtils.isBlank(configType.getSubmunition()))
+        if (submunitionsSpent || StringUtils.isBlank(configType.getSubmunition()))
             return;
 
-        ShootableFactory.createSubmunition(level, firedShot, position(), velocity.normalize()).ifPresent(submunitionEntity ->
+        Vec3 direction = velocity.normalize();
+        for (int sm = 0; sm < configType.getNumSubmunitions(); sm++)
         {
-            for (int sm = 0; sm < configType.getNumSubmunitions(); sm++)
-                level.addFreshEntity(submunitionEntity);
-        });
+            Shootable submunition = ShootableFactory.createSubmunition(level, firedShot, position(), direction).orElse(null);
+            if (submunition == null)
+                break;
+            if (submunition instanceof Bullet bullet)
+                bullet.submunitionsSpent = ShootableFactory.releasesItself(bullet.configType);
+            level.addFreshEntity(submunition);
+        }
 
         if (configType.isDestroyOnDeploySubmunition())
             detonate(level);
