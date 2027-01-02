@@ -13,6 +13,7 @@ import com.flansmodultimate.common.driveables.autopilot.CrashPrevention;
 import com.flansmodultimate.common.driveables.autopilot.ControlTakeover;
 import com.flansmodultimate.common.driveables.collision.CollisionBox;
 import com.flansmodultimate.common.driveables.collision.DriveableSearch;
+import com.flansmodultimate.common.driveables.collision.HullContacts;
 import com.flansmodultimate.common.driveables.companion.CompanionOrder;
 import com.flansmodultimate.common.driveables.companion.CompanionRules;
 import com.flansmodultimate.common.driveables.damage.*;
@@ -192,6 +193,8 @@ public class Plane extends Driveable implements PlaneVisual
     private static final double RAM_REACH = 2D;
     private static final int RAM_INTERVAL = 40;
     private static final float RAM_MAX_DAMAGE = 31999F;
+    /** Largest share of its health a part of a large ship loses when it runs into another one. */
+    private static final float MAX_LARGE_HULL_LOSS = 0.35F;
     private static final double MPH_PER_BLOCK_PER_TICK = 20D * 2.23694D;
     /** Ticks between two refusals to land on a deck that is too weak for the aircraft. */
     private static final int DOCK_REFUSAL_INTERVAL = 60;
@@ -402,7 +405,8 @@ public class Plane extends Driveable implements PlaneVisual
         if (speed * MPH_PER_BLOCK_PER_TICK <= RAM_MIN_MPH || getCatapultTicks() > 0 || getParkingSpot() != null || landingOnDeck(type))
             return;
         AABB reach = new AABB(position(), position()).inflate(RAM_REACH);
-        List<Seat> struck = level().getEntitiesOfClass(Seat.class, reach, seat -> seat.getDriveable() instanceof Vehicle vehicle && vehicle.getVehicle() == null);
+        List<Seat> struck = level().getEntitiesOfClass(Seat.class, reach,
+            seat -> seat.getDriveable() instanceof Vehicle vehicle && vehicle.getVehicle() == null && !hullContacts().isResolvedWith(vehicle));
         if (struck.isEmpty())
             return;
         ramCooldown = RAM_INTERVAL;
@@ -4527,6 +4531,10 @@ public class Plane extends Driveable implements PlaneVisual
      */
     private void handleGroundImpact(@NotNull PlaneType type, @NotNull Vec3 impactVelocity)
     {
+        // An impact on the hull of a ship counts by itself, and a touchdown on one by the speed over its deck.
+        if (hullContacts().isTouching() && !verticalCollision && !horizontalCollision)
+            return;
+        impactVelocity = impactVelocity.subtract(hullContacts().getLandingVelocity());
         if (level().isClientSide || crashImpactCooldown > 0 || (!horizontalCollision && impactVelocity.y >= -0.01D) || (!verticalCollision && !horizontalCollision && !isSupportedByGround()))
             return;
 
@@ -4550,6 +4558,32 @@ public class Plane extends Driveable implements PlaneVisual
 
         damageCrashPart(struckPart(), loss);
         damageCrashPart(EnumDriveablePart.CORE, loss * 0.5F);
+        if (impact.catastrophic() || destroyed)
+        {
+            explodeOnCrash(type, impact.severity());
+            writeOffAirframe();
+        }
+    }
+
+    @Override
+    protected void strikeHull(@NotNull HullContacts.Impact strike)
+    {
+        PlaneType type = getPlaneType();
+        if (type == null)
+            return;
+        damageStruckHull(strike, type.getRamBonusDamage());
+        PlaneCrashDamage.Impact impact = PlaneCrashDamage.evaluate(strike.velocity().length(), strike.closing(), Mth.clamp(getUpVector().y, -1D, 1D), type.getFallDamageFactor());
+        if (!impact.damaging())
+            return;
+        crashImpactCooldown = 12;
+        if (hasLargeHull())
+        {
+            // Two ships of this size dent each other.
+            damageCrashPart(strike.ownPart(), Math.min(MAX_LARGE_HULL_LOSS, impact.healthFraction()));
+            return;
+        }
+        damageCrashPart(strike.ownPart(), impact.healthFraction());
+        damageCrashPart(EnumDriveablePart.CORE, impact.healthFraction() * 0.5F);
         if (impact.catastrophic() || destroyed)
         {
             explodeOnCrash(type, impact.severity());

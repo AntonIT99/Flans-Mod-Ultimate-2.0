@@ -17,7 +17,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -52,6 +51,7 @@ final class ShipWreck
     private final double halfWidth;
     private Vec3 rotation = Vec3.ZERO;
     private boolean lying;
+    private boolean touching;
 
     private ShipWreck(Driveable ship, DriveableType type)
     {
@@ -186,6 +186,7 @@ final class ShipWreck
             stern |= point.ahead <= 0D;
         }
         lying = bow && stern;
+        touching = bow || stern;
         return step(velocity, gravity, contacts);
     }
 
@@ -193,6 +194,12 @@ final class ShipWreck
     boolean isLying()
     {
         return lying;
+    }
+
+    /** @return whether the ground holds up any part of it */
+    boolean isTouching()
+    {
+        return touching;
     }
 
     private Vec3 step(Vec3 velocity, double gravity, List<Contact> contacts)
@@ -225,14 +232,14 @@ final class ShipWreck
         return state != null && state.isDestroyed();
     }
 
-    /** @return the height of the ground at a place of the keel, or {@code NaN} if there is none or it is not loaded */
+    /** @return the height of the ground, or of the hull of another ship, at a place of the keel, or {@code NaN} if there is none or it is not loaded */
     private double groundAt(Vec3 at)
     {
         Level level = ship.level();
         if (!level.hasChunkAt(BlockPos.containing(at)))
             return Double.NaN;
         Vec3 from = new Vec3(at.x, Math.max(at.y, ship.getY()) + 1D, at.z);
-        BlockHitResult hit = level.clip(new ClipContext(from, at.subtract(0D, SEARCH, 0D), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, ship));
-        return hit.getType() == HitResult.Type.BLOCK ? hit.getLocation().y : Double.NaN;
+        BlockHitResult hit = ship.clipTerrain(from, at.subtract(0D, SEARCH, 0D), ClipContext.Fluid.NONE);
+        return hit == null ? Double.NaN : hit.getLocation().y;
     }
 }

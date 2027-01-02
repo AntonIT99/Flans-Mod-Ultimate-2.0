@@ -47,7 +47,7 @@ public final class DriveableHullGeometry
     private static final double AXIS_EPSILON = 1.0E-9D;
     private static final double MOVEMENT_EPSILON = 1.0E-7D;
     private static final double FRAME_EPSILON = 1.0E-9D;
-    private static final int[][] EDGES = {{0, 1}, {1, 2}, {2, 3}, {3, 0}, {4, 5}, {5, 6}, {6, 7}, {7, 4}, {0, 4}, {1, 5}, {2, 6}, {3, 7}};
+    static final int[][] EDGES = {{0, 1}, {1, 2}, {2, 3}, {3, 0}, {4, 5}, {5, 6}, {6, 7}, {7, 4}, {0, 4}, {1, 5}, {2, 6}, {3, 7}};
     private static final int MAX_AXES = 3 + DriveableCollisionProfile.FACE_QUADS.length * 2 + EDGES.length * 3;
     /** Corner tetrahedra tried as the affine frame that carries points rigidly with a shape. */
     private static final int[][] FRAMES = {{0, 1, 3, 4}, {6, 5, 7, 2}, {1, 0, 2, 5}, {7, 4, 6, 3}};
@@ -339,9 +339,10 @@ public final class DriveableHullGeometry
         Vec3 closest = null;
         double closestDistance = Double.POSITIVE_INFINITY;
         double[] plane = new double[4];
+        AABB reach = new AABB(start, end).inflate(inflation + CONTACT_EPSILON);
         for (int shape = 0; shape < shapes.size(); shape++)
         {
-            if (!current.active[shape])
+            if (!current.active[shape] || !overlaps(current.bounds[shape], reach.minX, reach.minY, reach.minZ, reach.maxX, reach.maxY, reach.maxZ))
                 continue;
             double[] points = current.vertices[shape];
             double centreX = 0D;
@@ -455,6 +456,77 @@ public final class DriveableHullGeometry
         return true;
     }
 
+    /** How far the hull itself, apart from its turret, moved since the previous pose what is at this point and moves with it. */
+    Vec3 hullStep(Vec3 point)
+    {
+        int frame = hullFrame();
+        double[] moved = new double[3];
+        return frame >= 0 && carryPoint(frame, point.x, point.y, point.z, moved) ? new Vec3(moved[0] - point.x, moved[1] - point.y, moved[2] - point.z) : Vec3.ZERO;
+    }
+
+    /** Horizontal turn of the hull itself since the previous pose, in yaw degrees. */
+    float hullTurn()
+    {
+        int frame = hullFrame();
+        return frame < 0 ? 0F : carryYaw(frame);
+    }
+
+    /** A shape of the hull itself whose frame both poses have, or {@code -1}, also where there is no movement to speak of. */
+    private int hullFrame()
+    {
+        if (!previousValid || previousIsCurrent)
+            return -1;
+        for (int shape = 0; shape < shapes.size(); shape++)
+        {
+            if (!shapes.get(shape).isTurret() && previous.frameValid[shape] && current.frameValid[shape])
+                return shape;
+        }
+        return -1;
+    }
+
+    // The current pose, for contact between two hulls. The arrays are live and must not be changed.
+
+    int shapeCount()
+    {
+        return shapes.size();
+    }
+
+    EnumDriveablePart part(int shape)
+    {
+        return shapes.get(shape).getPart();
+    }
+
+    boolean isActive(int shape)
+    {
+        return current.active[shape];
+    }
+
+    double[] vertices(int shape)
+    {
+        return current.vertices[shape];
+    }
+
+    double[] bounds(int shape)
+    {
+        return current.bounds[shape];
+    }
+
+    double[] totalBounds()
+    {
+        return current.totalBounds;
+    }
+
+    /** Unit vectors, of which the first {@link #faceAxisCount} are the world axes and the normals of the faces. */
+    double[] axes(int shape)
+    {
+        return current.axes[shape];
+    }
+
+    int faceAxisCount(int shape)
+    {
+        return current.faceAxisCount[shape];
+    }
+
     /** Horizontal turn, in vanilla yaw degrees, that a shape made since the previous pose. */
     public float carryYaw(int shape)
     {
@@ -556,6 +628,7 @@ public final class DriveableHullGeometry
             count = addTriangleNormal(axes, count, points, face[0], face[1], face[2]);
             count = addTriangleNormal(axes, count, points, face[0], face[2], face[3]);
         }
+        slot.faceAxisCount[index] = count;
         for (int[] edge : EDGES)
         {
             double edgeX = points[edge[1] * 3] - points[edge[0] * 3];
@@ -823,6 +896,7 @@ public final class DriveableHullGeometry
         private final double[][] axes;
         private final double[][] extents;
         private final int[] axisCount;
+        private final int[] faceAxisCount;
         private final double[][] frames;
         private final boolean[] frameValid;
         private final double[] totalBounds = new double[6];
@@ -836,6 +910,7 @@ public final class DriveableHullGeometry
             axes = new double[shapeCount][MAX_AXES * 3];
             extents = new double[shapeCount][MAX_AXES * 2];
             axisCount = new int[shapeCount];
+            faceAxisCount = new int[shapeCount];
             frames = new double[shapeCount][21];
             frameValid = new boolean[shapeCount];
         }

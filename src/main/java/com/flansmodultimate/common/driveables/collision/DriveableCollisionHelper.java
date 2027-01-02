@@ -13,6 +13,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -56,6 +57,8 @@ public final class DriveableCollisionHelper
     private final double[] boundsScratch = new double[6];
     private final double[] vectorScratch = new double[4];
     private final double[] escapeScratch = new double[4];
+    /** The driveables that stand on this hull and go where it goes. */
+    private final List<HullContacts> riders = new ArrayList<>(0);
     @Nullable
     private Driveable owner;
     @Nullable
@@ -79,6 +82,35 @@ public final class DriveableCollisionHelper
     public boolean hasGeometry()
     {
         return !profile.isEmpty();
+    }
+
+    /** Whether the hull is shaped by collision meshes rather than by the boxes of its parts, which only roughly follow it. */
+    public boolean isShaped()
+    {
+        return profile.isUsingFancyMeshes() && hasGeometry();
+    }
+
+    List<HullContacts> riders()
+    {
+        return riders;
+    }
+
+    /** The driveables that stand on this hull and go where it goes. */
+    public List<Driveable> getRiders()
+    {
+        return riders.stream().map(HullContacts::driveable).toList();
+    }
+
+    /** Further hulls of the same shape, to be posed with {@link #pose}. */
+    DriveableHullGeometry newGeometry()
+    {
+        return new DriveableHullGeometry(profile);
+    }
+
+    void pose(DriveableHullGeometry hull, Driveable driveable, boolean continuous)
+    {
+        hull.update(driveable.getX(), driveable.getY(), driveable.getZ(), driveable.getYaw(), driveable.getPitch(), driveable.getRoll(), driveable.getTurretYaw(), driveable.getTurretPitch(),
+            driveable.getCollisionTurretPivot(), driveable.getCollisionTurretOffset(), driveable::isPartSolid, continuous);
     }
 
     /** Searches the posed hull for a clear standing position on top of this driveable. */
@@ -139,8 +171,9 @@ public final class DriveableCollisionHelper
         lastX = driveable.getX();
         lastY = driveable.getY();
         lastZ = driveable.getZ();
-        geometry.update(driveable.getX(), driveable.getY(), driveable.getZ(), driveable.getYaw(), driveable.getPitch(), driveable.getRoll(), driveable.getTurretYaw(), driveable.getTurretPitch(),
-            driveable.getCollisionTurretPivot(), driveable.getCollisionTurretOffset(), driveable::isPartSolid, continuous);
+        pose(geometry, driveable, continuous);
+        if (!riders.isEmpty())
+            List.copyOf(riders).forEach(rider -> rider.carry(this));
         register(driveable.level());
         if (type.isLargeHull() && driveable.level().isClientSide)
             exit.tick(driveable, this);

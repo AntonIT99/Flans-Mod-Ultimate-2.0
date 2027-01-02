@@ -231,6 +231,14 @@ public final class DriveableCollisionWorld
             return largeHulls;
         }
 
+        /** The driveables with a hull that are in the level. */
+        List<DriveableCollisionHelper> driveables()
+        {
+            for (int index = helpers.size() - 1; index >= 0; index--)
+                liveHelper(index);
+            return helpers;
+        }
+
         boolean isEmpty()
         {
             return helpers.isEmpty() && aaGuns.isEmpty() && bodies.isEmpty();

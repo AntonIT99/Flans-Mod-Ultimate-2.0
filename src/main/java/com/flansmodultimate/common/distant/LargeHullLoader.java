@@ -56,8 +56,10 @@ public final class LargeHullLoader
                     continue;
                 int steps = moving ? chunksAhead(motion.horizontalDistance()) : 0;
                 Vec3 step = moving ? new Vec3(motion.x, 0D, motion.z).normalize().scale(CHUNK_SIZE) : Vec3.ZERO;
-                for (int i = 0; i <= steps; i++)
-                    load(level, driveable.getX() + i * step.x, driveable.getZ() + i * step.z);
+                loadPath(level, driveable, steps, step);
+                // What stands on the bow would be left behind in a chunk that is not loaded.
+                if (moving && driveable.getCollisionHelper() != null)
+                    driveable.getCollisionHelper().getRiders().forEach(rider -> loadPath(level, rider, steps, step));
             }
 
             if (!all)
@@ -73,6 +75,12 @@ public final class LargeHullLoader
                     load(level, entry.contact().x(), entry.contact().z());
             });
         }
+    }
+
+    private static void loadPath(ServerLevel level, Driveable driveable, int steps, Vec3 step)
+    {
+        for (int i = 0; i <= steps; i++)
+            load(level, driveable.getX() + i * step.x, driveable.getZ() + i * step.z);
     }
 
     private static boolean isNeeded(ServerLevel level, double x, double z, double distance)

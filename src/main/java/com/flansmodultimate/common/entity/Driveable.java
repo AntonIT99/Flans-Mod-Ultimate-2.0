@@ -32,6 +32,7 @@ import com.flansmodultimate.common.guns.handler.ShootingHandler;
 import com.flansmodultimate.common.inventory.DriveableInventoryMenu;
 import com.flansmodultimate.common.item.*;
 import com.flansmodultimate.common.item.tooltip.AmmoStatContext;
+import com.flansmodultimate.common.outside.OutsideViews;
 import com.flansmodultimate.common.physics.DimensionPhysics;
 import com.flansmodultimate.common.physics.ModPhysics;
 import com.flansmodultimate.common.raytracing.RotatedAxes;
@@ -62,6 +63,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.DoubleTag;
@@ -73,6 +75,8 @@ import net.minecraft.network.syncher.*;
 import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.*;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -198,6 +202,8 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     protected static final int FLAG_CRASH_PREVENTION_OFF = 1 << 21;
     /** A hover vehicle uses its boost. */
     protected static final int FLAG_BOOSTING = 1 << 22;
+    /** Stands on a ship that moves, and is carried by it. Only the server knows where on the deck it is, so the driver's client does not predict it. */
+    protected static final int FLAG_RIDING_HULL = 1 << 23;
     private static final String NBT_VELOCITY = "driveable_velocity";
 
     protected static final EntityDataAccessor<Integer> DATA_WEAPON_HEAT = SynchedEntityData.defineId(Driveable.class, EntityDataSerializers.INT);
@@ -292,11 +298,19 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     private static final double MAX_DISMOUNT_DISTANCE = 12D;
     private static final double DISMOUNT_DISTANCE_STEP = 0.5D;
     private static final int[] DISMOUNT_HEIGHT_OFFSETS = {0, 1, -1, 2, -2, 3};
+    /** The plates of a ship, as hard as a block of iron. */
+    private static final float HULL_HARDNESS = 5F;
+    /** Largest share of its health a part of a ship loses to one impact on it. */
+    private static final float MAX_HULL_STRIKE = 0.35F;
+    /** Closing speed from which an impact on a hull goes off like a bomb, in blocks per tick. */
+    private static final double HARD_HULL_STRIKE = 1.5D;
 
     @Nullable
     protected DriveableType configType;
     @Nullable
+    @Getter
     private DriveableCollisionHelper collisionHelper;
+    private final HullContacts hullContacts = new HullContacts(this);
     @Getter @Nullable
     protected DriveableData driveableData;
     /** The driver's standing order to the troop hold. Server side and transient. */
@@ -1593,6 +1607,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         if (!level().isClientSide)
             riderRecallTicks = SeatRiders.RECALL_TICKS;
         resizeProxyArrays();
+        hullContacts.load(tag);
         savedSeatAims = tag.contains(NBT_SEAT_AIMS, Tag.TAG_INT_ARRAY) ? decodeSeatAims(tag.getIntArray(NBT_SEAT_AIMS)) : new float[0];
     }
 
@@ -1657,6 +1672,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         if (type == null || driveableData == null)
             return;
         writeRuntimeState(tag);
+        hullContacts.save(tag);
         tag.putIntArray(NBT_SEAT_AIMS, encodeSeatAims());
         if (wreckTicks >= 0)
         {
@@ -1948,12 +1964,14 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         updateLockOnTargeting();
         RadarSweep.tick(this);
         absorbExternalImpulses();
-        if (isHeld())
+        if (isHeld() || hullContacts.isWaitingForDeck())
             setDeltaMovement(Vec3.ZERO);
         else if (!carry.tick(this))
             tickDriveable();
         if (isCarried() != carry.isActive())
             setFlag(FLAG_CARRIED, carry.isActive());
+        if (isRidingHull() != hullContacts.isOnMovingDeck())
+            setFlag(FLAG_RIDING_HULL, hullContacts.isOnMovingDeck());
         if (ticksRepairing > 0)
             setThrottle(0F);
         finishSinking();
@@ -2097,6 +2115,46 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         return true;
     }
 
+    /** Whether a moving ship it stands on carries it along. */
+    public boolean isRidingHull()
+    {
+        return getFlag(FLAG_RIDING_HULL);
+    }
+
+    /** Whether it is lashed to a deck, which then moves it. */
+    public boolean isTiedDown()
+    {
+        return getFlag(FLAG_TIED_DOWN);
+    }
+
+    /** Whether this side moves it: the server, and the driver's client while it predicts. */
+    public boolean movesHere()
+    {
+        return !level().isClientSide || isPredictingMovement();
+    }
+
+    /** Whether repulsors hold it up, as they do a starship. */
+    public boolean isHoverShip()
+    {
+        return ShipWreck.isShip(configType);
+    }
+
+    /** Whether collision meshes shape its hull. */
+    public boolean hasShapedHull()
+    {
+        return collisionHelper != null && collisionHelper.isShaped();
+    }
+
+    /** Takes it along with the ship it stands on, by how far the deck moved and turned below it. */
+    public void rideHull(@NotNull Vec3 step, float turn)
+    {
+        DriveableCollisionWorld.moveIgnoringHulls(this, step.x, step.y, step.z);
+        if (Math.abs(turn) > 1.0E-3F)
+            setOrientation(getYaw() + turn, getPitch(), getRoll());
+        if (!level().isClientSide)
+            updateProxyPositions();
+    }
+
     /** Puts right what depends on the position after something else than its own tick moved it. Server side. */
     void settleAfterPull()
     {
@@ -2116,7 +2174,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
      */
     public void submitPredictedInput(@NotNull DriveablePrediction.Frame frame)
     {
-        if (!level().isClientSide || !supportsClientPrediction() || isWreck() || isCarried() || isHeld())
+        if (!level().isClientSide || !supportsClientPrediction() || isWreck() || isCarried() || isHeld() || isRidingHull())
             return;
         if (prediction == null)
             startPrediction();
@@ -2220,7 +2278,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     /** Tells a predicting driver where the server has the driveable after this tick. */
     private void sendPredictionReport()
     {
-        if (isRemoved() || !supportsClientPrediction() || isCarried() || isHeld())
+        if (isRemoved() || !supportsClientPrediction() || isCarried() || isHeld() || isRidingHull())
             return;
         Seat driver = getDriverSeat();
         if (driver == null || !driver.isInputPredicted() || !(driver.getRiddenByEntity() instanceof ServerPlayer player))
@@ -8130,8 +8188,12 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         double fallSpeed = -getDeltaMovement().y;
         boolean flying = isWreckFlying(water, ground);
         Vec3 velocity = wreckVelocity(water, flying, ground);
+        velocity = hullContacts.resolve(collisionHelper, velocity);
+        leaveHulls();
         setDeltaMovement(velocity);
         move(MoverType.SELF, velocity);
+        if (hullContacts.settle(false))
+            setOnGround(true);
         if (verticalCollision)
             setDeltaMovement(getDeltaMovement().multiply(0.6D, 0D, 0.6D));
         boolean contact = onGround() || water || verticalCollision;
@@ -8170,9 +8232,11 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         double fallSpeed = -getDeltaMovement().y;
         List<Vec3> impacts = new ArrayList<>();
         Vec3 velocity = ship.settle(getDeltaMovement(), 0.08D * ModCommonConfig.gravityFactor(level()), impacts);
+        velocity = hullContacts.resolveLevel(collisionHelper, velocity);
         setDeltaMovement(velocity);
         // Its keel finds the ground by itself; the small collision box at its middle would only hold it up in the wrong place.
         setPos(position().add(velocity));
+        hullContacts.settle(ship.isTouching());
         setOnGround(ship.isLying());
         // A small ship strikes as a whole, a large one goes on crashing as its hull comes down.
         for (Vec3 impact : impacts)
@@ -8423,8 +8487,8 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     {
         Vec3 from = at.add(0D, WRECK_GROUND_SEARCH, 0D);
         Vec3 to = at.subtract(0D, WRECK_GROUND_SEARCH, 0D);
-        BlockHitResult hit = level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
-        return hit.getType() == HitResult.Type.BLOCK ? hit.getLocation().y : Double.NaN;
+        BlockHitResult hit = clipTerrain(from, to, ClipContext.Fluid.NONE);
+        return hit == null ? Double.NaN : hit.getLocation().y;
     }
 
     /** A filling hull goes over and down by the bow or the stern, the way it does rather than the way it died. */
@@ -8605,6 +8669,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     public void remove(@NotNull RemovalReason reason)
     {
         restoreRiderVisibility();
+        hullContacts.leave();
         if (collisionHelper != null)
             collisionHelper.unregister();
         for (Seat seat : seats)
@@ -8822,6 +8887,8 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             extremityContact = true;
             velocity = velocity.scale(hullTravel);
         }
+        velocity = hullContacts.resolve(collisionHelper, velocity);
+        leaveHulls();
         setDeltaMovement(velocity);
         // Vanilla only steps a collision body that rests on the ground itself,
         // which one held clear of the terrain by its suspension never does. The
@@ -8834,12 +8901,73 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         // A wheel or crewed seat stopped at a wall is a collision like the body striking it
         if (extremityContact)
             horizontalCollision = true;
+        standOnHulls();
         sweepCollisionPointImpacts(requested);
         handleCollisionConsequences(requested);
         if (horizontalCollision)
             setDeltaMovement(getDeltaMovement().multiply(0.2D, 1D, 0.2D));
         if (verticalCollision)
             setDeltaMovement(getDeltaMovement().multiply(1D, 0.2D, 1D));
+    }
+
+    /** Takes it out of the hulls of ships that got into it, as far as the terrain lets it. */
+    private void leaveHulls()
+    {
+        Vec3 out = hullContacts.takePush();
+        if (out.lengthSqr() > 0D)
+            DriveableCollisionWorld.moveIgnoringHulls(this, out.x, out.y, out.z);
+    }
+
+    /** Notes the ship it stands on after a movement, and what an impact on a hull does. */
+    private void standOnHulls()
+    {
+        if (hullContacts.settle(hasWheelContact()))
+        {
+            setOnGround(true);
+            resetFallDistance();
+        }
+        HullContacts.Impact impact = hullContacts.getImpact();
+        if (impact != null && !level().isClientSide && !destroyed && driveableData != null)
+            strikeHull(impact);
+    }
+
+    /** What an impact on the hull of a ship does to the two of them. Server side. */
+    protected void strikeHull(@NotNull HullContacts.Impact impact)
+    {
+        damageStruckHull(impact, 0F);
+        DriveablePart part = driveableData.getPart(impact.ownPart());
+        if (part != null && !part.isDestroyed())
+            damagePart(impact.ownPart(), part.getMaxHealth() * DriveableImpactDamage.blockStrikeHealthFraction(HULL_HARDNESS, impact.closing()), damageSources().flyIntoWall());
+    }
+
+    /** Damages the part of the ship that was hit, and passes on the momentum to one that is not too large to feel it. */
+    protected final void damageStruckHull(@NotNull HullContacts.Impact impact, float bonus)
+    {
+        Driveable hull = impact.hull();
+        DriveablePart part = hull.driveableData == null ? null : hull.driveableData.getPart(impact.hullPart());
+        if (part != null && !part.isDestroyed())
+        {
+            float damage = Math.min(Plane.ramDamage(impact.closing() * 20D, (float) getImpulseMassKg(), true, bonus), part.getMaxHealth() * MAX_HULL_STRIKE);
+            hull.damagePartAfterMelee(impact.hullPart(), damage, FlanDamageSources.vehicleImpact(this, getControllingEntity()));
+        }
+        if (!hull.hasLargeHull() || hasLargeHull())
+        {
+            VehicleImpulsePhysics.CollisionImpulse impulse = VehicleImpulsePhysics.collision(getImpulseMassKg(), hull.getImpulseMassKg(), impact.closing(),
+                VehiclePhysicsConstants.DRIVEABLE_COLLISION_RESTITUTION);
+            hull.applyResolvedImpulse(impact.normal().scale(-impulse.otherDelta()));
+        }
+        if (level() instanceof ServerLevel server)
+        {
+            Vec3 at = impact.place();
+            boolean hard = impact.closing() > HARD_HULL_STRIKE;
+            OutsideViews.showParticles(server, hard ? ParticleTypes.EXPLOSION_EMITTER : ParticleTypes.EXPLOSION, at.x, at.y, at.z, 1, 0D, 0D, 0D, 0D);
+            server.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE, SoundSource.BLOCKS, hard ? 8F : 3F, hard ? 0.7F : 1.1F);
+        }
+    }
+
+    protected final HullContacts hullContacts()
+    {
+        return hullContacts;
     }
 
     /** Moves the collision body as far as the terrain lets it. */
@@ -9377,6 +9505,12 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     @Nullable
     protected BlockHitResult clipTerrain(Vec3 from, Vec3 to, ClipContext.Fluid fluid)
     {
+        return hullContacts.clip(from, to, clipBlocks(from, to, fluid));
+    }
+
+    @Nullable
+    private BlockHitResult clipBlocks(Vec3 from, Vec3 to, ClipContext.Fluid fluid)
+    {
         BlockHitResult hit = level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, fluid, this));
         if (hit.getType() != HitResult.Type.BLOCK)
             return null;
@@ -9434,7 +9568,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             if (hasCollisionAt(cursor))
                 return true;
         }
-        return false;
+        return hullContacts.isAbove(depth);
     }
 
     /** Whether the block at the position has a collision shape for this driveable, i.e. something it could rest on. */
@@ -9513,7 +9647,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
      * collision along the line between their centres, weighed by both masses.
      *
      * <p>
-     * Hulls do not collide with each other as solids, so this is what stops a
+     * Apart from those of ships, hulls do not collide as solids, so this stops a
      * jeep from shoving a tank aside and a tank from stopping for a jeep. It runs
      * at any speed, since a vehicle creeping below the impact threshold would
      * otherwise drive into the other hull, and only while the two are closing,
@@ -9532,6 +9666,9 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         double selfMass = getImpulseMassKg();
         for (Entity entity : level().getEntities(this, contactBox, candidate -> candidate instanceof IMassiveEntity && candidate.isAlive() && !isPartOfThis(candidate) && !isHitchedTo(candidate)))
         {
+            // The hulls of ships meet as solids.
+            if (entity instanceof Driveable other && hullContacts.isResolvedWith(other))
+                continue;
             Vec3 normal = new Vec3(entity.getX() - getX(), 0D, entity.getZ() - getZ());
             if (normal.lengthSqr() < 1.0E-6D)
                 normal = new Vec3(velocity.x, 0D, velocity.z);
