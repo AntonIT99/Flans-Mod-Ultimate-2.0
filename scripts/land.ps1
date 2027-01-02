@@ -82,6 +82,16 @@ if ($Start -or $SyncOnly)
         if ($Start -and $repository -eq $root) { Invoke-Git -C $repository switch -q -c $Start origin/master | Out-Null }
         else { Invoke-Git -C $repository switch -q --detach origin/master | Out-Null }
     }
+    if ($Start)
+    {
+        # Compiles the new state now, so that the first check of the task finds Gradle running and little left to do. The same tasks and
+        # options as in validate.ps1, which waits for this process instead of starting a second Gradle beside it.
+        . (Join-Path $PSScriptRoot 'validation-scope.ps1')
+        $project = @(Get-ValidationProjects $root)[0]
+        $null = New-Item -ItemType Directory -Force (Join-Path $root '.gradle')
+        $warmUp = Start-Process -FilePath "$env:ComSpec" -ArgumentList "/c `"`"$root\gradlew.bat`" :spotlessApply $($project.Path):compileJava -q --console=plain > `"$root\.gradle\warm-up.log`" 2>&1`"" -WorkingDirectory $root -WindowStyle Hidden -PassThru
+        [IO.File]::WriteAllText((Join-Path $root '.gradle/warm-up.pid'), "$($warmUp.Id)")
+    }
     "Ready on $(Invoke-Git -C $root log -1 --format='%h %s')$(if ($Start) { ", branch $Start" })."
     exit 0
 }

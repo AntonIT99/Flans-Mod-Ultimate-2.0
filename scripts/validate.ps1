@@ -174,6 +174,15 @@ gradle.projectsEvaluated {
 }
 if ($tasks.Count)
 {
+    # land.ps1 -Start compiles in the background. A second Gradle beside it would start from nothing and do the same work again.
+    $warmUpFile = Join-Path $root '.gradle/warm-up.pid'
+    if (Test-Path -LiteralPath $warmUpFile)
+    {
+        $warmUp = Get-Process -Id ([int](Get-Content -LiteralPath $warmUpFile -Raw)) -ErrorAction SilentlyContinue
+        # Windows gives the number of an ended process to another one.
+        if ($warmUp -and $warmUp.ProcessName -eq 'cmd' -and [Math]::Abs(($warmUp.StartTime - (Get-Item -LiteralPath $warmUpFile).LastWriteTime).TotalSeconds) -lt 10) { $null = $warmUp.WaitForExit(90000) }
+        Remove-Item -LiteralPath $warmUpFile -ErrorAction SilentlyContinue
+    }
     # The only files the formatter may touch; build.gradle reads this list and formats nothing without it.
     $formatList = Join-Path $root '.gradle/format-files.txt'
     $null = New-Item -ItemType Directory -Force (Split-Path $formatList)

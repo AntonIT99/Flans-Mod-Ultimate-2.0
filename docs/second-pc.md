@@ -27,10 +27,10 @@ the background. Its first lines name the job id and the forwarded ports.
   forwarded through SSH. MCP tools and `http://127.0.0.1:<port>` therefore work as for a local game. `-Ports 1234`
   forwards more.
 - **Same version twice:** a port can be forwarded once per PC. For a second client use `runClient2 -PwithTestBridge`, or give any client its own `-PbridgePort=`.
-- **Files:** captures, logs and spark profiles are written on the other PC. `-Fetch <job id> <path in the slot>` copies
-  one, a whole folder or every match of a pattern (`…/captures/<scene>_*.png`) at once, to `build/run-on/<job id>/`. A call
-  takes up to a minute or two, so number the pictures of a scene and fetch them together. `-Log <job id>` prints the end of the job's output. Both
-  need the PC's name first, like `-Stop`. From Git Bash, add `</dev/null`, or they may wait for input.
+- **Files:** captures, logs and spark profiles are written on the other PC. `-Fetch <job id> <path in the slot> [more paths]` copies
+  files, whole folders or every match of a pattern (`…/captures/<scene>_*.png`) to `build/run-on/<job id>/`. Name all paths in one
+  call: they are copied at the same time. `-Log <job id>` prints the end of the job's output. Both need the PC's name first, like
+  `-Stop`. From Git Bash, add `</dev/null`, or they may wait for input.
   `ui_capture` and `take_picture` show their picture in the answer; fetch the file, below `screenshots` in the game directory, only for the full size.
 - **Mineflayer on 1.21.1** reads a file of the running server and checks its process, so run server and bots on the same PC.
 - **End:** close the game, use `-Stop`, or end the command. A game whose caller is gone stops by itself, every

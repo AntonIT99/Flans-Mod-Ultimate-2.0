@@ -90,7 +90,7 @@ Loudness that fits the pack: idle 0.15 (RMS), drive 0.20, traverse 0.07, elevati
 sounds have no position in the world.
 
 - Name the length in ticks in the definition as it is in the file. No test compares them: measure with `ffprobe` (seconds times 20).
-- New sounds need `scripts/buildSoundLengthIndexes.py`. On Windows it writes CRLF: turn `sound-lengths.json` back to LF before staging.
+- New sounds need `scripts/buildSoundLengthIndexes.py`.
 - War Thunder keeps sounds in FMOD banks, Forgotten Hope 2 as plain `.ogg` or `.wav` files in zip archives. Gates of Hell has
   `.wav` files in `resource/sound/sound.pak`, a zip archive.
 - An event of War Thunder mixes several recordings and changes with its parameters. Render the whole event with FMOD Studio instead of cutting single

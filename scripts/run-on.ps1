@@ -6,7 +6,7 @@
     powershell -NoProfile -File scripts/run-on.ps1 auto :forge-1.20.1:runClientBridge
     powershell -NoProfile -File scripts/run-on.ps1 panther -Stop <job id>
     powershell -NoProfile -File scripts/run-on.ps1 panther -Log <job id>
-    powershell -NoProfile -File scripts/run-on.ps1 panther -Fetch <job id> run/bridge/logs/latest.log
+    powershell -NoProfile -File scripts/run-on.ps1 panther -Fetch <job id> run/bridge/logs/latest.log [more paths]
 .DESCRIPTION
     auto takes the first PC of the host list that is reachable, not in use and has a free slot, and this PC otherwise.
     local is always this PC, but needs a -Reason while another one is usable. The command lasts as long as the task;
@@ -23,7 +23,7 @@ param(
     [switch]$Status,
     [switch]$Stop,
     [switch]$Log,
-    # Copies a file or folder of the job's slot to build/run-on/<job id>.
+    # Copies files or folders of the job's slot to build/run-on/<job id>, several at the same time.
     [switch]$Fetch,
     # Stops the task after this time.
     [int]$TimeoutSeconds = 7200,
@@ -239,7 +239,11 @@ foreach ($path in @('.') + @(Get-ChildItem "$checkout/src" -Directory | Where-Ob
     $tunnels = @($forward | ForEach-Object { '-L'; "127.0.0.1:${_}:127.0.0.1:$_" })
     $command = Get-SshCommand "& $(ConvertTo-Literal "$directory/run-on-host.ps1") -Action Follow -JobDirectory $(ConvertTo-Literal $directory); exit `$LASTEXITCODE"
     $ErrorActionPreference = 'Continue'
-    & ssh -n @sshOptions -o ExitOnForwardFailure=yes @tunnels $Entry.Ssh $command | Out-Host
+    & ssh -n @sshOptions -o ExitOnForwardFailure=yes @tunnels $Entry.Ssh $command | ForEach-Object {
+        # Remembers the slot, so that -Fetch need not ask for it over a connection of its own.
+        if ("$_" -match '^==> \S+, (\S+-run\d+)\s*$') { [IO.File]::WriteAllText("$local.slot", $Matches[1]) }
+        $_
+    } | Out-Host
     $LASTEXITCODE
 }
 
@@ -261,13 +265,35 @@ if ($Stop -or $Log -or $Fetch)
     elseif ($Log) { Invoke-OnHost $entry "Get-Content -LiteralPath $(ConvertTo-Literal "$directory/output.log") -Tail 200" }
     else
     {
-        if (-not $Rest[1] -or $Rest[1] -match '\.\.|:') { throw 'Name a path inside the slot, such as run/bridge/logs/latest.log.' }
-        $state = Invoke-OnHost $entry "Get-Content -LiteralPath $(ConvertTo-Literal "$directory/state.json")" | ConvertFrom-Json
-        if (-not $state) { throw "$($entry.Name) has no slot for job $($Rest[0])." }
+        $wanted = @($Rest | Select-Object -Skip 1)
+        if (-not $wanted.Count -or @($wanted | Where-Object { -not $_ -or $_ -match '\.\.|:|"' }).Count) { throw 'Name paths inside the slot, such as run/bridge/logs/latest.log.' }
         $destination = Join-Path $root "build/run-on/$($Rest[0])"
+        $slotFile = "$destination.slot"
+        if (-not (Test-Path -LiteralPath $slotFile))
+        {
+            # Started from another worktree.
+            $state = Invoke-OnHost $entry "Get-Content -LiteralPath $(ConvertTo-Literal "$directory/state.json")" | ConvertFrom-Json
+            if (-not $state) { throw "$($entry.Name) has no slot for job $($Rest[0])." }
+            $null = New-Item -ItemType Directory -Force (Split-Path $slotFile)
+            [IO.File]::WriteAllText($slotFile, $state.Slot)
+        }
+        $slot = [IO.File]::ReadAllText($slotFile).Trim().Replace('\', '/')
         $null = New-Item -ItemType Directory -Force $destination
-        & scp -q -r @sshOptions "$($entry.Ssh):$($state.Slot.Replace('\', '/'))/$($Rest[1].Replace('\', '/'))" $destination
-        if ($LASTEXITCODE -eq 0) { "Copied to $destination" }
+        # scp connects once per path, so the paths are copied side by side; an SSH server refuses more than ten new connections at once.
+        $failed = @()
+        for ($first = 0; $first -lt $wanted.Count; $first += 6)
+        {
+            $copies = foreach ($path in @($wanted | Select-Object -Skip $first -First 6))
+            {
+                $copy = Start-Process scp -ArgumentList (@('-q', '-r') + $sshOptions + @("`"$($entry.Ssh):$slot/$($path.Replace('\', '/'))`"", "`"$destination`"")) -NoNewWindow -PassThru
+                $null = $copy.Handle # Without it ExitCode stays empty.
+                [pscustomobject]@{ Path = $path; Process = $copy }
+            }
+            foreach ($copy in $copies) { $copy.Process.WaitForExit(); if ($copy.Process.ExitCode -ne 0) { $failed += $copy.Path } }
+        }
+        if ($failed.Count) { [Console]::Error.WriteLine("Not copied: $($failed -join ', ')"); exit 1 }
+        "Copied to $destination"
+        exit 0
     }
     exit $LASTEXITCODE
 }

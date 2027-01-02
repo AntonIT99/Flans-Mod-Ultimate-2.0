@@ -65,21 +65,20 @@ def read_sample_rate(head: bytes) -> int:
 
 def read_last_granule_position(tail: bytes) -> int:
     """Scans backwards for the last page that finishes a packet, whose granule position is the sample count."""
-    for offset in range(len(tail) - PAGE_HEADER_SIZE, -1, -1):
-        if tail[offset:offset + len(CAPTURE_PATTERN)] != CAPTURE_PATTERN:
-            continue
-
+    # The end of the search leaves room for a whole page header behind the pattern.
+    offset = len(tail) - PAGE_HEADER_SIZE + len(CAPTURE_PATTERN)
+    while (offset := tail.rfind(CAPTURE_PATTERN, 0, max(offset, 0))) >= 0:
         granule_start = offset + OFFSET_GRANULE_POSITION
         granule_position = int.from_bytes(tail[granule_start:granule_start + 8], "little", signed=True)
         if granule_position != GRANULE_POSITION_NONE:
             return granule_position
+        offset += len(CAPTURE_PATTERN) - 1
 
     return GRANULE_POSITION_NONE
 
 
-def read_duration_ticks(file: Path) -> int:
+def read_duration_ticks(file: Path, file_size: int) -> int:
     """Reads how long an Ogg Vorbis file plays for, in ticks, or TICKS_UNKNOWN when it cannot be measured."""
-    file_size = file.stat().st_size
     if file_size < PAGE_HEADER_SIZE:
         return TICKS_UNKNOWN
 
@@ -114,20 +113,21 @@ def to_sound_event_key(relative_path: str) -> str:
 def build_index(sounds_dir: Path) -> dict:
     """Builds the index document for one sounds folder, or an empty document when it holds no sounds."""
     sound_files = sorted(
-        (path for path in sounds_dir.rglob("*") if path.is_file() and path.suffix.lower() == ".ogg"),
+        (path for path in sounds_dir.rglob("*") if path.suffix.lower() == ".ogg" and path.is_file()),
         key=lambda path: path.relative_to(sounds_dir).as_posix(),
     )
 
     entries = {}
     for sound_file in sound_files:
         relative_path = sound_file.relative_to(sounds_dir).as_posix()
-        ticks = read_duration_ticks(sound_file)
+        size = sound_file.stat().st_size
+        ticks = read_duration_ticks(sound_file, size)
         if ticks == TICKS_UNKNOWN:
             print(f"  WARNING: could not determine the length of {relative_path}")
 
         entries[relative_path] = {
             "key": to_sound_event_key(relative_path),
-            "size": sound_file.stat().st_size,
+            "size": size,
             "ticks": ticks,
         }
 
@@ -164,7 +164,9 @@ def process(assets_dir: Path, check_only: bool) -> bool:
         index_file.unlink()
         print("  removed (no sounds)")
     else:
-        index_file.write_text(expected, encoding="utf-8")
+        # The repositories keep LF, also when this runs on Windows.
+        with index_file.open("w", encoding="utf-8", newline="\n") as stream:
+            stream.write(expected)
         print(f"  wrote {len(index['sounds'])} sound(s) to {index_file.relative_to(PROJECT_ROOT).as_posix()}")
 
     return False

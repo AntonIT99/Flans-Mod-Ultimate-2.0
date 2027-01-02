@@ -24,6 +24,8 @@ Three scripts, none of which waits for another session. The workflow itself is i
 ## The push: `scripts/land.ps1`
 
 - `-Start <branch>` takes a free worktree: fetch, a branch at `origin/master`, the packs detached at theirs.
+  It then compiles the main mod in the background, so that the first check is as quick as the later ones. `validate.ps1` waits for that
+  compile if it is still running; its output is in `.gradle/warm-up.log`.
 - Without options it pushes the commits of the worktree: it fetches all repositories at the same time, then rebases
   each pack and last the main repository on `origin/master` and pushes `HEAD:master`, again if origin moved in between. Then the worktree returns to a detached `master`, the
   branch is deleted and the verifier starts.
