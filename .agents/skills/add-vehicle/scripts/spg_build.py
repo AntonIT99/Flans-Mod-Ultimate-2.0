@@ -85,7 +85,8 @@ def main(vehicles, track):
         if seat_gun:
             doc.append("The mount carries the handheld MG 34, which is not part of this model.")
         write_class(v.tank, JAVA / f"Model{name}.java", f"Model{name}", PACKAGE, doc, (paint.W, v.height), v.trunnion, methods, getattr(v, "bow", None), v.links(),
-                    mount=(seat_gun, v.mg) if seat_gun else None, suppress=("java:S9133", "Coordinates, not approximations of constants"))
+                    mount=(seat_gun, v.mg) if seat_gun else None, mounts=getattr(v, "mounts", None), turrets=getattr(v, "turrets", None),
+                    suppress=("java:S9133", "Coordinates, not approximations of constants"))
         definition = PACK / f"resources/flans_content/wolffgermany/definitions/vehicles/{file}.txt"
         text = definition.read_bytes().decode("utf8")
         text = re.sub(r"(?:(?:Left|Right)LinkPoint \[[^\n]*\n)+", lambda _: link_points(v, track) + "\n", text, count=1)
