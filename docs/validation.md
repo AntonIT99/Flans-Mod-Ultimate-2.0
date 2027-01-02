@@ -6,8 +6,9 @@ Three scripts, none of which waits for another session. The workflow itself is i
 
 `powershell -NoProfile -File scripts/validate.ps1 -Files '<path1;path2>' [-Tests '<filter>']`
 
-- Formats the given files (Spotless for Java, build files and resource JSON; trailing whitespace and syntax for Markdown, JSON and
-  PowerShell) and compiles the source sets they belong to.
+- Formats the given files (Spotless for Java, the script itself for build files, Markdown and resource JSON), checks the syntax of
+  JSON and PowerShell, and compiles the source sets they belong to.
+- Formatting never covers the whole project: Spotless reads its files from a list this script writes, and does nothing without it.
 - One Minecraft version: the first one for shared files, its own for a file below `versions/<version>/`. `-Full` compiles all
   versions, `-Versions` names them.
 - `-Tests` runs the named tests. Run only the tests of the change here; all of them run after the push.

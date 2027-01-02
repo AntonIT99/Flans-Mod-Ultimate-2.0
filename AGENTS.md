@@ -92,7 +92,7 @@ Query `*_categories.json`, bulk pack `.txt` definitions, lang files, logs and re
 - Do not edit generated output or runtime files; change the generator or its input.
 - Keep the main mod, bundled packs and official packs as separate artifacts.
 - Style: Allman braces, 4 spaces, 200 columns, fields before methods, Lombok over boilerplate. `scripts/validate.ps1` formats
-  the rest. Use `// spotless:off` only for deliberately hand-aligned code, and never reformat files you did not otherwise change.
+  the rest, only in the files you give it: never format the whole project. Use `// spotless:off` only for deliberately hand-aligned code, and never reformat files you did not otherwise change.
 - No `volatile` on non-primitive fields (use `AtomicReference`). When required code is flagged by SonarLint or IntelliJ, keep it
   and add a narrowly scoped `@SuppressWarnings` with a short reason.
 

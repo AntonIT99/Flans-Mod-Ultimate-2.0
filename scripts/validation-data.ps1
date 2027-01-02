@@ -22,7 +22,7 @@ foreach ($relative in $selected)
         $text = [IO.File]::ReadAllText($file)
         if ([string]::IsNullOrWhiteSpace($text)) { throw "Empty JSON document: $relative" }
         $null = ConvertFrom-Json -InputObject $text -ErrorAction Stop
-        # Match the existing Spotless JSON rule for resource numeric arrays; preserve all other layout.
+        # Keep numeric arrays of resources inline; preserve all other layout.
         if ($relative -match '^(?:versions/[^/]+/)?src/(?:[^/]+/)+?resources/')
         {
             $number = '-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?'
@@ -40,7 +40,7 @@ foreach ($relative in $selected)
         }
         $checked++
     }
-    if ($extension -eq '.md' -or (Split-Path $file -Leaf) -eq '.gitignore')
+    if ($extension -in @('.md', '.gradle') -or (Split-Path $file -Leaf) -in @('.gitignore', 'gradle.properties'))
     {
         $text = [IO.File]::ReadAllText($file)
         $formatted = [regex]::Replace($text.Replace("`r`n", "`n"), '(?m)[ \t]+$', '').TrimEnd("`n") + "`n"

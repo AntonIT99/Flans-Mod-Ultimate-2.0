@@ -82,17 +82,17 @@ if (gradle.startParameter.taskNames.any { it.tokenize(':').last().startsWith('so
     }
 }
 
-// Code Style with Spotless
+// Code Style with Spotless. It only ever formats the files scripts/validate.ps1 lists here, never the whole project: without the list
+// it does nothing. Other file types are formatted by scripts/validation-data.ps1.
+def formatFiles = providers.fileContents(layout.projectDirectory.file('.gradle/format-files.txt')).asText.orElse('').map { it.readLines().findAll { line -> line } }
 spotless {
     encoding 'UTF-8'
     lineEndings 'UNIX'
-    ratchetFrom 'origin/master'
-    // Formatting is checked on demand (spotlessCheck, scripts/validate.ps1), not by build/check.
+    // Formatting happens on demand (scripts/validate.ps1), not by build/check.
     enforceCheck false
 
     java {
-        // Modules sharing one repository sit one level deeper: src/<repository>/<module>.
-        target 'src/*/java/**/*.java', 'src/*/*/java/**/*.java', 'src/*/versions/*/java/**/*.java', 'src/*/*/versions/*/java/**/*.java', 'versions/*/src/*/java/**/*.java'
+        target files(formatFiles)
 
         toggleOffOn()
 
@@ -107,26 +107,6 @@ spotless {
 
         eclipse().configFile('config/spotless/eclipse-java-formatter.xml')
 
-        trimTrailingWhitespace()
-        endWithNewline()
-    }
-
-    format 'json', {
-        target 'src/*/resources/**/*.json', 'src/*/*/resources/**/*.json', 'src/*/versions/*/resources/**/*.json', 'src/*/*/versions/*/resources/**/*.json', 'versions/*/src/*/resources/**/*.json'
-
-        // Match quoted strings first so array-like text inside strings remains untouched.
-        // Keep numeric arrays inline; preserve wrapping for strings, objects and mixed arrays.
-        custom 'inline numeric arrays', { text ->
-            def number = /-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?/
-            def tokens = /"(?:\\.|[^"\\])*"|\[\s*${number}(?:\s*,\s*${number})*\s*\]/
-            text.replaceAll(tokens) { token ->
-                token.startsWith('[') ? '[' + (token.findAll(number).join(', ')) + ']' : token
-            }
-        }
-    }
-
-    format 'misc', {
-        target '*.gradle', 'gradle/*.gradle', 'versions/*/*.gradle', '*.properties', 'versions/*/*.properties', '.gitignore', '*.md'
         trimTrailingWhitespace()
         endWithNewline()
     }

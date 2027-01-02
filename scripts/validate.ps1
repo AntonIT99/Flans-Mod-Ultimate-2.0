@@ -114,11 +114,6 @@ if ($analysis.Count)
     $scope = @'
 gradle.projectsEvaluated {
     def owned = [__PATHS__].collect { rootProject.file(it).path.replace('\\', '/') }
-    rootProject.spotless {
-        java { target(owned.findAll { it.endsWith('.java') }) }
-        format('json') { target(owned.findAll { it ==~ /.*\/src\/(?:[^\/]+\/)+?resources\/.*\.json/ }) }
-        format('misc') { target(owned.findAll { it.endsWith('.md') || it.endsWith('.gradle') || it.endsWith('.properties') || it.endsWith('/.gitignore') }) }
-    }
     def canonical = owned.collect { new File(it).canonicalPath } as Set
     rootProject.subprojects {
         tasks.matching { it.name.startsWith('sonarlint') }.configureEach {
@@ -138,7 +133,13 @@ gradle.projectsEvaluated {
 }
 if ($tasks.Count)
 {
-    $result = Invoke-Gradle (@($tasks) + @('-q')) 0
+    # The only files the formatter may touch; build.gradle reads this list and formats nothing without it.
+    $formatList = Join-Path $root '.gradle/format-files.txt'
+    $null = New-Item -ItemType Directory -Force (Split-Path $formatList)
+    $paths = @($formatted | ForEach-Object { Join-Path $root $_ } | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf })
+    [IO.File]::WriteAllLines($formatList, [string[]]$paths, [Text.UTF8Encoding]::new($false))
+    try { $result = Invoke-Gradle (@($tasks) + @('-q')) 0 }
+    finally { Remove-Item -LiteralPath $formatList -ErrorAction SilentlyContinue }
     if ($result.Code -ne 0) { Write-Failure $result; [Console]::Error.WriteLine("FAILED after $([int]$watch.Elapsed.TotalSeconds) s: $($tasks -join ' ')"); exit 1 }
     Remove-Item -LiteralPath $result.Log -ErrorAction SilentlyContinue
 }
