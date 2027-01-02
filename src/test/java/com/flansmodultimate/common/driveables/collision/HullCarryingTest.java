@@ -100,6 +100,7 @@ class HullCarryingTest
             when(owner.getCollisionTurretPivot()).thenReturn(Vec3.ZERO);
             when(owner.getCollisionTurretOffset()).thenReturn(Vec3.ZERO);
             when(owner.isPartIntact(any())).thenReturn(true);
+            when(owner.isPartSolid(any())).thenReturn(true);
             when(player.level()).thenReturn(level);
             when(player.position()).thenAnswer(call -> feet.get());
             when(player.getX()).thenAnswer(call -> feet.get().x);
