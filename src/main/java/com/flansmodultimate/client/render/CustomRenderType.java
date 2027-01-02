@@ -1,5 +1,6 @@
 package com.flansmodultimate.client.render;
 
+import com.flansmodultimate.client.render.effects.GlowOverSky;
 import com.flansmodultimate.client.render.gpu.GpuModelCache;
 import com.flansmodultimate.client.render.texture.PackTextures;
 import com.flansmodultimate.platform.render.ImpostorShaders;
@@ -21,6 +22,8 @@ import net.minecraft.client.renderer.*;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.LinkedHashMap;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -106,6 +109,9 @@ public class CustomRenderType
         RenderSystem.defaultBlendFunc();
     });
 
+    /** Every type made so far for glow that writes no depth but is hidden by what stands in front of it. */
+    private static final Set<RenderType> WITHOUT_DEPTH = ConcurrentHashMap.newKeySet();
+
     private static final Function<TexDepthCullKey, RenderType> ENTITY_EMISSIVE_ALPHA = Util
         .memoize(key -> createEntityEmissive(key, EMISSIVE_ALPHA_TRANSPARENCY, key.depthWrite() ? "entity_emissive_alpha" : "entity_emissive_alpha_no_depth_write"));
     private static final Function<TexDepthCullKey, RenderType> ENTITY_EMISSIVE_ADDITIVE = Util
@@ -174,7 +180,10 @@ public class CustomRenderType
      */
     private static RenderType createEntityEmissive(TexDepthCullKey key, RenderStateShard.TransparencyStateShard transparency, String debugName)
     {
-        return createEntityEmissive(key, transparency, debugName, new RenderStateShard.DepthTestStateShard("<=", GL11C.GL_LEQUAL), null);
+        RenderType type = createEntityEmissive(key, transparency, debugName, new RenderStateShard.DepthTestStateShard("<=", GL11C.GL_LEQUAL), null);
+        if (!key.depthWrite())
+            WITHOUT_DEPTH.add(type);
+        return type;
     }
 
     private static RenderType createEntityEmissive(TexDepthCullKey key, RenderStateShard.TransparencyStateShard transparency, String debugName, RenderStateShard.DepthTestStateShard depthTest,
@@ -194,6 +203,17 @@ public class CustomRenderType
         return RenderType.create(name, key.shaderPack() ? DefaultVertexFormat.NEW_ENTITY : DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP, VertexFormat.Mode.QUADS, 256, true, true, state);
     }
 
+    /** Whether this is glow of this mod that leaves no depth where it is drawn, other than glow seen through walls. */
+    public static boolean leavesNoDepth(RenderType type)
+    {
+        return WITHOUT_DEPTH.contains(type);
+    }
+
+    private static boolean forShaderPack()
+    {
+        return ShaderPlatform.isShaderPackInUse() && !GlowOverSky.isDrawing();
+    }
+
     private static RenderType createArmorEmissive(TexDepthCullKey key)
     {
         return createEntityEmissive(key, EMISSIVE_ALPHA_TRANSPARENCY, "armor_emissive", new RenderStateShard.DepthTestStateShard("<=", GL11C.GL_LEQUAL), ARMOR_OVERLAY_LAYERING);
@@ -201,7 +221,7 @@ public class CustomRenderType
 
     private static TexDepthCullKey emissiveKey(ResourceLocation texture, boolean depthWrite, boolean cull)
     {
-        return new TexDepthCullKey(texture, depthWrite, cull, false, ShaderPlatform.isShaderPackInUse());
+        return new TexDepthCullKey(texture, depthWrite, cull, false, forShaderPack());
     }
 
     /**
@@ -326,13 +346,13 @@ public class CustomRenderType
     /** Light added to what is behind it, from both sides and without depth, whose texture is smoothed instead of showing its texels. */
     public static RenderType smoothGlow(ResourceLocation tex)
     {
-        return ENTITY_EMISSIVE_ADDITIVE.apply(new TexDepthCullKey(tex, false, false, true, ShaderPlatform.isShaderPackInUse()));
+        return ENTITY_EMISSIVE_ADDITIVE.apply(new TexDepthCullKey(tex, false, false, true, forShaderPack()));
     }
 
     /** Like {@link #smoothGlow}, but through everything that stands in front of it. */
     public static RenderType smoothGlowSeeThrough(ResourceLocation tex)
     {
-        return SMOOTH_GLOW_SEE_THROUGH.apply(new TexDepthCullKey(tex, false, false, true, ShaderPlatform.isShaderPackInUse()));
+        return SMOOTH_GLOW_SEE_THROUGH.apply(new TexDepthCullKey(tex, false, false, true, forShaderPack()));
     }
 
     public static RenderType entityTranslucentUnsorted(ResourceLocation tex, boolean cull)

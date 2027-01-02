@@ -17,6 +17,7 @@ public final class ShaderPlatform
     /** Mod ids and names of Iris-compatible shader mods on this loader; Oculus also declares that it provides Iris. */
     private static final String[][] SHADER_MODS = {{"oculus", "Oculus"}, {"iris", "Iris"}};
     private static final MethodHandle FALSE = MethodHandles.constant(boolean.class, false);
+    private static final MethodHandle NO_TILT = MethodHandles.constant(float.class, 0F);
 
     private ShaderPlatform()
     {}
@@ -55,6 +56,22 @@ public final class ShaderPlatform
         }
     }
 
+    /**
+     * How far the active shader pack tilts the way of the sun and moon to the side, in degrees, or 0. Packs light the
+     * world from there, so a sky of our own has to draw its sun at the same place.
+     */
+    public static float sunPathTilt()
+    {
+        try
+        {
+            return (float) ShaderMod.SUN_PATH_TILT.invokeExact();
+        }
+        catch (Throwable ex)
+        {
+            return 0F;
+        }
+    }
+
     /** OptiFine changes the whole render pipeline even without a shader pack, and offers no API to query it. */
     public static boolean isOptiFineLoaded()
     {
@@ -69,12 +86,12 @@ public final class ShaderPlatform
         return ShaderMod.NAME != null ? ShaderMod.NAME : optiFineName;
     }
 
-    /** A {@code ()boolean} handle bound to a query on the live Iris API instance. */
-    static MethodHandle irisApiQuery(String method) throws ReflectiveOperationException
+    /** A handle without parameters bound to a query on the live Iris API instance. */
+    static MethodHandle irisApiQuery(String method, Class<?> result) throws ReflectiveOperationException
     {
         Class<?> api = Class.forName(IRIS_API, true, ShaderPlatform.class.getClassLoader());
         Object instance = api.getMethod("getInstance").invoke(null);
-        return MethodHandles.publicLookup().findVirtual(api, method, MethodType.methodType(boolean.class)).bindTo(instance);
+        return MethodHandles.publicLookup().findVirtual(api, method, MethodType.methodType(result)).bindTo(instance);
     }
 
     /** Resolved on first query, once the mod list is complete. */
@@ -82,6 +99,7 @@ public final class ShaderPlatform
     {
         private static final MethodHandle SHADER_PACK_IN_USE;
         private static final MethodHandle RENDERING_SHADOW_PASS;
+        private static final MethodHandle SUN_PATH_TILT;
         @Nullable
         private static final String NAME;
         private static final boolean OPTIFINE_LOADED = classExists("net.optifine.Config");
@@ -90,6 +108,7 @@ public final class ShaderPlatform
         {
             MethodHandle inUse = FALSE;
             MethodHandle shadowPass = FALSE;
+            MethodHandle sunPathTilt = NO_TILT;
             String name = null;
             for (String[] mod : SHADER_MODS)
             {
@@ -97,19 +116,22 @@ public final class ShaderPlatform
                     continue;
                 try
                 {
-                    inUse = irisApiQuery("isShaderPackInUse");
-                    shadowPass = irisApiQuery("isRenderingShadowPass");
+                    inUse = irisApiQuery("isShaderPackInUse", boolean.class);
+                    shadowPass = irisApiQuery("isRenderingShadowPass", boolean.class);
+                    sunPathTilt = irisApiQuery("getSunPathRotation", float.class);
                     name = mod[1];
                 }
                 catch (ReflectiveOperationException | LinkageError | RuntimeException ex)
                 {
                     inUse = shadowPass = FALSE;
+                    sunPathTilt = NO_TILT;
                     FlansLog.log.warn("{} is loaded, but its shader API is unavailable; assuming no shader pack is active", mod[1], ex);
                 }
                 break;
             }
             SHADER_PACK_IN_USE = inUse;
             RENDERING_SHADOW_PASS = shadowPass;
+            SUN_PATH_TILT = sunPathTilt;
             NAME = name;
         }
 

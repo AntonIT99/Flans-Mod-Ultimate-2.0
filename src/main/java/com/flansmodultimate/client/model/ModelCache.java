@@ -4,6 +4,7 @@ import com.flansmod.client.model.*;
 import com.flansmod.client.tmt.ModelPool;
 import com.flansmod.client.tmt.ModelRendererTurbo;
 import com.flansmodultimate.client.render.EnumRenderPass;
+import com.flansmodultimate.client.render.effects.GlowOverSky;
 import com.flansmodultimate.client.render.entity.DriveableImpostorCache;
 import com.flansmodultimate.client.render.gpu.GpuModelCache;
 import com.flansmodultimate.client.render.item.AttachmentItemRenderer;
@@ -53,6 +54,7 @@ public final class ModelCache
     private static final SharedLoadCache<EquippedModelKey, IModelBase> equippedCache = new SharedLoadCache<>();
     private static final Map<IModelBase, List<EnumRenderPass>> renderPassCache = new ConcurrentHashMap<>();
     private static final Map<IModelBase, List<EnumRenderPass>> shadowPassCache = new ConcurrentHashMap<>();
+    private static final List<EnumRenderPass> ONLY_WITHOUT_DEPTH = List.of(EnumRenderPass.GLOW_ALPHA_NO_DEPTH_WRITE);
 
     public static void reload()
     {
@@ -348,11 +350,13 @@ public final class ModelCache
      * Returns only the render passes represented by this model's immutable part flags.
      * Legacy renderers previously traversed the complete model four times even when it
      * contained no glow geometry. A shader pack's shadow pass gets only the passes that
-     * {@linkplain EnumRenderPass#castsShadow() cast a shadow}.
+     * {@linkplain EnumRenderPass#castsShadow() cast a shadow}, and {@link GlowOverSky} only the glow that leaves no depth.
      */
     public static List<EnumRenderPass> getRenderPasses(IModelBase model)
     {
         List<EnumRenderPass> passes = renderPassCache.computeIfAbsent(model, ModelCache::findRenderPasses);
+        if (GlowOverSky.isDrawing())
+            return passes.contains(EnumRenderPass.GLOW_ALPHA_NO_DEPTH_WRITE) ? ONLY_WITHOUT_DEPTH : List.of();
         if (!ShaderPlatform.isRenderingShadowPass())
             return passes;
         return shadowPassCache.computeIfAbsent(model, ModelCache::findShadowRenderPasses);
