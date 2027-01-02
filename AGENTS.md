@@ -30,12 +30,14 @@ pack repository.
   test files and no documentation. Go to a free dev worktree before the first edit, and start validation and games from there.
 - Only commits that compile reach the main checkout, by the fast-forward below. The feature need not be finished for players: bring
   over compiling steps of it, but never partial code edits.
-- A dev worktree is free when it and all its packs are on a detached `HEAD` without changes. Take the first free one, and run
+- A dev worktree is free when it and all its packs are on a detached `HEAD` without changes. Take the first free one, run
+  `scripts/land.ps1 -SyncOnly` in it, which brings `master` of the main checkout and its packs up to what another PC has landed, and then
   `git switch --detach master` in it and in each pack to bring them up to date. Leave one with another task's work alone. Make a temporary worktree only when none is free.
 - A branch can be checked out in only one worktree, so start with `git switch -c <feature> master` there, also in each pack you change.
   Do so before anything else: the branch shows other sessions that the worktree is taken.
 - When a commit compiles on both versions, together with the packs it needs, land it with `scripts/land.ps1` and the options of its check, in the
-  background: it rebases and checks, waits for its turn, fast-forwards the main checkout and changed packs, pushes, and frees the dev worktree.
+  background: it rebases and checks, waits for its turn, takes over what another PC has landed, pushes, fast-forwards the main checkout and
+  changed packs, and frees the dev worktree.
   Do not edit the worktree until it ends. Add `-Checked` if the same check has passed. If uncommitted edits in the main checkout block it, do not stash or overwrite them: say so. Do not
   merge by hand or with a script of your own, which would make others repeat their checks.
 - After starting a landing in the background, run no command that waits for it, such as a loop over its output file: you are notified when it

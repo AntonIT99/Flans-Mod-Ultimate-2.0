@@ -153,6 +153,12 @@ inspections are not. A test outside that selection which only the combination br
 the first check is left out. A landing without a short check takes under a minute, one with it prints its budget. A conflict, a failed check or
 uncommitted edits in the main checkout stop it before anything lands. `-KeepBranch` stays on the branch, `-NoPush` skips the push.
 
+Several PCs land through `origin`, which is the only thing they share. During its turn a landing first fast-forwards `master` of
+the main checkout and its packs to `origin`, so the commits of another PC come first, and pushes before it fast-forwards the main
+checkout. If `origin` moves again before the push, it takes those commits over too and starts its turn again, three times at most.
+`land.ps1 -SyncOnly` does only the update, for a session that takes a dev worktree; behind a running landing it does nothing, since
+that landing updates `master` itself. `master` that has moved both here and on `origin` is left alone and reported: bring it
+together by hand. `-NoPush` neither asks `origin` nor pushes.
 `scripts/test-check-slots.ps1` tests the queues and the landing without Gradle.
 
 ## Analysis findings
