@@ -2,9 +2,11 @@
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $fixture = Join-Path $root ('.gradle/validation-profiles-' + [Guid]::NewGuid().ToString('N'))
+# Queues of its own, so that the test neither waits for real checks nor takes their slots.
+$env:FMU_CHECK_DIRECTORY = Join-Path $fixture 'queue'
 $null = New-Item -ItemType Directory -Force "$fixture/scripts", "$fixture/src/main/java", "$fixture/src/test/java", "$fixture/src/custom/java",
     "$fixture/versions/1.20.1/src/main/java", "$fixture/versions/1.21.1/src/main/java", "$fixture/versions/1.21.1/src/test/java", "$fixture/versions/1.21.1/src/moved", "$fixture/src/moved/java", "$fixture/src/custom/versions/1.21.1/java"
-foreach ($name in @('validate.ps1', 'run-validation.ps1', 'validation-process.ps1', 'validation-scope.ps1', 'validation-data.ps1', 'validation-reports.ps1'))
+foreach ($name in @('validate.ps1', 'check-slots.ps1', 'run-validation.ps1', 'validation-process.ps1', 'validation-scope.ps1', 'validation-data.ps1', 'validation-reports.ps1'))
 {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination "$fixture/scripts/$name"
 }
@@ -77,8 +79,10 @@ function Assert-Rejected([string[]]$Arguments)
 $data = Read-Plan Data README.md
 if ($data.gradle.Count -or $data.inspections) { throw 'Data scheduled heavyweight tools' }
 $focused = Read-Plan Focused 'src/main/java/Example.java;src/test/java/ExampleTest.java'
-if (@(Compare-Object $focused.gradle @(':spotlessCheck', ':forge-1.20.1:compileJava', ':forge-1.20.1:compileTestJava', ':forge-1.20.1:test', '--tests', '*ExampleTest',
-    ':neoforge-1.21.1:compileJava', ':neoforge-1.21.1:compileTestJava', ':neoforge-1.21.1:test', '--tests', '*ExampleTest')).Count -or $focused.inspections) { throw 'Focused validation escalated or omitted required tasks' }
+if (@(Compare-Object $focused.gradle @(':spotlessCheck', ':forge-1.20.1:compileJava', ':forge-1.20.1:compileTestJava', ':forge-1.20.1:test', '--rerun', '--tests', '*ExampleTest',
+    ':neoforge-1.21.1:compileJava', ':neoforge-1.21.1:compileTestJava', ':neoforge-1.21.1:test', '--rerun', '--tests', '*ExampleTest')).Count -or $focused.inspections) { throw 'Focused validation escalated or omitted required tasks' }
+$quick = Read-Plan Quick 'src/main/java/Example.java;src/test/java/ExampleTest.java'
+if (@(Compare-Object $quick.gradle @(':forge-1.20.1:compileJava', ':forge-1.20.1:compileTestJava', ':forge-1.20.1:test', '--rerun', '--tests', '*ExampleTest')).Count) { throw 'Quick did more than compile and test one version' }
 $analysis = Read-Plan Analysis src/main/java/Example.java
 if ($analysis.gradle -notcontains ':forge-1.20.1:sonarlintMain' -or $analysis.gradle -contains ':neoforge-1.21.1:sonarlintMain' -or $analysis.gradle -notcontains '-PsonarlintSharedProject=forge-1.20.1' -or $analysis.inspections) { throw 'Analysis selected incorrect tools' }
 $deep = Read-Plan Deep src/main/java/Example.java
@@ -133,6 +137,28 @@ if ($LASTEXITCODE -ne 0) { throw 'Focused fake validation failed' }
 $arguments = Get-Content -Raw "$fixture/fake-arguments.json" | ConvertFrom-Json
 $scope = Get-Content -Raw "$fixture/observed-scope.gradle"
 if ($arguments -notcontains '--tests' -or $arguments -notcontains '*ExampleTest' -or $arguments -match ':build$' -or $scope -match 'unowned.json' -or $scope -notmatch 'Example.java') { throw 'Focused execution lost scope or test filters' }
+$scopes = @(Get-ChildItem "$fixture/.gradle/validation-scopes")
+& powershell -NoProfile -File $runner -Profile Focused -Task 'Fixture repeated' -Files src/main/java/Example.java -Tests '*ExampleTest' | Out-Null
+if ($scopes.Count -ne 1 -or @(Get-ChildItem "$fixture/.gradle/validation-scopes").Count -ne 1) { throw 'A repeated check got another init script, so Gradle cannot reuse its configuration' }
+# With every slot taken, the check goes to another PC, and waits here if none takes it.
+. (Join-Path $PSScriptRoot 'check-slots.ps1')
+[IO.File]::WriteAllText("$env:FMU_CHECK_DIRECTORY/settings.json", '{ "Slots": 1 }')
+[IO.File]::WriteAllText("$fixture/scripts/run-on.ps1", "`$args -join ' ' | Set-Content '$fixture/remote.txt'`n'BUILD SUCCESSFUL in 1s'`nexit 0`n")
+Remove-Item -LiteralPath "$fixture/fake-arguments.json"
+$occupied = Enter-CheckQueue 'check' 1 'Fixture' 5
+& powershell -NoProfile -File $runner -Profile Focused -Task 'Fixture remote' -Files src/main/java/Example.java -Tests '*ExampleTest' | Out-Null
+if ($LASTEXITCODE -ne 0 -or (Test-Path "$fixture/fake-arguments.json") -or (Get-Content -Raw "$fixture/remote.txt") -notmatch '^-Check -InitScript \S+\.gradle auto :spotlessCheck .*--tests \*ExampleTest') { throw 'A full PC did not hand the check over' }
+[IO.File]::WriteAllText("$fixture/scripts/run-on.ps1", "'BUILD FAILED in 1s'`nexit 1`n")
+& powershell -NoProfile -File $runner -Profile Focused -Task 'Fixture remote failure' -Files src/main/java/Example.java -Tests '*ExampleTest' | Out-Null
+if ($LASTEXITCODE -ne 1 -or (Test-Path "$fixture/fake-arguments.json")) { throw 'A failure on the other PC was lost or repeated here' }
+[IO.File]::WriteAllText("$fixture/scripts/run-on.ps1", "exit 75`n")
+$waiting = Start-Process powershell -ArgumentList "-NoProfile -File `"$runner`" -Profile Focused -Task Waiting -Files src/main/java/Example.java -Tests *ExampleTest" -PassThru -WindowStyle Hidden
+$null = $waiting.Handle
+$clock = [Diagnostics.Stopwatch]::StartNew()
+while (-not @(Get-CheckTickets 'check').Count) { if ($clock.Elapsed.TotalSeconds -gt 240) { throw 'The check did not queue here after the other PC refused' }; Start-Sleep -Milliseconds 100 }
+$occupied.Dispose()
+if (-not $waiting.WaitForExit(240000) -or $waiting.ExitCode -ne 0 -or -not (Test-Path "$fixture/fake-arguments.json")) { throw 'The waiting check did not run here' }
+if ((Get-Content -Raw "$fixture/fake-arguments.json") -notmatch '--max-workers=' ) { throw 'The check got no core limit' }
 $envelopes = @(& powershell -NoProfile -File $runner -Profile Analysis -Task 'Fixture analysis' -Files src/main/java/Example.java -Tests '*ExampleTest' -OutputMode Json |
     ForEach-Object { $_ | ConvertFrom-Json })
 if ($LASTEXITCODE -ne 0 -or $envelopes.Count -ne 2 -or $envelopes[0].analysis.Count -ne 1 -or $envelopes[0].analysis.Classification -ne 'unclassified') { throw 'Analysis lost findings in compact/JSON reporting' }

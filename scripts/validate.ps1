@@ -3,9 +3,12 @@
     Selects deterministic, explicitly scoped validation without automatic model calls or heavy escalation.
 .EXAMPLE
     powershell -NoProfile -File scripts/validate.ps1 -Profile Focused -Task 'Banner editing' -Files 'src/main/java/example.java;src/test/java/exampleTest.java' -Tests '*ExampleTest' -Apply -Plan
+.DESCRIPTION
+    Quick is for use while working: one Minecraft version, compilation and the selected tests only. A change is not finished
+    before Focused or a heavier profile has passed.
 #>
 param(
-    [Parameter(Mandatory = $true)][ValidateSet('Data', 'Focused', 'Analysis', 'Deep', 'Release')][string]$Profile,
+    [Parameter(Mandatory = $true)][ValidateSet('Data', 'Quick', 'Focused', 'Analysis', 'Deep', 'Release')][string]$Profile,
     [Parameter(Mandatory = $true)][string]$Task,
     [Parameter(Mandatory = $true)][string[]]$Files,
     [string[]]$SourceSets,
@@ -15,6 +18,8 @@ param(
     [string[]]$Artifacts,
     [switch]$Apply,
     [switch]$Plan,
+    # Never send the check to another PC.
+    [switch]$Local,
     [ValidateSet('Compact', 'Full', 'Json')][string]$OutputMode = 'Compact'
 )
 $ErrorActionPreference = 'Stop'
@@ -53,6 +58,7 @@ if (-not $versionsGiven)
     $Versions = @($projects.Version | Where-Object { -not $built.Count -or $fileVersions -contains '*' -or $fileVersions -contains $_ })
 }
 $projects = @($projects | Where-Object { $Versions -contains $_.Version })
+if ($Profile -eq 'Quick' -and -not $versionsGiven) { $projects = @($projects[0]) }
 $sharedProject = $projects[0]
 $setsGiven = $SourceSets.Count -gt 0
 $compiledSets = @{}
@@ -101,12 +107,12 @@ foreach ($artifact in $Artifacts) { if ($artifact -notmatch '^[A-Za-z][A-Za-z0-9
 if ($Profile -eq 'Data' -and ($selected -match '\.(java|kt|gradle|properties)$')) { throw 'Data does not validate Java or build configuration; select a compilation/build profile.' }
 if ($Profile -eq 'Release' -and ($Tests.Count -or $NoTestsReason)) { throw 'Release runs the full suite; do not pass test filters or an omission reason.' }
 if ($Profile -ne 'Data' -and $Profile -ne 'Release' -and -not $SourceSets.Count) { throw 'Select affected -SourceSets, or use Data for documentation/data/tooling syntax.' }
-if ($Profile -in @('Focused', 'Analysis', 'Deep') -and -not $Tests.Count -and -not $NoTestsReason) { throw 'Provide focused -Tests or an explicit -NoTestsReason; tests are never silently omitted.' }
+if ($Profile -in @('Quick', 'Focused', 'Analysis', 'Deep') -and -not $Tests.Count -and -not $NoTestsReason) { throw 'Provide focused -Tests or an explicit -NoTestsReason; tests are never silently omitted.' }
 $tasks = @()
 if ($Profile -ne 'Data')
 {
     if ($Apply) { $tasks += ':spotlessApply' }
-    $tasks += ':spotlessCheck'
+    if ($Profile -ne 'Quick') { $tasks += ':spotlessCheck' }
     $testsSelected = $false
     foreach ($project in $projects)
     {
@@ -146,11 +152,10 @@ if ($Profile -ne 'Data')
 {
     $scopeDirectory = Join-Path $root '.gradle/validation-scopes'
     $null = New-Item -ItemType Directory -Force $scopeDirectory
-    $scopeFile = Join-Path $scopeDirectory ([Guid]::NewGuid().ToString('N') + '.gradle')
-    $paths = @($selected | ForEach-Object { "'" + (Join-Path $root $_).Replace('\', '/').Replace("'", "\'") + "'" }) -join ', '
+    $paths = @($selected | ForEach-Object { "'" + $_.Replace("'", "\'") + "'" }) -join ', '
     $scopeTemplate = @'
 gradle.projectsEvaluated {
-    def owned = [__PATHS__]
+    def owned = [__PATHS__].collect { rootProject.file(it).path.replace('\\', '/') }
     rootProject.spotless {
         java { target(owned.findAll { it.endsWith('.java') }) }
         format('json') { target(owned.findAll { it ==~ /.*\/src\/(?:[^\/]+\/)+?resources\/.*\.json/ }) }
@@ -164,14 +169,34 @@ gradle.projectsEvaluated {
     }
 }
 '@
-    [IO.File]::WriteAllText($scopeFile, $scopeTemplate.Replace('__PATHS__', $paths), [Text.UTF8Encoding]::new($false))
-    try
+    $scope = $scopeTemplate.Replace('__PATHS__', $paths)
+    # Named after its content, because Gradle only reuses its stored configuration for the same init script.
+    $hasher = [Security.Cryptography.SHA256]::Create()
+    try { $scopeName = [BitConverter]::ToString($hasher.ComputeHash([Text.Encoding]::UTF8.GetBytes($scope))).Replace('-', '').Substring(0, 24).ToLowerInvariant() }
+    finally { $hasher.Dispose() }
+    $scopeFile = Join-Path $scopeDirectory "$scopeName.gradle"
+    Get-ChildItem -LiteralPath $scopeDirectory -Filter *.gradle | Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-3) -and $_.FullName -ne $scopeFile } | Remove-Item -ErrorAction SilentlyContinue
+    if (-not (Test-Path -LiteralPath $scopeFile)) { [IO.File]::WriteAllText($scopeFile, $scope, [Text.UTF8Encoding]::new($false)) }
+
+    # A check that would have to wait here goes to another PC if one is free. Formatting, analysis reports and jars are
+    # needed in this checkout, so checks that make them stay.
+    $exitCode = 75
+    . (Join-Path $PSScriptRoot 'check-slots.ps1')
+    if (-not $Local -and -not $Apply -and -not $Artifacts.Count -and $Profile -in @('Quick', 'Focused') -and (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'run-on.ps1')) -and
+        -not (Test-CheckPlaceFree 'check' (Get-CheckLimits).Slots))
+    {
+        & $coordinator -Task "$Task | $Profile | other PC" -OutputMode $OutputMode Remote -Check -InitScript $scopeFile auto @tasks
+        $exitCode = $LASTEXITCODE
+        if ($exitCode -eq 75) { [Console]::Error.WriteLine("$Task | no other PC took the check; it waits for a slot here.") }
+    }
+    if ($exitCode -eq 75)
     {
         & $coordinator -Task "$Task | $Profile" -OutputMode $OutputMode Gradle @tasks --init-script $scopeFile
-        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        $exitCode = $LASTEXITCODE
     }
-    finally { Remove-Item -LiteralPath $scopeFile -ErrorAction SilentlyContinue }
+    if ($exitCode -ne 0) { exit $exitCode }
 }
+if ($Profile -eq 'Quick') { exit 0 }
 $dataArguments = @('-Files', ($selected -join ';'))
 if ($Apply) { $dataArguments += '-Apply' }
 & $coordinator -Task "$Task | $Profile | syntax/diff" -OutputMode $OutputMode Data @dataArguments

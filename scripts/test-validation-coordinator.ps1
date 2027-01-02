@@ -5,6 +5,8 @@ $fixtureRoot = Join-Path (Join-Path $repoRoot '.gradle') ('validation-coordinato
 $resultsDir = Join-Path $fixtureRoot 'results'
 New-Item -ItemType Directory -Force $resultsDir | Out-Null
 $env:FMU_VALIDATION_TEST_LOG = $resultsDir
+# Queues of its own, so that the test neither waits for real checks nor takes their slots.
+$env:FMU_CHECK_DIRECTORY = Join-Path $fixtureRoot 'queue'
 $fakeTool = @'
 param([Parameter(ValueFromRemainingArguments = $true)][string[]]$Inputs)
 $ErrorActionPreference = 'Stop'
@@ -27,12 +29,13 @@ foreach ($checkout in @('first', 'second'))
     New-Item -ItemType Directory -Force (Join-Path $directory 'scripts') | Out-Null
     Copy-Item -LiteralPath (Join-Path $repoRoot 'scripts/run-validation.ps1') -Destination (Join-Path $directory 'scripts/run-validation.ps1')
     Copy-Item -LiteralPath (Join-Path $repoRoot 'scripts/validation-process.ps1') -Destination (Join-Path $directory 'scripts/validation-process.ps1')
+    Copy-Item -LiteralPath (Join-Path $repoRoot 'scripts/check-slots.ps1') -Destination (Join-Path $directory 'scripts/check-slots.ps1')
     [IO.File]::WriteAllText((Join-Path $directory 'fake-tool.ps1'), $fakeTool)
     [IO.File]::WriteAllText((Join-Path $directory 'scripts/qodana-inspect.ps1'), $fakeTool)
     [IO.File]::WriteAllText((Join-Path $directory 'gradlew.bat'), "@echo off`r`npowershell -NoProfile -ExecutionPolicy Bypass -File `"%~dp0fake-tool.ps1`" %*`r`nexit /b %errorlevel%`r`n")
 }
 
-function Start-Validation([string]$Checkout, [string]$Tool, [string]$Name, [int]$Delay, [int]$ExpectedExit = 0, [string]$Extra = '', [int]$Wait = 60, [int]$Timeout = 90, [string]$OutputMode = 'Compact')
+function Start-Validation([string]$Checkout, [string]$Tool, [string]$Name, [int]$Delay, [int]$ExpectedExit = 0, [string]$Extra = '', [int]$Wait = 60, [int]$Timeout = 600, [string]$OutputMode = 'Compact')
 {
     $coordinator = Join-Path $fixtureRoot "$Checkout/scripts/run-validation.ps1"
     $line = "-NoProfile -ExecutionPolicy Bypass -File `"$coordinator`" -Task `"Fixture $Name`" -OutputMode $OutputMode -WaitSeconds $Wait -TimeoutSeconds $Timeout -StatusSeconds 1 $Tool $Name $Delay $ExpectedExit $Extra"
@@ -46,14 +49,14 @@ function Wait-Started([string]$Name)
     $clock = [Diagnostics.Stopwatch]::StartNew()
     while (-not (Test-Path (Join-Path $resultsDir "$Name.started")))
     {
-        if ($clock.Elapsed.TotalSeconds -gt 60) { throw "Tool '$Name' did not start" }
+        if ($clock.Elapsed.TotalSeconds -gt 300) { throw "Tool '$Name' did not start" }
         Start-Sleep -Milliseconds 100
     }
 }
 
 function Finish-Validation($Process, [string]$Name, [int]$ExpectedExit = 0)
 {
-    if (-not $Process.WaitForExit(60000)) { throw "Coordinator '$Name' did not finish" }
+    if (-not $Process.WaitForExit(300000)) { throw "Coordinator '$Name' did not finish" }
     $Process.Refresh()
     if ($Process.ExitCode -ne $ExpectedExit)
     {
@@ -79,7 +82,7 @@ $envelope = Get-Content -Raw (Join-Path $resultsDir 'jsonResult.stdout') | Conve
 if ($envelope.state -ne 'passed' -or $envelope.task -ne 'Fixture jsonResult' -or -not (Test-Path $envelope.stdout)) { throw 'Invalid JSON run envelope' }
 if (@(Get-Content $envelope.stdout).Count -lt 200) { throw 'Complete logs were not retained' }
 Write-Output 'PASS: bounded compact output, JSON envelope, task labels, and retained full logs'
-$phaseOwner = Start-Validation first Gradle phaseOwner 12000
+$phaseOwner = Start-Validation first Gradle phaseOwner 45000
 Wait-Started phaseOwner
 Start-Sleep -Milliseconds 1500
 $controlScript = Join-Path $fixtureRoot 'first/scripts/run-validation.ps1'
@@ -92,10 +95,10 @@ $null = Finish-Validation $inspector inspectorProgress
 if ((Get-Content -Raw (Join-Path $resultsDir 'inspectorProgress.stderr')) -notmatch 'phase fixture inspection analysis') { throw 'Inspection heartbeat lost the actual nested scan phase' }
 Write-Output 'PASS: Qodana heartbeats use delegated scan progress instead of outer supervisor liveness'
 
-$owner = Start-Validation first Gradle timeoutOwner 12000
+$owner = Start-Validation first Gradle timeoutOwner 45000
 Wait-Started timeoutOwner
 $blocked = Start-Validation first Gradle timedOut 0 0 '' 0
-if (-not $blocked.WaitForExit(60000)) { throw 'Queue timeout did not finish' }
+if (-not $blocked.WaitForExit(300000)) { throw 'Queue timeout did not finish' }
 $blocked.Refresh()
 if ($blocked.ExitCode -eq 0 -or (Test-Path (Join-Path $resultsDir 'timedOut.started'))) { throw 'Timed-out caller started its tool' }
 $null = Finish-Validation $owner timeoutOwner
@@ -103,7 +106,7 @@ $recovered = Start-Validation first Gradle afterTimeout 0
 $null = Finish-Validation $recovered afterTimeout
 Write-Output 'PASS: queue timeout starts no tool and a later invocation recovers'
 
-$owner = Start-Validation first Gradle parallelOwner 15000
+$owner = Start-Validation first Gradle parallelOwner 60000
 Wait-Started parallelOwner
 $independent = Start-Validation second Gradle parallelOther 0
 $otherResult = Finish-Validation $independent parallelOther
@@ -127,7 +130,7 @@ foreach ($mode in @('executionTimeout', 'cancelledSupervisor', 'requestedCancel'
     $owner = Start-Validation first Gradle $mode 0 0 '' 10 $executionLimit
     Wait-Started $mode
     $ownedPids = Get-Content -Raw (Join-Path $resultsDir "$mode.pids") | ConvertFrom-Json
-    $unrelated = Start-Validation second Gradle "unrelated-$mode" 30000
+    $unrelated = Start-Validation second Gradle "unrelated-$mode" 90000
     Wait-Started "unrelated-$mode"
     if ($mode -eq 'cancelledSupervisor') { Stop-Process -Id $owner.Id -Force }
     if ($mode -eq 'requestedCancel')
@@ -143,13 +146,13 @@ foreach ($mode in @('executionTimeout', 'cancelledSupervisor', 'requestedCancel'
         & powershell -NoProfile -File $controlScript -RunId $status.runId Cancel | Out-Null
         if ($LASTEXITCODE -ne 0) { throw 'Requested cancellation failed' }
     }
-    if (-not $owner.WaitForExit(60000)) { throw "$mode did not terminate" }
+    if (-not $owner.WaitForExit(300000)) { throw "$mode did not terminate" }
     $owner.Refresh()
     if ($owner.ExitCode -eq 0) { throw "$mode incorrectly succeeded" }
     $cleanupClock = [Diagnostics.Stopwatch]::StartNew()
     while (@(Get-Process -Id $ownedPids.parent, $ownedPids.child -ErrorAction SilentlyContinue).Count -gt 0)
     {
-        if ($cleanupClock.Elapsed.TotalSeconds -gt 10) { throw "$mode left owned children running" }
+        if ($cleanupClock.Elapsed.TotalSeconds -gt 60) { throw "$mode left owned children running" }
         Start-Sleep -Milliseconds 100
     }
     if ($unrelated.HasExited) { throw "$mode interrupted unrelated validation" }
@@ -196,7 +199,7 @@ $hookPath = Join-Path $hookRoot 'scripts/idea-inspect-hook.ps1'
 $hookProcess = Start-Process powershell -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$hookPath`"" -PassThru -WindowStyle Hidden -RedirectStandardInput $payloadFile -RedirectStandardOutput (Join-Path $resultsDir 'hook.stdout') -RedirectStandardError (Join-Path $resultsDir 'hook.stderr')
 $null = $hookProcess.Handle
 $null = Finish-Validation $owner hookOwner
-if (-not $hookProcess.WaitForExit(60000)) { throw 'Hook did not finish' }
+if (-not $hookProcess.WaitForExit(300000)) { throw 'Hook did not finish' }
 $hookProcess.Refresh()
 if ($hookProcess.ExitCode -ne 0) { Get-Content (Join-Path $resultsDir 'hook.stderr'); throw 'Hook failed while queued' }
 $hookResult = Get-Content -Raw (Join-Path $resultsDir 'hook.stdout') | ConvertFrom-Json

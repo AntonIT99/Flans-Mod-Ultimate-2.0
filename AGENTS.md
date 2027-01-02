@@ -34,9 +34,10 @@ pack repository.
   `git switch --detach master` in it and in each pack to bring them up to date. Leave one with another task's work alone. Make a temporary worktree only when none is free.
 - A branch can be checked out in only one worktree, so start with `git switch -c <feature> master` there, also in each pack you change.
   Do so before anything else: the branch shows other sessions that the worktree is taken.
-- When a commit compiles on both versions, together with the packs it needs, rebase it on `master` and run `git merge --ff-only <feature>` in the main
-  checkout, also in each changed pack. If uncommitted edits there block the merge, do not stash or overwrite them: say so. Afterwards run
-  `git switch --detach master` in the dev worktree and its changed packs and delete the branch.
+- When a commit compiles on both versions, together with the packs it needs, land it with `scripts/land.ps1` and the options of its check, in the
+  background: it waits for its turn, rebases, checks, fast-forwards the main checkout and changed packs, pushes, and frees the dev worktree. Add
+  `-Checked` if the same check has passed. If uncommitted edits in the main checkout block it, do not stash or overwrite them: say so. Do not
+  merge by hand or with a script of your own, which would make others repeat their checks.
 - Each has its own builds, validation queue and game directories. Start only one local game across all checkouts.
 - Never remove them, or run `git clean -x` in them: their game directories and the packs would be lost.
 
@@ -303,6 +304,7 @@ Pass only task-owned files, including deletions; never select the whole dirty wo
 | Profile | When | Checks |
 | --- | --- | --- |
 | Data | Documentation, translations, simple data, tooling syntax | Scoped lightweight formatting, JSON/PowerShell syntax, diff checks; use owning pack/data validators when needed |
+| Quick | While working, as often as needed | Compilation and selected tests in one Minecraft version; never the final check |
 | Focused | Small Java feature or fix | Scoped Spotless, affected compilation, explicitly selected tests; no SonarLint or Qodana |
 | Analysis | Substantial logic changes or refactoring | Focused checks plus SonarLint for selected files/source sets |
 | Deep | Large Java refactor, or requested inspections | Analysis plus one Gradle-managed Qodana scan for selected Java/Kotlin files |
@@ -310,13 +312,16 @@ Pass only task-owned files, including deletions; never select the whole dirty wo
 
 - Shared files are checked for both Minecraft versions, files below `versions/<version>/` for their own;
   `-Versions` overrides this.
-- `-Tests` selects tests; Focused, Analysis and Deep require tests or an explicit `-NoTestsReason`, which
+- `-Tests` selects tests; Quick, Focused, Analysis and Deep require tests or an explicit `-NoTestsReason`, which
   is not permission to omit useful tests. `-SourceSets` overrides inference; `-Artifacts` adds jar tasks.
 - Do not run a full build or static analysis merely because Java changed. Task selection per change type
   is in `docs/validation.md` ("Choosing Gradle tasks").
 - Run Gradle and Qodana only through `scripts/validate.ps1` or `scripts/run-validation.ps1`, never competing
   direct `gradlew` calls in the same checkout. Never delete another task's outputs, remove lock files, run
   global `gradlew --stop` or kill processes by name. Concurrency details: `docs/validation.md`.
+- All worktrees share a few check slots. Run checks in the background and let them wait; never bypass the queue, turn off the build cache
+  or start a check again because it waits. Details: "Slots, landing queue and other PCs" in `docs/validation.md`.
+- While working, use Quick with only the tests of the change. Run Focused on both versions, or Analysis with SonarLint, once at the end.
 - Finish related edits, then batch checks once. Reuse successful validation while its inputs are unchanged;
   after a fix, rerun only the affected check. Read the compact result first and open only the relevant
   log excerpt on failure. Do not poll tools or reread guides to fill waiting time.

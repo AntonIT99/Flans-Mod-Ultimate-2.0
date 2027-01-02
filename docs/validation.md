@@ -12,7 +12,7 @@ powershell -NoProfile -File scripts/validate.ps1 -Profile Data -Task 'Update tra
 powershell -NoProfile -File scripts/validate.ps1 -Profile Focused -Task 'Banner editing' -Files 'src/main/java/com/flansmodultimate/common/block/entity/TeamBannerBlockEntity.java;versions/1.20.1/src/test/java/com/flansmodultimate/common/block/entity/TeamBannerBlockEntityTest.java;versions/1.21.1/src/test/java/com/flansmodultimate/common/block/entity/TeamBannerBlockEntityTest.java' -Tests '*TeamBannerBlockEntityTest' -Apply -Plan
 ```
 
-Remove `-Plan` to execute. The five profiles are Data, Focused, Analysis (adds scoped SonarLint), Deep
+Remove `-Plan` to execute. The six profiles are Data, Quick (one Minecraft version, compilation and selected tests, for use while working), Focused, Analysis (adds scoped SonarLint), Deep
 (also adds Gradle-managed Qodana), and Release (full build). Use Analysis for substantial logic changes and Deep for
 large Java refactors or requested inspections. Small shared-contract changes can still need affected
 consumer artifacts: add `-Artifacts 'jar;npcsJar'`. Release builds all modules and runs the full test suite.
@@ -61,7 +61,7 @@ Qodana indexing, emit no phase events. Cancellation signals the exact run, rathe
 name or a potentially recycled PID. The supervisor stops its descendants before releasing the queue.
 
 Low-level Gradle, Qodana and Data commands remain available through `run-validation.ps1`; Idea is a compatibility alias.
-Put coordinator options before the tool name. Default queue wait: 600 seconds; Data execution: 120 seconds;
+Put coordinator options before the tool name. Default queue wait: 3600 seconds; Data execution: 120 seconds;
 Gradle and Qodana supervisor: 1800 seconds. Longer work needs explicit timeout adjustments.
 Qodana installs its own native Community engine through Gradle; no user IntelliJ installation is needed.
 The first inspection downloads the CLI, engine and managed plugins. Subsequent scans retain a checkout-local cache.
@@ -114,8 +114,37 @@ with the version's project, as in `:forge-1.20.1:test`; without a prefix they ru
 - Never delete another task's outputs or caches, remove Gradle lock files, run global `gradlew --stop`,
   or terminate processes by name. When cancelling a coordinator, make sure its own children have stopped
   before another validation starts. Do not cancel another task's work.
-- Use unique task-specific temporary files and log names. On machines running several worktrees, reduce
-  workers for a heavy invocation (for example `--max-workers=2`) instead of changing project-wide parallelism.
+- Use unique task-specific temporary files and log names.
+
+## Slots, landing queue and other PCs
+
+More checks at once than the CPU can carry make every one of them slower, and builds then fail on the locks of Gradle's
+shared caches. The coordinator therefore limits them for the whole PC (`scripts/check-slots.ps1`):
+
+- **Slots:** Gradle and Qodana wait for a slot that all worktrees share, first come first served. Only one SonarLint or Qodana
+  run is active at a time. Data checks and games take no slot. `run-validation.ps1 Status` shows who runs and waits.
+- **Cores:** each check gets an equal share of the processors and runs at low priority.
+- **Settings:** `%USERPROFILE%\.fmu\checks\settings.json`, such as `{ "Slots": 3, "Cores": 7 }`. Without it there is one slot per
+  six logical processors.
+- **Waiting is normal:** run checks in the background, and do not cancel, repeat or bypass a waiting one.
+- **Other PCs:** a Quick or Focused check that would have to wait runs on a free PC of `docs/second-pc.md` instead, with the
+  files as they are at that moment. Only its log comes back. Checks with `-Apply` or `-Artifacts`, SonarLint and Qodana stay
+  here, because their results are needed in the checkout. `-Local` keeps a check here. Format with `-Apply` once, then check without it.
+- **Build cache:** leave it on. The permanent dev worktrees have a cache of their own in `.gradle/build-cache`, which
+  `settings.gradle` uses when that folder exists; short-lived worktrees share the one in the Gradle user home.
+
+Land finished commits with `scripts/land.ps1` and the options of `validate.ps1`:
+
+```powershell
+powershell -NoProfile -File scripts/land.ps1 -Profile Focused -Task 'Banner editing' -Files '<path1;path2>' -Tests '*TeamBannerBlockEntityTest'
+```
+
+It lets one worktree land at a time. It rebases the branch and those of changed packs on `master`, runs the check, fast-forwards
+the main checkouts, pushes, and returns the worktree to a detached `master`. Since `master` cannot move meanwhile, one check is
+enough. With `-Checked` the check is only repeated if the rebase brought in something new. A conflict, a failed check or
+uncommitted edits in the main checkout stop it before anything lands. `-KeepBranch` stays on the branch, `-NoPush` skips the push.
+
+`scripts/test-check-slots.ps1` tests the queues and the landing without Gradle.
 
 ## Analysis findings
 

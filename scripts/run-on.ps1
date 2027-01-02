@@ -29,6 +29,10 @@ param(
     [int]$TimeoutSeconds = 7200,
     # Why the task must run on this PC although another one is free. Only for local.
     [string]$Reason,
+    # A check instead of a game: leaves a slot free for games, and ends with 75 instead of running on this PC.
+    [switch]$Check,
+    # An init script for Gradle that is not part of the working tree.
+    [string]$InitScript,
     # More ports of the game to forward, separated by commas.
     [string]$Ports,
     [Parameter(ValueFromRemainingArguments = $true)][string[]]$Rest
@@ -220,9 +224,10 @@ foreach ($path in @('.') + @(Get-ChildItem "$checkout/src" -Directory | Where-Ob
             [pscustomobject]@{ Path = $path; Commit = "$commit"; Bundle = $bundle }
         }
         $job = [pscustomobject]@{ Id = $id; From = $env:COMPUTERNAME; Checkout = $Entry.Checkout; Slots = $Entry.Slots; JavaHome = $Entry.JavaHome; Ref = $ref; Repositories = @($repositories)
-            Arguments = @($Arguments); Ports = $forward; TimeoutSeconds = $TimeoutSeconds }
+            InitScript = $(if ($InitScript) { Split-Path $InitScript -Leaf }); Arguments = @($Arguments); Ports = $forward; TimeoutSeconds = $TimeoutSeconds }
         [IO.File]::WriteAllText((Join-Path $local 'job.json'), ($job | ConvertTo-Json -Depth 4))
         Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'run-on-host.ps1') -Destination $local
+        if ($InitScript) { Copy-Item -LiteralPath $InitScript -Destination $local }
         $files = @(Get-ChildItem -LiteralPath $local -File | ForEach-Object { $_.FullName })
         & scp -q @sshOptions @files "$($Entry.Ssh):$directory/"
         if ($LASTEXITCODE -ne 0) { throw "Could not copy the snapshot to $($Entry.Name)." }
@@ -273,9 +278,11 @@ elseif ($Target -in 'auto', 'local')
     foreach ($candidate in Get-HostList)
     {
         $state = Get-HostStatus $candidate
-        if ($state.Usable) { $entry = $candidate; break }
+        if ($state.Usable -and $Check -and $state.FreeSlots -lt 2) { $state.Reason = 'its last free slot is kept for games' }
+        elseif ($state.Usable) { $entry = $candidate; break }
         Write-Host "$($candidate.Name): $($state.Reason)."
     }
+    if (-not $entry -and $Check) { exit 75 }
     if (-not $entry) { Write-Host '==> No other PC is available: running on this PC.' }
     elseif ($Target -eq 'local')
     {

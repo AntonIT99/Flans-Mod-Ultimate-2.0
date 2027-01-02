@@ -5,11 +5,14 @@
     powershell -NoProfile -File scripts/run-validation.ps1 -Task 'Banner edit' Gradle compileJava
     powershell -NoProfile -File scripts/run-validation.ps1 Status
     powershell -NoProfile -File scripts/run-validation.ps1 -RunId <id from Status> Cancel
+.DESCRIPTION
+    A checkout runs one tool at a time. Gradle and Qodana also need a slot of this PC, which all worktrees share, and only
+    one analysis runs at a time. Games take no slot, since they last for hours. Remote sends a check to another PC.
 #>
 param(
     [Parameter(Mandatory = $true, Position = 0)]
-    [ValidateSet('Gradle', 'Qodana', 'Idea', 'Data', 'Status', 'Cancel')][string]$Tool,
-    [ValidateRange(0, 86400)][int]$WaitSeconds = 600,
+    [ValidateSet('Gradle', 'Qodana', 'Idea', 'Data', 'Remote', 'Status', 'Cancel')][string]$Tool,
+    [ValidateRange(0, 86400)][int]$WaitSeconds = 3600,
     [ValidateRange(1, 86400)][int]$TimeoutSeconds = 1800,
     [ValidateRange(1, 3600)][int]$StatusSeconds = 30,
     [string]$Task = 'Validation',
@@ -22,6 +25,16 @@ $ErrorActionPreference = 'Stop'
 $checkoutRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $stateDirectory = Join-Path $checkoutRoot '.gradle/validation'
 $ownerFile = Join-Path $stateDirectory 'owner.json'
+. (Join-Path $PSScriptRoot 'check-slots.ps1')
+if ($Tool -eq 'Status' -and $OutputMode -ne 'Json')
+{
+    foreach ($queue in @('landing', 'analysis', 'check'))
+    {
+        $holders = @(Get-CheckHolders $queue)
+        $waiting = @(Get-CheckTickets $queue).Count
+        if ($holders.Count -or $waiting) { "This PC, ${queue}: $($holders.Count) running, $waiting waiting. $($holders -join '; ')" }
+    }
+}
 if ($Tool -in @('Status', 'Cancel'))
 {
     if (-not (Test-Path -LiteralPath $ownerFile))
@@ -73,11 +86,14 @@ $validationMutex = [Threading.Mutex]::new($false, "FlansModUltimateValidation-$l
 $ownsLock = $false
 $cancelEvent = $null
 $toolExitCode = 1
+$places = @()
+$savedJavaOptions = $env:JAVA_TOOL_OPTIONS
+$game = $Tool -eq 'Gradle' -and @($ToolArguments | Where-Object { $_ -match '(^|:)run(Client|Server)\w*$' }).Count
 $waitClock = [Diagnostics.Stopwatch]::StartNew()
 $nextWaitStatus = 0
 try
 {
-    while (-not $ownsLock)
+    while (-not $ownsLock -and $Tool -ne 'Remote')
     {
         try { $ownsLock = $validationMutex.WaitOne(0) }
         catch [Threading.AbandonedMutexException] { $ownsLock = $true }
@@ -98,6 +114,25 @@ try
         }
         Start-Sleep -Milliseconds 200
     }
+    # Only the one whose turn it is in this checkout queues for the PC, so that no slot is held by someone who still waits.
+    if (-not $game -and $Tool -in @('Gradle', 'Qodana', 'Idea'))
+    {
+        $limits = Get-CheckLimits
+        $queueTask = "$Task in $(Split-Path $checkoutRoot -Leaf)"
+        $remaining = { [Math]::Max(0, $WaitSeconds - [int]$waitClock.Elapsed.TotalSeconds) }
+        if ($Tool -ne 'Gradle' -or @($ToolArguments | Where-Object { $_ -match '(^|:)(sonarlint[A-Z]\w*|staticAnalysis)$' }).Count)
+        {
+            $places += Enter-CheckQueue 'analysis' 1 $queueTask (& $remaining) $StatusSeconds
+        }
+        $places += Enter-CheckQueue 'check' $limits.Slots $queueTask (& $remaining) $StatusSeconds
+        if ($Tool -eq 'Gradle')
+        {
+            if (-not @($ToolArguments | Where-Object { $_ -like '--max-workers*' }).Count) { $ToolArguments += "--max-workers=$($limits.Cores)" }
+            if (-not @($ToolArguments | Where-Object { $_ -like '--priority*' }).Count) { $ToolArguments += '--priority=low' }
+            # Compilers and tests run in Java processes of their own, which would each size their thread pools for the whole PC.
+            if ($env:JAVA_TOOL_OPTIONS -notmatch 'ActiveProcessorCount') { $env:JAVA_TOOL_OPTIONS = "$env:JAVA_TOOL_OPTIONS -XX:ActiveProcessorCount=$($limits.Cores)".Trim() }
+        }
+    }
     Push-Location $checkoutRoot
     try
     {
@@ -109,10 +144,11 @@ try
         $runtime = Join-Path $runDirectory 'runtime.json'
         $cancelName = "FmuValidationCancel-$RunId"
         $cancelEvent = [Threading.EventWaitHandle]::new($false, [Threading.EventResetMode]::ManualReset, $cancelName)
+        # A check on another PC does not occupy this checkout.
         $ownerTemporary = "$ownerFile.$RunId.tmp"
         @{ runId = $RunId; task = $Task; pid = $PID; command = "$Tool $($ToolArguments -join ' ')"; started = [DateTime]::UtcNow.ToString('o'); runtime = $runtime; cancelEvent = $cancelName } |
             ConvertTo-Json -Compress | Set-Content -LiteralPath $ownerTemporary -Encoding UTF8
-        Move-Item -LiteralPath $ownerTemporary -Destination $ownerFile -Force
+        if ($Tool -eq 'Remote') { Remove-Item -LiteralPath $ownerTemporary } else { Move-Item -LiteralPath $ownerTemporary -Destination $ownerFile -Force }
         $runClock = [Diagnostics.Stopwatch]::StartNew()
         $failure = $null
         $terminationState = 'failed'
@@ -123,6 +159,13 @@ try
             {
                 if ($ToolArguments -contains '--daemon') { throw 'Queued validation uses --no-daemon for safe cancellation. Remove --daemon.' }
                 $toolExitCode = Invoke-ValidationProcess -FilePath (Join-Path $checkoutRoot 'gradlew.bat') -Arguments (@($ToolArguments) + @('--no-daemon', '--console=plain')) @processOptions
+            }
+            elseif ($Tool -eq 'Remote')
+            {
+                $toolExitCode = Invoke-ValidationProcess -FilePath 'powershell' -Arguments (@('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $PSScriptRoot 'run-on.ps1')) + $ToolArguments) @processOptions
+                # Without a verdict of Gradle the check has not run: no PC was free, or the connection broke.
+                $verdict = Select-String -LiteralPath $stdout -Pattern '^BUILD (SUCCESSFUL|FAILED)' -Quiet
+                if (-not $verdict) { $toolExitCode = 75; $terminationState = 'not-run' }
             }
             elseif ($Tool -in @('Qodana', 'Idea'))
             {
@@ -174,7 +217,7 @@ try
         if ($toolExitCode -ne 0)
         {
             $diagnostics = @(@(Get-Content -LiteralPath $stdout -Tail 25 -ErrorAction SilentlyContinue) + @(Get-Content -LiteralPath $stderr -Tail 15 -ErrorAction SilentlyContinue) |
-                Where-Object { $_ } | Select-Object -Unique | ForEach-Object { if ($_.Length -gt 600) { $_.Substring(0, 600) + '...' } else { $_ } })
+                Where-Object { $_ -and $_ -notmatch '^Picked up JAVA_TOOL_OPTIONS' } | Select-Object -Unique | ForEach-Object { if ($_.Length -gt 600) { $_.Substring(0, 600) + '...' } else { $_ } })
         }
         elseif ($Tool -in @('Qodana', 'Idea') -and $OutputMode -ne 'Full')
         {
@@ -209,6 +252,8 @@ try
 finally
 {
     if ($cancelEvent) { $cancelEvent.Dispose() }
+    $env:JAVA_TOOL_OPTIONS = $savedJavaOptions
+    foreach ($place in $places) { $place.Dispose() }
     if ($ownsLock)
     {
         Remove-Item -LiteralPath $ownerFile -ErrorAction SilentlyContinue

@@ -22,6 +22,8 @@ the background. Its first lines name the job id and the forwarded ports.
   and game directories, so only their first start is slow. Their contents belong to the script: do not edit there.
   A restart may get another slot, whose fixture world holds other leftovers: arrange the scene again, away from the spawn.
   Do not skip `compileTestJava` with `-x`: the texture index generator is a test class that a fresh slot has not built.
+- **Checks:** `validate.ps1` uses a free PC by itself when all check slots of this one are taken, and always leaves one slot for
+  games. See "Slots, landing queue and other PCs" in `docs/validation.md`.
 - **Test tools:** the ports of `runClientBridge`, `-PwithTestBridge` and `-PwithMineflayer` are
   forwarded through SSH. MCP tools and `http://127.0.0.1:<port>` therefore work as for a local game. `-Ports 1234`
   forwards more.

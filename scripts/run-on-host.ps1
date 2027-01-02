@@ -165,7 +165,15 @@ if ($Action -eq 'Work')
         foreach ($port in $job.Ports) { if ($used -contains $port) { throw "Port $port is already used on $env:COMPUTERNAME. Give your client another one with -PbridgePort=." } }
 
         if ($job.JavaHome) { $env:JAVA_HOME = $job.JavaHome }
-        $result.exitCode = Invoke-SlotGradle $slot @($job.Arguments)
+        $arguments = @($job.Arguments)
+        if ($job.InitScript)
+        {
+            # At a fixed path, so that Gradle can reuse its stored configuration.
+            $scopes = New-Item -ItemType Directory -Force (Join-Path $slot '.gradle/validation-scopes')
+            Copy-Item -LiteralPath (Join-Path $JobDirectory $job.InitScript) -Destination $scopes.FullName -Force
+            $arguments += @('--init-script', (Join-Path $scopes.FullName $job.InitScript))
+        }
+        $result.exitCode = Invoke-SlotGradle $slot $arguments
     }
     catch
     {
