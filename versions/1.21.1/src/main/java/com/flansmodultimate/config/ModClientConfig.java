@@ -802,7 +802,7 @@ public final class ModClientConfig
         ENABLE_RANDOM_SPRINT_STANCE = builder.comment("This will randomly generate unique positions for each weapon using the weapon name as a seed").define("enableRandomSprintStance", false);
         SHOW_CASING_EJECTIONS = builder.comment("Render animated casing ejections for guns that provide a casing model").define("showCasingEjections", true);
         SHOW_WEAPON_SMOKE = builder.comment("Render smoke puffs from held and mounted weapons; does not affect muzzle flashes, casings or smoke grenades").define("showWeaponSmoke", true);
-        COLOURED_LIGHTS = builder.comment("Let glowing rounds and grenades, lit blades, flashlights and the glowing blocks of this mod light up their surroundings in their own colour. Without effect while a shader pack is active.").define("colouredLights", true);
+        COLOURED_LIGHTS = builder.comment("Let glowing rounds and grenades, lit blades, flashlights and the glowing blocks of this mod light up their surroundings in their own colour. With a shader pack only if it is supported, such as Complementary, BSL or Solas.").define("colouredLights", true);
         SHOTS_FROM_MUZZLE = builder.comment("Draw shots of held weapons from the muzzle to the point aimed at; purely visual, false draws them from the shooter's eye").define("shotsFromMuzzle", true);
         MUZZLE_FLASH_STYLE = builder.comment("""
             Preferred muzzle flash model: FMU_1_7_10 uses FlashModel (FMU 1.7.10 Style),

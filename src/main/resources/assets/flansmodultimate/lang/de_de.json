@@ -1804,7 +1804,7 @@
   "options.flansmodultimate.classSpeciesChoice": "Spezies im Klassenmenü wählen",
   "options.flansmodultimate.classSpeciesChoice.tooltip": "Spieler können im Klassenmenü eine der Spezies ihrer Klasse wählen. Ausgeschaltet wird sie bei jedem Einstieg ausgelost. Eine Auswahl bleibt gespeichert und gilt wieder, sobald dies eingeschaltet wird.",
   "options.flansmodultimate.colouredLights": "Farbiges Licht",
-  "options.flansmodultimate.colouredLights.tooltip": "Leuchtende Geschosse und Granaten, leuchtende Klingen, Taschenlampen und leuchtende Blöcke dieser Mod beleuchten ihre Umgebung in ihrer eigenen Farbe. Ohne Wirkung, solange ein Shaderpaket aktiv ist.",
+  "options.flansmodultimate.colouredLights.tooltip": "Leuchtende Geschosse und Granaten, leuchtende Klingen, Taschenlampen und leuchtende Blöcke dieser Mod beleuchten ihre Umgebung in ihrer eigenen Farbe. Mit einem Shaderpaket nur, wenn es unterstützt wird, etwa Complementary, BSL oder Solas.",
   "options.flansmodultimate.combineAmmoOnReload": "Munition beim Nachladen zusammenlegen",
   "options.flansmodultimate.defaultADSSpreadMultiplier": "Standard-Streuungsfaktor beim Zielen",
   "options.flansmodultimate.defaultADSSpreadMultiplierShotgun": "Standard-Streuung beim Zielen (Schrotflinte)",

@@ -51,6 +51,8 @@
       "GameRendererMixin",
       "HumanoidArmorLayerMixin",
       "HumanoidModelMixin",
+      "IrisMixin",
+      "IrisProgramSetMixin",
       "ItemInHandLayerMixin",
       "ItemModelGeneratorMixin",
       "KeyMappingConflictMixin",

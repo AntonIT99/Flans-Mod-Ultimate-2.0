@@ -1804,7 +1804,7 @@
   "options.flansmodultimate.classSpeciesChoice": "병과 메뉴에서 종족 선택",
   "options.flansmodultimate.classSpeciesChoice.tooltip": "플레이어가 병과 메뉴에서 자기 병과의 종족 중 하나를 고를 수 있습니다. 끄면 출격할 때마다 무작위로 정해집니다. 선택은 저장되며 다시 켜면 적용됩니다.",
   "options.flansmodultimate.colouredLights": "색상 조명",
-  "options.flansmodultimate.colouredLights.tooltip": "빛나는 탄환과 수류탄, 빛나는 칼날, 손전등, 이 모드의 빛나는 블록이 고유한 색으로 주변을 비춥니다. 셰이더 팩을 사용하는 동안에는 효과가 없습니다.",
+  "options.flansmodultimate.colouredLights.tooltip": "빛나는 탄환과 수류탄, 빛나는 칼날, 손전등, 이 모드의 빛나는 블록이 고유한 색으로 주변을 비춥니다. 셰이더 팩을 사용하는 동안에는 Complementary, BSL, Solas처럼 지원되는 팩에서만 작동합니다.",
   "options.flansmodultimate.combineAmmoOnReload": "재장전 시 탄약 합치기",
   "options.flansmodultimate.defaultADSSpreadMultiplier": "조준 시 기본 탄퍼짐 배율",
   "options.flansmodultimate.defaultADSSpreadMultiplierShotgun": "산탄총 조준 시 기본 탄퍼짐",

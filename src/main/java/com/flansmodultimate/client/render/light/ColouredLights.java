@@ -2,6 +2,7 @@ package com.flansmodultimate.client.render.light;
 
 import com.flansmodultimate.FlansModTextures;
 import com.flansmodultimate.client.ModClient;
+import com.flansmodultimate.client.render.effects.GlowOverSky;
 import com.flansmodultimate.common.entity.Bullet;
 import com.flansmodultimate.common.entity.Shootable;
 import com.flansmodultimate.common.guns.ImpactSparks;
@@ -70,10 +71,10 @@ public final class ColouredLights
             blades.clear();
     }
 
-    /** Takes up a blade where it was just drawn, in the space of its pose. */
+    /** Takes up a blade where it was just drawn, in the space of its pose. {@link GlowOverSky} draws those of the frame a second time. */
     public static void addBlade(BladeEffects effects, Vector3f base, Vector3f tip, float strength, boolean firstPerson)
     {
-        if (!active)
+        if (!active || GlowOverSky.isDrawing())
             return;
         boolean inView = firstPerson && VertexPlatform.isHandPoseInView();
         Matrix3f toWorld = inView ? new Matrix3f() : VertexPlatform.poseToWorld();

@@ -1802,7 +1802,7 @@
   "options.flansmodultimate.classSpeciesChoice": "Wybór gatunku w menu klas",
   "options.flansmodultimate.classSpeciesChoice.tooltip": "Gracze mogą wybrać jeden z gatunków swojej klasy w menu klas. Po wyłączeniu gatunek jest losowany przy każdym odrodzeniu. Wybór zostaje zapisany i znów działa po włączeniu.",
   "options.flansmodultimate.colouredLights": "Kolorowe światła",
-  "options.flansmodultimate.colouredLights.tooltip": "Świecące pociski i granaty, świecące ostrza, latarki i świecące bloki tego moda oświetlają otoczenie własnym kolorem. Nie działa, gdy aktywny jest pakiet shaderów.",
+  "options.flansmodultimate.colouredLights.tooltip": "Świecące pociski i granaty, świecące ostrza, latarki i świecące bloki tego moda oświetlają otoczenie własnym kolorem. Z pakietem shaderów działa tylko wtedy, gdy jest on obsługiwany, np. Complementary, BSL lub Solas.",
   "options.flansmodultimate.combineAmmoOnReload": "Łącz amunicję przy przeładowaniu",
   "options.flansmodultimate.defaultADSSpreadMultiplier": "Domyślny mnożnik rozrzutu przy celowaniu",
   "options.flansmodultimate.defaultADSSpreadMultiplierShotgun": "Domyślny rozrzut przy celowaniu (strzelba)",

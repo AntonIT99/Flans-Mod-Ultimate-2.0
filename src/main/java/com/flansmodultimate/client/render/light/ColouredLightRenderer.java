@@ -25,7 +25,8 @@ import java.util.List;
 
 /**
  * Adds coloured light to the finished level: from a copy of the picture and its depth it works out where each pixel is,
- * and adds what each light throws there. The light engine and the chunks are not involved. Render thread.
+ * and adds what each light throws there. The light engine and the chunks are not involved. A shader pack adds the lights
+ * itself, see {@link ShaderPackLights}. Render thread.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ColouredLightRenderer
@@ -43,10 +44,28 @@ public final class ColouredLightRenderer
         ColouredLights.clearColours();
     }
 
-    /** Shader mods replace the world's pipeline and light it themselves; thermal sights show heat, not light. */
-    private static boolean usable()
+    /** Thermal sights show heat, not light. */
+    private static boolean wanted()
     {
-        return shader != null && ModClientConfig.get().colouredLights && !ShaderPlatform.isShaderPackInUse() && !ShaderPlatform.isOptiFineLoaded() && !ThermalVision.active();
+        return ModClientConfig.get().colouredLights && !ThermalVision.active();
+    }
+
+    /**
+     * Hands the lights to a shader pack, which lights the world itself, before it draws anything but the sky. A pack
+     * that cannot take them keeps its white light.
+     *
+     * @param view turns directions from the camera in world axes to view space
+     */
+    public static void renderInShaderPack(Matrix4f view, Matrix4f projection, Vec3 camera, float partialTick)
+    {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || !ShaderPackLights.isPatched() || !ShaderPlatform.isShaderPackInUse())
+            return;
+        boolean wanted = wanted();
+        ColouredLights.setActive(wanted);
+        List<ColouredLight> lights = wanted ? ColouredLights.collect(mc.level, camera, new Matrix3f(view).invert(), partialTick) : List.of();
+        RenderTarget main = mc.getMainRenderTarget();
+        ShaderPackLights.upload(lights, view, projection, main.width, main.height);
     }
 
     /**
@@ -57,7 +76,10 @@ public final class ColouredLightRenderer
     public static void render(Matrix4f view, Matrix4f projection, Vec3 camera, float partialTick)
     {
         Minecraft mc = Minecraft.getInstance();
-        boolean usable = usable() && mc.level != null;
+        boolean shaderPack = ShaderPlatform.isShaderPackInUse();
+        if (shaderPack && ShaderPackLights.isPatched())
+            return;
+        boolean usable = shader != null && !shaderPack && !ShaderPlatform.isOptiFineLoaded() && wanted() && mc.level != null;
         ColouredLights.setActive(usable);
         if (!usable)
             return;

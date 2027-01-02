@@ -368,6 +368,8 @@ public final class ClientEventHandler
     public static void onRenderLevelStage(RenderLevelStageEvent event)
     {
         VehicleThermalRenderer.render(event);
+        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_SKY)
+            ColouredLightRenderer.renderInShaderPack(event.getModelViewMatrix(), event.getProjectionMatrix(), event.getCamera().getPosition(), ClientPlatform.partialTick(event));
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL)
             RemoteDroneFeedRenderer.render(ClientPlatform.partialTick(event));
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_ENTITIES)

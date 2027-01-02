@@ -1804,7 +1804,7 @@
   "options.flansmodultimate.classSpeciesChoice": "Escolher a espécie no menu de classes",
   "options.flansmodultimate.classSpeciesChoice.tooltip": "Os jogadores podem escolher uma das espécies da sua classe no menu de classes. Desativado, ela é sorteada a cada surgimento. As escolhas são mantidas e voltam a valer quando isto for ativado.",
   "options.flansmodultimate.colouredLights": "Luzes coloridas",
-  "options.flansmodultimate.colouredLights.tooltip": "Projéteis e granadas luminosos, lâminas luminosas, lanternas e blocos luminosos deste mod iluminam os arredores com sua própria cor. Sem efeito enquanto um pacote de shaders estiver ativo.",
+  "options.flansmodultimate.colouredLights.tooltip": "Projéteis e granadas luminosos, lâminas luminosas, lanternas e blocos luminosos deste mod iluminam os arredores com sua própria cor. Com um pacote de shaders, somente se ele for compatível, como Complementary, BSL ou Solas.",
   "options.flansmodultimate.combineAmmoOnReload": "Combinar munição ao recarregar",
   "options.flansmodultimate.defaultADSSpreadMultiplier": "Multiplicador padrão de dispersão ao mirar",
   "options.flansmodultimate.defaultADSSpreadMultiplierShotgun": "Dispersão padrão ao mirar (escopeta)",
